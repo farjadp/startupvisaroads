@@ -132,7 +132,9 @@ export const DESTINATIONS: Destination[] = [
     // audience in two languages.
     locales: ['fa'],
     credentials: ['X_KEY_FARJAD', 'X_KEYSECRET_FARJAD', 'X_TOKEN_FARJAD', 'X_SECRET_FARJAD'],
-    autoPost: true,
+    // Stopped 28 Nov 2026 at Farjad's request: nothing posts to his personal
+    // account until he says otherwise. Set back to true to resume.
+    autoPost: false,
     // No charLimit: the account has Premium, so long-form is available and the
     // 240-character truncation in the legacy poster must not reach it.
     signature: 'ارسال‌شده توسط دستیار دیجیتال فرجاد',

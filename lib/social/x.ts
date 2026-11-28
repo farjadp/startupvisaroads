@@ -77,6 +77,11 @@ async function clientFor(d: Destination): Promise<TwitterApi | null> {
  * the publish path it means "carry on".
  */
 export async function postToX(d: Destination, text: string, photo?: Photo | null): Promise<XResult> {
+  // Every X post passes through here, so this is where a stopped account is
+  // honoured: shareToX and the insight cron pick targets without looking at it.
+  if (!d.autoPost) {
+    return { destination: d.id, status: 'skipped', error: 'auto-posting is off for this account' };
+  }
   const client = await clientFor(d);
   if (!client) {
     console.warn(`social/x: ${d.id} is not configured — set ${d.credentials.join(', ')}`);
