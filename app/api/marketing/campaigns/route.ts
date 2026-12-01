@@ -7,6 +7,18 @@ import { LOCKED_STATUSES } from '@/lib/campaign-queue/admin';
 const EDITABLE_STATUSES = ['DRAFT', 'SCHEDULED'];
 const LOCKED_MESSAGE = 'This campaign is in the send queue or was interrupted, so its log and content must stay as they are.';
 
+const CAMPAIGN_LIST_SELECT = {
+  id: true,
+  name: true,
+  type: true,
+  status: true,
+  subject: true,
+  sentAt: true,
+  createdAt: true,
+  _count: { select: { logs: true } },
+  groups: { select: { group: { select: { id: true, name: true, color: true } } } },
+} as const;
+
 async function checkAuth(req: NextRequest) {
   const session = await getSessionFromRequest(req);
   return !!session?.username;
@@ -15,11 +27,12 @@ async function checkAuth(req: NextRequest) {
 export async function GET(req: NextRequest) {
   if (!(await checkAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  // The list never shows a campaign's HTML, and bodies with inline images run
+  // to megabytes (3.3 MB for nine campaigns on 1 Dec 2026), which left the page
+  // on "0 campaigns" while it loaded. Send only what the list renders; the
+  // campaign page loads the body itself. No status filter: every state is listed.
   const campaigns = await prisma.campaign.findMany({
-    include: {
-      _count: { select: { logs: true } },
-      groups: { include: { group: { select: { id: true, name: true, color: true } } } },
-    },
+    select: CAMPAIGN_LIST_SELECT,
     orderBy: { createdAt: 'desc' },
   });
 
