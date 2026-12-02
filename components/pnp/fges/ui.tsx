@@ -38,12 +38,12 @@ export function Chips<T extends string>({
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((o) => (
           <label key={o.value} className="relative cursor-pointer">
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="peer sr-only" />
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="peer sr-only scroll-mb-36" />
             <span
-              className={`flex min-h-11 items-center gap-2 rounded-full border border-[#1a1a1a]/25 bg-white px-4 py-2 text-sm leading-snug transition-colors hover:border-[#1a1a1a] peer-checked:border-[var(--rp)] peer-checked:bg-[var(--rp)] peer-checked:text-white ${FOCUS}`}
+              className={`flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#1a1a1a]/25 bg-white px-4 py-2 text-sm leading-snug transition-colors hover:border-[#1a1a1a] peer-checked:border-[var(--rp)] peer-checked:bg-[var(--rp)] peer-checked:text-white ${FOCUS}`}
             >
               {o.label}
-              {o.points && <span className="text-xs font-bold opacity-70">{o.points}</span>}
+              {o.points && <span className="text-sm font-bold opacity-70 lg:text-xs">{o.points}</span>}
             </span>
           </label>
         ))}
@@ -55,9 +55,9 @@ export function Chips<T extends string>({
 export function Tick({ checked, onChange, label, points, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; points?: string; disabled?: boolean }) {
   return (
     <label className={`flex min-h-11 items-center gap-3 text-sm leading-snug ${disabled ? 'text-[#1a1a1a]/55' : 'cursor-pointer'}`}>
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#1a1a1a]" />
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 shrink-0 scroll-mb-36 accent-[#1a1a1a]" />
       <span>{label}</span>
-      {points && <span dir="ltr" className="text-xs font-bold text-[#1a1a1a]/65">{points}</span>}
+      {points && <span dir="ltr" className="text-sm font-bold text-[#1a1a1a]/65 lg:text-xs">{points}</span>}
     </label>
   );
 }

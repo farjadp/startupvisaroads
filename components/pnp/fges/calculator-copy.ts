@@ -29,7 +29,7 @@ const en = {
   owner: 'I owned the business',
   plan: 'A business plan with projected financials',
   planHelp: 'Mandatory. The grid lists 40 points for it, and Alberta checks the plan when it assesses you.',
-  planOpts: { yes: 'Will be ready', no: 'Not yet' },
+  planOpts: { yes: 'Ready', no: 'Not yet' },
   invest: 'Money you put in during the first 12 months',
   investHelp: 'Your own or your spouse’s equity, or a recognised Canadian bank, venture capital or angel firm.',
   investOpts: {
@@ -57,7 +57,8 @@ const en = {
   hintsDone: 'Every section you can still change is at its maximum.',
   hintPromise: 'becomes a commitment',
   hintText: { language: 'The next CLB level in all four skills', experience: 'More time running a business before you apply', plan: 'A finished plan with projected financials', invest: 'The next initial investment band', extra: 'The next band of further investment', jobs: 'One more job' } as Partial<Record<Section, string>>,
-  belowMinimum: 'One of your answers is under a mandatory minimum, so the total does not matter yet:',
+  belowMinimum: 'Under a mandatory minimum, so the total does not matter yet:',
+  belowShort: 'Below a minimum:',
   disclaimer:
     'This is arithmetic on a public table, not a prediction. Alberta publishes no cut-off or lowest invited score for this stream, verifies every point itself, and guarantees nothing at any total. Nothing you choose here is saved or sent.',
   reset: 'Start over',
@@ -91,7 +92,7 @@ const fa: Copy = {
   owner: 'مالک کسب‌وکار بوده‌ام',
   plan: 'بیزینس‌پلن با پیش‌بینی مالی',
   planHelp: 'اجباری است. جدول برایش ۴۰ امتیاز گذاشته و آلبرتا موقع ارزیابی خودِ پلن را می‌سنجد.',
-  planOpts: { yes: 'آماده می‌شود', no: 'هنوز نه' },
+  planOpts: { yes: 'آماده است', no: 'هنوز نه' },
   invest: 'پولی که در ۱۲ ماه اول وارد کسب‌وکار می‌کنید',
   investHelp: 'از سرمایه‌ی خودتان یا همسرتان، یا از بانک، صندوق خطرپذیر یا سرمایه‌گذار فرشته‌ی شناخته‌شده در کانادا.',
   investOpts: {
@@ -119,7 +120,8 @@ const fa: Copy = {
   hintsDone: 'همه‌ی بخش‌هایی که هنوز می‌شود تغییرشان داد، به سقف رسیده‌اند.',
   hintPromise: 'تعهد می‌شود',
   hintText: { language: 'یک سطح CLB بالاتر در هر چهار مهارت', experience: 'سابقه‌ی بیشتر در اداره‌ی کسب‌وکار پیش از اقدام', plan: 'بیزینس‌پلن کامل با پیش‌بینی مالی', invest: 'پله‌ی بعدی سرمایه‌گذاری اولیه', extra: 'پله‌ی بعدی سرمایه‌گذاری پس از شروع', jobs: 'یک شغل بیشتر' },
-  belowMinimum: 'یکی از جواب‌هایتان زیر حداقل اجباری است، پس جمع امتیاز فعلاً مهم نیست:',
+  belowMinimum: 'زیر حداقل اجباری، پس جمع امتیاز فعلاً مهم نیست:',
+  belowShort: 'زیر حداقل:',
   disclaimer:
     'این فقط جمع زدن از روی جدولی عمومی است، نه پیش‌بینی. آلبرتا برای این مسیر نه حد نصابی اعلام کرده و نه پایین‌ترین امتیاز دعوت‌شده را؛ هر امتیاز را خودش راستی‌آزمایی می‌کند و هیچ جمعی دعوت را تضمین نمی‌کند. انتخاب‌های شما نه ذخیره می‌شود و نه جایی می‌رود.',
   reset: 'از اول',

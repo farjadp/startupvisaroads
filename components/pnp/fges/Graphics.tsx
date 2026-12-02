@@ -20,7 +20,7 @@ const card = 'rounded-2xl border border-[#1a1a1a]/15 bg-white';
 
 const POOL = { allocation: 60, issued: 41, left: 19, inProcess: 208 };
 
-function Dots({ total, filled, cols, className = '' }: { total: number; filled: number; cols: number; className?: string }) {
+function Dots({ total, filled, cols, waiting = false, className = '' }: { total: number; filled: number; cols: number; waiting?: boolean; className?: string }) {
   const rows = Math.ceil(total / cols);
   return (
     <svg viewBox={`0 0 ${cols * 10} ${rows * 10}`} aria-hidden="true" className={`block w-full rtl:-scale-x-100 ${className}`}>
@@ -31,7 +31,7 @@ function Dots({ total, filled, cols, className = '' }: { total: number; filled: 
           cy={Math.floor(i / cols) * 10 + 5}
           r="3.6"
           strokeWidth="1"
-          className={i < filled ? 'fill-[var(--rp)] stroke-[var(--rp)]' : 'fill-white stroke-[var(--ra)]'}
+          className={waiting ? 'fill-[#8a8a8a] stroke-[#8a8a8a]' : i < filled ? 'fill-[var(--rp)] stroke-[var(--rp)]' : 'fill-white stroke-[var(--ra)]'}
         />
       ))}
     </svg>
@@ -44,12 +44,12 @@ export function PoolDots({ lang }: { lang: Lang }) {
     ? {
         a: 'سهمیه‌ی ۲۰۲۶ همه‌ی مسیرهای کارآفرینی آلبرتا', issued: 'صادر شده', left: 'مانده',
         b: 'پرونده‌های کسب‌وکار در جریان بررسی',
-        note: 'هر دایره یک پرونده است. این عددها مال همه‌ی مسیرهای کارآفرینی آلبرتا با هم است، نه فقط مسیر فارغ‌التحصیل خارجی؛ سهم جداگانه‌ای برای آن اعلام نشده. منبع: صفحه‌ی Processing information آلبرتا، به‌روزشده در ۱۸ نوامبر ۲۰۲۶.',
+        note: 'در گروه اول هر دایره یک نامزدی است و در گروه دوم یک پرونده. این عددها مال همه‌ی مسیرهای کارآفرینی آلبرتا با هم است، نه فقط مسیر فارغ‌التحصیل خارجی؛ سهم جداگانه‌ای برای آن اعلام نشده. منبع: صفحه‌ی Processing information آلبرتا، به‌روزشده در ۱۸ نوامبر ۲۰۲۶.',
       }
     : {
         a: '2026 nominations, all Alberta entrepreneur streams', issued: 'issued', left: 'left',
         b: 'business applications in process',
-        note: 'Each circle is one file. The figures cover all of Alberta’s entrepreneur streams together; no separate share is published for the Foreign Graduate stream. Source: Alberta’s processing information page, updated 18 November 2026.',
+        note: 'In the first group a circle is one nomination, in the second one application. The figures cover all of Alberta’s entrepreneur streams together; no separate share is published for the Foreign Graduate stream. Source: Alberta’s processing information page, updated 18 November 2026.',
       };
   return (
     <Reveal as="figure" className={`${card} p-5 md:p-7 ${text(lang)}`}>
@@ -64,7 +64,7 @@ export function PoolDots({ lang }: { lang: Lang }) {
         </div>
         <div>
           <p className="flex flex-wrap items-baseline gap-x-3"><span className={`text-5xl leading-none ${display(lang)}`}>{n(POOL.inProcess)}</span><span className="text-sm">{t.b}</span></p>
-          <Dots total={POOL.inProcess} filled={POOL.inProcess} cols={20} className="mt-5" />
+          <Dots total={POOL.inProcess} filled={0} cols={20} waiting className="mt-5" />
         </div>
       </div>
       <figcaption className="mt-6 max-w-[80ch] text-sm leading-relaxed text-[#1a1a1a]/70">{t.note}</figcaption>
@@ -81,7 +81,7 @@ const WHO: Record<Lang, Record<Who, string>> = {
 };
 const WHO_CLS: Record<Who, string> = {
   you: 'bg-[var(--rp)] text-white',
-  agency: 'bg-[var(--rs)] text-[var(--ra-text)]',
+  agency: 'bg-[var(--rs)] text-[var(--rp)]',
   alberta: 'bg-[var(--ra)] text-white',
   ircc: 'border border-[#1a1a1a]/40 bg-white text-[#1a1a1a]',
 };

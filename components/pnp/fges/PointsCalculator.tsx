@@ -77,6 +77,7 @@ export default function PointsCalculator({ lang }: { lang: Lang }) {
 
   const Arrow = lang === 'fa' ? ArrowLeft : ArrowRight;
   const sep = lang === 'fa' ? '، ' : ', ';
+  const belowText = below.length > 0 ? `${t.belowShort} ${below.map((k) => t.names[k]).join(sep)}` : '';
   const block = 'border-t border-[#1a1a1a]/15 py-6 first:border-t-0 first:pt-0 last:pb-0';
 
   return (
@@ -94,14 +95,14 @@ export default function PointsCalculator({ lang }: { lang: Lang }) {
             <Chips name="fges-degree" legend={t.degree} help={t.degreeHelp} value={a.degree} onChange={(degree) => set({ degree })} options={opts(DEGREE, t.degreeOpts)} />
             <div className="mt-3">
               {([['recent', RECENT], ['stem', STEM], ['business', BUSINESS]] as const).map(([k, p]) => (
-                <Tick key={k} label={t[k]} points={`+${n(p)}`} checked={a[k]} disabled={!a.degree || a.degree === 'none'} onChange={(v) => set({ [k]: v })} />
+                <Tick key={k} label={t[k]} points={`+${n(p)}`} checked={a[k] && !!a.degree && a.degree !== 'none'} disabled={!a.degree || a.degree === 'none'} onChange={(v) => set({ [k]: v })} />
               ))}
             </div>
           </div>
           <div className={block}>
             <Chips name="fges-exp" legend={t.exp} help={t.expHelp} value={a.experience} onChange={(experience) => set({ experience })} options={opts(EXPERIENCE, t.expOpts)} />
             <div className="mt-3">
-              <Tick label={t.owner} points={`+${n(OWNER)}`} checked={a.owner} disabled={!a.experience || a.experience === 'less'} onChange={(owner) => set({ owner })} />
+              <Tick label={t.owner} points={`+${n(OWNER)}`} checked={a.owner && !!a.experience && a.experience !== 'less'} disabled={!a.experience || a.experience === 'less'} onChange={(owner) => set({ owner })} />
             </div>
           </div>
           <div className={block}>
@@ -136,12 +137,12 @@ export default function PointsCalculator({ lang }: { lang: Lang }) {
                 <p className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-sm bg-[var(--ra)]" />{t.promises}: <b>{n(s.promised)}</b></p>
               </div>
             </div>
-            <p className="sr-only" role="status">{`${n(s.total)} ${t.of}. ${t.answered(n(s.answered), n(SECTIONS.length))}`}</p>
+            <p className="sr-only" role="status">{`${n(s.total)} ${t.of}. ${t.answered(n(s.answered), n(SECTIONS.length))}. ${belowText}`}</p>
 
             <ul className="mt-5 grid gap-2.5">
               {SECTIONS.map((k) => (
                 <li key={k}>
-                  <p className="mb-1 flex justify-between gap-3 text-xs">
+                  <p className="mb-1 flex justify-between gap-3 text-sm lg:text-xs">
                     <span>{t.names[k]}</span>
                     <span className="text-[#1a1a1a]/70"><b className="text-[#1a1a1a]">{n(s.sections[k])}</b> / {n(SECTION_MAX[k])}</span>
                   </p>
@@ -149,7 +150,7 @@ export default function PointsCalculator({ lang }: { lang: Lang }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-[#1a1a1a]/65">{t.minimum(n(MINIMUM_TOTAL))}</p>
+            <p className="mt-4 text-sm leading-relaxed lg:text-xs text-[#1a1a1a]/65">{t.minimum(n(MINIMUM_TOTAL))}</p>
             {below.length > 0 && (
               <p className="mt-4 rounded-xl bg-[#FBEBDD] p-4 text-sm leading-relaxed text-[#8F3A0E]">
                 {t.belowMinimum} <b>{below.map((k) => t.names[k]).join(sep)}</b>
@@ -184,11 +185,11 @@ export default function PointsCalculator({ lang }: { lang: Lang }) {
       </div>
 
       {/* Phones: the total stays in view while the questions scroll. */}
-      <div aria-hidden="true" className="sticky bottom-3 z-10 mt-4 rounded-full border border-white/10 bg-[#1a1a1a] px-5 py-3 text-white shadow-lg lg:hidden">
+      <div aria-hidden="true" className={`sticky z-10 mt-4 rounded-3xl border border-white/10 bg-[#1a1a1a] px-5 py-3 text-white shadow-lg lg:hidden ${lang === 'fa' ? 'bottom-20' : 'bottom-3'}`}>
         <p className="flex items-center gap-4 text-sm">
           <b className={`text-2xl leading-none ${display(lang)}`}>{n(s.total)}</b>
-          <span className="text-white/70">{t.of}</span>
-          <span className="ms-auto text-xs text-white/70">{t.answered(n(s.answered), n(SECTIONS.length))}</span>
+          <span className="shrink-0 text-white/70">{t.of}</span>
+          <span className={`ms-auto text-end ${belowText ? 'font-bold' : 'text-white/70'}`}>{belowText || t.answered(n(s.answered), n(SECTIONS.length))}</span>
         </p>
       </div>
 

@@ -47,7 +47,7 @@ export default function FundsPicker({ lang }: { lang: Lang }) {
         <ul className="mt-6 grid gap-3">
           {COMMUNITIES.map((k, i) => (
             <li key={k} className={i === c ? '' : 'text-[#1a1a1a]/70'}>
-              <p className={`mb-1 flex justify-between gap-3 text-xs ${i === c ? 'font-bold' : ''}`}>
+              <p className={`mb-1 flex justify-between gap-3 text-sm lg:text-xs ${i === c ? 'font-bold' : ''}`}>
                 <span>{t.sizes[i]}</span>
                 <span>{money(fundsFor(Number(family), i), lang)}</span>
               </p>

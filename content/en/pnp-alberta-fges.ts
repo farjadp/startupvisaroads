@@ -192,7 +192,7 @@ export const page: FaPage = {
       heading: 'Do you meet the minimum requirements?',
       widget: 'check',
       body: [
-        'Eight things are mandatory, and missing one ends the file whatever your points: the degree, the language level, the experience, the sector, the ownership share, the investment, living and working in Alberta, and the agency’s letter. A pitch deck and settlement funds are also pass or fail.',
+        'Ten things are mandatory, and missing one ends the file whatever your points: the degree, the language level, the experience, the sector, the ownership share, the investment, living and working in Alberta, the business plan with its pitch deck, the settlement funds, and the agency’s letter.',
         'Two dates catch people. The 10 years for the degree and the two years for the language test are both counted on the day you submit the Expression of Interest.',
       ],
       table: {
@@ -276,6 +276,33 @@ export const page: FaPage = {
           ['Platform Calgary', 'Calgary', '403-284-6400'],
         ],
       },
+    },
+    {
+      heading: 'What do they look for in your plan?',
+      lead: {
+        type: 'checks',
+        icon: 'number',
+        columns: 2,
+        label: 'What a designated agency reviews',
+        items: [
+          { label: 'Is there a need?', note: 'proof that people in this market want it' },
+          { label: 'Can you get in soon?', note: 'market entry in the short to medium term' },
+          { label: 'Who buys first, and how?', note: 'customer acquisition' },
+          { label: 'How does it grow?', note: 'business development' },
+          { label: 'Who helps you?', note: 'key partnerships' },
+          { label: 'Does the money last?', note: 'funds to build and run the start-up' },
+        ],
+      },
+      body: [
+        'A designated agency reviews six things: market need, market entry in the short to medium term, customer acquisition, business development, key partnerships and the financial plan (Alberta, eligibility page).',
+        'Alberta then makes its own assessment. Among other things it may look at whether your experience and knowledge fit this business, whether the business can last in Alberta’s market, whether the hiring plan fits the numbers, and whether you know which licences and rules apply.',
+      ],
+      terms: [
+        { term: 'A long plan with no first customer', text: 'Alberta suggests ten pages. Use them to name who you will sell to first, at what price, and how you will reach them.' },
+        { term: 'A founder who does not match the idea', text: 'Show the line from your degree and work to this business. If there is a gap, say who on the team fills it.' },
+        { term: 'A market that could be anywhere', text: 'Global market-size figures say nothing about Calgary or Red Deer. Use Alberta competitors, Alberta prices and conversations with Alberta buyers.' },
+      ],
+      callout: 'The six review points are Alberta’s. The three weak spots are our reading of them, not an official list.',
     },
     {
       heading: 'What are the steps from EOI to permanent residence?',
