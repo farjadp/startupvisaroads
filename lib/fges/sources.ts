@@ -1,6 +1,6 @@
 // ============================================================================
 // lib/fges/sources.ts
-// The official pages behind both language versions of the Foreign Graduate
+// The official pages (and the two agencies' own price pages) behind both language versions of the Foreign Graduate
 // Entrepreneur guide, and the tables both print. Read on 2026-12-02.
 // ============================================================================
 import type { FaSource } from '@/lib/fa/content';
@@ -19,6 +19,8 @@ export const FGES_SOURCES: FaSource[] = [
   { label: 'Justice Laws: Immigration and Refugee Protection Regulations, section 205 (significant benefit work permits)', url: 'https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-205.html' },
   { label: 'IRCC: fee list (permanent residence, work permit)', url: 'https://ircc.canada.ca/english/information/fees/fees.asp' },
   { label: 'IRCC: Start-up Visa Program (status: paused)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa.html' },
+  { label: 'Elite Startup Hub (Elite Global Group): FGES program fees, the agency’s own page', url: 'https://elitestartuphub.com/foreign-graduate-entrepreneur-stream/' },
+  { label: 'Platform Calgary: program fee and entry conditions, the agency’s own page', url: 'https://www.platformcalgary.com/programs/global-startup-visa' },
   { label: 'IRCC: open work permits for family members, eligibility', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/special-instructions/spouses-dependent-children/eligibility.html' },
 ];
 

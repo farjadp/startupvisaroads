@@ -11,8 +11,8 @@
 // of the 60 entrepreneur nominations go to this stream, the 2027 allocation,
 // how many EOIs are in its pool, any draw, cut-off or lowest invited score,
 // a processing time, and what a Qualified Service Provider report costs.
-// Two agencies publish their own prices; they are private prices, not
-// government fees, and are left to the agencies' own sites.
+// Two agencies publish their own prices. They are private prices, not
+// government fees, so the agencies table says where each one comes from.
 // Alberta's August 2022 checklist PDF still says the degree must be under two
 // years old; the current page and Alberta's self-assessment say ten.
 // No country of departure is described. No VisaRoads price appears here.
@@ -263,17 +263,17 @@ export const page: FaPage = {
       },
       body: [
         'Alberta has designated three agencies: Empowered Startups, Platform Calgary and Elite Global Group. One of them must recommend you before you can submit an Expression of Interest, and a designated agency must evaluate your business plan if you are invited.',
-        'Each agency chooses whom it works with and sets its own criteria and price. Those are private charges and come on top of the government fees. Some agencies print their prices and entry conditions on their websites, and at least one takes only companies that already have a product and customers. Read those pages before you spend money on anything else, and ask what is refunded if Alberta does not invite you.',
+        'Each agency chooses whom it works with and sets its own criteria and price. Those are private charges and come on top of the government fees. Two of the three publish a price, shown in the table. Platform Calgary takes only companies that already have a product on the market, with revenue or customers. Read the agency’s page before you spend money on anything else, and ask what is refunded if Alberta does not invite you.',
         'Alberta may also ask, by email, for a report from a Qualified Service Provider. Its page names Grant Thornton, KPMG and MNP.',
         'We are independent of all three agencies. We do not represent them, and we cannot get you a letter.',
       ],
       table: {
-        caption: 'Agencies on Alberta’s page, 2 December 2026',
-        head: ['Agency', 'Office', 'Phone'],
+        caption: 'Agencies on Alberta’s page, with the prices on their own websites, 2 December 2026',
+        head: ['Agency', 'Office', 'Phone', 'Price on its website'],
         rows: [
-          ['Elite Global Group Ltd.', 'Edmonton', '780-680-0065'],
-          ['Empowered Startups', 'Vancouver', '604-229-1052'],
-          ['Platform Calgary', 'Calgary', '403-284-6400'],
+          ['Elite Global Group Ltd.', 'Edmonton', '780-680-0065', 'CAD 18,070 in three parts: 7,490 at signing, 4,990 with the letter, 5,590 for the evaluation report. Optional support after arrival: 11,990'],
+          ['Empowered Startups', 'Vancouver', '604-229-1052', 'None published'],
+          ['Platform Calgary', 'Calgary', '403-284-6400', 'From CAD 33,000 plus GST in three parts: 5,000, 15,000 and 13,000. Non-refundable; no further parts are due if you do not progress'],
         ],
       },
     },
@@ -520,6 +520,7 @@ export const page: FaPage = {
       },
       body: [
         'We help founders prepare the business: the research, the plan, the numbers, the pitch and the answers you will have to give yourself. We are not immigration lawyers or licensed consultants, and no one can promise you an invitation.',
+        'Our fee for this stream is on the pricing page. It does not include the agency, Alberta’s and IRCC’s fees, or a licensed representative.',
       ],
     },
   ],
@@ -533,7 +534,26 @@ export const page: FaPage = {
   closing: [
     { label: 'Compare routes for your situation', href: withLeadSource('/which-path', 'alberta-fges', 'closing') },
     { label: 'Talk to us about the business', href: withLeadSource('/contact', 'alberta-fges', 'closing') },
+    { label: 'Our fee for this stream', href: '/pricing' },
     { label: 'All Alberta entrepreneur streams', href: '/pnp/alberta' },
+  ],
+
+  downloadsIntro: 'The guide as a slide deck, with the same figures, checked on 2 December 2026. Free to share with attribution; not immigration advice.',
+  downloads: [
+    {
+      title: 'Alberta FGES in twelve slides',
+      description: 'The steps, the ten minimums, where the points are, official costs, deadlines, and four weak spots in a plan.',
+      file: 'visaroads-alberta-fges-guide-en.pdf',
+      kind: 'pdf',
+      meta: ['PDF', 'English', '12 pages'],
+    },
+    {
+      title: 'The same deck in Persian',
+      description: 'For a co-founder or family member who prefers to read it in Persian.',
+      file: 'visaroads-alberta-fges-guide-fa.pdf',
+      kind: 'pdf',
+      meta: ['PDF', 'Persian', '12 pages'],
+    },
   ],
 
   sources: FGES_SOURCES,
