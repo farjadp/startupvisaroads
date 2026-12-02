@@ -1,7 +1,8 @@
 // ============================================================================
 // content/en/pnp-alberta.ts
 // /en/pnp/alberta — the AAIP entrepreneur streams. Every figure checked on
-// alberta.ca on 2026-10-12 (see `sources`); provincial thresholds and
+// alberta.ca on 2026-10-12 (see `sources`), allocation and the Foreign
+// Graduate summary on 2026-12-02; provincial thresholds and
 // allocations change during the year, so re-check before editing `updated`.
 // No VisaRoads price appears here, by rule.
 // ============================================================================
@@ -17,9 +18,8 @@ export const page: FaPage = {
     'aaip entrepreneur stream requirements',
     'alberta pnp allocation 2026',
     'alberta pnp draw 2026 entrepreneur',
-    'alberta foreign graduate entrepreneur stream',
   ],
-  updated: '2026-10-12',
+  updated: '2026-12-02',
   entity: {
     name: 'Alberta Advantage Immigration Program — Rural Entrepreneur Stream',
     provider: 'Government of Alberta',
@@ -31,7 +31,7 @@ export const page: FaPage = {
     { label: 'Ownership', value: '51%', note: '100% when buying an existing business' },
     { label: 'Language', value: 'CLB 4' },
     { label: 'Business experience', value: '3 years as owner-manager', note: 'or 4 years as senior manager, within the past 10 years' },
-    { label: '2026 entrepreneur allocation', value: '60 nominations', note: '37 issued by 21 October 2026' },
+    { label: '2026 entrepreneur allocation', value: '60 nominations', note: '41 issued by 18 November 2026' },
   ],
   hero: {
     eyebrow: 'Canada · Alberta · AAIP entrepreneur streams',
@@ -79,7 +79,7 @@ export const page: FaPage = {
     {
       heading: 'AAIP allocation 2026 and entrepreneur draws',
       body: [
-        'Alberta\'s total nomination allocation for 2026 is 6,603, after IRCC added 200 spaces in August. Of that, 60 nominations are for the entrepreneur streams. On 21 October 2026 Alberta reported 37 issued, 23 remaining and 213 business applications in process.',
+        'Alberta\'s total nomination allocation for 2026 is 6,603, after IRCC added 200 spaces in August. Of that, 60 nominations are for the entrepreneur streams. On 18 November 2026 Alberta reported 41 issued, 19 remaining and 208 business applications in process.',
         'Alberta publishes draw results for its worker streams, not for its entrepreneur streams: business applications are evaluated as they are received, and no entrepreneur draw dates or cut-off scores are published. If you see an "Alberta entrepreneur draw" score online, it did not come from alberta.ca.',
         'In August 2026 Alberta also published guidance on "economic establishment" for the entrepreneur streams. The eligibility criteria did not change, but Alberta now checks after approval that the business keeps meeting that test.',
       ],
@@ -88,8 +88,19 @@ export const page: FaPage = {
       heading: 'Graduate and Foreign Graduate Entrepreneur streams',
       body: [
         'Two other AAIP entrepreneur streams are open. The Graduate Entrepreneur Stream is for graduates of an Alberta publicly funded post-secondary institution (at least two years of full-time study) who hold a valid post-graduation work permit. It asks for CLB 7 and 34% ownership, and has no mandatory minimum investment.',
-        'The Foreign Graduate Entrepreneur Stream (formerly the Foreign Graduate Start-Up Visa Stream) is for founders with a degree from outside Canada completed in the last 10 years. It needs CLB 5, six months of business experience, a recommendation from an AAIP-designated agency, and an investment of CAD 100,000 in an urban centre or CAD 50,000 in a regional area.',
+        'The Foreign Graduate Entrepreneur Stream is for founders with a degree from outside Canada. It has no minimum net worth, but it needs a recommendation from an agency Alberta has designated. The points grid, investment, settlement funds and deadlines are in its own guide.',
       ],
+      choice: {
+        question: 'Which Alberta stream is yours to check first?',
+        options: [
+          { title: 'You have run a business for three years or more', body: 'Stay on this page: the Rural Entrepreneur Stream, with CAD 300,000 net worth and a rural community behind your plan.' },
+          {
+            title: 'You have a degree from outside Canada and a start-up plan',
+            body: 'The Foreign Graduate Entrepreneur Stream, in Calgary, Edmonton or the regions.',
+            cta: { label: 'Foreign Graduate Entrepreneur guide', href: '/pnp/alberta/foreign-graduate-entrepreneur' },
+          },
+        ],
+      },
     },
     {
       heading: 'What it costs in government fees',
@@ -112,7 +123,7 @@ export const page: FaPage = {
     },
     {
       q: 'Is the Alberta Rural Entrepreneur Stream open in 2026?',
-      a: 'Yes. Alberta says it is currently accepting Expressions of Interest under the stream. The 2026 entrepreneur allocation is 60 nominations, of which 37 had been issued by 21 October 2026.',
+      a: 'Yes. Alberta says it is currently accepting Expressions of Interest under the stream. The 2026 entrepreneur allocation is 60 nominations, of which 41 had been issued by 18 November 2026.',
     },
     {
       q: 'Does Alberta publish entrepreneur stream draw scores?',
@@ -134,6 +145,7 @@ export const page: FaPage = {
 
   closing: [
     { label: 'Compare the five entrepreneur provinces', href: '/pnp' },
+    { label: 'Alberta for foreign graduates', href: '/pnp/alberta/foreign-graduate-entrepreneur' },
     { label: 'Talk to us about your business case', href: '/contact' },
     { label: 'All destinations', href: '/country' },
   ],

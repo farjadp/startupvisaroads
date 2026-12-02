@@ -167,7 +167,8 @@ export default async function PNPPage({ params }: { params: Promise<{ locale: st
             {[
                { name: "Ontario", code: "OINP", focus: "Entrepreneur closed; Workforce Priority only", link: "/pnp/ontario" },
                { name: "British Columbia", code: "BC PNP", focus: "Entrepreneur Base and Regional", link: "/pnp/bc" },
-               { name: "Alberta", code: "AAIP", focus: "Rural Entrepreneur: 23 of 60 places left in 2026", link: "/pnp/alberta" },
+               { name: "Alberta", code: "AAIP", focus: "Rural Entrepreneur: 19 of 60 places left in 2026", link: "/pnp/alberta" },
+               { name: "Alberta: foreign graduates", code: "AAIP FGES", focus: "Degree from outside Canada, no net worth minimum", link: "/pnp/alberta/foreign-graduate-entrepreneur" },
                { name: "Saskatchewan", code: "SINP", focus: "Entrepreneur and Farm closed (2025)", link: "/pnp/saskatchewan" },
                { name: "Manitoba", code: "MPNP", focus: "Entrepreneur Pathway: no business draws", link: "/pnp/manitoba" },
                { name: "Nova Scotia", code: "NSNP", focus: "Entrepreneur: by invitation", link: "/pnp/nova-scotia" },
