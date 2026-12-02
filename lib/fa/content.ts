@@ -166,6 +166,12 @@ export type FaSection = {
    * everything after the lead paragraph folds under it (still in the HTML).
    */
   lead?: FaLead;
+  /**
+   * Key of an interactive or page-specific visual the route passes to the
+   * layout as `widgets`. It opens the section the way `lead` does and takes
+   * its place; every fact it shows must also be in the section's prose.
+   */
+  widget?: string;
   /** Figures the section is about, above the prose. */
   keyFacts?: FaKeyFact[];
   /** Paragraphs, in order. Plain text — no HTML. */

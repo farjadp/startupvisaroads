@@ -100,7 +100,7 @@ function FactTile({ f, className = '' }: { f: NonNullable<FaPage['facts']>[numbe
   );
 }
 
-function Stop({ s, i, total, selfCheck, pagePath }: { s: FaSection; i: number; total: number; selfCheck: boolean; pagePath: string }) {
+function Stop({ s, i, total, selfCheck, pagePath, widget }: { s: FaSection; i: number; total: number; selfCheck: boolean; pagePath: string; widget?: React.ReactNode }) {
   const id = `s${i + 1}`;
   const steps = stepsOf(s);
   const [lead, ...rest] = s.body;
@@ -108,7 +108,7 @@ function Stop({ s, i, total, selfCheck, pagePath }: { s: FaSection; i: number; t
   const bullets = !steps && !check && s.bullets ? s.bullets : [];
   const restWords = words(rest.join(' ')) + words(bullets.join(' '));
   const fold = restWords > 60;
-  const task = s.lead ? 'این بخش را ببینید' : check ? 'شرایط را با خودتان بسنجید' : steps ? 'مراحل را تا آخر مرور کنید' : 'این بخش را بخوانید';
+  const task = s.lead || widget ? 'این بخش را ببینید' : check ? 'شرایط را با خودتان بسنجید' : steps ? 'مراحل را تا آخر مرور کنید' : 'این بخش را بخوانید';
   const detail = (
     <div className="max-w-[68ch] space-y-4 text-base leading-[1.95] text-[#1a1a1a]/75">
       {rest.map((p, j) => <p key={j}>{p}</p>)}
@@ -137,9 +137,9 @@ function Stop({ s, i, total, selfCheck, pagePath }: { s: FaSection; i: number; t
             {task}
           </span>
         </div>
-        {s.lead ? (
+        {widget || s.lead ? (
           <>
-            <div className="mb-8"><Lead lead={s.lead} surface={white ? 'white' : 'paper'} /></div>
+            <div className="mb-8">{widget ?? <Lead lead={s.lead!} surface={white ? 'white' : 'paper'} />}</div>
             {lead && <p className="mb-8 max-w-[68ch] border-s-[3px] border-[var(--ra)] ps-4 text-[1.1rem] leading-[1.95] text-[#1a1a1a]/90">{lead}</p>}
             {(rest.length > 0 || bullets.length > 0 || steps || check || s.keyFacts || s.figure || s.visual || s.table || s.terms || s.timeline || s.choice || s.checklist || s.callout) && (
               <Detail lang="fa" minutes={(restWords + words(s.callout ?? '')) / 200}>
@@ -207,12 +207,15 @@ export default function FaGuideLayout({
   extra,
   afterHero,
   beforeClosing,
+  widgets,
 }: {
   page: FaPage;
   trail: { name: string; path: string }[];
   extra?: React.ReactNode;
   afterHero?: React.ReactNode;
   beforeClosing?: React.ReactNode;
+  /** Page-specific visuals, by the key a section names in `widget`. */
+  widgets?: Record<string, React.ReactNode>;
 }) {
   const theme = themeFor(page.path);
   const flag = (flagFor(page.path) ?? (page.path.startsWith('/canada-startup-visa/') ? 'ca' : undefined)) as FlagCode | undefined;
@@ -230,7 +233,7 @@ export default function FaGuideLayout({
   // Visual-first guides (any section with a lead visual) keep the phone page
   // short: the second FAQ group folds and the hero figures after the fourth
   // scroll sideways on phones. Every word stays in the HTML.
-  const visual = page.sections.some((s) => s.lead);
+  const visual = page.sections.some((s) => s.lead || s.widget);
   const faqGroup = (g: (typeof groups)[number], gi: number) => (
     <div key={gi} id={g.heading ? `faq-${gi + 1}` : undefined} className="scroll-mt-40">
       {g.heading && <h3 className="mb-2 text-sm font-bold text-[var(--ra-text)]">{g.heading}</h3>}
@@ -339,7 +342,7 @@ export default function FaGuideLayout({
           const shot = gallery.find((_, k) => slotFor(k) === i + 1);
           return (
             <React.Fragment key={i}>
-              <Stop s={s} i={i} total={page.sections.length} selfCheck={selfCheck} pagePath={page.path} />
+              <Stop s={s} i={i} total={page.sections.length} selfCheck={selfCheck} pagePath={page.path} widget={s.widget ? widgets?.[s.widget] : undefined} />
               {shot && (
                 <figure className="relative m-0 flex min-h-[340px] items-end overflow-hidden bg-[var(--rd)] text-white">
                   <Image src={`/fa/img/${shot.src}.webp`} alt={shot.alt} fill sizes="100vw" className="object-cover" />
