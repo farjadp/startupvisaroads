@@ -60,7 +60,7 @@ export const provinces: PnpProvince[] = [
     stream: 'AAIP Rural Entrepreneur',
     href: '/pnp/alberta',
     guide: 'fa',
-    status: 'باز؛ ۲۳ نامزدی از سهمیه‌ی ۶۰تایی ۲۰۲۶ مانده و ۲۱۳ پرونده در جریان',
+    status: 'باز؛ ۱۹ نامزدی از سهمیه‌ی ۶۰تایی ۲۰۲۶ مانده و ۲۰۸ پرونده در جریان',
     open: true,
     image: 'alberta',
     imageAlt: 'جاده‌ای خالی در آلبرتا که به سوی کوه‌های برف‌پوش راکی می‌رود',
@@ -162,6 +162,7 @@ export const service: { title: string; body: string }[] = [
 ];
 
 export const related: { label: string; note: string; href: string }[] = [
+  { label: 'آلبرتا برای فارغ‌التحصیل خارجی', note: 'مدرک دانشگاهی بیرون از کانادا و طرح استارتاپ؛ بدون حداقل دارایی خالص، با توصیه‌نامه‌ی نهاد تعیین‌شده', href: '/pnp/alberta/foreign-graduate-entrepreneur' },
   { label: 'وضعیت استارتاپ ویزای کانادا', note: 'متوقف از ۳۰ ژوئن ۲۰۲۶؛ چه کسانی هنوز در صف‌اند', href: '/canada-startup-visa' },
   { label: 'کدام مسیر برای شما؟', note: 'ارزیابی رایگان: PNP، کشورهای اروپایی یا آمریکا', href: '/which-path' },
   { label: 'منتورشیپ ویزارودز', note: 'برنامه‌ی همراهی ما، قدم به قدم', href: '/mentorship' },

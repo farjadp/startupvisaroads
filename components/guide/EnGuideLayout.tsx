@@ -93,8 +93,12 @@ function foldWords(s: FaSection) {
   return words(parts.join(' '));
 }
 
-function Section({ s, i, pagePath }: { s: FaSection; i: number; pagePath: string }) {
-  if (s.lead) return <VisualSection s={s} i={i} pagePath={pagePath} lead={s.lead} />;
+type Widgets = Record<string, React.ReactNode>;
+
+function Section({ s, i, pagePath, widgets }: { s: FaSection; i: number; pagePath: string; widgets?: Widgets }) {
+  const widget = s.widget ? widgets?.[s.widget] : undefined;
+  if (widget) return <VisualSection s={s} i={i} pagePath={pagePath} visual={widget} />;
+  if (s.lead) return <VisualSection s={s} i={i} pagePath={pagePath} visual={<Lead lead={s.lead} />} />;
   return (
     <section id={`s${i + 1}`} className="scroll-mt-28">
       <div className="h-px w-12 bg-[#1a1a1a] mb-5" aria-hidden />
@@ -108,7 +112,7 @@ function Section({ s, i, pagePath }: { s: FaSection; i: number; pagePath: string
  * Visual first: the section's visual, then its first paragraph (the answer),
  * then everything else in a fold that stays in the server-rendered HTML.
  */
-function VisualSection({ s, i, pagePath, lead }: { s: FaSection; i: number; pagePath: string; lead: FaLead }) {
+function VisualSection({ s, i, pagePath, visual }: { s: FaSection; i: number; pagePath: string; visual: React.ReactNode }) {
   const [answer, ...rest] = s.body;
   const folded = { ...s, body: rest };
   const hasMore = rest.length > 0 || !!(s.keyFacts || s.figure || s.visual || s.table || s.terms || s.bullets || s.timeline || s.choice || s.checklist || s.callout);
@@ -116,9 +120,7 @@ function VisualSection({ s, i, pagePath, lead }: { s: FaSection; i: number; page
     <section id={`s${i + 1}`} className="scroll-mt-28">
       <div className="h-px w-12 bg-[#1a1a1a] mb-5" aria-hidden />
       <h2 className="font-serif text-3xl md:text-4xl leading-tight mb-6 max-w-3xl [text-wrap:balance]">{s.heading}</h2>
-      <div className="mb-6">
-        <Lead lead={lead} />
-      </div>
+      <div className="mb-6">{visual}</div>
       {answer && <p className="mb-6 max-w-[68ch] border-l-[3px] border-[var(--ra)] pl-4 text-lg leading-relaxed text-[#1a1a1a]/90">{answer}</p>}
       {hasMore && (
         <Detail minutes={foldWords(s) / 200}>
@@ -206,17 +208,20 @@ export default function EnGuideLayout({
   page,
   trail,
   extra,
+  widgets,
 }: {
   page: FaPage;
   trail: { name: string; path: string }[];
   /** Rendered after the sections, before the FAQ — a form, a link grid. */
   extra?: React.ReactNode;
+  /** Page-specific visuals, by the key a section names in `widget`. */
+  widgets?: Widgets;
 }) {
   const crumbs = [{ name: 'Home', path: '' }, ...trail];
   // Visual-first guides (any section with a lead visual) get the palette the
   // visual kit reads, and fold every FAQ group after the first. Guides
   // without one render exactly as before.
-  const visual = page.sections.some((s) => s.lead);
+  const visual = page.sections.some((s) => s.lead || s.widget);
   const theme = visual ? themeFor(page.path) : null;
   const vars = theme
     ? ({ '--ra': theme.accent, '--ra-ink': theme.accentInk, '--ra-text': theme.accentText, '--rp': theme.primary, '--rd': theme.deep, '--rs': theme.soft, '--ra-dark': theme.accentOnDark ?? theme.accent } as React.CSSProperties)
@@ -334,7 +339,7 @@ export default function EnGuideLayout({
               const g = gap && (i + 1) % gap === 0 ? page.gallery?.[(i + 1) / gap - 1] : undefined;
               return (
                 <React.Fragment key={i}>
-                  <Section s={s} i={i} pagePath={page.path} />
+                  <Section s={s} i={i} pagePath={page.path} widgets={widgets} />
                   {g && (
                     <figure className="max-w-[70ch]">
                       <div className="relative aspect-[16/9] overflow-hidden border border-[#1a1a1a]/15">

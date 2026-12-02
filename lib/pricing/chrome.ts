@@ -11,7 +11,7 @@ import type { FlagCode } from '@/components/route/flags';
 import type { PricingLocale } from './types';
 
 /** Canada's cards carry the lawyer line and the deliverable-only milestones note. */
-export const CANADA_KEYS: readonly string[] = ['ca-pnp', 'ca-high-impact'];
+export const CANADA_KEYS: readonly string[] = ['ca-pnp', 'ca-alberta-fges', 'ca-high-impact'];
 export const US_KEY = 'us-founder';
 
 export const CHROME = {
@@ -95,6 +95,13 @@ const META: Record<string, { theme: RouteTheme; guides: Record<PricingLocale, Gu
   },
   'tr-tech-visa': { theme: themeFor('/turkey-tech-visa'), guides: { en: [{ label: 'Türkiye', href: '/country/turkey' }], fa: [{ label: 'ترکیه', href: '/turkey-tech-visa' }] } },
   'ca-pnp': { theme: themeFor('/pnp'), guides: { en: [{ label: 'PNP', href: '/pnp' }], fa: [{ label: 'PNP', href: '/pnp' }] } },
+  'ca-alberta-fges': {
+    theme: themeFor('/pnp'),
+    guides: {
+      en: [{ label: 'Alberta FGES', href: '/pnp/alberta/foreign-graduate-entrepreneur' }],
+      fa: [{ label: 'مسیر FGES آلبرتا', href: '/pnp/alberta/foreign-graduate-entrepreneur' }],
+    },
+  },
   'ca-high-impact': {
     theme: themeFor('/canada-startup-visa'),
     guides: { en: [{ label: 'The pilot', href: '/high-impact-startup-pilot' }], fa: [{ label: 'پایلوت', href: '/high-impact-startup-pilot' }] },

@@ -134,6 +134,7 @@ export default function FaPageLayout({
   extra,
   afterHero,
   beforeClosing,
+  widgets,
 }: {
   page: FaPage;
   trail: { name: string; path: string }[];
@@ -143,13 +144,15 @@ export default function FaPageLayout({
   afterHero?: React.ReactNode;
   /** Full-width block between the body and the closing call to action. */
   beforeClosing?: React.ReactNode;
+  /** Page-specific visuals for FaGuideLayout, by the key a section names in `widget`. */
+  widgets?: Record<string, React.ReactNode>;
 }) {
   // Programme guides use the design of their English twins; our own pages
   // (about, team, mentorship) and the hubs keep this layout.
   // The Start-up Visa sub-pages carry no entity of their own but are guides, like their English twins.
   const isGuide = (!!page.entity && page.entity.type !== 'Service') || page.path.startsWith('/canada-startup-visa/');
   if (isGuide && page.sections.length >= 4) {
-    return <FaGuideLayout page={page} trail={trail} extra={extra} afterHero={afterHero} beforeClosing={beforeClosing} />;
+    return <FaGuideLayout page={page} trail={trail} extra={extra} afterHero={afterHero} beforeClosing={beforeClosing} widgets={widgets} />;
   }
   const img = page.image ? `/fa/img/${page.image}.webp` : null;
   const gallery = page.gallery ?? [];

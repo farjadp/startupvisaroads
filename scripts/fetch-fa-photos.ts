@@ -138,6 +138,11 @@ const SLOTS: Record<string, string> = {
   alberta: 'Alberta Canada rural road mountains',
   'alberta-2': 'Alberta small town',
   'alberta-3': 'Alberta prairie farmland',
+  // Foreign Graduate Entrepreneur guide: the two cities whose metropolitan
+  // areas set the higher investment, and a smaller place outside them.
+  'alberta-fges': 'Calgary skyline downtown Calgary Tower',
+  'alberta-fges-2': 'Edmonton skyline river valley',
+  'alberta-fges-3': 'Canmore Alberta main street',
   manitoba: 'Winnipeg Manitoba skyline',
   'manitoba-2': 'Winnipeg Exchange District',
   'manitoba-3': 'Winnipeg winter street',

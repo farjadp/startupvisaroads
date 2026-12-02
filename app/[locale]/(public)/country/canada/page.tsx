@@ -698,6 +698,7 @@ export default async function CanadaPage({ params }: { params: Promise<{ locale:
               <ul className="flex flex-wrap gap-x-6 gap-y-3">
                 <li><Link href="/pnp" className={linkCls}>Entrepreneur PNP: the five provinces compared</Link></li>
                 <li><Link href="/pnp/alberta" className={linkCls}>Alberta</Link></li>
+                <li><Link href="/pnp/alberta/foreign-graduate-entrepreneur" className={linkCls}>Alberta for foreign graduates</Link></li>
                 <li><Link href="/pnp/manitoba" className={linkCls}>Manitoba</Link></li>
                 <li><Link href="/pnp/nova-scotia" className={linkCls}>Nova Scotia</Link></li>
                 <li><Link href="/pnp/new-brunswick" className={linkCls}>New Brunswick</Link></li>
