@@ -65,6 +65,7 @@ const BY_PATH: Record<string, FlagCode> = {
   '/pnp': 'ca',
   '/pnp/bc': 'ca',
   '/pnp/alberta': 'ca',
+  '/pnp/alberta/foreign-graduate-entrepreneur': 'ca',
   '/pnp/manitoba': 'ca',
   '/pnp/new-brunswick': 'ca',
   '/pnp/nova-scotia': 'ca',

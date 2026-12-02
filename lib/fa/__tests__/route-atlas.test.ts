@@ -9,6 +9,7 @@ const ROUTE_GUIDES = [
   '/canada-startup-visa',
   '/pnp/bc',
   '/pnp/alberta',
+  '/pnp/alberta/foreign-graduate-entrepreneur',
   '/pnp/manitoba',
   '/pnp/new-brunswick',
   '/pnp/nova-scotia',

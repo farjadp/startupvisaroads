@@ -79,7 +79,7 @@ export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
   { id: 'canada-federal-court', authority: 'Federal Court of Canada — published decisions', url: 'https://decisions.fct-cf.gc.ca/', programmePaths: ['/case-studies'], keywords: ['federal court', 'judicial review', 'fc decision'] },
   { id: 'canada-ontario', authority: 'Government of Ontario', url: 'https://www.ontario.ca/', programmePaths: ['/pnp/ontario'], keywords: ['ontario', 'oinp'] },
   { id: 'canada-british-columbia', authority: 'WelcomeBC, Government of British Columbia', url: 'https://www.welcomebc.ca/', programmePaths: ['/pnp/bc'], keywords: ['british columbia', 'bc pnp'], citationHosts: ['gov.bc.ca'] },
-  { id: 'canada-alberta', authority: 'Government of Alberta', url: 'https://www.alberta.ca/', programmePaths: ['/pnp/alberta'], keywords: ['alberta', 'aaip'] },
+  { id: 'canada-alberta', authority: 'Government of Alberta', url: 'https://www.alberta.ca/', programmePaths: ['/pnp/alberta', '/pnp/alberta/foreign-graduate-entrepreneur'], keywords: ['alberta', 'aaip', 'foreign graduate entrepreneur', 'fges'] },
   { id: 'canada-saskatchewan', authority: 'Government of Saskatchewan', url: 'https://www.saskatchewan.ca/', programmePaths: ['/pnp/saskatchewan'], keywords: ['saskatchewan', 'sinp'] },
   { id: 'canada-manitoba', authority: 'Manitoba Immigration', url: 'https://immigratemanitoba.com/', programmePaths: ['/pnp/manitoba'], keywords: ['manitoba', 'mpnp'], citationHosts: ['gov.mb.ca'] },
   { id: 'canada-new-brunswick', authority: 'Government of New Brunswick', url: 'https://www2.gnb.ca/', programmePaths: ['/pnp/new-brunswick'], keywords: ['new brunswick', 'nbpnp', 'nbbis'], citationHosts: ['gnb.ca'] },

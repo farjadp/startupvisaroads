@@ -42,6 +42,7 @@ export const EN_INDEXABLE_PATHS = [
   '/pnp/ontario',
   '/pnp/bc',
   '/pnp/alberta',
+  '/pnp/alberta/foreign-graduate-entrepreneur',
   '/pnp/saskatchewan',
   '/pnp/manitoba',
   '/pnp/new-brunswick',

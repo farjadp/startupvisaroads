@@ -529,5 +529,32 @@
     "photographerUrl": "https://www.pexels.com/@nikolai-kolosov",
     "description": "People walking on a busy street in Santiago, Chile, surrounded by historic architecture.",
     "fetched": "2026-11-23"
+  },
+  "alberta-fges": {
+    "source": "Pexels",
+    "id": 31228635,
+    "page": "https://www.pexels.com/photo/calgary-skyline-with-iconic-calgary-tower-31228635/",
+    "photographer": "Francois Mutombo",
+    "photographerUrl": "https://www.pexels.com/@francois-mutombo-940919399",
+    "description": "A stunning view of Calgary's skyline featuring the iconic Calgary Tower against a clear sky.",
+    "fetched": "2026-12-02"
+  },
+  "alberta-fges-2": {
+    "source": "Pexels",
+    "id": 34639843,
+    "page": "https://www.pexels.com/photo/edmonton-skyline-in-winter-with-snow-covered-river-34639843/",
+    "photographer": "Alexander Aubin",
+    "photographerUrl": "https://www.pexels.com/@alexander-aubin-2157123256",
+    "description": "A scenic view of Edmonton's skyline during winter with a snow-covered river in the foreground.",
+    "fetched": "2026-12-02"
+  },
+  "alberta-fges-3": {
+    "source": "Pexels",
+    "id": 16185108,
+    "page": "https://www.pexels.com/photo/the-town-of-canmore-16185108/",
+    "photographer": "Ali Kazal",
+    "photographerUrl": "https://www.pexels.com/@lureofadventure",
+    "description": "Stunning view of snow-capped mountains in Canmore, Alberta, with a forest and cabins.",
+    "fetched": "2026-12-02"
   }
 }
