@@ -53,6 +53,8 @@ describe('production visibility', () => {
     expect(fee('tr-tech-visa').prices.map((p) => p.amount)).toEqual([8000, 25000]);
     expect(fee('tr-tech-visa').currency).toBe('USD');
     expect(fee('ca-pnp').prices.map((p) => [p.label, p.amount])).toEqual([['British Columbia', 75000], ['Alberta', 70000], ['Other provinces', 60000]]);
+    expect(fee('ca-alberta-fges').prices.map((p) => p.amount)).toEqual([30000]);
+    expect(fee('ca-alberta-fges').currency).toBe('CAD');
     expect(fee('ca-high-impact').prices.map((p) => p.amount)).toEqual([88000, 133000]);
     expect(fee('us-founder').prices.map((p) => p.amount)).toEqual([55000]);
     expect(fee('us-founder').currency).toBe('USD');
@@ -106,7 +108,7 @@ describe('schema', () => {
 
   it('has a Service per priced group, one Offer per price line', () => {
     const s = services(DEFAULT_PRICING);
-    expect(s.map((x) => x['@id'].split('#')[1])).toEqual(['eu-nordic', 'eu-spain-italy', 'eu-belgium-bulgaria', 'tr-tech-visa', 'ca-pnp', 'ca-high-impact', 'us-founder']);
+    expect(s.map((x) => x['@id'].split('#')[1])).toEqual(['eu-nordic', 'eu-spain-italy', 'eu-belgium-bulgaria', 'tr-tech-visa', 'ca-pnp', 'ca-alberta-fges', 'ca-high-impact', 'us-founder']);
     const nordic = s[0];
     expect(nordic.offers).toHaveLength(3);
     expect(nordic.offers[0]).toMatchObject({ '@type': 'Offer', name: 'Per family', price: 20000, priceCurrency: 'EUR' });

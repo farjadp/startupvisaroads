@@ -158,6 +158,38 @@ export const DEFAULT_PRICING: PricingDoc = {
       imageAlt: { en: 'Vancouver skyline between the water and the mountains', fa: 'خط آسمان ونکوور میان دریا و کوه' },
     },
     {
+      // Farjad, 2 Dec 2026: CAD 30,000. The list of services is his to supply.
+      key: 'ca-alberta-fges',
+      status: 'active',
+      currency: 'CAD',
+      prices: [{ label: { en: 'Our fee', fa: 'هزینه‌ی ما' }, amount: 30000 }],
+      requiresLegalReview: false,
+      legalReviewed: false,
+      ctaUrl: ASSESSMENT_PATH,
+      image: '/fa/img/alberta-fges.webp',
+      title: { en: 'Business readiness for Alberta’s Foreign Graduate Entrepreneur Stream', fa: 'آمادگی بیزنسی برای مسیر کارآفرین فارغ‌التحصیل خارجی آلبرتا' },
+      summary: {
+        en: 'Market research in Alberta, a business plan with a financial model, the pitch deck, and practice for the designated agency’s evaluation. We prepare the business; the immigration file is not ours.',
+        fa: 'تحقیق بازار در آلبرتا، بیزینس‌پلن با مدل مالی، پیچ‌دک و تمرین برای ارزیابی نهاد تعیین‌شده. ما بیزنس را آماده می‌کنیم؛ پرونده‌ی مهاجرتی کار ما نیست.',
+      },
+      includes: { en: [TBD], fa: [TBD] },
+      excludes: {
+        en: ['The designated agency’s fee (paid to the agency)', ...CA_EXCLUDES_EN],
+        fa: ['هزینه‌ی نهاد تعیین‌شده (به خود نهاد پرداخت می‌شود)', ...CA_EXCLUDES_FA],
+      },
+      paymentMilestones: {
+        en: [draft('Start of work'), draft('Delivery of the market research'), draft('Delivery of the business plan and documents')],
+        fa: [draft('شروع کار'), draft('تحویل تحقیق بازار'), draft('تحویل بیزینس‌پلن و مدارک')],
+      },
+      duration: { en: TBD, fa: TBD },
+      note: {
+        en: 'For this stream only. Alberta’s other entrepreneur streams are on the provincial card. Places are few: 19 were left for 2026 across all Alberta entrepreneur streams on 18 November.',
+        fa: 'فقط برای همین مسیر. مسیرهای دیگر کارآفرینی آلبرتا در کارت استان‌هاست. ظرفیت کم است: ۱۸ نوامبر برای همه‌ی مسیرهای کارآفرینی آلبرتا در ۲۰۲۶ فقط ۱۹ جا مانده بود.',
+      },
+      ctaLabel: { en: 'Free route assessment', fa: 'ارزیابی رایگان مسیر' },
+      imageAlt: { en: 'Downtown Calgary with the Calgary Tower', fa: 'مرکز شهر کلگری و برج کلگری' },
+    },
+    {
       key: 'ca-high-impact',
       status: 'active',
       currency: 'CAD',
