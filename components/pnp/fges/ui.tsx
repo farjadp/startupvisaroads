@@ -38,7 +38,7 @@ export function Chips<T extends string>({
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((o) => (
           <label key={o.value} className="relative cursor-pointer">
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="peer sr-only scroll-mb-36" />
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="peer sr-only scroll-mb-48" />
             <span
               className={`flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#1a1a1a]/25 bg-white px-4 py-2 text-sm leading-snug transition-colors hover:border-[#1a1a1a] peer-checked:border-[var(--rp)] peer-checked:bg-[var(--rp)] peer-checked:text-white ${FOCUS}`}
             >

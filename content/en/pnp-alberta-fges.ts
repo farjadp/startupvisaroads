@@ -46,7 +46,7 @@ const COMMON_FAQS: FaFaq[] = [
   },
   {
     q: 'Does my degree have to be recent?',
-    a: 'It has to be completed within the 10 years before you submit your Expression of Interest, from an institution outside Canada, with an Educational Credential Assessment showing it equals a Canadian degree. A degree finished in the last five years earns 10 extra points.',
+    a: 'It has to be completed within the 10 years before you submit your Expression of Interest, from an institution outside Canada, with an Educational Credential Assessment showing it equals a Canadian degree. If your first degree is older, a newer one from outside Canada can meet the rule once it is completed. A degree finished in the last five years earns 10 extra points.',
   },
   {
     q: 'Can I have business partners?',
@@ -301,8 +301,9 @@ export const page: FaPage = {
         { term: 'A long plan with no first customer', text: 'Alberta suggests ten pages. Use them to name who you will sell to first, at what price, and how you will reach them.' },
         { term: 'A founder who does not match the idea', text: 'Show the line from your degree and work to this business. If there is a gap, say who on the team fills it.' },
         { term: 'A market that could be anywhere', text: 'Global market-size figures say nothing about Calgary or Red Deer. Use Alberta competitors, Alberta prices and conversations with Alberta buyers.' },
+        { term: 'Targets that depend on other people', text: 'Alberta writes the Business Performance Agreement from your plan and, once it is signed, considers no change except more time. Promise what you can do yourself, such as investing and hiring, before what needs a partner or an investor to say yes.' },
       ],
-      callout: 'The six review points are Alberta’s. The three weak spots are our reading of them, not an official list.',
+      callout: 'The six review points are Alberta’s. The four weak spots are our reading of them, not an official list.',
     },
     {
       heading: 'What are the steps from EOI to permanent residence?',
