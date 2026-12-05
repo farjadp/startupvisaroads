@@ -13,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MODELS, callJson, fence, loadPrompt, type Usage } from './lib/anthropic';
 import { findDecision, pageSlug, readJson, readMeta, runMain, writeJson, type PublicParsed } from './lib/case-files';
-import { gateCase, renderHtml, traceCheck, type Draft } from './lib/rules';
+import { gateCase, renderHtml, traceCheck, type Draft, localiseClaims } from './lib/rules';
 import { deadlineOrderFromJudgment } from '../../lib/case-studies/fc-parser';
 import { clientCasesDir, assertOutsideRepo } from './lib/paths';
 import { CASE_A_SECTIONS, CLAIM_A_KINDS, PROGRAMMES, SPEAKERS, allClaims, toStoredClaim, validateCaseA, type CaseA, type StoredClaim } from '../../lib/case-studies/claims';
@@ -286,6 +286,10 @@ async function payload(citation: string): Promise<void> {
   const bodies: CaseStudyBody[] = (['en', 'fa'] as const).map((locale) => {
     const draft = readJson<Draft & { aiModel?: string }>(citation, `draft.${locale}.json`);
     const disclaimer = locale === 'en' ? DISCLAIMERS.courtEn : DISCLAIMERS.courtFa;
+    // The public page is built from claims, not from content: the Persian
+    // body must carry Persian claim text or the page shows English.
+    const local = locale === 'fa' ? localiseClaims(claims, draft) : { claims, missing: [] as string[] };
+    if (local.missing.length) stop(citation, [`fa draft cites no sentence for claim(s) ${local.missing.join(', ')}`]);
     return {
       groupKey: slug,
       locale,
@@ -306,7 +310,7 @@ async function payload(citation: string): Promise<void> {
       officialUrl: meta.url,
       issues: c.issues.map((x) => x.id),
       lessons: c.lessons.map((x) => x.id),
-      claims,
+      claims: local.claims,
       faq: draft.faq.map(({ q, a }) => ({ q, a })),
       sourceSha256: meta.sha256,
       fetchedAt: meta.fetchedAt,

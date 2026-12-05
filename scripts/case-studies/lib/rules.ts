@@ -175,3 +175,23 @@ export function renderHtml(d: Draft, locale: 'en' | 'fa', claims: StoredClaim[],
   parts.push(`<p class="disclaimer">${esc(disclaimer)}</p>`);
   return parts.join('\n');
 }
+
+/**
+ * The page renders a case from its claims, so a Persian page needs Persian
+ * claim text. Each claim takes the first draft sentence that cites it alone,
+ * else the first that cites it at all. Returns the ids no sentence cites,
+ * so the caller can stop instead of shipping English on a Persian page.
+ */
+export function localiseClaims<T extends { id: string; text: string }>(claims: T[], draft: Draft): { claims: T[]; missing: string[] } {
+  const sentences = draft.sections.flatMap((s) => s.sentences);
+  const missing: string[] = [];
+  const out = claims.map((c) => {
+    const own = sentences.find((s) => s.claimIds.length === 1 && s.claimIds[0] === c.id) ?? sentences.find((s) => s.claimIds.includes(c.id));
+    if (!own) {
+      missing.push(c.id);
+      return c;
+    }
+    return { ...c, text: own.text.trim() };
+  });
+  return { claims: out, missing };
+}
