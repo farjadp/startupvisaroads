@@ -51,6 +51,10 @@ describe('approvalBlockers', () => {
   it('refuses an FC claim without a paragraph', () => {
     expect(approvalBlockers(fc({ claims: JSON.stringify([claim('c1', true, [])]) }), null).join(' ')).toMatch(/paragraph/);
   });
+  it("accepts the Court's order quoted from the JUDGMENT block (no paragraph by design)", () => {
+    const order = { ...claim('o1', true, []), source: 'judgment' };
+    expect(approvalBlockers(fc({ claims: JSON.stringify([claim('c1', true), order]) }), null)).toEqual([]);
+  });
   it('refuses on a red-line hit', () => {
     const redLines = JSON.stringify([{ rule: 1, label: 'guarantee', match: 'guaranteed', index: 0 }]);
     expect(approvalBlockers(fc({ redLines }), null).join(' ')).toMatch(/red-line/);

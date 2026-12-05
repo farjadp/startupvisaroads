@@ -55,7 +55,9 @@ function contentBlockers(row: GateRow, consent: GateConsent): string[] {
     const unchecked = claims.filter((c) => c.verified !== true).length;
     if (unchecked) reasons.push(`${unchecked} of ${claims.length} claims are not checked.`);
     if (row.type === 'FC_DECISION') {
-      const noPara = claims.filter((c) => !Array.isArray(c.paras) || c.paras.length === 0).length;
+      // The Court's order is quoted from the JUDGMENT block, which has no
+      // paragraph number; the payload already requires such a claim to cite none.
+      const noPara = claims.filter((c) => c.source !== 'judgment' && (!Array.isArray(c.paras) || c.paras.length === 0)).length;
       if (noPara) reasons.push(`${noPara} claims have no paragraph reference.`);
     }
   }
