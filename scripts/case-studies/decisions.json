@@ -60,6 +60,12 @@
       "route": "study-permit",
       "url": null,
       "reserve": true
+    },
+    {
+      "citation": "2026 FC 1446",
+      "route": "study-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531947/1/document.do",
+      "reserve": false
     }
   ]
 }
