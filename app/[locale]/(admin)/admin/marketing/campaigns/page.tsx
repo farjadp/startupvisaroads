@@ -2,19 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { campaignCountLabel, readCampaignList, type CampaignListItem, type CampaignListState } from '@/lib/campaign-queue/list';
 import { Plus, Trash2, Copy, CheckCircle, XCircle, Clock, Loader, Send, Eye, Pause, AlertTriangle } from 'lucide-react';
 
-interface Campaign {
-  id: string;
-  name: string;
-  type: string;
-  status: string;
-  subject: string | null;
-  sentAt: string | null;
-  createdAt: string;
-  _count: { logs: number };
-  groups: Array<{ group: { id: string; name: string; color: string } }>;
-}
+type Campaign = CampaignListItem;
 
 const STATUS_CONFIG: Record<string, { icon: React.ReactNode; cls: string }> = {
   DRAFT: { icon: <div className="w-3 h-3 rounded-full border-2 border-current" />, cls: 'bg-[#1a1a1a]/5 text-[#1a1a1a]/60' },
@@ -27,15 +18,16 @@ const STATUS_CONFIG: Record<string, { icon: React.ReactNode; cls: string }> = {
 };
 
 export default function CampaignsPage() {
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState<CampaignListState>({ kind: 'loading' });
+  const campaigns = state.kind === 'ready' ? state.campaigns : [];
 
   const load = async () => {
-    setLoading(true);
-    const res = await fetch('/api/marketing/campaigns');
-    const data = await res.json();
-    setCampaigns(data.campaigns ?? []);
-    setLoading(false);
+    setState((prev) => (prev.kind === 'ready' ? prev : { kind: 'loading' }));
+    try {
+      setState(await readCampaignList(await fetch('/api/marketing/campaigns', { cache: 'no-store' })));
+    } catch {
+      setState({ kind: 'error', message: 'The network request failed.' });
+    }
   };
 
   useEffect(() => { load(); }, []);
@@ -75,7 +67,7 @@ export default function CampaignsPage() {
       <div className="mb-8 flex justify-between items-end">
         <div>
           <h1 className="font-serif text-4xl mb-2 text-[#1a1a1a]">Campaigns</h1>
-          <p className="font-sans text-[#1a1a1a]/60">{campaigns.length} campaign{campaigns.length !== 1 ? 's' : ''}</p>
+          <p className="font-sans text-[#1a1a1a]/60">{campaignCountLabel(state)}</p>
         </div>
         <Link
           href="/en/admin/marketing/campaigns/new"
@@ -85,7 +77,17 @@ export default function CampaignsPage() {
         </Link>
       </div>
 
-      {loading ? (
+      {state.kind === 'error' ? (
+        <div role="alert" className="bg-white rounded-2xl border border-red-200 p-10 text-center">
+          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-3" />
+          <p className="font-serif text-xl text-[#1a1a1a]">Campaigns could not be loaded</p>
+          <p className="font-sans text-sm text-[#1a1a1a]/60 mt-1 mb-6">{state.message} Sending is not affected; this page only lists campaigns.</p>
+          <button onClick={load}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a1a1a] text-white font-bold text-sm rounded-xl hover:bg-[#1a1a1a]/80 transition-colors">
+            Try again
+          </button>
+        </div>
+      ) : state.kind === 'loading' ? (
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="bg-white rounded-2xl border border-[#1a1a1a]/5 p-6 h-24 animate-pulse" />
