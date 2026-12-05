@@ -20,122 +20,122 @@
 
 Several immigration programs have changed or closed. Always verify current status with the official government source before making decisions. Key changes include:
 
-- Canada Start-Up Visa: paused by IRCC on 30 June 2026. Applications accepted before that date are still processed, and eligible applicants can still apply for an open work permit while they wait. IRCC has announced a replacement pilot with no published criteria or date. Source: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa/about.html
+- Canada Start-Up Visa: paused by IRCC on 30 June 2026. Applications accepted before that date are still processed, and eligible applicants can still apply for an open work permit while they wait. IRCC has announced a replacement pilot with no published criteria or date. [Source](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa/about.html)
 - Ontario OINP Entrepreneur stream: check Ontario.ca for current status
 - Saskatchewan SINP Entrepreneur stream: check Saskatchewan.ca for current status
 - Australia BIIP subclass 188: closed; check Home Affairs for current alternatives
 
 ## Key pages
 
-- https://visaroads.com/en — English homepage
-- https://visaroads.com/fa — Persian homepage
-- https://visaroads.com/en/blog — English journal
-- https://visaroads.com/fa/blog — Persian journal
-- https://visaroads.com/en/mentorship — Founder mentorship program
-- https://visaroads.com/fa/mentorship — Persian mentorship program
-- https://visaroads.com/en/tools/express-entry — Free Express Entry CRS calculator
-- https://visaroads.com/en/which-path — Free route assessment: seven questions, one suggested route and why
-- https://visaroads.com/fa/which-path — Free pathway assessment (Persian)
-- https://visaroads.com/en/usa/assessment — US readiness assessment for founders (O-1A, EB-2 NIW)
-- https://visaroads.com/fa/usa/assessment — US readiness assessment (Persian)
-- https://visaroads.com/en/faq — FAQ on entrepreneur immigration routes (Canada, Europe, Atlantic PNP, EB-2 NIW)
-- https://visaroads.com/en/app — The VisaRoads mobile app: match against published criteria for 68 routes in 17 countries, official source on every figure
-- https://play.google.com/store/apps/details?id=com.ashavid.visaroads — VisaRoads on Google Play (Android)
-- https://apps.apple.com/app/visaroads-immigration-routes/id6823019451 — VisaRoads on the App Store (iPhone)
-- https://visaroads.com/fa/faq — Persian FAQ on entrepreneur immigration routes
+- [English homepage](https://visaroads.com/en)
+- [Persian homepage](https://visaroads.com/fa)
+- [English journal](https://visaroads.com/en/blog)
+- [Persian journal](https://visaroads.com/fa/blog)
+- [Founder mentorship program](https://visaroads.com/en/mentorship)
+- [Persian mentorship program](https://visaroads.com/fa/mentorship)
+- [Free Express Entry CRS calculator](https://visaroads.com/en/tools/express-entry)
+- [Free route assessment](https://visaroads.com/en/which-path): seven questions, one suggested route and why
+- [Free pathway assessment (Persian)](https://visaroads.com/fa/which-path)
+- [US readiness assessment for founders (O-1A, EB-2 NIW)](https://visaroads.com/en/usa/assessment)
+- [US readiness assessment (Persian)](https://visaroads.com/fa/usa/assessment)
+- [FAQ on entrepreneur immigration routes (Canada, Europe, Atlantic PNP, EB-2 NIW)](https://visaroads.com/en/faq)
+- [The VisaRoads mobile app](https://visaroads.com/en/app): match against published criteria for 68 routes in 17 countries, official source on every figure
+- [VisaRoads on Google Play (Android)](https://play.google.com/store/apps/details?id=com.ashavid.visaroads)
+- [VisaRoads on the App Store (iPhone)](https://apps.apple.com/app/visaroads-immigration-routes/id6823019451)
+- [Persian FAQ on entrepreneur immigration routes](https://visaroads.com/fa/faq)
 
 ## Route guides
 
 Canada — Entrepreneur Provincial Nominee Programs (our Canada specialty):
-- https://visaroads.com/en/pnp — Provincial Nominee Programs overview
-- https://visaroads.com/en/pnp/alberta — Alberta (AAIP) entrepreneur streams, overview and Rural Entrepreneur Stream
-- https://visaroads.com/en/pnp/alberta/foreign-graduate-entrepreneur — Alberta Foreign Graduate Entrepreneur Stream (FGES): eligibility, the official 200-point grid as a calculator, settlement funds, designated agencies, deadlines, remaining 2026 nominations; every figure cited to alberta.ca, IRCC or the law
-- https://visaroads.com/en/pnp/manitoba — Manitoba (MPNP) business investor stream
-- https://visaroads.com/en/pnp/nova-scotia — Nova Scotia entrepreneur stream
-- https://visaroads.com/en/pnp/pei — Prince Edward Island (PEI PNP) business impact
-- https://visaroads.com/en/pnp/new-brunswick — New Brunswick entrepreneurial stream
-- https://visaroads.com/fa/pnp — Persian hub: the six entrepreneur PNP provinces compared (status, net worth, investment, language), with official sources
-- https://visaroads.com/fa/pnp/bc — Persian: BC PNP Entrepreneur Immigration, Base and Regional streams (monthly draws in 2026)
-- https://visaroads.com/fa/pnp/alberta — Persian: Alberta Rural Entrepreneur Stream
-- https://visaroads.com/fa/pnp/alberta/foreign-graduate-entrepreneur — Persian: Alberta Foreign Graduate Entrepreneur Stream (FGES), with the same points calculator
-- https://visaroads.com/fa/pnp/manitoba — Persian: Manitoba Entrepreneur Pathway
-- https://visaroads.com/fa/pnp/nova-scotia — Persian: Nova Scotia Entrepreneur stream
-- https://visaroads.com/fa/pnp/new-brunswick — Persian: New Brunswick Business Immigration Stream
-- https://visaroads.com/fa/pnp/pei — Persian: PEI Business Work Permit Stream (no entrepreneur invitations in 2026)
+- [Provincial Nominee Programs overview](https://visaroads.com/en/pnp)
+- [Alberta (AAIP) entrepreneur streams, overview and Rural Entrepreneur Stream](https://visaroads.com/en/pnp/alberta)
+- [Alberta Foreign Graduate Entrepreneur Stream (FGES): eligibility, the official 200-point grid as a calculator, settlement funds, designated agencies, deadlines, remaining 2026 nominations; every figure cited to alberta.ca, IRCC or the law](https://visaroads.com/en/pnp/alberta/foreign-graduate-entrepreneur)
+- [Manitoba (MPNP) business investor stream](https://visaroads.com/en/pnp/manitoba)
+- [Nova Scotia entrepreneur stream](https://visaroads.com/en/pnp/nova-scotia)
+- [Prince Edward Island (PEI PNP) business impact](https://visaroads.com/en/pnp/pei)
+- [New Brunswick entrepreneurial stream](https://visaroads.com/en/pnp/new-brunswick)
+- [Persian hub](https://visaroads.com/fa/pnp): the six entrepreneur PNP provinces compared (status, net worth, investment, language), with official sources
+- [Persian](https://visaroads.com/fa/pnp/bc): BC PNP Entrepreneur Immigration, Base and Regional streams (monthly draws in 2026)
+- [Persian](https://visaroads.com/fa/pnp/alberta): Alberta Rural Entrepreneur Stream
+- [Persian](https://visaroads.com/fa/pnp/alberta/foreign-graduate-entrepreneur): Alberta Foreign Graduate Entrepreneur Stream (FGES), with the same points calculator
+- [Persian](https://visaroads.com/fa/pnp/manitoba): Manitoba Entrepreneur Pathway
+- [Persian](https://visaroads.com/fa/pnp/nova-scotia): Nova Scotia Entrepreneur stream
+- [Persian](https://visaroads.com/fa/pnp/new-brunswick): New Brunswick Business Immigration Stream
+- [Persian](https://visaroads.com/fa/pnp/pei): PEI Business Work Permit Stream (no entrepreneur invitations in 2026)
 
 Canada — Start-Up Visa status:
-- https://visaroads.com/en/startup-visa-canada — Current status of the paused Start-Up Visa
-- https://visaroads.com/en/high-impact-startup-pilot — The High Impact Start-up Pilot: IRCC's announced replacement for the Start-Up Visa; what is official, reported and not yet published (expected 2027, unconfirmed)
-- https://visaroads.com/fa/high-impact-startup-pilot — Persian: the High Impact Start-up Pilot, what is official, reported and unpublished (expected 2027, unconfirmed)
-- https://visaroads.com/fa/canada-startup-visa — Persian status guide
-- https://visaroads.com/en/startup-visa-canada/requirements — Start-Up Visa requirements and documents (paused programme)
-- https://visaroads.com/fa/canada-startup-visa/requirements — Persian: Start-Up Visa requirements and documents
-- https://visaroads.com/en/startup-visa-canada/designated-organizations — Start-Up Visa designated organizations
-- https://visaroads.com/fa/canada-startup-visa/designated-organizations — Persian: designated organizations
-- https://visaroads.com/en/startup-visa-canada/cost — What the Start-Up Visa costs, and the warning signs of inflated fees
-- https://visaroads.com/fa/canada-startup-visa/cost — Persian: what the Start-Up Visa costs, and the warning signs of inflated fees
-- https://visaroads.com/en/c10-work-permit — C10, C11 and C60 significant benefit work permits (R205(a))
+- [Current status of the paused Start-Up Visa](https://visaroads.com/en/startup-visa-canada)
+- [The High Impact Start-up Pilot](https://visaroads.com/en/high-impact-startup-pilot): IRCC's announced replacement for the Start-Up Visa; what is official, reported and not yet published (expected 2027, unconfirmed)
+- [Persian](https://visaroads.com/fa/high-impact-startup-pilot): the High Impact Start-up Pilot, what is official, reported and unpublished (expected 2027, unconfirmed)
+- [Persian status guide](https://visaroads.com/fa/canada-startup-visa)
+- [Start-Up Visa requirements and documents (paused programme)](https://visaroads.com/en/startup-visa-canada/requirements)
+- [Persian](https://visaroads.com/fa/canada-startup-visa/requirements): Start-Up Visa requirements and documents
+- [Start-Up Visa designated organizations](https://visaroads.com/en/startup-visa-canada/designated-organizations)
+- [Persian](https://visaroads.com/fa/canada-startup-visa/designated-organizations): designated organizations
+- [What the Start-Up Visa costs, and the warning signs of inflated fees](https://visaroads.com/en/startup-visa-canada/cost)
+- [Persian](https://visaroads.com/fa/canada-startup-visa/cost): what the Start-Up Visa costs, and the warning signs of inflated fees
+- [C10, C11 and C60 significant benefit work permits (R205(a))](https://visaroads.com/en/c10-work-permit)
 
 Europe:
-- https://visaroads.com/en/country/denmark — Start-up Denmark
-- https://visaroads.com/fa/europe/denmark — Start-up Denmark (Persian)
-- https://visaroads.com/en/europe/netherlands — Netherlands startup visa
-- https://visaroads.com/fa/europe/netherlands — Netherlands startup visa (Persian)
-- https://visaroads.com/en/country/finland — Finland startup permit
-- https://visaroads.com/fa/europe/finland — Finland startup permit (Persian)
-- https://visaroads.com/en/country/italy — Italia Startup Visa
-- https://visaroads.com/fa/europe/italy — Italia Startup Visa (Persian)
-- https://visaroads.com/en/europe/estonia — Estonia startup visa
-- https://visaroads.com/fa/europe/estonia — Estonia startup visa (Persian)
-- https://visaroads.com/en/europe/spain — Spain entrepreneur residence, assessed by ENISA
-- https://visaroads.com/fa/europe/spain — Spain entrepreneur residence, assessed by ENISA (Persian)
-- https://visaroads.com/en/europe/bulgaria — Bulgarian Startup Visa
-- https://visaroads.com/fa/europe/bulgaria — Bulgarian Startup Visa (Persian)
-- https://visaroads.com/fa/europe/belgium — Persian: Belgium, the Flemish Innovation & Startup Permit (fast-track professional card, 30 days with an Access Point letter), D visa, family, long-term residence
+- [Start-up Denmark](https://visaroads.com/en/country/denmark)
+- [Start-up Denmark (Persian)](https://visaroads.com/fa/europe/denmark)
+- [Netherlands startup visa](https://visaroads.com/en/europe/netherlands)
+- [Netherlands startup visa (Persian)](https://visaroads.com/fa/europe/netherlands)
+- [Finland startup permit](https://visaroads.com/en/country/finland)
+- [Finland startup permit (Persian)](https://visaroads.com/fa/europe/finland)
+- [Italia Startup Visa](https://visaroads.com/en/country/italy)
+- [Italia Startup Visa (Persian)](https://visaroads.com/fa/europe/italy)
+- [Estonia startup visa](https://visaroads.com/en/europe/estonia)
+- [Estonia startup visa (Persian)](https://visaroads.com/fa/europe/estonia)
+- [Spain entrepreneur residence, assessed by ENISA](https://visaroads.com/en/europe/spain)
+- [Spain entrepreneur residence, assessed by ENISA (Persian)](https://visaroads.com/fa/europe/spain)
+- [Bulgarian Startup Visa](https://visaroads.com/en/europe/bulgaria)
+- [Bulgarian Startup Visa (Persian)](https://visaroads.com/fa/europe/bulgaria)
+- [Persian](https://visaroads.com/fa/europe/belgium): Belgium, the Flemish Innovation & Startup Permit (fast-track professional card, 30 days with an Access Point letter), D visa, family, long-term residence
 
 United States (founder routes):
-- https://visaroads.com/en/country/usa — US routes for founders
-- https://visaroads.com/en/usa/e-2 — E-2 treaty investor
-- https://visaroads.com/en/usa/o-1a — O-1A extraordinary ability
-- https://visaroads.com/en/usa/o-1a-eb-1a-niw — O-1A vs EB-1A vs EB-2 NIW
-- https://visaroads.com/en/usa/eb2-niw — EB-2 National Interest Waiver
-- https://visaroads.com/en/usa/why-petitions-fail — Why founder petitions fail
-- https://visaroads.com/en/usa/founder-readiness — Founder petition readiness programme (O-1A, EB-1A, NIW)
-- https://visaroads.com/fa/usa — Persian: US routes for founders compared
-- https://visaroads.com/fa/usa/e-2 — Persian: E-2 treaty investor
-- https://visaroads.com/fa/usa/o-1a — Persian: O-1A
-- https://visaroads.com/fa/usa/o-1a-eb-1a-niw — Persian: O-1A vs EB-1A vs EB-2 NIW
-- https://visaroads.com/fa/usa/why-petitions-fail — Persian: why founder petitions fail
-- https://visaroads.com/fa/usa-eb2-niw — Persian: EB-2 NIW
+- [US routes for founders](https://visaroads.com/en/country/usa)
+- [E-2 treaty investor](https://visaroads.com/en/usa/e-2)
+- [O-1A extraordinary ability](https://visaroads.com/en/usa/o-1a)
+- [O-1A vs EB-1A vs EB-2 NIW](https://visaroads.com/en/usa/o-1a-eb-1a-niw)
+- [EB-2 National Interest Waiver](https://visaroads.com/en/usa/eb2-niw)
+- [Why founder petitions fail](https://visaroads.com/en/usa/why-petitions-fail)
+- [Founder petition readiness programme (O-1A, EB-1A, NIW)](https://visaroads.com/en/usa/founder-readiness)
+- [Persian](https://visaroads.com/fa/usa): US routes for founders compared
+- [Persian](https://visaroads.com/fa/usa/e-2): E-2 treaty investor
+- [Persian](https://visaroads.com/fa/usa/o-1a): O-1A
+- [Persian](https://visaroads.com/fa/usa/o-1a-eb-1a-niw): O-1A vs EB-1A vs EB-2 NIW
+- [Persian](https://visaroads.com/fa/usa/why-petitions-fail): why founder petitions fail
+- [Persian](https://visaroads.com/fa/usa-eb2-niw): EB-2 NIW
 
 United Kingdom:
-- https://visaroads.com/en/uk/innovator-founder — Innovator Founder visa (endorsement, fees, settlement)
-- https://visaroads.com/fa/uk/innovator-founder — Innovator Founder visa (Persian)
+- [Innovator Founder visa (endorsement, fees, settlement)](https://visaroads.com/en/uk/innovator-founder)
+- [Innovator Founder visa (Persian)](https://visaroads.com/fa/uk/innovator-founder)
 
 Other:
-- https://visaroads.com/en/country/australia — Australia: National Innovation visa (subclass 858)
-- https://visaroads.com/fa/australia — Australia National Innovation visa (Persian)
-- https://visaroads.com/en/country/turkey — Türkiye Tech Visa
-- https://visaroads.com/fa/turkey-tech-visa — Türkiye Tech Visa (Persian)
-- https://visaroads.com/en/start-up-chile — Start-Up Chile (CORFO): equity-free accelerator grants, Build / Ignite / Growth, temporary residence and what comes after; downloadable BIG 13 application checklist
-- https://visaroads.com/fa/start-up-chile — Start-Up Chile (Persian), with the Persian BIG 13 checklist
-- https://visaroads.com/en/country/israel — Israel innovation visa
-- https://visaroads.com/fa/israel — Israel innovation visa (Persian: why it is not open to Iranian applicants)
+- [Australia](https://visaroads.com/en/country/australia): National Innovation visa (subclass 858)
+- [Australia National Innovation visa (Persian)](https://visaroads.com/fa/australia)
+- [Türkiye Tech Visa](https://visaroads.com/en/country/turkey)
+- [Türkiye Tech Visa (Persian)](https://visaroads.com/fa/turkey-tech-visa)
+- [Start-Up Chile (CORFO): equity-free accelerator grants, Build / Ignite / Growth, temporary residence and what comes after; downloadable BIG 13 application checklist](https://visaroads.com/en/start-up-chile)
+- [Start-Up Chile (Persian), with the Persian BIG 13 checklist](https://visaroads.com/fa/start-up-chile)
+- [Israel innovation visa](https://visaroads.com/en/country/israel)
+- [Israel innovation visa (Persian: why it is not open to Iranian applicants)](https://visaroads.com/fa/israel)
 
 ## Official sources we reference
 
-- Canada: https://www.canada.ca/ (IRCC)
-- USA: https://www.uscis.gov/
-- Finland: https://migri.fi/ and https://www.businessfinland.fi/
-- Denmark: https://www.nyidanmark.dk/ and https://danishbusinessauthority.dk/
-- Estonia: https://startupestonia.ee/
-- Netherlands: https://ind.nl/
-- Australia: https://immi.homeaffairs.gov.au/
-- UAE: https://u.ae/
-- United Kingdom: https://www.gov.uk/
+- Canada: [canada.ca](https://www.canada.ca/) (IRCC)
+- USA: [uscis.gov](https://www.uscis.gov/)
+- Finland: [migri.fi](https://migri.fi/) and [businessfinland.fi](https://www.businessfinland.fi/)
+- Denmark: [nyidanmark.dk](https://www.nyidanmark.dk/) and [danishbusinessauthority.dk](https://danishbusinessauthority.dk/)
+- Estonia: [startupestonia.ee](https://startupestonia.ee/)
+- Netherlands: [ind.nl](https://ind.nl/)
+- Australia: [immi.homeaffairs.gov.au](https://immi.homeaffairs.gov.au/)
+- UAE: [u.ae](https://u.ae/)
+- United Kingdom: [gov.uk](https://www.gov.uk/)
 
 ## Feeds
 
-- https://visaroads.com/rss.xml — English RSS feed
-- https://visaroads.com/fa/rss.xml — Persian RSS feed
-- https://visaroads.com/sitemap.xml — Sitemap
+- [English RSS feed](https://visaroads.com/rss.xml)
+- [Persian RSS feed](https://visaroads.com/fa/rss.xml)
+- [Sitemap](https://visaroads.com/sitemap.xml)
