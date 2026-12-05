@@ -199,18 +199,23 @@ export async function ingestCaseStudy(p: CaseStudyPayload): Promise<IngestResult
   try {
     const existing = await prisma.caseStudy.findUnique({
       where: { locale_slug: { locale: p.locale, slug: p.slug } },
-      select: { id: true, status: true },
+      select: { id: true, status: true, type: true, consentRecordId: true },
     });
     if (!existing) {
       const row = await prisma.caseStudy.create({ data: { ...data, locale: p.locale, slug: p.slug } });
       return { ok: true, row, created: true, redLines };
     }
-    if (existing.status !== 'DRAFT' && existing.status !== 'IN_REVIEW') {
-      return fail(409, `A case with this slug is ${existing.status}; a repost only replaces DRAFT or IN_REVIEW. Reopen it in admin first.`);
+    // A withdrawn court decision can be corrected and sent back to review: it
+    // carries no consent, so nothing the client revoked comes back. A client
+    // case (or anything tied to a consent record) stays withdrawn for good.
+    const revivable =
+      existing.status === 'WITHDRAWN' && existing.type === 'FC_DECISION' && p.type === 'FC_DECISION' && !existing.consentRecordId && !p.consentRecordId;
+    if (existing.status !== 'DRAFT' && existing.status !== 'IN_REVIEW' && !revivable) {
+      return fail(409, `A case with this slug is ${existing.status}; a repost only replaces DRAFT or IN_REVIEW (or a withdrawn court decision). Reopen it in admin first.`);
     }
     const { count } = await prisma.caseStudy.updateMany({
-      where: { id: existing.id, status: { in: ['DRAFT', 'IN_REVIEW'] } },
-      data,
+      where: { id: existing.id, status: { in: revivable ? ['WITHDRAWN'] : ['DRAFT', 'IN_REVIEW'] } },
+      data: revivable ? { ...data, withdrawnAt: null, withdrawnReason: null, publishedAt: null, supersededById: null } : data,
     });
     if (!count) return fail(409, 'The case left review while the repost was saved. Reopen it in admin first.');
     const row = await prisma.caseStudy.findUniqueOrThrow({ where: { id: existing.id } });

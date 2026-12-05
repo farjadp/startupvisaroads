@@ -193,6 +193,26 @@ describe('POST /api/agent-case-studies', () => {
     expect(JSON.parse(call.data.claims).some((c: { verified: boolean }) => c.verified)).toBe(false);
   });
 
+  it('repost of a WITHDRAWN court decision sends it back to review, cleared', async () => {
+    db.caseStudy.findUnique.mockResolvedValue({ id: 'cs1', status: 'WITHDRAWN', type: 'FC_DECISION', consentRecordId: null });
+    db.caseStudy.updateMany.mockResolvedValue({ count: 1 });
+    db.caseStudy.findUniqueOrThrow.mockResolvedValue(row());
+    const res = await agentPost(req('/api/agent-case-studies', { method: 'POST', body: fcBody(), headers: bearer(TOKEN) }));
+    expect(res.status).toBe(200);
+    const call = db.caseStudy.updateMany.mock.calls[0][0];
+    expect(call.where).toEqual({ id: 'cs1', status: { in: ['WITHDRAWN'] } });
+    expect(call.data).toMatchObject({ status: 'IN_REVIEW', withdrawnAt: null, withdrawnReason: null, publishedAt: null, approvedAt: null });
+  });
+
+  it('a WITHDRAWN client case or one tied to a consent is never revived', async () => {
+    db.caseStudy.findUnique.mockResolvedValue({ id: 'cs1', status: 'WITHDRAWN', type: 'CLIENT_CASE', consentRecordId: 'c1' });
+    const res = await agentPost(req('/api/agent-case-studies', { method: 'POST', body: fcBody(), headers: bearer(TOKEN) }));
+    expect(res.status).toBe(409);
+    db.caseStudy.findUnique.mockResolvedValue({ id: 'cs2', status: 'WITHDRAWN', type: 'FC_DECISION', consentRecordId: 'c1' });
+    expect((await agentPost(req('/api/agent-case-studies', { method: 'POST', body: fcBody(), headers: bearer(TOKEN) }))).status).toBe(409);
+    expect(db.caseStudy.updateMany).not.toHaveBeenCalled();
+  });
+
   it('GET lists review rows with the token, 401 without', async () => {
     expect((await agentGet(req('/api/agent-case-studies'))).status).toBe(401);
     db.caseStudy.findMany.mockResolvedValue([]);
