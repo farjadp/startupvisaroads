@@ -26,4 +26,14 @@ describe('llms.txt', () => {
     const content = readFileSync(path, 'utf-8');
     expect(content).not.toMatch(/%\s*success|we\s+guarantee\s+approval/i);
   });
+
+  // PageSpeed's Agentic Browsing audit (Dec 2026) fails an llms.txt whose URLs
+  // are bare text: it wants an H1 and Markdown links.
+  it('is Markdown with an H1 and real links, not bare URLs', () => {
+    const content = readFileSync(path, 'utf-8');
+    expect(content).toMatch(/^# /m);
+    expect((content.match(/\]\(https?:\/\/[^)]+\)/g) ?? []).length).toBeGreaterThan(50);
+    const bare = content.split('\n').filter((l) => /https?:\/\//.test(l) && !/\]\(https?:\/\//.test(l));
+    expect(bare).toEqual([]);
+  });
 });
