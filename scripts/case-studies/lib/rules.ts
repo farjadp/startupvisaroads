@@ -63,6 +63,21 @@ export function numbersIn(s: string): string[] {
   return [...t.matchAll(/\d+(?:\.\d+)?/g)].map((m) => m[0]);
 }
 
+const NUMBER_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+  eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90,
+};
+
+/**
+ * Numbers a claim states in words ("three years" -> "3"). Decisions often spell
+ * small numbers out while a draft, above all the Persian one, writes digits, so
+ * without this a faithful "۳ سال" reads as invented.
+ */
+export function numberWordsIn(s: string): string[] {
+  return [...s.toLowerCase().matchAll(/\b([a-z]+)\b/g)].map((m) => NUMBER_WORDS[m[1]]).filter((n): n is number => n !== undefined).map(String);
+}
+
 const CITATION = /\b\d{4}\s+(?:FC|CF|FCA|CAF|SCC|CSC)\s+\d+\b/g;
 const COURT_FILE = /\bIMM-\d+-\d+\b/g;
 
@@ -80,7 +95,9 @@ export function inventedNumbers(s: Sentence, claims: Map<string, StoredClaim>): 
   for (const id of s.claimIds) {
     const c = claims.get(id);
     if (!c) continue;
-    for (const n of numbersIn(`${c.text} ${c.quote}`.replace(CITATION, ' '))) support.add(n);
+    const claimText = `${c.text} ${c.quote}`.replace(CITATION, ' ');
+    for (const n of numbersIn(claimText)) support.add(n);
+    for (const n of numberWordsIn(claimText)) support.add(n);
     for (const p of c.paras) support.add(String(p));
   }
   return found.filter((n) => !support.has(n));

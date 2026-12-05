@@ -111,6 +111,12 @@ describe('dispositionFromJudgment', () => {
     expect(dispositionFromJudgment('The application for leave and judicial review and the application for mandamus are granted.')).toBe('allowed');
   });
 
+  it('mandamus: a standalone "application for a writ of mandamus is granted" (2026 FC 1446 wording)', () => {
+    expect(dispositionFromJudgment("THIS COURT'S JUDGMENT is that: 1. The application for a writ of mandamus is granted. 2. A decision on the Applicants' applications will be rendered as soon as possible, but no later than 90 days from the date of this Order.")).toBe('allowed');
+    expect(dispositionFromJudgment('1. The application for an order of mandamus is dismissed.')).toBe('dismissed');
+    expect(dispositionFromJudgment('1. The application for mandamus is granted in part.')).toBe('allowed_in_part');
+  });
+
   it('dismissed', () => {
     expect(dispositionFromJudgment('1. The application for judicial review is dismissed. 2. No question is certified.')).toBe('dismissed');
     expect(dispositionFromJudgment('THIS COURT ORDERS that the Application for Judicial Review is dismissed.')).toBe('dismissed');
