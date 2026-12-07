@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { localeSwitchTarget } from '../paths';
 
 describe('localeSwitchTarget', () => {
+  it.each(['en', 'fa'] as const)('stays on the RCIP finder when switching to %s', (locale) => {
+    expect(localeSwitchTarget('/data-reports/rcip-employers', locale)).toBe('/data-reports/rcip-employers');
+  });
+
   it('switches a paired page to its twin, even with a different slug', () => {
     expect(localeSwitchTarget('/startup-visa-canada', 'fa')).toBe('/canada-startup-visa');
     expect(localeSwitchTarget('/canada-startup-visa', 'en')).toBe('/startup-visa-canada');

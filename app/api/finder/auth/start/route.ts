@@ -1,4 +1,4 @@
-// POST /api/finder/auth/start {email, locale, consent: true, marketingOptIn?}
+// POST /api/finder/auth/start {email, locale, consent: true}
 // Creates the account if needed and emails a sign-in link. Always answers the
 // same way whether or not the address already has an account.
 import type { NextRequest } from 'next/server';
@@ -22,8 +22,8 @@ export async function POST(req: NextRequest) {
   try {
     await prisma.finderUser.upsert({
       where: { email },
-      update: body?.marketingOptIn === true ? { marketingOptIn: true } : {},
-      create: { email, consentAt: new Date(), marketingOptIn: body?.marketingOptIn === true },
+      update: {},
+      create: { email, consentAt: new Date() },
     });
     const sent = await sendLoginEmail(email, await signLoginToken(email, locale), locale);
     if (sent === 'unavailable') return json({ error: 'email_unavailable' }, 503);

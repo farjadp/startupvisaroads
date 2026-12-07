@@ -37,6 +37,6 @@ export async function sendLoginEmail(to: string, token: string, locale: 'en' | '
     return 'unavailable';
   }
   const { subject, html } = loginEmailHtml(link, locale);
-  await sendEmail({ to, subject, html, fromName: s.marketing_sender_name || 'VisaRoads', fromEmail, apiKey });
-  return 'sent';
+  const result = await sendEmail({ to, subject, html, fromName: s.marketing_sender_name || 'VisaRoads', fromEmail, apiKey });
+  return result.error || !result.data?.id ? 'unavailable' : 'sent';
 }
