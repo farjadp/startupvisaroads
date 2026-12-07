@@ -19,7 +19,7 @@ type Check = {
   postings: { postings: number; vacancies: number; median_wage_hr: number | null; wage_n: number } | null;
 };
 type Result = { check: Check; total: number; coreTotal: number; page: number; pages: number; items: Item[]; capped: boolean };
-type Me = { email: string; profile: { noc: string | null; experience: string | null; clb: number | null }; steps: string[]; next: string | null; quota: number; used: number };
+type Me = { email: string; profile: { noc: string | null; experience: string | null; clb: number | null }; steps: string[]; next: string | null; quota: number; used: number; marketingOptIn: boolean };
 
 const FIELD = 'h-12 w-full border border-ink bg-white px-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const BTN = 'inline-flex min-h-11 items-center justify-center border border-ink px-4 text-sm font-bold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50';
@@ -64,6 +64,8 @@ export default function Finder({ lang }: { lang: Lang }) {
   const [me, setMe] = useState<Me | null>(null);
   const [panel, setPanel] = useState<'none' | 'signin' | 'steps'>('none');
   const [notice, setNotice] = useState('');
+  const [accountBusy, setAccountBusy] = useState(false);
+  const [accountError, setAccountError] = useState('');
 
   const loadMe = useCallback(async () => {
     const { body } = await api<{ me: Me | null }>('/api/finder/me');
@@ -155,6 +157,46 @@ export default function Finder({ lang }: { lang: Lang }) {
   const report = async (id: string, reason: 'wrong' | 'removal') => {
     const { status } = await api('/api/finder/report', { method: 'POST', body: JSON.stringify({ employerId: id, reason }) });
     if (status === 200) setReported((m) => ({ ...m, [id]: true }));
+  };
+
+  const updateMarketing = async (marketingOptIn: boolean) => {
+    setAccountBusy(true);
+    setAccountError('');
+    try {
+      const { status, body } = await api<{ marketingOptIn: boolean }>('/api/finder/me', {
+        method: 'PATCH', body: JSON.stringify({ marketingOptIn }),
+      });
+      if (status === 200 && typeof body.marketingOptIn === 'boolean') {
+        setMe((current) => current && { ...current, marketingOptIn: body.marketingOptIn });
+      } else {
+        setAccountError(t.marketingError);
+      }
+    } catch {
+      setAccountError(t.marketingError);
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const deleteAccount = async () => {
+    if (!window.confirm(t.deleteConfirm)) return;
+    setAccountBusy(true);
+    setAccountError('');
+    try {
+      const { status, body } = await api<{ ok: boolean }>('/api/finder/me', { method: 'DELETE' });
+      if (status === 200 && body.ok) {
+        setMe(null);
+        setPanel('none');
+        setNotice('');
+        setResult((current) => current && { ...current, items: current.items.map((item) => ({ ...item, contact: null })) });
+      } else {
+        setAccountError(t.deleteError);
+      }
+    } catch {
+      setAccountError(t.deleteError);
+    } finally {
+      setAccountBusy(false);
+    }
   };
 
   const left = me ? Math.max(0, me.quota - me.used) : 0;
@@ -367,17 +409,16 @@ export default function Finder({ lang }: { lang: Lang }) {
           <a href={t.reportUrl} className="underline underline-offset-2">{t.report}</a>
           <a href={`/${lang}/contact`} className="underline underline-offset-2">{t.removal}</a>
           {me && (
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center underline underline-offset-2"
-              onClick={async () => {
-                if (!window.confirm(t.deleteConfirm)) return;
-                await api('/api/finder/me', { method: 'DELETE' });
-                setMe(null);
-              }}
-            >
-              {t.deleteAccount}
-            </button>
+            <>
+              <label className="flex min-h-11 items-center gap-2">
+                <input type="checkbox" checked={me.marketingOptIn} disabled={accountBusy} onChange={(e) => updateMarketing(e.target.checked)} className="h-5 w-5" />
+                {t.marketing}
+              </label>
+              <button type="button" className="inline-flex min-h-11 items-center underline underline-offset-2" disabled={accountBusy} onClick={deleteAccount}>
+                {t.deleteAccount}
+              </button>
+              {accountError && <p role="alert">{accountError}</p>}
+            </>
           )}
         </div>
       </aside>
@@ -419,16 +460,19 @@ function SignIn({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   const t = COPY[lang];
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
-  const [marketing, setMarketing] = useState(false);
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [err, setErr] = useState('');
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setState('sending');
-    const { status, body } = await api('/api/finder/auth/start', { method: 'POST', body: JSON.stringify({ email, consent, marketingOptIn: marketing, locale: lang }) });
-    if (status === 200) { setState('sent'); return; }
+    try {
+      const { status, body } = await api('/api/finder/auth/start', { method: 'POST', body: JSON.stringify({ email, consent, locale: lang }) });
+      if (status === 200) { setState('sent'); return; }
+      setErr(status === 429 ? t.rateLimited(body.retryAfter ?? 900) : t.error);
+    } catch {
+      setErr(t.error);
+    }
     setState('error');
-    setErr(status === 429 ? t.rateLimited(body.retryAfter ?? 900) : t.error);
   };
   return (
     <section aria-labelledby="signin-h" className="mt-4 border border-ink bg-white p-5">
@@ -445,7 +489,6 @@ function SignIn({ lang, onClose }: { lang: Lang; onClose: () => void }) {
           </label>
           <p className="text-sm leading-relaxed text-[#555451]">{t.privacy} <a href={`/${lang}/privacy`} className="underline">{t.privacyLink}</a></p>
           <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="h-5 w-5" /> {t.consent}</label>
-          <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="h-5 w-5" /> {t.marketing}</label>
           <button type="submit" className={DARK} disabled={!consent || !email || state === 'sending'}>{t.sendLink}</button>
           {state === 'error' && <p role="alert" className="text-sm">{err}</p>}
         </form>

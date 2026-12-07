@@ -40,6 +40,11 @@ Passwordless: `POST /api/finder/auth/start` emails a 30-minute signed link
 use a key derived from `JWT_SECRET` with a finder-only suffix. `DELETE
 /api/finder/me` deletes the account, steps and reveals.
 
+Marketing email is optional. Account holders can opt in or out in the finder
+after verifying their email. The admin export requires a verified account
+and a recorded opt-in from that account. Earlier opt-ins without a confirmation
+timestamp stay out of the export until the account holder opts in again.
+
 ## Limits
 
 In-memory rate limits per instance (`lib/rateLimit.ts`): search 40/min,

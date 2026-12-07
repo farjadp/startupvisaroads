@@ -82,7 +82,9 @@ export const COPY = {
     signInLead: 'We email you a link. No password. Each step you complete then unlocks one contact reveal a month, five at most.',
     emailLabel: 'Email',
     consent: 'I have read the privacy notice.',
-    marketing: 'Also send me VisaRoads news (optional).',
+    marketing: 'Email me VisaRoads news (optional)',
+    marketingError: 'Your email preference could not be saved. Please try again.',
+    deleteError: 'Your account could not be deleted. Please try again.',
     sendLink: 'Email me a sign-in link',
     linkSent: 'Check your inbox for the link. It works for 30 minutes.',
     privacy:
@@ -195,7 +197,9 @@ export const COPY = {
     signInLead: 'لینک ورود را برایتان ایمیل می‌کنیم؛ رمز عبور لازم نیست. بعد هر گامی که کامل کنید یک سهمیه‌ی ماهانه برای دیدن تماس باز می‌کند، حداکثر پنج تا.',
     emailLabel: 'ایمیل',
     consent: 'متن حریم خصوصی را خواندم.',
-    marketing: 'خبرهای VisaRoads را هم برایم بفرستید (اختیاری).',
+    marketing: 'خبرهای VisaRoads را به ایمیلم بفرستید (اختیاری)',
+    marketingError: 'تنظیمات ایمیل ذخیره نشد. دوباره تلاش کنید.',
+    deleteError: 'حساب حذف نشد. دوباره تلاش کنید.',
     sendLink: 'لینک ورود را بفرست',
     linkSent: 'لینک را در صندوق ایمیلتان ببینید. ۳۰ دقیقه اعتبار دارد.',
     privacy:

@@ -121,6 +121,16 @@ export type Me = {
   marketingOptIn: boolean;
 };
 
+export const confirmedMarketingWhere = {
+  verifiedAt: { not: null },
+  marketingOptIn: true,
+  marketingConsentAt: { not: null },
+};
+
+export function hasConfirmedMarketingConsent(user: { verifiedAt: Date | null; marketingOptIn: boolean; marketingConsentAt: Date | null }): boolean {
+  return user.verifiedAt !== null && user.marketingOptIn && user.marketingConsentAt !== null;
+}
+
 export async function getMe(userId: string, now = new Date()): Promise<Me | null> {
   const u = await prisma.finderUser.findUnique({ where: { id: userId }, include: { steps: { select: { step: true } } } });
   if (!u) return null;
@@ -133,7 +143,7 @@ export async function getMe(userId: string, now = new Date()): Promise<Me | null
     next: nextStep(steps),
     quota: quotaFor(steps),
     used,
-    marketingOptIn: u.marketingOptIn,
+    marketingOptIn: hasConfirmedMarketingConsent(u),
   };
 }
 

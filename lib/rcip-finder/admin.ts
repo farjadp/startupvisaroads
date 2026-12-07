@@ -6,7 +6,7 @@
 // ============================================================================
 import prisma from '@/lib/prisma';
 import { CONTACT_POLICY_KEY, STEPS, TABLES, monthStart, quotaFor, type ContactPolicy } from './core';
-import { contactSettings } from './service';
+import { confirmedMarketingWhere, contactSettings, hasConfirmedMarketingConsent } from './service';
 
 export const USER_PAGE = 100;
 
@@ -54,7 +54,7 @@ export type FinderAdminData = {
 
 export function userWhere(filter: FinderFilter, q: string | null) {
   return {
-    ...(filter === 'optin' ? { marketingOptIn: true } : {}),
+    ...(filter === 'optin' ? confirmedMarketingWhere : {}),
     ...(filter === 'verified' ? { verifiedAt: { not: null } } : {}),
     ...(q ? { email: { contains: q.toLowerCase() } } : {}),
   };
@@ -67,7 +67,7 @@ export async function loadFinderAdmin(opts: { filter: FinderFilter; q: string | 
   const [users, verified, optIn, reveals, revealsThisMonth, openReports, matching, policyRow] = await Promise.all([
     prisma.finderUser.count(),
     prisma.finderUser.count({ where: { verifiedAt: { not: null } } }),
-    prisma.finderUser.count({ where: { marketingOptIn: true } }),
+    prisma.finderUser.count({ where: confirmedMarketingWhere }),
     prisma.contactReveal.count(),
     prisma.contactReveal.count({ where: { createdAt: { gte: since } } }),
     prisma.contactReport.count({ where: { resolvedAt: null } }),
@@ -113,7 +113,7 @@ export async function loadFinderAdmin(opts: { filter: FinderFilter; q: string | 
         createdAt: u.createdAt,
         verifiedAt: u.verifiedAt,
         lastSeenAt: u.lastSeenAt,
-        marketingOptIn: u.marketingOptIn,
+        marketingOptIn: hasConfirmedMarketingConsent(u),
         noc: u.noc,
         occupation: u.noc ? nocs[u.noc] ?? null : null,
         experience: u.experience,
@@ -144,6 +144,6 @@ export async function loadFinderAdmin(opts: { filter: FinderFilter; q: string | 
 
 /** One email per line, for pasting into a CASL-compliant send: opted-in only. */
 export async function optInEmails(): Promise<string[]> {
-  const rows = await prisma.finderUser.findMany({ where: { marketingOptIn: true }, orderBy: { createdAt: 'asc' }, select: { email: true } });
+  const rows = await prisma.finderUser.findMany({ where: confirmedMarketingWhere, orderBy: { createdAt: 'asc' }, select: { email: true } });
   return rows.map((r) => r.email);
 }

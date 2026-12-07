@@ -506,6 +506,7 @@ model FinderUser {
   lastSeenAt     DateTime?
   consentAt      DateTime? // privacy notice accepted
   marketingOptIn Boolean         @default(false)
+  marketingConsentAt DateTime? // set only by the verified account holder
   noc            String?
   experience     String? // lt1 | 1to2 | 3plus
   clb            Int?

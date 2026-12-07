@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const prismaMock = vi.hoisted(() => ({
+  finderUser: { findMany: vi.fn(async () => [{ email: 'confirmed@example.test' }]) },
   setting: { upsert: vi.fn(async () => ({})) },
   contactReport: { updateMany: vi.fn(async () => ({ count: 1 })) },
 }));
@@ -20,7 +21,8 @@ vi.mock('@/lib/admin-guard', () => {
 });
 
 import { resolveContactReport, setContactPolicy } from '@/app/actions/finderAdminActions';
-import { isFinderFilter, userWhere } from '@/lib/rcip-finder/admin';
+import { isFinderFilter, optInEmails, userWhere } from '@/lib/rcip-finder/admin';
+import { hasConfirmedMarketingConsent } from '@/lib/rcip-finder/service';
 
 beforeEach(() => {
   guard.allow = true;
@@ -53,9 +55,31 @@ describe('finder admin actions', () => {
 describe('sign-up filters', () => {
   it('maps the filter and search to a where clause', () => {
     expect(userWhere('all', null)).toEqual({});
-    expect(userWhere('optin', 'A@B')).toEqual({ marketingOptIn: true, email: { contains: 'a@b' } });
+    expect(userWhere('optin', 'A@B')).toEqual({
+      verifiedAt: { not: null },
+      marketingOptIn: true,
+      marketingConsentAt: { not: null },
+      email: { contains: 'a@b' },
+    });
     expect(userWhere('verified', null)).toEqual({ verifiedAt: { not: null } });
     expect(isFinderFilter('optin')).toBe(true);
     expect(isFinderFilter('drop table')).toBe(false);
+  });
+});
+
+describe('marketing export', () => {
+  it('requires proof of verified consent in the export', async () => {
+    expect(await optInEmails()).toEqual(['confirmed@example.test']);
+    expect(prismaMock.finderUser.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { verifiedAt: { not: null }, marketingOptIn: true, marketingConsentAt: { not: null } },
+    }));
+  });
+
+  it('excludes legacy, unverified and opted-out records and includes verified consent', () => {
+    const verified = { verifiedAt: new Date(), marketingOptIn: true, marketingConsentAt: new Date() };
+    expect(hasConfirmedMarketingConsent({ ...verified, marketingConsentAt: null })).toBe(false);
+    expect(hasConfirmedMarketingConsent({ ...verified, verifiedAt: null })).toBe(false);
+    expect(hasConfirmedMarketingConsent({ ...verified, marketingOptIn: false })).toBe(false);
+    expect(hasConfirmedMarketingConsent(verified)).toBe(true);
   });
 });
