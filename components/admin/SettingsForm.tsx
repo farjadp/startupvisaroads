@@ -10,7 +10,6 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
   const [error, setError] = useState<string | null>(null);
 
   // States for toggling visibility of credentials
-  const [showLinkedinToken, setShowLinkedinToken] = useState(false);
   const [showTwitterSecret, setShowTwitterSecret] = useState(false);
   const [showTwitterAccessSecret, setShowTwitterAccessSecret] = useState(false);
   const [showFacebookToken, setShowFacebookToken] = useState(false);
@@ -51,48 +50,17 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
         </div>
       )}
 
-      {/* 1. LinkedIn Card */}
-      <div className="bg-white p-6 md:p-8 rounded-2xl border border-[#1a1a1a]/5 shadow-sm space-y-6">
-        <div>
-          <h3 className="font-serif text-2xl mb-1 text-[#1a1a1a]">LinkedIn Settings</h3>
-          <p className="font-sans text-xs text-[#1a1a1a]/50">Configure credentials for sharing to your personal profile or corporate organization page.</p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6">
-          <div>
-            <label className="block font-sans text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/60 mb-2">Access Token</label>
-            <div className="relative">
-              <input
-                type={showLinkedinToken ? 'text' : 'password'}
-                name="LINKEDIN_ACCESS_TOKEN"
-                defaultValue={initialSettings.LINKEDIN_ACCESS_TOKEN ? hasValuePlaceholder : ''}
-                placeholder={initialSettings.LINKEDIN_ACCESS_TOKEN ? 'Leave unchanged to keep saved token' : 'e.g. AQW...'}
-                className="w-full bg-[#1a1a1a]/[0.02] border border-[#1a1a1a]/10 rounded-xl pl-4 pr-12 py-3 font-sans text-sm focus:outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowLinkedinToken(!showLinkedinToken)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1a1a1a]/40 hover:text-[#1a1a1a] cursor-pointer"
-              >
-                {showLinkedinToken ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-sans text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/60 mb-2">Author URN</label>
-            <input
-              type="text"
-              name="LINKEDIN_AUTHOR_URN"
-              defaultValue={initialSettings.LINKEDIN_AUTHOR_URN || ''}
-              placeholder="e.g. urn:li:organization:12345 or urn:li:person:67890"
-              className="w-full bg-[#1a1a1a]/[0.02] border border-[#1a1a1a]/10 rounded-xl px-4 py-3 font-sans text-sm focus:outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00]"
-            />
-          </div>
-        </div>
+      {/* LinkedIn moved to /admin/linkedin on 9 Dec 2026: the page gets
+          approved native posts from a queue, not a link share per article. */}
+      <div className="bg-white p-6 md:p-8 rounded-2xl border border-[#1a1a1a]/5 shadow-sm">
+        <h3 className="font-serif text-2xl mb-1 text-[#1a1a1a]">LinkedIn</h3>
+        <p className="font-sans text-sm text-[#1a1a1a]/60">
+          The VisaRoads page token, its expiry and the post queue live in{' '}
+          <a href="/en/admin/linkedin" className="underline">LinkedIn queue</a>.
+        </p>
       </div>
 
-      {/* 2. Twitter (X) Card */}
+      {/* Twitter (X) Card */}
       <div className="bg-white p-6 md:p-8 rounded-2xl border border-[#1a1a1a]/5 shadow-sm space-y-6">
         <div>
           <h3 className="font-serif text-2xl mb-1 text-[#1a1a1a]">Twitter / X Settings</h3>
@@ -164,7 +132,7 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
         </div>
       </div>
 
-      {/* 3. Facebook Card */}
+      {/* Facebook Card */}
       <div className="bg-white p-6 md:p-8 rounded-2xl border border-[#1a1a1a]/5 shadow-sm space-y-6">
         <div>
           <h3 className="font-serif text-2xl mb-1 text-[#1a1a1a]">Facebook Settings</h3>

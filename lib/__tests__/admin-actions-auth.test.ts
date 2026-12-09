@@ -48,7 +48,7 @@ const keywordForm = () => {
 };
 const settingsForm = () => {
   const fd = new FormData();
-  fd.set('LINKEDIN_AUTHOR_URN', 'urn:li:person:x');
+  fd.set('FACEBOOK_PAGE_ID', '12345');
   return fd;
 };
 

@@ -2,17 +2,14 @@ import React from 'react';
 import SettingsForm from '@/components/admin/SettingsForm';
 import BackupSettings from '@/components/admin/BackupSettings';
 import prisma from '@/lib/prisma';
+import { ALLOWED_SETTING_KEYS, settingsForBrowser } from '@/lib/admin/setting-keys';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
-  // Fetch existing settings
-  const settingsList = await prisma.setting.findMany();
-  const settingsDict: Record<string, string> = {};
-  
-  for (const s of settingsList) {
-    settingsDict[s.key] = s.value;
-  }
+  // Only the keys the form edits, and secrets only as "set". Every Setting
+  // row used to go to the browser as a prop, tokens included.
+  const settingsDict = settingsForBrowser(await prisma.setting.findMany({ where: { key: { in: ALLOWED_SETTING_KEYS } } }));
 
   return (
     <div className="space-y-10">

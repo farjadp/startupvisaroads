@@ -3,24 +3,8 @@
 import prisma from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, UnauthorizedError } from '@/lib/admin-guard';
+import { ALLOWED_SETTING_KEYS, SENSITIVE_KEYS } from '@/lib/admin/setting-keys';
 
-const ALLOWED_SETTING_KEYS = [
-  'LINKEDIN_ACCESS_TOKEN',
-  'LINKEDIN_AUTHOR_URN',
-  'TWITTER_CONSUMER_KEY',
-  'TWITTER_CONSUMER_SECRET',
-  'TWITTER_ACCESS_TOKEN',
-  'TWITTER_ACCESS_SECRET',
-  'FACEBOOK_PAGE_ACCESS_TOKEN',
-  'FACEBOOK_PAGE_ID',
-];
-
-const SENSITIVE_KEYS = [
-  'LINKEDIN_ACCESS_TOKEN',
-  'TWITTER_CONSUMER_SECRET',
-  'TWITTER_ACCESS_SECRET',
-  'FACEBOOK_PAGE_ACCESS_TOKEN',
-];
 
 export async function saveSettings(formData: FormData) {
   try {
