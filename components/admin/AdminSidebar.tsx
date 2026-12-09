@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LayoutDashboard, FileText, Settings, LogOut, BookOpen, Sparkles, FolderOpen, Megaphone, Bot, Library, ClipboardList, Scale, Tag, Users } from 'lucide-react';
+import { LayoutDashboard, FileText, Settings, LogOut, BookOpen, Sparkles, FolderOpen, Megaphone, Bot, Library, ClipboardList, Scale, Tag, Users, Linkedin } from 'lucide-react';
 
 export default function AdminSidebar() {
   const router = useRouter();
@@ -56,6 +56,10 @@ export default function AdminSidebar() {
         <Link href="/en/admin/reports" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors">
           <ClipboardList className="w-5 h-5" />
           Agent reports
+        </Link>
+        <Link href="/en/admin/linkedin" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors">
+          <Linkedin className="w-5 h-5" />
+          LinkedIn queue
         </Link>
         <Link href="/en/admin/case-studies" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors">
           <Scale className="w-5 h-5" />

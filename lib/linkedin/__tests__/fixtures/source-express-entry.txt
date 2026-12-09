@@ -1,0 +1,74 @@
+Home → Journal → Work & Skilled Immigration 
+ Back to Journal 
+ Work & Skilled Immigration Express Entry High-Wage Points, One Month In: The Rules, the List and the First Draws
+ By VisaRoads Editorial Team · Published : December 4, 2026 · Updated : December 4, 2026 
+ Key takeaway High-wage Canadian experience adds 20, 40 or 70 CRS points and a qualifying job offer gives 50, 70 or 100, but IRCC counts only the better of the two. No LMIA is needed. By 4 December 2026 no Canadian Experience Class round had been held under the new points.
+ Article Quick Facts 
+ Reading Time 6 min read 
+ Canada now gives Express Entry points for high-wage occupations, and a job offer no longer needs an LMIA to count. IRCC announced both changes on 16 October 2026 and they took effect on 3 November. IRCC news release A month later the draws are running again, with three rounds held in the last week of November. This is where things stand, checked against IRCC's pages on 4 December 2026.
+ What changed on 3 November 2026?
+ New points for high-wage work. Candidates can earn them through Canadian work experience or through a qualifying job offer.
+ No LMIA for the job offer. It is not needed for the new points, or to meet the job offer requirement of the Federal Skilled Worker and Federal Skilled Trades programs.
+ Officers still check the offer. They must be satisfied that it is genuine, that the employer is active and can meet its terms, and that you can do the job. IRCC backgrounder 
+ The release is about Express Entry points and program eligibility. It does not announce any change to the rules for getting a work permit.
+ How many CRS points is a high-wage job worth?
+ Occupation level | Canadian work experience (added to your points for duration) | Qualifying job offer | 
+ At least 2 times the median wage | 70 | 100 | 
+ At least 1.5 times | 40 | 70 | 
+ At least 1.3 times | 20 | 50 | 
+ The experience points need at least 12 months of eligible Canadian work. Months at different levels can be combined, and they then count at the lower level. IRCC backgrounder 
+ RECOMMENDED READING 
+ Netherlands Highly Skilled Migrant Requirements for 2027 
+ A practical breakdown of the Netherlands highly skilled migrant (kennismigrant) requirements for 2027, including salary thresholds, sponsor rules, contract types, and common pitfalls.
+ You get the better of the two, not both
+ This is the part most easily misread. Points for Canadian work experience and points for a job offer are not added together . IRCC gives you whichever side is higher. The ceiling is 150 points, or 140 if a spouse or partner is coming with you.
+ Three examples, worked out from IRCC's table for a candidate without an accompanying spouse:
+ A financial manager with five years in Canada. 80 points for duration plus 70 for the 2 times level makes 150. A job offer at the same level is worth 100, so it adds nothing.
+ A civil engineer abroad with a qualifying Canadian offer. No Canadian experience, so the offer counts: 70 points.
+ Eight months at the 2 times level and six months at 1.5 times. Neither reaches 12 months alone. Together they do, at the 1.5 times level: 40 points on top of duration.
+ Is my occupation on the high-wage list?
+ The test is the median wage of everyone in Canada with the same NOC code, over 2023 to 2025. Your own salary does not matter. A well-paid person in an occupation that is not listed gets no high-wage points, and a modestly paid person in a listed one can. IRCC high-wage occupations list 
+ Check the code and not the job title, because close neighbours are treated differently:
+ Occupation | NOC | Level | 
+ Financial managers | 10010 | 2 times | 
+ Engineering managers | 20010 | 2 times | 
+ Software developers and programmers | 21232 | 1.5 times | 
+ Web developers and programmers | 21234 | 1.3 times | 
+ Civil engineers | 21300 | 1.5 times | 
+ Registered nurses | 31301 | 1.5 times | 
+ Power system electricians | 72202 | 1.5 times | 
+ Industrial electricians | 72201 | 1.3 times | 
+ Electricians (except industrial and power system) | 72200 | Not listed | 
+ Financial auditors and accountants | 11100 | 1.3 times | 
+ The news release mentions electricians as an example, yet only some electrician codes are on the list. If the list changes after you are invited, IRCC keeps using the level that applied on the day of your invitation.
+ What have the draws looked like since the change?
+ IRCC paused invitations while it recalculated the pool. The last round before the change was on 28 October and the first one after it was on 23 November.
+ Date | Round | Invitations | Lowest CRS score | 
+ 23 November 2026 | Provincial Nominee Program | 1,999 | 673 | 
+ 25 November 2026 | French-language proficiency | 6,000 | 401 | 
+ 26 November 2026 | STEM occupations | 600 | 547 | 
+ For comparison, the previous Provincial Nominee round (26 October) invited 792 people with a lowest score of 761, and the previous French round (27 October) invited 5,000 at 407. The November rounds were larger, which pulls a cut-off down by itself, so these figures do not show what the new points did. IRCC rounds of invitations 
+ There has been no Canadian Experience Class round under the new points yet. The last one, on 15 October, had a lowest score of 519. Until the next one, nobody can say where that cut-off will land, and any figure you see is a guess. On 22 November the pool held 238,692 candidates, and 45,822 of them scored 501 or more.
+ What should you check in your profile now?
+ Your NOC codes. Make sure each job is under the code that matches your real duties, then look it up on IRCC's list. Do not pick a code for its points. A code your reference letters cannot support can cost you the application.
+ Your job offer. Experience points were recalculated automatically. Job offer details were not, so you have to add them yourself.
+ The LMIA question in the form. IRCC says its online system has not caught up. You still answer "Yes" to having a positive LMIA, then enter 00000 as the number, 1 January 2026 as the issue date and 1 January 2029 as the expiry date. Read IRCC's job offer page on the day you do it, because this is a temporary workaround.
+ The offer letter itself. It should be recent and in writing, and set out pay, deductions, duties and hours. In general it must be full-time, continuous work for at least one year after you become a permanent resident.
+ Who gains, and who does not?
+ People already working in Canada in a listed occupation gain the most. Candidates abroad gain only if they have a genuine offer in a listed occupation. If you have neither, others in the pool may have moved ahead of you. French, a provincial nomination or a category round may then matter more than waiting for a general cut-off to fall.
+ More points never guarantee an invitation, and IRCC says so itself. Be careful with anyone selling job offers now that the LMIA is gone. An offer the officer does not believe is refused, and misrepresentation has consequences far beyond one application.
+ You can estimate your score with our Express Entry calculator , or compare other ways in with the route finder . This article is general information. For advice on your own file, speak to a licensed immigration lawyer or consultant.
+ Frequently asked questions
+ Do I still need an LMIA for Express Entry job offer points? + No. Since 3 November 2026 a qualifying job offer does not need an LMIA. The officer still has to be satisfied that the offer is genuine.
+ Can I get points for both Canadian work experience and a job offer? + No. IRCC gives you whichever of the two is worth more. The maximum is 150 points, or 140 with an accompanying spouse or partner.
+ Does my own salary decide whether my job is high-wage? + No. IRCC uses the median wage of everyone in Canada in the same NOC code. An occupation counts if that median is at least 1.3 times the overall median wage.
+ What is the Canadian Experience Class cut-off under the new points? + Nobody knows yet. As of 4 December 2026 IRCC had not held a Canadian Experience Class round since the change. The last one, on 15 October 2026, had a lowest score of 519.
+ RECOMMENDED SERVICE Business Architecture Services
+ Explore business planning, financial modelling, and pitch-deck support.
+ View Service Details 
+ Ready to architect your startup path?
+ Explore business planning, financial modelling, and pitch-deck preparation services.
+ Contact the Team 
+ Tags
+ # Express Entry # LMIA # CRS # High-wage occupations 
+ Share Article

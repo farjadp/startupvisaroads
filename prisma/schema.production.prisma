@@ -550,3 +550,44 @@ model ContactReport {
 
   @@index([resolvedAt, createdAt])
 }
+
+// ─── LinkedIn page queue ─────────────────────────────────────────────────────
+// Native posts for the VisaRoads LinkedIn page (lib/linkedin/). One row per
+// source page; Farjad edits and approves in /admin/linkedin before it goes.
+model LinkedinPost {
+  id           String    @id @default(cuid())
+  destination  String    @default("linkedin-visaroads")
+  /// article | case-study
+  sourceType   String
+  sourceId     String
+  sourceUrl    String
+  sourceTitle  String
+  /// The post text as it will appear (plain text; escaped at send time).
+  body         String
+  /// The first comment, carrying the link.
+  comment      String
+  /// DRAFT | APPROVED | PUBLISHED | FAILED | REJECTED
+  status       String    @default("DRAFT")
+  scheduledFor DateTime?
+  /// JSON string[] — what the validator found; empty means clean.
+  issues       String    @default("[]")
+  aiModel      String?
+  approvedBy   String?
+  approvedAt   DateTime?
+  publishedAt  DateTime?
+  postUrn      String?
+  commentUrn   String?
+  error        String?
+  commentError String?
+  /// Phase 3: filled by the analytics job when the app has access.
+  impressions  Int?
+  clicks       Int?
+  reactions    Int?
+  comments     Int?
+  statsAt      DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([destination, sourceType, sourceId])
+  @@index([status, scheduledFor])
+}

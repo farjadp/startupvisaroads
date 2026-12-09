@@ -21,6 +21,7 @@ import { summarise, buildDigest, summariseSocial, DEFAULT_WINDOW_HOURS } from '@
 import { openReviewCount } from '@/lib/knowledge/review';
 import { pendingCount } from '@/lib/knowledge/queue';
 import { readLinkedinCredentials, tokenHealth, tokenDigestLine } from '@/lib/linkedin/token';
+import { queueDigestLines } from '@/lib/linkedin/queue';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -88,7 +89,8 @@ export async function GET(req: NextRequest) {
   const linkedin = await readLinkedinCredentials()
     .then((c) => tokenDigestLine(tokenHealth(c, now)))
     .catch(() => null);
-  const alerts = linkedin ? [linkedin] : [];
+  const queueLines = await queueDigestLines(now).catch(() => [] as string[]);
+  const alerts = [...(linkedin ? [linkedin] : []), ...queueLines];
   const message = buildDigest(lanes, now, social, { reviews, suggestions: suggestedEn + suggestedFa }, alerts);
 
   // Log it too. If Telegram is down or misconfigured, the digest must still

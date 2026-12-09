@@ -1,0 +1,31 @@
+Canada now gives Express Entry points for high-wage jobs. But you can't stack them with job-offer points. IRCC counts only the better one.
+
+The change took effect on 3 November 2026.
+
+Here is how it works.
+
+High-wage Canadian work experience adds 20, 40 or 70 CRS points.
+A qualifying job offer adds 50, 70 or 100.
+The level depends on your occupation's median wage: 1.3, 1.5 or 2 times the overall median.
+
+Three things people miss:
+
+→ Your own salary doesn't decide it. IRCC looks at the median wage of everyone in Canada with your NOC code.
+→ Check the code, not the job title. Software developers (21232) sit at 1.5 times. Web developers (21234) sit at 1.3 times. Some electrician codes aren't on the list at all.
+→ A job offer no longer needs an LMIA. The officer still has to believe the offer is genuine.
+
+What the first draws show:
+
+IRCC paused invitations while it recalculated the pool.
+The first round after the change was on 23 November.
+Three rounds ran that week: PNP, French and STEM.
+
+There has been no Canadian Experience Class round under the new points yet.
+So nobody knows where that cut-off will land.
+
+One more thing. More points never guarantee an invitation, and IRCC says so itself.
+And be careful with anyone selling job offers now that the LMIA is gone.
+
+Which NOC code did you find on the list, and did it match what you expected?
+
+#ExpressEntry #CanadaImmigration #CRS

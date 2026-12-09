@@ -1,0 +1,35 @@
+IRCC's staff access-card system was hacked. No report says applicant files were touched. The bigger risk for applicants now is scams.
+
+Here is what is known, as of 6 December 2026.
+
+What CBC reported, citing an internal IRCC memo:
+
+→ About 18,000 people were affected.
+→ The system issues access cards to IRCC staff.
+→ Exposed data: names, card photos, dates of birth and security levels.
+→ IRCC learned of it on 5 November and shut the system down.
+
+IRCC told CBC this is unrelated to the wider attack on federal networks.
+On 30 November the Government of Canada said it had seen unauthorized activity in its networks for several weeks.
+
+What it means if you have an application:
+
+Nothing published says applications, IRCC accounts or documents were involved.
+That is not a guarantee. The investigation is still open.
+
+But a story like this is exactly the hook fraudsters use.
+
+Be wary of:
+→ messages saying your file was "compromised" and must be "re-verified" for a fee
+→ links to pages that look like IRCC and ask for your password or passport details
+→ anyone offering to "protect" or "speed up" your file because of the breach
+
+IRCC says its staff never use Gmail, Yahoo or Hotmail.
+They never ask you to pay into a personal account.
+And they never start a conversation with you on social media.
+
+Check your file by signing in to your IRCC account yourself, not through a link someone sent you.
+
+Have you received a message about your file since the news broke?
+
+#IRCC #CanadaImmigration #CyberSecurity
