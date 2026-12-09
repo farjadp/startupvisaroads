@@ -15,6 +15,7 @@ import { authorisedCron } from '@/lib/cron-auth';
 import { releaseScheduled } from '@/lib/agent-articles';
 import { releaseDueCaseStudies } from '@/lib/case-studies/workflow';
 import { runCampaignQueue } from '@/lib/campaign-queue/worker';
+import { runLinkedinQueue } from '@/lib/linkedin/queue';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -49,6 +50,16 @@ export async function GET(req: NextRequest) {
     return null;
   });
   if (campaignQueue?.campaigns) console.info('[sources] campaign queue', campaignQueue);
-  const result = await runPendingJobs({ limit, sourceId, budgetMs: 200_000 });
-  return NextResponse.json({ ok: true, seconds: Math.round((Date.now() - started) / 1000), released, caseStudies, campaignQueue, ...result });
+  // The LinkedIn page queue (lib/linkedin/queue.ts): moves missed slots,
+  // publishes one approved post when its slot comes, drafts one new post.
+  const linkedin = await runLinkedinQueue().catch((e) => {
+    console.error('[sources] runLinkedinQueue', e);
+    return null;
+  });
+  if (linkedin && (linkedin.published || linkedin.failed || linkedin.drafted || linkedin.moved)) console.info('[sources] linkedin queue', linkedin);
+  // The ingest gets what is left of the route's 300 seconds after the steps
+  // above (a LinkedIn draft can take a minute), never less than one minute.
+  const budgetMs = Math.max(60_000, Math.min(200_000, 250_000 - (Date.now() - started)));
+  const result = await runPendingJobs({ limit, sourceId, budgetMs });
+  return NextResponse.json({ ok: true, seconds: Math.round((Date.now() - started) / 1000), released, caseStudies, campaignQueue, linkedin, ...result });
 }

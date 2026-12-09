@@ -190,13 +190,24 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…`
  */
 export type QueueSummary = { suggestions?: number; reviews?: number };
 
-export function buildDigest(lanes: LaneSummary[], now: Date, social: SocialSummary[] = [], queues: QueueSummary = {}): string {
+/**
+ * `alerts` are lines that must be read whatever else the day held — today the
+ * LinkedIn token's expiry and the LinkedIn queue's failures. They go right
+ * under the lanes, above the queues.
+ */
+export function buildDigest(
+  lanes: LaneSummary[],
+  now: Date,
+  social: SocialSummary[] = [],
+  queues: QueueSummary = {},
+  alerts: string[] = [],
+): string {
   const published = lanes.reduce((n, l) => n + l.published, 0);
   const drafted = lanes.reduce((n, l) => n + l.drafted, 0);
   const worst = lanes.some((l) => l.state !== 'healthy');
   const held = (n: number) => (n ? `, ${n} held as draft` : '');
 
-  const head = `${worst ? '⚠️' : '✅'} Autopilot · ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC · ${published} published${held(drafted)}`;
+  const head = `${worst || alerts.length ? '⚠️' : '✅'} Autopilot · ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC · ${published} published${held(drafted)}`;
 
   const lines = lanes.map((l) => `${ICON[l.state]} ${l.locale}: ${l.state} — ${l.runs} run(s), ${l.published} published${held(l.drafted)}`);
 
@@ -217,7 +228,7 @@ export function buildDigest(lanes: LaneSummary[], now: Date, social: SocialSumma
     queueLines.push(`📥 ${queues.suggestions} triaged source item(s) waiting for approval in the admin.`);
   }
 
-  return clip([head, ...lines, ...socialLines, ...queueLines, ...detail].join('\n'), TELEGRAM_LIMIT);
+  return clip([head, ...lines, ...alerts, ...socialLines, ...queueLines, ...detail].join('\n'), TELEGRAM_LIMIT);
 }
 
 // ── Social delivery ────────────────────────────────────────────────────────

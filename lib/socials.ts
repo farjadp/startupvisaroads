@@ -130,145 +130,11 @@ async function generateSocialCaptions(title: string, rawContent: string, locale:
   }
 }
 
-/**
- * Shares an article to LinkedIn.
- */
-export async function shareToLinkedin(
-  title: string,
-  caption: string,
-  url: string,
-  imageInfo: { buffer: Buffer; mimeType: string } | null,
-  /** Credentials are passed in so one article can go to several authors —
-   *  Farjad's profile and two company pages — from the same call site. */
-  creds?: { token?: string; authorUrn?: string },
-): Promise<boolean> {
-  const token = creds?.token ?? (await getCredential('LINKEDIN_ACCESS_TOKEN'));
-  const authorUrn = creds?.authorUrn ?? (await getCredential('LINKEDIN_AUTHOR_URN'));
-
-  if (!token || !authorUrn) {
-    console.warn('[Social Share] LinkedIn sharing skipped: LINKEDIN_ACCESS_TOKEN or LINKEDIN_AUTHOR_URN not configured.');
-    return false;
-  }
-
-  try {
-    console.log(`[Social Share] Posting to LinkedIn: "${title}"`);
-
-    // The article's own URL is the only reliable signal of its language.
-    // The previous test also asked whether the author URN contained "fa",
-    // which matches any person URN that happens to have those two letters in
-    // its opaque id and would put a Persian call to action on an English post.
-    const ctaText = url.includes('/fa/')
-      ? 'برای مطالعه متن کامل به این لینک مراجعه کنید:'
-      : 'To read the full article, visit:';
-
-    const textContent = `${caption}\n\n${ctaText}\n${url}`;
-    let assetUrn: string | null = null;
-
-    // 1. Upload image if available
-    if (imageInfo) {
-      console.log('[Social Share] Registering LinkedIn image upload...');
-      const registerRes = await fetch('https://api.linkedin.com/v2/assets?action=registerUpload', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-          'X-Restli-Protocol-Version': '2.0.0',
-        },
-        body: JSON.stringify({
-          registerUploadRequest: {
-            recipes: ['urn:li:digitalmediaRecipe:feedshare-image'],
-            owner: authorUrn,
-            serviceRelationships: [
-              {
-                relationshipType: 'OWNER',
-                identifier: 'urn:li:userGeneratedContent',
-              },
-            ],
-          },
-        }),
-      });
-
-      if (registerRes.ok) {
-        const regData = await registerRes.json();
-        const uploadMechanism = regData.value.uploadMechanism;
-        const mechanismKey = Object.keys(uploadMechanism)[0];
-        const uploadUrl = uploadMechanism[mechanismKey].uploadUrl;
-        assetUrn = regData.value.asset;
-
-        console.log('[Social Share] Uploading binary to LinkedIn...');
-        const uploadRes = await fetch(uploadUrl, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': imageInfo.mimeType,
-          },
-          body: new Uint8Array(imageInfo.buffer),
-        });
-
-        if (!uploadRes.ok) {
-          console.warn('[Social Share] LinkedIn binary upload failed, reverting to text sharing.');
-          assetUrn = null;
-        }
-      } else {
-        console.warn('[Social Share] LinkedIn image registration failed, reverting to text sharing.');
-      }
-    }
-
-    // 2. Share post
-    const requestBody: any = {
-      author: authorUrn,
-      lifecycleState: 'PUBLISHED',
-      specificContent: {
-        'com.linkedin.ugc.ShareContent': {
-          shareCommentary: {
-            text: textContent,
-          },
-          shareMediaCategory: assetUrn ? 'IMAGE' : 'ARTICLE',
-          media: assetUrn
-            ? [
-                {
-                  status: 'READY',
-                  description: { text: title },
-                  media: assetUrn,
-                  title: { text: title },
-                },
-              ]
-            : [
-                {
-                  status: 'READY',
-                  originalUrl: url,
-                  title: { text: title },
-                },
-              ],
-        },
-      },
-      visibility: {
-        'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC',
-      },
-    };
-
-    const response = await fetch('https://api.linkedin.com/v2/ugcPosts', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'X-Restli-Protocol-Version': '2.0.0',
-      },
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`LinkedIn API responded with status ${response.status}: ${errText}`);
-    }
-
-    console.log('[Social Share] LinkedIn sharing successful.');
-    return true;
-  } catch (error) {
-    console.error('[Social Share] LinkedIn sharing failed:', error);
-    return false;
-  }
-}
+// LinkedIn is not posted from here. The legacy link share that lived here
+// (LINKEDIN_ACCESS_TOKEN / LINKEDIN_AUTHOR_URN, both locales, a caption with
+// 5–10 hashtags) was retired on 9 Dec 2026: the VisaRoads page now gets
+// native, approved posts from the queue in lib/linkedin/. Pasting a fresh
+// token must not bring the old shape back, so the code is gone, not disabled.
 
 /**
  * Shares an article to Twitter (X).
@@ -439,8 +305,6 @@ export async function shareToSocials(articleId: string) {
       'article',
     );
 
-    const linkedinToken = await getCredential('LINKEDIN_ACCESS_TOKEN');
-    const linkedinAuthor = await getCredential('LINKEDIN_AUTHOR_URN');
     const twitterConsumerKey = await getCredential('TWITTER_CONSUMER_KEY');
     const twitterConsumerSecret = await getCredential('TWITTER_CONSUMER_SECRET');
     const twitterAccessToken = await getCredential('TWITTER_ACCESS_TOKEN');
@@ -448,11 +312,10 @@ export async function shareToSocials(articleId: string) {
     const facebookToken = await getCredential('FACEBOOK_PAGE_ACCESS_TOKEN');
     const facebookPageId = await getCredential('FACEBOOK_PAGE_ID');
 
-    const hasLinkedin = !!linkedinToken && !!linkedinAuthor;
     const hasTwitter = !!twitterConsumerKey && !!twitterConsumerSecret && !!twitterAccessToken && !!twitterAccessSecret;
     const hasFacebook = !!facebookToken && !!facebookPageId;
 
-    if (!hasLinkedin && !hasTwitter && !hasFacebook) {
+    if (!hasTwitter && !hasFacebook) {
       return;
     }
 
@@ -470,24 +333,17 @@ export async function shareToSocials(articleId: string) {
     const captions = await generateSocialCaptions(article.title, article.content, article.locale);
 
     const updates: {
-      sharedToLinkedin?: boolean;
       sharedToTwitter?: boolean;
       sharedToFacebook?: boolean;
     } = {};
 
-    // 1. Share to LinkedIn
-    if (!article.sharedToLinkedin && hasLinkedin) {
-      const success = await shareToLinkedin(article.title, captions.linkedin, url, imageInfo);
-      if (success) updates.sharedToLinkedin = true;
-    }
-
-    // 2. Share to Twitter
+    // 1. Share to Twitter
     if (!article.sharedToTwitter && hasTwitter) {
       const success = await shareToTwitter(article.title, captions.twitter, url, imageInfo);
       if (success) updates.sharedToTwitter = true;
     }
 
-    // 3. Share to Facebook
+    // 2. Share to Facebook
     if (!article.sharedToFacebook && hasFacebook) {
       const success = await shareToFacebook(article.title, captions.facebook, url, imageInfo);
       if (success) updates.sharedToFacebook = true;

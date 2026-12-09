@@ -35,8 +35,10 @@ describe('the LinkedIn destinations', () => {
     expect(ashavid.locales).not.toContain('fa');
   });
 
-  it('sends Persian articles to the VisaRoads page', () => {
-    expect(linkedin.find((d) => d.id === 'linkedin-visaroads')!.locales).toContain('fa');
+  // Changed 9 Dec 2026: the VisaRoads page is English only. Its readers read
+  // English, and Persian has the Telegram channel and the /fa site.
+  it('keeps the VisaRoads page English only', () => {
+    expect(linkedin.find((d) => d.id === 'linkedin-visaroads')!.locales).toEqual(['en']);
   });
 
   it('gives every LinkedIn destination the autoPost escape hatch', () => {

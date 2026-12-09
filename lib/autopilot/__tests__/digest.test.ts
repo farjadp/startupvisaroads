@@ -246,3 +246,12 @@ describe('published versus held as draft', () => {
     expect(lane(out, 'en').published).toBe(0);
   });
 });
+
+describe('buildDigest alerts', () => {
+  const NOW2 = new Date('2026-12-09T12:00:00Z');
+  it('puts alert lines in the message and flags the header', () => {
+    const msg = buildDigest(summarise([], NOW2), NOW2, [], {}, ['⏳ LinkedIn VisaRoads page: token expires in 5 day(s)']);
+    expect(msg).toContain('token expires in 5 day(s)');
+    expect(msg.startsWith('⚠️')).toBe(true);
+  });
+});

@@ -79,12 +79,11 @@ export const DESTINATIONS: Destination[] = [
   // w_member_social for the profile and w_organization_social for a page,
   // where the member is also an admin of that page.
   //
-  // ⚠️ EACH TOKEN LIVES TWO MONTHS — LinkedIn shows 5184000 seconds in the app
-  // settings. Farjad chose a calendar reminder over a refresh flow, which is a
-  // fair trade for three destinations, but it means they go quiet around
-  // 5 Nov 2026. The digest is what turns that from a silent death into a line
-  // in a message: a destination whose attempts all fail is named the next
-  // morning.
+  // ⚠️ EACH TOKEN LIVES TWO MONTHS (5,184,000 seconds). Refresh tokens are
+  // only issued to approved Marketing Developer Platform partners, so the
+  // expiry date is stored beside the token (LINKEDIN_TOKEN_VISAROADS_EXPIRES_AT)
+  // and the daily digest warns ten days ahead — lib/linkedin/token.ts. The
+  // first set expired around 5 Nov 2026 without anyone being told.
   // Farjad's personal profile is deliberately NOT a destination. He asked for
   // the company pages only: a personal feed is a person talking, and filling
   // it automatically with brand posts costs the thing that makes it worth
@@ -94,9 +93,15 @@ export const DESTINATIONS: Destination[] = [
     id: 'linkedin-visaroads',
     platform: 'linkedin',
     label: 'LinkedIn — VisaRoads page',
-    locales: ['fa', 'en'],
+    // English only since 9 Dec 2026. The page's audience reads English; a
+    // Persian post there reaches nobody who can read it, and LinkedIn shows
+    // a page's weak posts to fewer people next time.
+    locales: ['en'],
     credentials: ['LINKEDIN_TOKEN_VISAROADS', 'LINKEDIN_ORG_URN_VISAROADS'],
-    autoPost: true,
+    // Not posted on publish. The page gets native posts written for LinkedIn,
+    // three or four a week, from a queue Farjad approves in /admin/linkedin
+    // (lib/linkedin/). A link share per article was the old shape.
+    autoPost: false,
   },
   {
     id: 'linkedin-ashavid',

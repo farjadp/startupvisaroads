@@ -20,6 +20,9 @@ import { authorisedCron } from '@/lib/cron-auth';
 import { summarise, buildDigest, summariseSocial, DEFAULT_WINDOW_HOURS } from '@/lib/autopilot/digest';
 import { openReviewCount } from '@/lib/knowledge/review';
 import { pendingCount } from '@/lib/knowledge/queue';
+import { readLinkedinCredentials, tokenHealth, tokenDigestLine } from '@/lib/linkedin/token';
+import { queueDigestLines } from '@/lib/linkedin/queue';
+import { statsDigestLines } from '@/lib/linkedin/stats';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -82,7 +85,16 @@ export async function GET(req: NextRequest) {
     pendingCount('en').catch(() => 0),
     pendingCount('fa').catch(() => 0),
   ]);
-  const message = buildDigest(lanes, now, social, { reviews, suggestions: suggestedEn + suggestedFa });
+  // The LinkedIn page token expires every 60 days with no refresh token, and
+  // the first set died silently. Its line is said every day until fixed.
+  const linkedin = await readLinkedinCredentials()
+    .then((c) => tokenDigestLine(tokenHealth(c, now)))
+    .catch(() => null);
+  const queueLines = await queueDigestLines(now).catch(() => [] as string[]);
+  // Refreshes post stats once a day; on Mondays adds the week's totals.
+  const statsLines = dryRun ? [] : await statsDigestLines(now).catch(() => [] as string[]);
+  const alerts = [...(linkedin ? [linkedin] : []), ...queueLines, ...statsLines];
+  const message = buildDigest(lanes, now, social, { reviews, suggestions: suggestedEn + suggestedFa }, alerts);
 
   // Log it too. If Telegram is down or misconfigured, the digest must still
   // exist somewhere — this endpoint's whole purpose is defeated by a silent
