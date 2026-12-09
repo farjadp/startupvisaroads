@@ -63,8 +63,8 @@ export default function LinkedinSettings({ token, orgUrn, settings }: Props) {
         <div>
           <label className={label} htmlFor="li-link">Article link</label>
           <select id="li-link" name="link" defaultValue={settings.link} className={input}>
-            <option value="comment">In the page&apos;s first comment</option>
-            <option value="body">At the end of the post</option>
+            <option value="body">At the end of the post, with the booking link</option>
+            <option value="comment">In the page&apos;s first comment (booking link stays in the post)</option>
           </select>
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -73,7 +73,7 @@ export default function LinkedinSettings({ token, orgUrn, settings }: Props) {
             <input id="li-days" name="days" defaultValue={settings.days} className={input} />
           </div>
           <div>
-            <label className={label} htmlFor="li-time">Time (Toronto)</label>
+            <label className={label} htmlFor="li-time">Times (Toronto), comma-separated</label>
             <input id="li-time" name="time" defaultValue={settings.time} className={input} />
           </div>
         </div>

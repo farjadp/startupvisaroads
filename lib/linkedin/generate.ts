@@ -89,7 +89,7 @@ Format, all of it:
 - 1,300 to 1,700 characters in total — a hard ceiling of 1,750. Count them. Short lines: one or two sentences per line, never more than 200 characters. Blank lines between groups. "→ " for list items.
 - Exactly ONE question, near the end, that a reader can answer from their own situation. No other question marks anywhere.
 - The last line is exactly three relevant hashtags in CamelCase, nothing else on it, and no other hashtags anywhere.
-- No link, no URL, no domain name: the link goes in a comment.
+- No link, no URL, no domain name: the article and booking links are added under the post automatically.
 - English only. No emoji except "→".
 
 Copy rules, all of them:

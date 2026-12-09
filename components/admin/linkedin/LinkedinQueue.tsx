@@ -15,6 +15,10 @@ export type QueueItem = {
   sourceType: string;
   body: string;
   comment: string;
+  imageUrl: string;
+  imagePreview: string | null;
+  imageError: string | null;
+  footer: string[];
   issues: string[];
   scheduledFor: string | null;
   publishedAt: string | null;
@@ -41,6 +45,8 @@ const BADGE: Record<string, string> = {
 function Card({ item }: { item: QueueItem }) {
   const [body, setBody] = useState(item.body);
   const [comment, setComment] = useState(item.comment);
+  const [imageUrl, setImageUrl] = useState(item.imageUrl);
+  const linkInComment = item.footer.length < 2;
   const [serverIssues, setServerIssues] = useState(item.issues);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -71,6 +77,7 @@ function Card({ item }: { item: QueueItem }) {
       </header>
 
       {item.error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 font-sans text-sm text-red-800">{item.error}</p>}
+      {item.imageError && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 font-sans text-sm text-amber-900">Went out without its picture: {item.imageError}</p>}
       {item.commentError && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 font-sans text-sm text-amber-900">Link comment failed: {item.commentError}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -85,16 +92,44 @@ function Card({ item }: { item: QueueItem }) {
           <p className="mt-1 font-sans text-xs text-[#1a1a1a]/50">
             {body.trim().length} characters ({LIMITS.min}–{LIMITS.max}) · hook {hook.length}/{LIMITS.hook}
           </p>
-          <label className="mt-4 block font-sans text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/60">First comment (the link)</label>
-          <input
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            disabled={!editable}
-            className="mt-2 w-full rounded-xl border border-[#1a1a1a]/10 bg-[#1a1a1a]/[0.02] px-4 py-3 font-sans text-sm focus:border-[#CCFF00] focus:outline-none focus:ring-1 focus:ring-[#CCFF00]"
-          />
+          <p className="mt-4 font-sans text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/60">Added under the post when it goes out</p>
+          <div className="mt-2 space-y-1 rounded-xl border border-dashed border-[#1a1a1a]/15 px-4 py-3 font-sans text-sm text-[#1a1a1a]/70">
+            {item.footer.map((l) => (
+              <p key={l} className="break-all">{l}</p>
+            ))}
+            <p className="text-xs text-[#1a1a1a]/45">…then the hashtags, as the last line.</p>
+          </div>
+          {linkInComment && (
+            <>
+              <label className="mt-4 block font-sans text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/60">First comment (the article link)</label>
+              <input
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                disabled={!editable}
+                className="mt-2 w-full rounded-xl border border-[#1a1a1a]/10 bg-[#1a1a1a]/[0.02] px-4 py-3 font-sans text-sm focus:border-[#CCFF00] focus:outline-none focus:ring-1 focus:ring-[#CCFF00]"
+              />
+            </>
+          )}
         </div>
 
         <aside className="space-y-4 font-sans text-sm">
+          <div className="rounded-xl border border-[#1a1a1a]/10 p-3">
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/50">Picture</p>
+            {item.imagePreview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={item.imagePreview} alt="" className="w-full rounded-lg" />
+            ) : (
+              <p className="text-amber-900">The picture could not be read; it will be tried again when posting.</p>
+            )}
+            {editable && (
+              <input
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="Other picture: https://… (empty = the article's cover)"
+                className="mt-2 w-full rounded-lg border border-[#1a1a1a]/10 px-3 py-2 text-xs focus:border-[#CCFF00] focus:outline-none focus:ring-1 focus:ring-[#CCFF00]"
+              />
+            )}
+          </div>
           <div className="rounded-xl border border-[#1a1a1a]/10 p-4">
             <p className="mb-1 text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/50">Before &quot;see more&quot;</p>
             <p className="text-[#1a1a1a]">{body.trim().slice(0, LIMITS.hook)}{body.trim().length > LIMITS.hook ? '…' : ''}</p>
@@ -124,13 +159,13 @@ function Card({ item }: { item: QueueItem }) {
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => run(() => approvePost(item.id, body, comment), item.status === 'FAILED' ? 'Approved for a retry at the next free slot.' : 'Approved. It goes out at its slot.')}
+                  onClick={() => run(() => approvePost(item.id, body, comment, imageUrl), item.status === 'FAILED' ? 'Approved for a retry at the next free slot.' : 'Approved. It goes out at its slot.')}
                   className="rounded-xl bg-[#1a1a1a] px-4 py-2 font-bold text-[#CCFF00] disabled:opacity-50"
                 >
                   {item.status === 'FAILED' ? 'Approve retry' : 'Approve'}
                 </button>
               )}
-              <button type="button" disabled={pending} onClick={() => run(() => savePost(item.id, body, comment), 'Saved.')} className="rounded-xl border border-[#1a1a1a]/20 px-4 py-2 disabled:opacity-50">
+              <button type="button" disabled={pending} onClick={() => run(() => savePost(item.id, body, comment, imageUrl), 'Saved.')} className="rounded-xl border border-[#1a1a1a]/20 px-4 py-2 disabled:opacity-50">
                 Save
               </button>
               {item.status === 'APPROVED' && (

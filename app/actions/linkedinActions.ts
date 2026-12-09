@@ -14,7 +14,8 @@ import prisma from '@/lib/prisma';
 import { requireAdmin, UnauthorizedError } from '@/lib/admin-guard';
 import { recheck, draftNow, freeSlot, SETTING_KEYS } from '@/lib/linkedin/queue';
 import { LINKEDIN_KEYS, expiryFromMintDate, isOrgUrn } from '@/lib/linkedin/token';
-import { parseCadence } from '@/lib/linkedin/schedule';
+import { parseCadence, formatTimes } from '@/lib/linkedin/schedule';
+import { isAllowedImageUrl } from '@/lib/linkedin/image';
 
 export type ActionResult = { ok: true; issues?: string[] } | { ok: false; error: string };
 
@@ -36,38 +37,40 @@ async function guarded<T extends ActionResult>(fn: (user: string) => Promise<T>)
   }
 }
 
-async function saveText(id: string, body: string, comment: string) {
+async function saveText(id: string, body: string, comment: string, imageUrl = '') {
   const row = await prisma.linkedinPost.findUnique({ where: { id } });
   if (!row) throw new Error('Post not found');
   if (!EDITABLE.includes(row.status)) throw new Error(`A ${row.status.toLowerCase()} post cannot be edited`);
   const b = body.replace(/\r\n/g, '\n').trim().slice(0, MAX_TEXT);
   const c = comment.replace(/\r\n/g, '\n').trim().slice(0, 1000);
   if (!b) throw new Error('The post is empty');
+  const img = imageUrl.trim();
+  if (img && !isAllowedImageUrl(img)) throw new Error('The picture must be an https:// URL or a path on this site');
   const issues = await recheck(row.sourceType, row.sourceId, b);
-  return { row, body: b, comment: c, issues };
+  return { row, body: b, comment: c, imageUrl: img || null, issues };
 }
 
-export async function savePost(id: string, body: string, comment: string): Promise<ActionResult> {
+export async function savePost(id: string, body: string, comment: string, imageUrl = ''): Promise<ActionResult> {
   return guarded(async () => {
-    const s = await saveText(id, body, comment);
-    const changed = s.body !== s.row.body || s.comment !== s.row.comment;
+    const s = await saveText(id, body, comment, imageUrl);
+    const changed = s.body !== s.row.body || s.comment !== s.row.comment || s.imageUrl !== s.row.imageUrl;
     await prisma.linkedinPost.update({
       where: { id },
       // Editing an approved post sends it back for approval: what was approved is what goes out.
-      data: { body: s.body, comment: s.comment, issues: JSON.stringify(s.issues), ...(changed && s.row.status === 'APPROVED' ? { status: 'DRAFT', approvedAt: null, approvedBy: null } : {}) },
+      data: { body: s.body, comment: s.comment, imageUrl: s.imageUrl, issues: JSON.stringify(s.issues), ...(changed && s.row.status === 'APPROVED' ? { status: 'DRAFT', approvedAt: null, approvedBy: null } : {}) },
     });
     done();
     return { ok: true, issues: s.issues };
   });
 }
 
-export async function approvePost(id: string, body: string, comment: string): Promise<ActionResult> {
+export async function approvePost(id: string, body: string, comment: string, imageUrl = ''): Promise<ActionResult> {
   return guarded(async (user) => {
-    const s = await saveText(id, body, comment);
+    const s = await saveText(id, body, comment, imageUrl);
     const slot = s.row.scheduledFor && s.row.scheduledFor > new Date() ? s.row.scheduledFor : await freeSlot(new Date(), id);
     await prisma.linkedinPost.update({
       where: { id },
-      data: { body: s.body, comment: s.comment, issues: JSON.stringify(s.issues), status: 'APPROVED', approvedBy: user, approvedAt: new Date(), scheduledFor: slot, error: null },
+      data: { body: s.body, comment: s.comment, imageUrl: s.imageUrl, issues: JSON.stringify(s.issues), status: 'APPROVED', approvedBy: user, approvedAt: new Date(), scheduledFor: slot, error: null },
     });
     done();
     return { ok: true, issues: s.issues };
@@ -89,7 +92,7 @@ export async function draftNextPost(): Promise<ActionResult> {
   return guarded(async () => {
     const id = await draftNow();
     done();
-    if (!id) return { ok: false as const, error: 'Nothing to draft: no free slot, no eligible page in the last three weeks, or no OPENAI_API_KEY.' };
+    if (!id) return { ok: false as const, error: 'Nothing to draft: no free slot, no page left that has not been posted, or no OPENAI_API_KEY.' };
     return { ok: true };
   });
 }
@@ -128,7 +131,7 @@ export async function saveLinkedinSettings(form: FormData): Promise<ActionResult
     if (days || time) {
       const c = parseCadence(days, time);
       await put(SETTING_KEYS.days, c.days.join(','));
-      await put(SETTING_KEYS.time, `${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')}`);
+      await put(SETTING_KEYS.time, formatTimes(c.times));
     }
     const version = String(form.get('version') ?? '').trim();
     if (version) {

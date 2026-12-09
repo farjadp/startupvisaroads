@@ -1,6 +1,7 @@
 // ============================================================================
 // lib/linkedin/api.ts
-// The two LinkedIn calls the page needs: create a post, then comment on it.
+// The LinkedIn calls the page needs: upload an image, create a post with it,
+// and comment on the post.
 //
 // Posts API (/rest/posts), not the legacy /v2/ugcPosts the old poster used.
 // Both need `w_organization_social`, which only the Community Management API
@@ -51,7 +52,34 @@ async function errorText(res: Response): Promise<string> {
   return `LinkedIn ${res.status}${msg ? ` — ${msg.slice(0, 300)}` : ''}`;
 }
 
-export async function createPost(a: LinkedinAuth, plainText: string, f: Fetch = fetch): Promise<ApiResult> {
+/**
+ * Images API: ask for an upload URL owned by the page, PUT the JPEG there,
+ * and get back the urn:li:image the post refers to. Same product and scope
+ * as posting (w_organization_social).
+ */
+export async function uploadImage(a: LinkedinAuth, jpeg: Uint8Array, f: Fetch = fetch): Promise<ApiResult> {
+  const init = await f('https://api.linkedin.com/rest/images?action=initializeUpload', {
+    method: 'POST',
+    headers: headers(a),
+    body: JSON.stringify({ initializeUploadRequest: { owner: a.orgUrn } }),
+  });
+  if (init.status !== 200) return { ok: false, status: init.status, error: await errorText(init) };
+  const j = (await init.json().catch(() => null)) as { value?: { uploadUrl?: string; image?: string } } | null;
+  const uploadUrl = j?.value?.uploadUrl;
+  const urn = j?.value?.image;
+  if (!uploadUrl || !urn) return { ok: false, status: init.status, error: 'LinkedIn image upload: no upload URL in the reply' };
+  const put = await f(uploadUrl, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${a.token}`, 'Content-Type': 'image/jpeg' },
+    body: jpeg as BodyInit,
+  });
+  if (put.status < 200 || put.status >= 300) return { ok: false, status: put.status, error: await errorText(put) };
+  return { ok: true, urn };
+}
+
+export type PostImage = { urn: string; altText: string };
+
+export async function createPost(a: LinkedinAuth, plainText: string, f: Fetch = fetch, image?: PostImage): Promise<ApiResult> {
   const res = await f('https://api.linkedin.com/rest/posts', {
     method: 'POST',
     headers: headers(a),
@@ -60,6 +88,7 @@ export async function createPost(a: LinkedinAuth, plainText: string, f: Fetch = 
       commentary: toLittleText(plainText),
       visibility: 'PUBLIC',
       distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] },
+      ...(image ? { content: { media: { id: image.urn, altText: image.altText.slice(0, 300) } } } : {}),
       lifecycleState: 'PUBLISHED',
       isReshareDisabledByAuthor: false,
     }),
