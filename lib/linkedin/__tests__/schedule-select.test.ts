@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCadence, upcomingSlots, nextFreeSlot, torontoTime, torontoDay, DEFAULT_CADENCE } from '../schedule';
+import { parseCadence, upcomingSlots, nextFreeSlot, torontoTime, torontoDay, DEFAULT_CADENCE, formatTimes } from '../schedule';
 import { classify, score, pickBest, type Candidate } from '../select';
 
 describe('schedule', () => {
@@ -7,26 +7,32 @@ describe('schedule', () => {
     expect(torontoTime(2026, 12, 9, 8, 30).toISOString()).toBe('2026-12-09T13:30:00.000Z'); // EST, UTC-5
     expect(torontoTime(2027, 7, 6, 8, 30).toISOString()).toBe('2027-07-06T12:30:00.000Z'); // EDT, UTC-4
   });
-  it('gives Tue/Wed/Thu 08:30 Toronto slots by default', () => {
-    // Wednesday 9 Dec 2026, 14:00 UTC = 09:00 Toronto: today's slot has passed.
-    const slots = upcomingSlots(new Date('2026-12-09T14:00:00Z'), DEFAULT_CADENCE, 3).map((d) => d.toISOString());
-    expect(slots).toEqual(['2026-12-10T13:30:00.000Z', '2026-12-15T13:30:00.000Z', '2026-12-16T13:30:00.000Z']);
+  it('gives three Toronto slots a day, every day, by default', () => {
+    // Wednesday 9 Dec 2026, 14:00 UTC = 09:00 Toronto: this morning's slot has passed.
+    const slots = upcomingSlots(new Date('2026-12-09T14:00:00Z'), DEFAULT_CADENCE, 4).map((d) => d.toISOString());
+    expect(slots).toEqual(['2026-12-09T17:30:00.000Z', '2026-12-09T22:30:00.000Z', '2026-12-10T13:30:00.000Z', '2026-12-10T17:30:00.000Z']);
+    expect(formatTimes(DEFAULT_CADENCE.times)).toBe('08:30, 12:30, 17:30');
   });
-  it('keeps every slot between 08:00 and 10:00 Toronto', () => {
-    for (const s of upcomingSlots(new Date('2026-12-01T00:00:00Z'), DEFAULT_CADENCE, 30)) {
-      const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Toronto', hour: '2-digit', hourCycle: 'h23' }).format(s));
-      expect(h >= 8 && h < 10).toBe(true);
-    }
+  it('fills 21 slots a week', () => {
+    const slots = upcomingSlots(new Date('2026-12-14T05:00:00Z'), DEFAULT_CADENCE, 60).filter((s) => s < new Date('2026-12-21T05:00:00Z'));
+    expect(slots).toHaveLength(21);
   });
-  it('books at most one post a day', () => {
+  it('never books two posts within two hours', () => {
     const after = new Date('2026-12-09T14:00:00Z');
-    const booked = [new Date('2026-12-10T13:30:00Z')];
-    expect(nextFreeSlot(after, DEFAULT_CADENCE, booked)!.toISOString()).toBe('2026-12-15T13:30:00.000Z');
+    const booked = [new Date('2026-12-09T17:30:00Z'), new Date('2026-12-09T19:00:00Z')];
+    expect(nextFreeSlot(after, DEFAULT_CADENCE, booked)!.toISOString()).toBe('2026-12-09T22:30:00.000Z');
     expect(torontoDay(new Date('2026-12-10T04:00:00Z'))).toBe('2026-12-09'); // 23:00 Toronto the day before
   });
   it('parses the settings and falls back safely', () => {
-    expect(parseCadence('mon, tue,Wed,thu', '09:15')).toEqual({ days: ['Mon', 'Tue', 'Wed', 'Thu'], hour: 9, minute: 15 });
+    expect(parseCadence('mon, tue,Wed,thu', '17:00, 09:15')).toEqual({
+      days: ['Mon', 'Tue', 'Wed', 'Thu'],
+      times: [
+        { hour: 9, minute: 15 },
+        { hour: 17, minute: 0 },
+      ],
+    });
     expect(parseCadence('', 'nonsense')).toEqual(DEFAULT_CADENCE);
+    expect(parseCadence('Fri', '25:00').times).toEqual(DEFAULT_CADENCE.times);
   });
 });
 
@@ -49,17 +55,22 @@ describe('select', () => {
     expect(classify(c('New Brunswick Raises Residency Bar', 1))).toBe('news'); // "Raises", not "New"
     expect(classify(c('How the Finland Startup Permit Shapes Helsinki’s Startup Ecosystem', 1))).toBe('other');
   });
-  it('skips "other" pages and anything older than three weeks', () => {
-    expect(score(c('How the Finland Startup Permit Shapes Helsinki’s Startup Ecosystem', 1), NOW)).toBe(0);
+  it('drops stale news but brings back older evergreen pages', () => {
     expect(score(c('IRCC Access-Card System Hacked', 30), NOW)).toBe(0);
+    expect(score(c('E-2 Visa Requirements for Iranian Founders', 300), NOW)).toBeGreaterThan(0);
+    expect(score(c('How the Finland Startup Permit Shapes Helsinki’s Startup Ecosystem', 100), NOW)).toBeGreaterThan(0);
+    expect(score(c('E-2 Visa Requirements for Iranian Founders', 800), NOW)).toBe(0);
   });
   it('leans towards Canada and fresh news', () => {
     const best = pickBest([c('Study in Italy: requirements for students', 1), c('IRCC Access-Card System Hacked', 3)], NOW);
     expect(best!.title).toBe('IRCC Access-Card System Hacked');
   });
-  it('mixes the week: one case study at most', () => {
+  it('mixes the week: at most three case studies, and never runs dry', () => {
     const cs = c('Unreasonable Delay in Study Permit Processing', 2, 'case-study');
-    expect(score(cs, NOW, ['case-study'])).toBeLessThanOrEqual(0);
-    expect(pickBest([cs, c('Manitoba December 2026 PNP Draw', 4)], NOW, ['case-study'])!.sourceType).toBe('article');
+    expect(score(cs, NOW, ['case-study', 'case-study'])).toBeGreaterThan(0);
+    expect(score(cs, NOW, ['case-study', 'case-study', 'case-study'])).toBe(0);
+    const busy = Array(20).fill('explainer');
+    expect(score(c('E-2 Visa Requirements for Iranian Founders', 400), NOW, busy)).toBeGreaterThan(0);
+    expect(pickBest([cs, c('Manitoba December 2026 PNP Draw', 4)], NOW, ['case-study', 'case-study', 'case-study'])!.sourceType).toBe('article');
   });
 });

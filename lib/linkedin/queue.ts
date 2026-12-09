@@ -7,7 +7,11 @@
 //   1. moves a post whose slot passed unpublished to the next free slot;
 //   2. publishes ONE due post: APPROVED, or — only when Farjad has switched
 //      the approval mode to "auto" — a DRAFT the validator found clean;
-//   3. drafts ONE new post when fewer than a week's slots are filled.
+//   3. drafts ONE new post while fewer than two days of slots are filled.
+//
+// Since 9 Dec 2026: three slots a day, and every post goes out with its
+// picture and ends with the article link, the booking link and the three
+// hashtags (postText). The model never writes links; they are added here.
 //
 // Approval is required by default. Nothing goes to LinkedIn until a person
 // presses Approve in /admin/linkedin, the token is valid, and the slot has
@@ -19,9 +23,10 @@ import { chatJson, WRITER_MODEL } from '@/lib/autopilot/pipeline';
 import { sendAdminTelegram } from '@/lib/agent-reports/telegram';
 import { SITE_URL } from '@/lib/seo';
 import { readCredential, readLinkedinCredentials, tokenHealth } from './token';
-import { createPost, createComment, postUrl, DEFAULT_API_VERSION, type LinkedinAuth } from './api';
-import { parseCadence, nextFreeSlot, torontoDay, torontoWeekKey, type Cadence } from './schedule';
+import { createPost, createComment, uploadImage, postUrl, DEFAULT_API_VERSION, type LinkedinAuth, type PostImage } from './api';
+import { parseCadence, nextFreeSlot, torontoWeekKey, MIN_GAP_MS, type Cadence } from './schedule';
 import { classify, pickBest, MAX_AGE_DAYS, type Candidate, type SourceKind } from './select';
+import { imageJpeg, resolveImageSrc } from './image';
 import { generatePost, pageText, type Writer } from './generate';
 import { postIssues } from './validate';
 
@@ -31,9 +36,9 @@ export const LATE_MS = 3 * 3_600_000;
 
 export const SETTING_KEYS = {
   mode: 'LINKEDIN_APPROVAL_MODE', // required (default) | auto
-  link: 'LINKEDIN_LINK_PLACEMENT', // comment (default) | body
-  days: 'LINKEDIN_POST_DAYS', // Tue,Wed,Thu
-  time: 'LINKEDIN_POST_TIME', // 08:30, Toronto
+  link: 'LINKEDIN_LINK_PLACEMENT', // body (default) | comment — where the article link goes
+  days: 'LINKEDIN_POST_DAYS', // Mon,…,Sun
+  time: 'LINKEDIN_POST_TIME', // "08:30, 12:30, 17:30", Toronto
   version: 'LINKEDIN_API_VERSION',
 } as const;
 
@@ -48,7 +53,7 @@ export async function readQueueSettings(): Promise<QueueSettings> {
   const [mode, link, days, time, version] = await Promise.all(Object.values(SETTING_KEYS).map(readCredential));
   return {
     mode: mode === 'auto' ? 'auto' : 'required',
-    link: link === 'body' ? 'body' : 'comment',
+    link: link === 'comment' ? 'comment' : 'body',
     cadence: parseCadence(days, time),
     version: version || DEFAULT_API_VERSION,
   };
@@ -59,7 +64,7 @@ export async function readQueueSettings(): Promise<QueueSettings> {
 const dateLine = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const usDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-export type Source = { title: string; url: string; text: string; kind: SourceKind };
+export type Source = { title: string; url: string; text: string; kind: SourceKind; image: string | null };
 
 /** The page a post is written from, as text — also what an edited post is re-checked against. */
 export async function loadSource(sourceType: string, sourceId: string): Promise<Source | null> {
@@ -74,7 +79,7 @@ export async function loadSource(sourceType: string, sourceId: string): Promise<
     ]
       .filter(Boolean)
       .join('\n');
-    return { title: c.title, url: `${SITE_URL}/en/case-studies/${c.slug}`, text: `${meta}\n${pageText(c.content)}`, kind: 'case-study' };
+    return { title: c.title, url: `${SITE_URL}/en/case-studies/${c.slug}`, text: `${meta}\n${pageText(c.content)}`, kind: 'case-study', image: null };
   }
   const a = await prisma.article.findUnique({ where: { id: sourceId } });
   if (!a) return null;
@@ -84,6 +89,7 @@ export async function loadSource(sourceType: string, sourceId: string): Promise<
     url: `${SITE_URL}/en/blog/${a.slug}`,
     text: `${meta}\n${pageText(a.content)}`,
     kind: classify({ sourceType: 'article', title: a.title }),
+    image: a.coverImage,
   };
 }
 
@@ -95,12 +101,14 @@ async function candidates(now: Date): Promise<Candidate[]> {
     prisma.article.findMany({
       where: { locale: 'en', status: 'PUBLISHED', createdAt: { gte: since } },
       select: { id: true, title: true, slug: true, createdAt: true },
-      take: 200,
+      orderBy: { createdAt: 'desc' },
+      take: 600,
     }),
     prisma.caseStudy.findMany({
       where: { locale: 'en', status: 'PUBLISHED', sample: false, publishedAt: { gte: since } },
       select: { id: true, title: true, slug: true, publishedAt: true },
-      take: 50,
+      orderBy: { publishedAt: 'desc' },
+      take: 100,
     }),
   ]);
   const out: Candidate[] = [
@@ -121,7 +129,7 @@ export type QueueDeps = { fetch?: typeof fetch; write?: Writer; alert?: (text: s
 const defaultWriter: Writer = (prompt) => chatJson<{ post?: string }>(prompt, 0.6);
 const defaultAlert = (text: string) => sendAdminTelegram(text);
 
-/** Posts already holding a slot, for "one a day". */
+/** Posts already holding a slot; nothing is booked within MIN_GAP_MS of them. */
 async function bookedSlots(exceptId?: string): Promise<Date[]> {
   const rows = await prisma.linkedinPost.findMany({
     where: { destination: DESTINATION, scheduledFor: { not: null }, status: { in: [...OPEN, 'PUBLISHED'] }, ...(exceptId ? { id: { not: exceptId } } : {}) },
@@ -156,16 +164,14 @@ export async function runLinkedinQueue(now = new Date(), deps: QueueDeps = {}): 
     orderBy: { scheduledFor: 'asc' },
   });
   if (due) {
-    // At most one a day, counted on Toronto's calendar.
-    const recent = await prisma.linkedinPost.findMany({
-      where: { destination: DESTINATION, status: 'PUBLISHED', publishedAt: { gte: new Date(now.getTime() - 36 * 3_600_000) } },
-      select: { publishedAt: true },
+    // Never two posts within MIN_GAP_MS, whatever the slots say.
+    const tooSoon = await prisma.linkedinPost.count({
+      where: { destination: DESTINATION, status: 'PUBLISHED', publishedAt: { gte: new Date(now.getTime() - MIN_GAP_MS) } },
     });
-    const sameDay = recent.some((p) => torontoDay(p.publishedAt!) === torontoDay(now));
     const creds = await readLinkedinCredentials();
     const health = tokenHealth(creds, now);
-    if (sameDay) {
-      result.note = 'already posted today';
+    if (tooSoon) {
+      result.note = 'posted less than 2 hours ago';
     } else if (!['ok', 'expiring', 'unknown-expiry'].includes(health.state)) {
       // The digest names the token problem every morning; no attempt, no failure row.
       result.note = `not publishing: token ${health.state}`;
@@ -177,18 +183,27 @@ export async function runLinkedinQueue(now = new Date(), deps: QueueDeps = {}): 
     }
   }
 
-  // 3. Keep a week of slots filled, one draft per tick.
+  // 3. Keep two days of slots filled, one draft per tick.
   const upcoming = await prisma.linkedinPost.findMany({
     where: { destination: DESTINATION, status: { in: OPEN }, scheduledFor: { gte: now } },
     select: { sourceType: true, sourceTitle: true, scheduledFor: true },
   });
-  if (upcoming.length < settings.cadence.days.length) {
+  if (upcoming.length < settings.cadence.times.length * 2) {
     result.drafted = (await draftNext(now, settings, deps.write ?? defaultWriter)) ?? undefined;
   }
   return result;
 }
 
-type Row = { id: string; body: string; comment: string; sourceUrl: string; sourceTitle: string; sourceType: string; sourceId: string };
+type Row = {
+  id: string;
+  body: string;
+  comment: string;
+  sourceUrl: string;
+  sourceTitle: string;
+  sourceType: string;
+  sourceId: string;
+  imageUrl: string | null;
+};
 
 async function publish(
   row: Row,
@@ -197,8 +212,20 @@ async function publish(
   f: typeof fetch,
   alert: (t: string) => Promise<unknown>,
 ): Promise<{ ok: boolean }> {
-  const text = settings.link === 'body' ? withLinkInBody(row.body, row.sourceUrl) : row.body;
-  const post = await createPost(auth, text, f).catch((e) => ({ ok: false as const, status: 0, error: e instanceof Error ? e.message : String(e) }));
+  const text = postText(row.body, row.sourceUrl, row.sourceType, settings.link);
+  // The picture: a failed upload does not cost the slot — the post goes out
+  // without it and Farjad hears about it at once.
+  let image: PostImage | undefined;
+  let imageError: string | null = null;
+  try {
+    const src = await imageSrcFor(row);
+    const up = await uploadImage(auth, await imageJpeg(src, f), f);
+    if (up.ok) image = { urn: up.urn, altText: row.sourceTitle };
+    else imageError = up.error;
+  } catch (e) {
+    imageError = e instanceof Error ? e.message : String(e);
+  }
+  const post = await createPost(auth, text, f, image).catch((e) => ({ ok: false as const, status: 0, error: e instanceof Error ? e.message : String(e) }));
   if (!post.ok) {
     await prisma.linkedinPost.update({ where: { id: row.id }, data: { status: 'FAILED', error: post.error } });
     await recordSocial(row, 'failed', post.error);
@@ -214,8 +241,11 @@ async function publish(
   }
   await prisma.linkedinPost.update({
     where: { id: row.id },
-    data: { status: 'PUBLISHED', publishedAt: new Date(), postUrn: post.urn, commentUrn, commentError, error: null },
+    data: { status: 'PUBLISHED', publishedAt: new Date(), postUrn: post.urn, commentUrn, commentError, error: null, imageUrn: image?.urn ?? null, imageError },
   });
+  if (imageError) {
+    await alert(`⚠️ LinkedIn VisaRoads page: the post is live WITHOUT its picture.\n${postUrl(post.urn)}\n${imageError}`).catch(() => null);
+  }
   await recordSocial(row, 'posted', commentError ? `posted; link comment failed: ${commentError}` : undefined, postUrl(post.urn));
   if (commentError) {
     await alert(
@@ -225,11 +255,35 @@ async function publish(
   return { ok: true };
 }
 
-/** Fallback when comments are not allowed: the link above the hashtags. */
-export function withLinkInBody(body: string, url: string): string {
+/** Where the free online meeting is booked; the page itself says "Free 60 Min Appointments". */
+export const BOOKING_URL = `${SITE_URL}/en/book-meeting`;
+
+/** The lines added under every post, above the hashtags. */
+export function footerLines(sourceUrl: string, sourceType: string, link: 'body' | 'comment'): string[] {
+  const article = sourceType === 'case-study' ? `📖 The full case summary: ${sourceUrl}` : `📖 Full article, with the official sources: ${sourceUrl}`;
+  return [...(link === 'body' ? [article] : []), `📅 Book a free online meeting with our team: ${BOOKING_URL}`];
+}
+
+/**
+ * What LinkedIn receives: the approved body, then the links, then the
+ * hashtags as the last line. The body is stored and approved without links.
+ */
+export function postText(body: string, sourceUrl: string, sourceType: string, link: 'body' | 'comment'): string {
   const lines = body.trimEnd().split('\n');
-  const tags = lines.pop() ?? '';
-  return `${lines.join('\n').trimEnd()}\n\nFull article: ${url}\n\n${tags}`;
+  const last = lines[lines.length - 1]?.trim() ?? '';
+  const tags = /^(#\w+\s*)+$/.test(last) ? (lines.pop(), last) : '';
+  const footer = footerLines(sourceUrl, sourceType, link).join('\n');
+  return `${lines.join('\n').trimEnd()}\n\n${footer}${tags ? `\n\n${tags}` : ''}`;
+}
+
+/** The picture for a post: Farjad's override, else the source's cover, else the site share image. */
+export async function imageSrcFor(row: Pick<Row, 'imageUrl' | 'sourceType' | 'sourceId'>): Promise<string> {
+  if (row.imageUrl) return resolveImageSrc(row.imageUrl);
+  if (row.sourceType === 'article') {
+    const a = await prisma.article.findUnique({ where: { id: row.sourceId }, select: { coverImage: true } });
+    return resolveImageSrc(a?.coverImage);
+  }
+  return resolveImageSrc(null);
 }
 
 async function recordSocial(row: Row, status: 'posted' | 'failed', error?: string, remoteUrl?: string) {

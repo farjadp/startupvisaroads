@@ -14,31 +14,31 @@ model PageView {
 }
 
 model Article {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  excerpt     String?
-  content     String   // HTML content
-  coverImage  String?
-  status      String   @default("DRAFT") // DRAFT or PUBLISHED
-  locale      String   @default("en") // en or fa
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  title      String
+  slug       String   @unique
+  excerpt    String?
+  content    String // HTML content
+  coverImage String?
+  status     String   @default("DRAFT") // DRAFT or PUBLISHED
+  locale     String   @default("en") // en or fa
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
-  categoryId  String?
-  category    Category? @relation(fields: [categoryId], references: [id])
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
 
-  tags        Tag[]     @relation("ArticleTags")
+  tags Tag[] @relation("ArticleTags")
 
   // ─── Autopilot / AIO fields (nullable: hand-written articles leave them empty)
-  keyTakeaway   String?   // 40–60 words that answer the article's question outright (answer-engine quote)
-  summaryEn     String?   // 2–3 English sentences for GEO, even on fa articles
-  faq           String?   // JSON [{q,a}] → FAQPage JSON-LD (falls back to heading extraction when null)
+  keyTakeaway   String? // 40–60 words that answer the article's question outright (answer-engine quote)
+  summaryEn     String? // 2–3 English sentences for GEO, even on fa articles
+  faq           String? // JSON [{q,a}] → FAQPage JSON-LD (falls back to heading extraction when null)
   aiModel       String?
-  topicSeed     String?   // why this topic was chosen (planner angle + why_now)
-  internalLinks String    @default("[]") // JSON array of site paths linked from the body
+  topicSeed     String? // why this topic was chosen (planner angle + why_now)
+  internalLinks String  @default("[]") // JSON array of site paths linked from the body
 
-  socialPosts   SocialPost[]
+  socialPosts SocialPost[]
 
   sharedToLinkedin Boolean @default(false)
   sharedToTwitter  Boolean @default(false)
@@ -48,16 +48,16 @@ model Article {
 }
 
 model Category {
-  id        String    @id @default(cuid())
-  name      String
-  slug      String    @unique
-  articles  Article[]
+  id       String    @id @default(cuid())
+  name     String
+  slug     String    @unique
+  articles Article[]
 }
 
 model Tag {
-  id        String    @id @default(cuid())
-  name      String    @unique
-  articles  Article[] @relation("ArticleTags")
+  id       String    @id @default(cuid())
+  name     String    @unique
+  articles Article[] @relation("ArticleTags")
 }
 
 model AiKeyword {
@@ -78,8 +78,8 @@ model AutopilotRun {
   mode       String    @default("planned") // planned | source
   requested  Int
   created    Int       @default(0)
-  errors     String?   // JSON [{title?, error}]
-  skipped    String?   // JSON [{title, reason}]
+  errors     String? // JSON [{title?, error}]
+  skipped    String? // JSON [{title, reason}]
   notes      String?
 
   @@index([startedAt])
@@ -93,14 +93,15 @@ model Setting {
 // ─── Marketing ───────────────────────────────────────────────────────────────
 
 model MarketingContact {
-  id        String              @id @default(cuid())
+  id        String          @id @default(cuid())
   email     String?
   phone     String?
   name      String?
-  tags      String[]            @default([])
+  tags      String[]        @default([])
   groupId   String?
-  group     MarketingGroup?     @relation(fields: [groupId], references: [id])
-  createdAt DateTime            @default(now())
+  group     MarketingGroup? @relation(fields: [groupId], references: [id])
+  createdAt DateTime        @default(now())
+
   @@index([email])
   @@index([groupId])
 }
@@ -113,21 +114,21 @@ model MarketingSuppression {
 }
 
 model MarketingGroup {
-  id        String               @id @default(cuid())
+  id        String             @id @default(cuid())
   name      String
-  color     String               @default("#CCFF00")
+  color     String             @default("#CCFF00")
   contacts  MarketingContact[]
   campaigns CampaignGroup[]
-  createdAt DateTime             @default(now())
+  createdAt DateTime           @default(now())
 }
 
 model Campaign {
-  id          String          @id @default(cuid())
+  id          String    @id @default(cuid())
   name        String
-  type        String          @default("EMAIL")
-  status      String          @default("DRAFT")
+  type        String    @default("EMAIL")
+  status      String    @default("DRAFT")
   subject     String?
-  body        String          @default("")
+  body        String    @default("")
   smsBody     String?
   scheduledAt DateTime?
   sentAt      DateTime?
@@ -137,20 +138,20 @@ model Campaign {
   // days are read in America/Toronto. See lib/campaign-queue/.
   dailyLimit      Int?
   sendStartAt     DateTime?
-  sendDays        String?   // ISO weekdays, "1,2,3,4" = Mon-Thu
-  sendWindowStart Int?      // minutes after local midnight
+  sendDays        String? // ISO weekdays, "1,2,3,4" = Mon-Thu
+  sendWindowStart Int? // minutes after local midnight
   sendWindowEnd   Int?
   queuedAt        DateTime? // last time an admin queued or resumed it
   pausedReason    String?
-  leaseId         String?   // the worker tick that holds this campaign
+  leaseId         String? // the worker tick that holds this campaign
   leaseUntil      DateTime?
-  contentVersion  Int       @default(1) // goes up when sent content is edited
+  contentVersion  Int                      @default(1) // goes up when sent content is edited
   contentVersions CampaignContentVersion[]
 
-  groups      CampaignGroup[]
-  logs        CampaignLog[]
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  groups    CampaignGroup[]
+  logs      CampaignLog[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 
   @@index([status])
 }
@@ -185,20 +186,21 @@ model CampaignLinkClick {
 model CampaignGroup {
   campaignId String
   groupId    String
-  campaign   Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  group      MarketingGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  campaign   Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  group      MarketingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
   @@id([campaignId, groupId])
 }
 
 model CampaignLog {
-  id          String    @id @default(cuid())
-  campaignId  String
-  campaign    Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  contactId   String
-  channel     String
-  status      String
-  error       String?
-  sentAt      DateTime  @default(now())
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contactId  String
+  channel    String
+  status     String
+  error      String?
+  sentAt     DateTime @default(now())
 
   // Tracking fields
   openCount   Int       @default(0)
@@ -210,10 +212,10 @@ model CampaignLog {
   // The "never twice" guards. campaignId:channel:contactId and
   // campaignId:channel:sha256(normalised address). Nullable so that duplicate rows
   // from before the queue can stay; only the first of each set holds the key.
-  sendKey     String?   @unique
-  addressKey  String?   @unique
+  sendKey    String? @unique
+  addressKey String? @unique
 
-  contentVersion Int?    // version this person got; NULL on older rows means 1
+  contentVersion Int? // version this person got; NULL on older rows means 1
   linkClicks     CampaignLinkClick[]
 
   @@index([campaignId])
@@ -229,24 +231,24 @@ model CampaignLog {
 /// This row is also the duplicate guard — the unique constraint is what makes
 /// a second send impossible rather than merely unlikely.
 model SocialPost {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   /// Null for a post with no article behind it — the standalone knowledge
   /// tweets, which are written from a theme rather than from a page.
   articleId   String?
-  article     Article? @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  article     Article?  @relation(fields: [articleId], references: [id], onDelete: Cascade)
   /// Destination id from lib/social/destinations.ts, e.g. "telegram-channel".
   destination String
   /// posted | failed | skipped. `skipped` means the destination was not
   /// configured, which is a different thing from a send that failed.
   status      String
   /// Which shape was sent: "article", "insight" or "knowledge".
-  kind        String   @default("article")
+  kind        String    @default("article")
   /// What a knowledge post was about, so the next one can avoid repeating it.
   topic       String?
   postedAt    DateTime?
   remoteUrl   String?
   error       String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
 
   @@unique([articleId, destination, kind])
   @@index([destination, createdAt])
@@ -260,25 +262,25 @@ model SocialPost {
 // embedding. Nothing in these tables is ever published — it is working input.
 
 model Source {
-  id            String    @id @default(cuid())
-  kind          String    // html | pdf | youtube | text
-  cadence       String    @default("once") // once | watch
-  url           String?   @unique
-  storagePath   String?   // GCS object path for uploaded PDFs
+  id            String           @id @default(cuid())
+  kind          String // html | pdf | youtube | text
+  cadence       String           @default("once") // once | watch
+  url           String?          @unique
+  storagePath   String? // GCS object path for uploaded PDFs
   title         String?
-  trust         String    @default("press") // official | press | commentary
-  locale        String?   // en | fa | null
-  pinned        Boolean   @default(false)   // digest goes into every prompt on its topics
-  topics        String    @default("[]")    // JSON string[]
-  watchEvery    Int?      // hours; watch only
-  watchMode     String?   // feed | listing | sitemap
-  enabled       Boolean   @default(true)
-  status        String    @default("pending") // pending | ingesting | ready | blocked | error
+  trust         String           @default("press") // official | press | commentary
+  locale        String? // en | fa | null
+  pinned        Boolean          @default(false) // digest goes into every prompt on its topics
+  topics        String           @default("[]") // JSON string[]
+  watchEvery    Int? // hours; watch only
+  watchMode     String? // feed | listing | sitemap
+  enabled       Boolean          @default(true)
+  status        String           @default("pending") // pending | ingesting | ready | blocked | error
   lastCheckedAt DateTime?
   lastError     String?
   notes         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
   documents     SourceDocument[]
   jobs          IngestJob[]
 
@@ -286,38 +288,38 @@ model Source {
 }
 
 model SourceDocument {
-  id            String    @id @default(cuid())
+  id            String        @id @default(cuid())
   sourceId      String
-  source        Source    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  url           String?   @unique
+  source        Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  url           String?       @unique
   title         String
   publishedAt   DateTime?
-  fetchedAt     DateTime  @default(now())
+  fetchedAt     DateTime      @default(now())
   contentHash   String
-  text          String    // full plain text — working input, never published
-  charCount     Int       @default(0)
+  text          String // full plain text — working input, never published
+  charCount     Int           @default(0)
   language      String?
-  digest        String?   // ~300-word fact list, model-written at ingest
-  relevance     Int?      // 0–5 vs our keyword list (watch docs)
-  matchedTopics String    @default("[]") // JSON string[]
-  status        String    @default("new") // new | ready | ignored | used | declined | failed
+  digest        String? // ~300-word fact list, model-written at ingest
+  relevance     Int? // 0–5 vs our keyword list (watch docs)
+  matchedTopics String        @default("[]") // JSON string[]
+  status        String        @default("new") // new | ready | ignored | used | declined | failed
   reason        String?
-  articleIds    String    @default("[]") // JSON string[]
+  articleIds    String        @default("[]") // JSON string[]
   chunks        SourceChunk[]
-  updatedAt     DateTime  @updatedAt
+  updatedAt     DateTime      @updatedAt
 
   @@index([sourceId, status, publishedAt])
 }
 
 model SourceChunk {
-  id          String         @id @default(cuid())
-  documentId  String
-  document    SourceDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  ord         Int
-  text        String
-  locator     String?        // "p.12" | "00:14:32" | "Eligibility > Funding"
-  embedding   Bytes?         // Float32 LE, 1536 dims; null until embedded
-  tokenCount  Int            @default(0)
+  id         String         @id @default(cuid())
+  documentId String
+  document   SourceDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  ord        Int
+  text       String
+  locator    String? // "p.12" | "00:14:32" | "Eligibility > Funding"
+  embedding  Bytes? // Float32 LE, 1536 dims; null until embedded
+  tokenCount Int            @default(0)
 
   @@index([documentId, ord])
 }
@@ -362,15 +364,15 @@ model ArticleReview {
 // ai-visibility-tracker) found, posted to /api/agent-reports. The payload is
 // the structured report the admin page draws; `summary` is what Telegram gets.
 model AgentReport {
-  id             String    @id @default(cuid())
+  id             String   @id @default(cuid())
   agent          String
   job            String
   title          String
-  locale         String    @default("fa")
+  locale         String   @default("fa")
   summary        String
-  payload        String    // JSON AgentReportPayload
-  createdAt      DateTime  @default(now())
-  telegramStatus String    @default("pending") // pending | sent | failed | skipped
+  payload        String // JSON AgentReportPayload
+  createdAt      DateTime @default(now())
+  telegramStatus String   @default("pending") // pending | sent | failed | skipped
   telegramError  String?
 
   @@index([agent, createdAt])
@@ -380,36 +382,36 @@ model AgentReport {
 // Case studies (docs/product/case-studies-spec.md §7). One row per locale;
 // groupKey pairs the en and fa versions of the same case.
 model CaseStudy {
-  id                String         @id @default(cuid())
-  groupKey          String
-  locale            String // en | fa
-  slug              String // <route>-<year>-fc-<number>; never the applicant's name
-  type              String // FC_DECISION | CLIENT_CASE
-  status            String         @default("DRAFT") // DRAFT | IN_REVIEW | APPROVED | SCHEDULED | PUBLISHED | WITHDRAWN
+  id       String @id @default(cuid())
+  groupKey String
+  locale   String // en | fa
+  slug     String // <route>-<year>-fc-<number>; never the applicant's name
+  type     String // FC_DECISION | CLIENT_CASE
+  status   String @default("DRAFT") // DRAFT | IN_REVIEW | APPROVED | SCHEDULED | PUBLISHED | WITHDRAWN
 
   // content
-  title             String
-  excerpt           String?
-  content           String // sanitised HTML
-  keyTakeaway       String?
-  summaryEn         String?
+  title       String
+  excerpt     String?
+  content     String // sanitised HTML
+  keyTakeaway String?
+  summaryEn   String?
 
   // decision
-  court             String?
-  citation          String?
-  decisionDate      DateTime?
-  judge             String?
-  route             String // e.g. start-up-visa | study-permit | work-permit-c11
-  country           String         @default("canada")
-  outcome           String? // allowed | dismissed (FC_DECISION); null for CLIENT_CASE
-  officialUrl       String?
+  court        String?
+  citation     String?
+  decisionDate DateTime?
+  judge        String?
+  route        String // e.g. start-up-visa | study-permit | work-permit-c11
+  country      String    @default("canada")
+  outcome      String? // allowed | dismissed (FC_DECISION); null for CLIENT_CASE
+  officialUrl  String?
 
   // analysis, JSON stored as String
-  issues            String         @default("[]")
-  lessons           String         @default("[]")
-  claims            String         @default("[]") // [{id, kind, text, paras: number[], quote, verified: boolean}]
-  faq               String         @default("[]")
-  redLines          String         @default("[]") // red-line scan hits saved at ingest
+  issues   String @default("[]")
+  lessons  String @default("[]")
+  claims   String @default("[]") // [{id, kind, text, paras: number[], quote, verified: boolean}]
+  faq      String @default("[]")
+  redLines String @default("[]") // red-line scan hits saved at ingest
 
   // provenance
   sourceSha256      String?
@@ -421,15 +423,15 @@ model CaseStudy {
   sample            Boolean        @default(false) // seeded sample row; excluded from public queries in production
 
   // workflow
-  approvedBy        String?
-  approvedAt        DateTime?
-  publishAt         DateTime?
-  publishedAt       DateTime?
-  withdrawnAt       DateTime?
-  withdrawnReason   String?
-  supersededById    String? // CaseStudy.id of the replacement; plain string, no relation
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  approvedBy      String?
+  approvedAt      DateTime?
+  publishAt       DateTime?
+  publishedAt     DateTime?
+  withdrawnAt     DateTime?
+  withdrawnReason String?
+  supersededById  String? // CaseStudy.id of the replacement; plain string, no relation
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@unique([locale, slug])
   @@unique([groupKey, locale])
@@ -499,19 +501,19 @@ model RcipEmployer {
 
 // A visitor who signed in with an emailed link. No password.
 model FinderUser {
-  id             String          @id @default(cuid())
-  email          String          @unique
-  createdAt      DateTime        @default(now())
-  verifiedAt     DateTime?
-  lastSeenAt     DateTime?
-  consentAt      DateTime? // privacy notice accepted
-  marketingOptIn Boolean         @default(false)
+  id                 String          @id @default(cuid())
+  email              String          @unique
+  createdAt          DateTime        @default(now())
+  verifiedAt         DateTime?
+  lastSeenAt         DateTime?
+  consentAt          DateTime? // privacy notice accepted
+  marketingOptIn     Boolean         @default(false)
   marketingConsentAt DateTime? // set only by the verified account holder
-  noc            String?
-  experience     String? // lt1 | 1to2 | 3plus
-  clb            Int?
-  steps          FinderStep[]
-  reveals        ContactReveal[]
+  noc                String?
+  experience         String? // lt1 | 1to2 | 3plus
+  clb                Int?
+  steps              FinderStep[]
+  reveals            ContactReveal[]
 }
 
 // One completed unlock step; each opens one of the five monthly reveals.
@@ -577,6 +579,11 @@ model LinkedinPost {
   publishedAt  DateTime?
   postUrn      String?
   commentUrn   String?
+  /// Picture override; empty = the source's cover, or the site share image
+  imageUrl     String?
+  /// urn:li:image of the uploaded picture
+  imageUrn     String?
+  imageError   String?
   error        String?
   commentError String?
   /// Phase 3: filled by the analytics job when the app has access.

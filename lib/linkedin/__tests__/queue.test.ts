@@ -45,7 +45,8 @@ vi.mock('@/lib/prisma', () => ({
 vi.mock('@/lib/autopilot/pipeline', () => ({ chatJson: vi.fn(), WRITER_MODEL: 'test-model' }));
 vi.mock('@/lib/agent-reports/telegram', () => ({ sendAdminTelegram: vi.fn() }));
 
-import { runLinkedinQueue, withLinkInBody, queueDigestLines } from '../queue';
+import sharp from 'sharp';
+import { runLinkedinQueue, postText, queueDigestLines, BOOKING_URL } from '../queue';
 
 // Thursday 10 Dec 2026, 08:45 Toronto = 13:45 UTC; the 08:30 slot is due.
 const NOW = new Date('2026-12-10T13:45:00Z');
@@ -58,12 +59,23 @@ const post = (over: Row = {}): Row => ({
   status: 'DRAFT', scheduledFor: SLOT, issues: '[]', publishedAt: null, commentError: null, updatedAt: NOW, ...over,
 });
 
-const okFetch = () =>
-  vi.fn(async (url: string) =>
-    new Response(null, { status: 201, headers: { 'x-restli-id': url.includes('comments') ? 'urn:li:comment:1' : 'urn:li:share:9' } }),
-  );
+// A 4×4 PNG stands in for the site share image the post falls back to.
+let PNG: Buffer;
+const fakeLinkedin = async (url: string): Promise<Response> => {
+  if (url.includes('opengraph-image')) return new Response(new Uint8Array(PNG), { status: 200, headers: { 'content-type': 'image/png' } });
+  if (url.includes('/rest/images')) return Response.json({ value: { uploadUrl: 'https://upload.example/1', image: 'urn:li:image:7' } });
+  if (url.startsWith('https://upload.example')) return new Response(null, { status: 201 });
+  return new Response(null, { status: 201, headers: { 'x-restli-id': url.includes('comments') ? 'urn:li:comment:1' : 'urn:li:share:9' } });
+};
+const okFetch = () => vi.fn(fakeLinkedin);
+const calls = (f: ReturnType<typeof vi.fn>) => f.mock.calls.map((c) => String(c[0]));
+const postBody = (f: ReturnType<typeof vi.fn>) => {
+  const call = f.mock.calls.find((c) => String(c[0]).endsWith('/rest/posts'))!;
+  return JSON.parse((call[1] as RequestInit).body as string);
+};
 
-beforeEach(() => {
+beforeEach(async () => {
+  PNG ??= await sharp({ create: { width: 4, height: 4, channels: 3, background: '#CCFF00' } }).png().toBuffer();
   db.posts = [];
   db.social = [];
   db.settings = new Map([
@@ -84,14 +96,38 @@ describe('approval gate', () => {
     expect(r.published).toBeUndefined();
     expect(db.posts[0].status).toBe('DRAFT');
   });
-  it('publishes an approved post at its slot, then the link comment', async () => {
+  it('publishes an approved post at its slot with its picture, links and hashtags', async () => {
     db.posts.push(post({ status: 'APPROVED' }));
     const f = okFetch();
     const r = await runLinkedinQueue(NOW, { fetch: f as unknown as typeof fetch, alert: vi.fn() });
     expect(r.published).toBe('p0');
-    expect(f).toHaveBeenCalledTimes(2);
-    expect(db.posts[0]).toMatchObject({ status: 'PUBLISHED', postUrn: 'urn:li:share:9', commentUrn: 'urn:li:comment:1' });
+    expect(calls(f).filter((u) => u.includes('comments'))).toHaveLength(0); // links in the post by default
+    const sent = postBody(f);
+    expect(sent.content.media).toEqual({ id: 'urn:li:image:7', altText: 'Some Rules Explained' });
+    expect(sent.commentary).toContain('https://visaroads.com/en/blog/a1');
+    expect(sent.commentary).toContain(BOOKING_URL);
+    expect(sent.commentary.trim().endsWith('{hashtag|\\#|C}')).toBe(true);
+    expect(db.posts[0]).toMatchObject({ status: 'PUBLISHED', postUrn: 'urn:li:share:9', imageUrn: 'urn:li:image:7', imageError: null });
     expect(db.social[0]).toMatchObject({ destination: 'linkedin-visaroads', kind: 'native', status: 'posted' });
+  });
+  it('puts the article link in a comment when that setting is on', async () => {
+    db.settings.set('LINKEDIN_LINK_PLACEMENT', 'comment');
+    db.posts.push(post({ status: 'APPROVED' }));
+    const f = okFetch();
+    await runLinkedinQueue(NOW, { fetch: f as unknown as typeof fetch, alert: vi.fn() });
+    expect(db.posts[0]).toMatchObject({ status: 'PUBLISHED', commentUrn: 'urn:li:comment:1' });
+    expect(postBody(f).commentary).not.toContain('/en/blog/a1');
+    expect(postBody(f).commentary).toContain(BOOKING_URL);
+  });
+  it('still posts, and alerts, when the picture upload fails', async () => {
+    db.posts.push(post({ status: 'APPROVED' }));
+    const f = vi.fn(async (url: string) => (url.includes('/rest/images') ? new Response('{}', { status: 403 }) : fakeLinkedin(url)));
+    const alert = vi.fn(async (_text: string) => null);
+    await runLinkedinQueue(NOW, { fetch: f as unknown as typeof fetch, alert });
+    expect(db.posts[0].status).toBe('PUBLISHED');
+    expect(postBody(f).content).toBeUndefined();
+    expect(db.posts[0].imageError).toMatch(/403/);
+    expect(alert.mock.calls[0][0]).toMatch(/WITHOUT its picture/);
   });
   it('does not publish an approved post before its slot', async () => {
     db.posts.push(post({ status: 'APPROVED', scheduledFor: new Date(NOW.getTime() + 3_600_000) }));
@@ -106,6 +142,7 @@ describe('approval gate', () => {
     await runLinkedinQueue(NOW, { fetch: f as unknown as typeof fetch, alert: vi.fn() });
     expect(f).not.toHaveBeenCalled();
     db.posts[0].issues = '[]';
+    db.posts[0].scheduledFor = SLOT;
     await runLinkedinQueue(NOW, { fetch: f as unknown as typeof fetch, alert: vi.fn() });
     expect(db.posts[0].status).toBe('PUBLISHED');
   });
@@ -118,13 +155,19 @@ describe('approval gate', () => {
     expect(r.note).toMatch(/token expired/);
     expect(db.posts[0].status).toBe('APPROVED');
   });
-  it('posts at most one a day', async () => {
+  it('never posts twice within two hours', async () => {
     db.posts.push(post({ id: 'done', status: 'PUBLISHED', publishedAt: new Date('2026-12-10T13:31:00Z'), sourceId: 'a0' }));
     db.posts.push(post({ status: 'APPROVED' }));
     const f = okFetch();
     const r = await runLinkedinQueue(NOW, { fetch: f as unknown as typeof fetch, alert: vi.fn() });
     expect(f).not.toHaveBeenCalled();
-    expect(r.note).toBe('already posted today');
+    expect(r.note).toBe('posted less than 2 hours ago');
+  });
+  it('does post again later the same day', async () => {
+    db.posts.push(post({ id: 'done', status: 'PUBLISHED', publishedAt: new Date('2026-12-10T13:31:00Z'), sourceId: 'a0' }));
+    db.posts.push(post({ status: 'APPROVED', scheduledFor: new Date('2026-12-10T17:30:00Z') }));
+    const r = await runLinkedinQueue(new Date('2026-12-10T17:40:00Z'), { fetch: okFetch() as unknown as typeof fetch, alert: vi.fn() });
+    expect(r.published).toBe('p0');
   });
 });
 
@@ -140,10 +183,9 @@ describe('loud failures', () => {
     expect(db.social[0]).toMatchObject({ status: 'failed' });
   });
   it('alerts when the post is live but the link comment failed', async () => {
+    db.settings.set('LINKEDIN_LINK_PLACEMENT', 'comment');
     db.posts.push(post({ status: 'APPROVED' }));
-    const f = vi.fn(async (url: string) =>
-      url.includes('comments') ? new Response('{}', { status: 403 }) : new Response(null, { status: 201, headers: { 'x-restli-id': 'urn:li:share:9' } }),
-    );
+    const f = vi.fn(async (url: string) => (url.includes('comments') ? new Response('{}', { status: 403 }) : fakeLinkedin(url)));
     const alert = vi.fn(async (_text: string) => null);
     await runLinkedinQueue(NOW, { fetch: f as unknown as typeof fetch, alert });
     expect(db.posts[0].status).toBe('PUBLISHED');
@@ -160,16 +202,23 @@ describe('loud failures', () => {
 });
 
 describe('missed slots', () => {
-  it('moves an unapproved draft whose slot passed to the next free day', async () => {
+  it('moves an unapproved draft whose slot passed to the next free slot', async () => {
     db.posts.push(post({ scheduledFor: new Date('2026-12-08T13:30:00Z') }));
     const r = await runLinkedinQueue(NOW, { fetch: okFetch() as unknown as typeof fetch, alert: vi.fn() });
     expect(r.moved).toBe(1);
-    expect(db.posts[0].scheduledFor.toISOString()).toBe('2026-12-15T13:30:00.000Z');
+    expect(db.posts[0].scheduledFor.toISOString()).toBe('2026-12-10T17:30:00.000Z'); // 12:30 Toronto today
   });
 });
 
-describe('link fallback', () => {
-  it('puts the link above the hashtags when comments are off', () => {
-    expect(withLinkInBody(BODY, 'https://visaroads.com/x')).toBe('Hook line.\n\nText.\n\nA question?\n\nFull article: https://visaroads.com/x\n\n#A #B #C');
+describe('what LinkedIn receives', () => {
+  it('ends with the article link, the booking link, then the hashtags', () => {
+    expect(postText(BODY, 'https://visaroads.com/x', 'article', 'body')).toBe(
+      `Hook line.\n\nText.\n\nA question?\n\n📖 Full article, with the official sources: https://visaroads.com/x\n📅 Book a free online meeting with our team: ${BOOKING_URL}\n\n#A #B #C`,
+    );
+  });
+  it('keeps the booking link when the article link is in the comment', () => {
+    const t = postText(BODY, 'https://visaroads.com/x', 'case-study', 'comment');
+    expect(t).not.toContain('https://visaroads.com/x');
+    expect(t).toContain(BOOKING_URL);
   });
 });

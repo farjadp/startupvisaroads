@@ -7,7 +7,8 @@
 //   - 1,200–1,800 characters, short lines;
 //   - exactly one question, to invite comments;
 //   - exactly three hashtags, on the last line;
-//   - no link in the body: the link goes in the first comment.
+//   - no link in the body: the article and booking links are added when
+//     posting (queue.ts postText), never written by the model.
 // Copy rules, which are the brand's and not LinkedIn's:
 //   - every figure must appear in the source page;
 //   - no guarantees; no "immigration consulting"; English only.
