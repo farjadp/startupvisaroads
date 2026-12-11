@@ -66,6 +66,108 @@
       "route": "study-permit",
       "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531947/1/document.do",
       "reserve": false
+    },
+    {
+      "citation": "2026 FC 1533",
+      "route": "start-up-visa-work-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532088/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1499",
+      "route": "start-up-visa",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532041/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1510",
+      "route": "start-up-visa-work-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532053/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1451",
+      "route": "start-up-visa-work-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531955/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1494",
+      "route": "work-permit-c11",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532068/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1449",
+      "route": "work-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531940/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1545",
+      "route": "pnp",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532118/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1528",
+      "route": "study-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532086/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1445",
+      "route": "study-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531939/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1530",
+      "route": "study-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532081/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1477",
+      "route": "express-entry",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531987/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1491",
+      "route": "study-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532023/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1436",
+      "route": "work-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531924/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1504",
+      "route": "express-entry",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532050/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1488",
+      "route": "work-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532015/1/document.do",
+      "reserve": true
+    },
+    {
+      "citation": "2026 FC 1487",
+      "route": "work-permit",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/532057/1/document.do",
+      "reserve": false
+    },
+    {
+      "citation": "2026 FC 1439",
+      "route": "express-entry",
+      "url": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531945/1/document.do",
+      "reserve": true
     }
   ]
 }
