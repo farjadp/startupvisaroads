@@ -154,7 +154,18 @@ describe('remitted and certified question', () => {
     const c = certifiedQuestionFrom('1. The application is dismissed. 2. The following question is certified: Does paragraph 89(b) apply to work permits? 3. No costs.');
     expect(c.status).toBe('certified');
     expect(c.question).toBe('Does paragraph 89(b) apply to work permits?');
-    expect(certifiedQuestionFrom('1. The application is dismissed.').status).toBe('unknown');
+  });
+
+  it('certified question: a silent JUDGMENT certifies none; an unread mention still blocks', () => {
+    // 2026 FC 1533 / 1545 / 1528 / 1494 shape: the order says nothing about a question.
+    expect(certifiedQuestionFrom('1. The application is dismissed.')).toEqual({ status: 'none', question: null });
+    expect(certifiedQuestionFrom("THIS COURT'S JUDGMENT is that: 1. The application for judicial review is granted. 2. The matter is remitted to a different officer. 3. No costs.")).toEqual({ status: 'none', question: null });
+    // Mentions we cannot parse must not be read as none.
+    expect(certifiedQuestionFrom('1. The application is dismissed. 2. The question proposed by the Applicant is reformulated as set out in the reasons.').status).toBe('unknown');
+    expect(certifiedQuestionFrom('1. The application is allowed. 2. Certification of the proposed question is deferred.').status).toBe('unknown');
+    // No JUDGMENT text at all stays unknown (rules.ts blocks it separately too).
+    expect(certifiedQuestionFrom('').status).toBe('unknown');
+    expect(certifiedQuestionFrom('   ').status).toBe('unknown');
   });
 });
 
