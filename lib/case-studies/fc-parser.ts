@@ -209,6 +209,8 @@ export function parseDecisionText(rawText: string): ParsedDecision {
 const NO_QUESTION = /\bno\s+(?:serious\s+)?question(?:\s+of\s+general\s+importance)?\s+(?:is|was|will\s+be|shall\s+be|to\s+be|for|of|arises|has\s+been)?\s*(?:certified|certification|proposed)|\bno\s+question\s+(?:is\s+)?certified|\bthere\s+is\s+no\s+question\s+(?:to\s+(?:be\s+)?certify|to\s+certify|for\s+certification)|\bneither\s+party\s+(?:has\s+)?(?:proposed|raised|submitted)\s+a\s+question|\bdoes\s+not\s+raise\s+a\s+(?:serious\s+)?question\s+of\s+general\s+importance|\bno\s+questions?\s+(?:are|were)\s+(?:certified|proposed)/i;
 const CERTIFIED = /\b(?:the\s+following\s+(?:serious\s+)?question(?:\s+of\s+general\s+importance)?\s+is\s+(?:hereby\s+)?certified|(?:I|the\s+Court)\s+(?:certif(?:y|ies))\s+the\s+following\s+question)\s*:?\s*([\s\S]+)/i;
 
+const SILENT_GUARD = /question|certif/i;
+
 export function certifiedQuestionFrom(judgment: string): { status: 'none' | 'certified' | 'unknown'; question: string | null } {
   const text = ascii(judgment);
   const cert = CERTIFIED.exec(text);
@@ -218,6 +220,10 @@ export function certifiedQuestionFrom(judgment: string): { status: 'none' | 'cer
     return { status: 'certified', question: q || null };
   }
   if (NO_QUESTION.test(text)) return { status: 'none', question: null };
+  // A JUDGMENT block that never mentions a question or certification certifies none:
+  // under IRPA s. 74(d) a question exists only if the Court states it (Farjad, 11 Dec 2026).
+  // Any mention we could not read stays unknown, so an unparsed certified question still blocks.
+  if (text.trim() && !SILENT_GUARD.test(text)) return { status: 'none', question: null };
   return { status: 'unknown', question: null };
 }
 
