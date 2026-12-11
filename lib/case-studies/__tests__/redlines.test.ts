@@ -109,3 +109,25 @@ describe('htmlToText / HTML input', () => {
     expect(hits[0]).toMatchObject({ rule: 11, match: '$2,500' });
   });
 });
+
+describe('red lines: rule 4 allows 100% ownership from a decision (2026 FC 1477)', () => {
+  const clean: [string, 'en' | 'fa'][] = [
+    ['The officer concluded that because the applicant held 100% ownership and management control, the work was self-employment.', 'en'],
+    ['He owned 100% of the shares of the company.', 'en'],
+    ['The applicant was the 100% shareholder.', 'en'],
+    ['افسر به این نتیجه رسید که چون متقاضی مالکیت صددرصدی و کنترل مدیریتی بر شرکت داشت، خوداشتغال محسوب می‌شد.', 'fa'],
+    ['متقاضی ۱۰۰٪ سهام شرکت را داشت.', 'fa'],
+  ];
+  for (const [t, loc] of clean) {
+    it(`no rule 4: ${t}`, () => expect(rulesHit(t, loc)).not.toContain(4));
+  }
+  const still: [string, 'en' | 'fa'][] = [
+    ['100% of our files succeed.', 'en'],
+    ['He held 100% ownership and we have a 100% success record.', 'en'],
+    ['صد در صد موفق.', 'fa'],
+    ['مالکیت صددرصدی و قبولی صد در صد.', 'fa'],
+  ];
+  for (const [t, loc] of still) {
+    it(`still rule 4: ${t}`, () => expect(rulesHit(t, loc)).toContain(4));
+  }
+});

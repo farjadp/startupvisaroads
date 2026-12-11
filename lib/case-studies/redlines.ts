@@ -51,6 +51,21 @@ const NUM = String.raw`\d[\d,.٬٫]*`;
 
 const mentionsUndertakingEn = (c: string) => /\bevaluating\s+body\b/i.test(c) && /\b(?:12|twelve)\s*-?\s*months?\b/i.test(c);
 const mentionsUndertakingFa = (c: string) => /نهاد\s*ارزیاب/.test(c) && /(?:12|دوازده)\s*ماه/.test(c);
+// "100% ownership" is a fact from a decision (2026 FC 1477), not a success
+// rate. A 100% hit is allowed only when every 100% in the clause describes
+// ownership or shares.
+const OWNED_100_EN = /\b100\s?%\s*-?\s*(?:ownership|owned|owner|shareholder|shareholding|shares?|equity|stake|interest)\b|\b(?:owns?|owned|holds?|held|own)\s+(?:a\s+)?100\s?%/gi;
+const ANY_100_EN = /\b100\s?%|\b100\s+percent\b|\bhundred\s+percent\b/gi;
+const ownership100En = (c: string) => {
+  const all = c.match(ANY_100_EN)?.length ?? 0;
+  return all > 0 && (c.match(OWNED_100_EN)?.length ?? 0) >= all;
+};
+const OWNED_100_FA = /مالکیت\s*(?:صد\s*در\s*صد|100\s*(?:٪|%|درصد))|(?:صد\s*در\s*صد|100\s*(?:٪|%|درصد))\s*ی?\s*(?:سهام|مالکیت|مالک)/g;
+const ANY_100_FA = /صد\s*در\s*صد|100\s*(?:٪|%|درصد)/g;
+const ownership100Fa = (c: string) => {
+  const all = c.match(ANY_100_FA)?.length ?? 0;
+  return all > 0 && (c.match(OWNED_100_FA)?.length ?? 0) >= all;
+};
 const attributedToCourtEn = (c: string) => /\b(?:the\s+)?Court\s+(?:found|held|said|noted|concluded|stated|wrote|agreed|accepted|determined)\b/i.test(c);
 const attributedToCourtFa = (c: string) => /دادگاه/.test(c) && /(?:گفت|نوشت|دانست|تشخیص|نتیجه|پذیرفت|اعلام)/.test(c);
 
@@ -112,7 +127,7 @@ export const RED_LINES: readonly Rule[] = [
     rule: 4,
     label: 'Success rate, approval count, "X of Y" or "100%"',
     en: [
-      en(String.raw`\b100\s?%|\b100\s+percent\b|\bhundred\s+percent\b`),
+      en(String.raw`\b100\s?%|\b100\s+percent\b|\bhundred\s+percent\b`, { allowIf: ownership100En }),
       en(String.raw`\b(?:success|approval|acceptance|win|visa)\s+rates?\b`),
       en(String.raw`\b\d+\s+(?:out\s+)?of\s+(?:\d+|every|our)\s+(?:clients?|applicants?|cases?|founders?|files?|students?|applications?|customers?)\b`),
       en(String.raw`\b\d+\s+out\s+of\s+\d+\b`),
@@ -121,8 +136,8 @@ export const RED_LINES: readonly Rule[] = [
       en(String.raw`\b\d{1,3}\s?%\s+(?:of\s+)?(?:our\s+)?(?:clients|applicants|cases|founders|success|approvals?)\b`),
     ],
     fa: [
-      fa('100 ?(?:٪|%|درصد)'),
-      fa('صد در صد'),
+      fa('100 ?(?:٪|%|درصد)', { allowIf: ownership100Fa }),
+      fa('صد در صد', { allowIf: ownership100Fa }),
       fa('(?:نرخ|درصد|آمار) (?:موفقیت|قبولی|پذیرش)'),
       fa('\\d+ (?:نفر )?از (?:هر )?\\d+ (?:نفر|مراجع|متقاضی|پرونده|مشتری)'),
       fa('\\d+ (?:مراجع|متقاضی|پرونده|نفر|خانواده)(?:ی)? (?:موفق|قبول)'),
