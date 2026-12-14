@@ -139,13 +139,13 @@ export default function SrArticle({
             <nav aria-label="breadcrumb" className="flex flex-wrap items-center justify-between gap-3">
               <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-sr-ink-muted">
                 <li>
-                  <Link href="/" className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline md:min-h-6 ${focusNavy}`}>
+                  <Link href="/" className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline ${focusNavy}`}>
                     {w.home}
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link href="/blog" className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline md:min-h-6 ${focusNavy}`}>
+                  <Link href="/blog" className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline ${focusNavy}`}>
                     {w.journalCrumb}
                   </Link>
                 </li>
@@ -153,7 +153,7 @@ export default function SrArticle({
                   <>
                     <li aria-hidden="true">/</li>
                     <li>
-                      <Link href={categoryHref} className={`inline-flex min-h-11 items-center font-extrabold text-sr-navy hover:underline md:min-h-6 ${focusNavy}`}>
+                      <Link href={categoryHref} className={`inline-flex min-h-11 items-center font-extrabold text-sr-navy hover:underline ${focusNavy}`}>
                         {a.category.label}
                       </Link>
                     </li>

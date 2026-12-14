@@ -34,7 +34,7 @@ export function JournalCrumbs({ items }: { items: { label: string; href?: string
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && <span aria-hidden="true">/</span>}
             {c.href ? (
-              <Link href={c.href} className={`inline-flex min-h-11 items-center hover:text-sr-navy md:min-h-6 hover:underline ${focusNavy}`}>
+              <Link href={c.href} className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline ${focusNavy}`}>
                 {c.label}
               </Link>
             ) : (
