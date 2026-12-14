@@ -1,0 +1,23 @@
+{
+  "Saffron Archive": {
+    "primary": "#460F32",
+    "accent": "#FFC541",
+    "secondary": "#F8DCE6",
+    "background": "#FFF6E2",
+    "ink": "#271423"
+  },
+  "Caspian": {
+    "primary": "#003D44",
+    "accent": "#85F2CE",
+    "secondary": "#D6F1ED",
+    "background": "#F7FCFC",
+    "ink": "#072E36"
+  },
+  "Ultramarine": {
+    "primary": "#2637CB",
+    "accent": "#FF573D",
+    "secondary": "#FFF069",
+    "background": "#FFFFFF",
+    "ink": "#101334"
+  }
+}
