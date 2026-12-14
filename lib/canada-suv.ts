@@ -168,6 +168,31 @@ export function settlementFundsFor(familySize: number): number {
 }
 
 // ---------------------------------------------------------------------------
+// IRCC fees — the Start-up Visa (business immigration) lines of IRCC's fee list
+// ---------------------------------------------------------------------------
+/** IRCC fee list, the page both the English and the Persian fee figures are read from. */
+export const IRCC_FEES_SOURCE = 'https://ircc.canada.ca/english/information/fees/fees.asp';
+
+/** The day the fees below were read off IRCC_FEES_SOURCE. */
+export const IRCC_FEES_READ = '2026-10-29';
+
+/**
+ * Start-up Visa fees, CAD, read on IRCC_FEES_READ. Moved here from the English
+ * pages' shared module (app/[locale]/(public)/startup-visa-canada/_shared/
+ * suv-guide.tsx, which re-exports it) so en and fa read one table.
+ */
+export const IRCC_FEES = {
+  principalProcessing: 1895,
+  rprf: 600,
+  spouseProcessing: 990,
+  child: 270,
+  biometricsPerPerson: 85,
+  biometricsFamilyMax: 170,
+  workPermit: 155,
+  openWorkPermitHolder: 100,
+} as const;
+
+// ---------------------------------------------------------------------------
 // The replacement — reported, not published
 // ---------------------------------------------------------------------------
 /**

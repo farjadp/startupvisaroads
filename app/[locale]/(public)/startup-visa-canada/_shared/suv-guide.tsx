@@ -24,7 +24,7 @@ import { RouteFinish, type RouteTheme } from '@/components/route/RouteProgress';
 import { CopyButton } from '@/components/route/RouteWidgets';
 import { MAIN_CONTACT } from '@/content/contact';
 import { FOUNDER_ID, SITE_URL, breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from '@/lib/seo';
-import { SUV_SOURCES, SUV_STATE, SUV_VERIFIED } from '@/lib/canada-suv';
+import { IRCC_FEES, IRCC_FEES_SOURCE, SUV_SOURCES, SUV_STATE, SUV_VERIFIED } from '@/lib/canada-suv';
 
 // ─── Dates ───────────────────────────────────────────────────────────────────
 
@@ -55,21 +55,13 @@ export const cad = (n: number) => `$${n.toLocaleString('en-CA')}`;
 
 // ─── Official figures ────────────────────────────────────────────────────────
 
-export const FEES_SOURCE = 'https://ircc.canada.ca/english/information/fees/fees.asp';
+/** IRCC fee list — the table itself lives in lib/canada-suv.ts, shared with the Persian pages. */
+export const FEES_SOURCE = IRCC_FEES_SOURCE;
 export const LANGUAGE_SOURCE = 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa/language-testing.html';
 export const ESSENTIAL_PERSON_SOURCE = 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=651&top=6';
 
 /** IRCC fee list, Start-up Visa (business immigration), CAD, read 29 Oct 2026. */
-export const IRCC_FEES = {
-  principalProcessing: 1895,
-  rprf: 600,
-  spouseProcessing: 990,
-  child: 270,
-  biometricsPerPerson: 85,
-  biometricsFamilyMax: 170,
-  workPermit: 155,
-  openWorkPermitHolder: 100,
-} as const;
+export { IRCC_FEES };
 
 // ─── Pages ───────────────────────────────────────────────────────────────────
 
