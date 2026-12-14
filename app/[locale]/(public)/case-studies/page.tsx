@@ -12,6 +12,8 @@ import { redirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import JsonLd from '@/components/JsonLd';
 import CaseIndex from '@/components/case-studies/CaseIndex';
+import SrCaseIndex from '@/components/silk-road/cases/SrCaseIndex';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 import { COPY } from '@/components/case-studies/copy';
 import { buildMetadata } from '@/lib/seo';
 import { countPublished, listPublished, readFilters, type CaseLocale } from '@/lib/case-studies/public';
@@ -68,7 +70,7 @@ export default async function CaseStudiesIndexPage({ params, searchParams }: Arg
   return (
     <>
       <JsonLd data={caseBreadcrumbJsonLd(locale, null, null)} />
-      <CaseIndex lang={locale} all={all} filters={filters} />
+      {siteV2For(locale) ? <SrCaseIndex all={all} filters={filters} /> : <CaseIndex lang={locale} all={all} filters={filters} />}
     </>
   );
 }

@@ -86,8 +86,22 @@ export type CaseListItem = {
   publishedAt: Date;
   /** One line for the docket: the first lesson, else the "in one line". */
   lesson: string | null;
+  /**
+   * The v2 index feature's first two steps (spec 13 §4): the text of the
+   * first fact and first holding claim (problem / action for a client case).
+   * Claim text only, never a quote: quotes stay behind the ¶ chip.
+   */
+  steps: CaseSteps;
   sample: boolean;
 };
+
+export type CaseSteps = { facts: string | null; held: string | null };
+
+/** First claim text of each step kind; null when the case has none. */
+export function caseSteps(claims: PublicClaim[], type: CaseType): CaseSteps {
+  const first = (kind: string) => claims.find((c) => c.kind === kind)?.text ?? null;
+  return type === 'CLIENT_CASE' ? { facts: first('problem'), held: first('action') } : { facts: first('fact'), held: first('holding') };
+}
 
 export type SitemapCase = { locale: CaseLocale; slug: string; groupKey: string; updatedAt: Date };
 
@@ -289,6 +303,7 @@ function toListItem(r: ListRow): CaseListItem {
     // publishedWhere guarantees a value; the fallback only satisfies the type.
     publishedAt: r.publishedAt ?? new Date(0),
     lesson: lessons[0]?.text ?? r.keyTakeaway ?? r.excerpt ?? null,
+    steps: caseSteps(claims, asType(r.type)),
     sample: r.sample,
   };
 }
