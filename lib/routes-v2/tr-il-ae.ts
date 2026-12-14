@@ -7,6 +7,24 @@ const CHECKED = '2026-10-15';
 /** Official-source re-check of the 27 Oct 2026 research (docs/research/app-v3). */
 const RECHECKED = '2026-10-27';
 
+// Citizenship and Entry into Israel Law (Temporary Provision) 2022, s.3 and its
+// schedule: the Interior Minister may not grant citizenship or a residence
+// licence to a citizen or resident of Iran, Lebanon, Syria or Iraq; exceptions
+// only for special humanitarian cases (s.7) and the state's special interest (s.9).
+// The law runs one year at a time and is renewed by order. Fact-checked 14 Dec 2026.
+const IL_ENTRY_LAW_SOURCE = {
+  url: 'https://fs.knesset.gov.il/25/SecondaryLaw/25_scl_bg_1897798.doc',
+  checked: '2026-12-14',
+  label: 'Knesset, Citizenship and Entry into Israel Law (Temporary Provision) 2022, s.3 and schedule',
+};
+const IL_IRAN_BLOCK = {
+  codes: ['IR'],
+  reason: {
+    en: 'Under the Citizenship and Entry into Israel Law (Temporary Provision) 2022, s.3 and its schedule, the Interior Minister does not grant citizenship or a residence licence to citizens or residents of Iran, Lebanon, Syria or Iraq; the only exceptions are special humanitarian cases and the state\'s special interest.',
+    fa: 'طبق قانون تابعیت و ورود به اسرائیل (مقررات موقت) ۲۰۲۲، ماده‌ی ۳ و جدول پیوست آن، وزیر کشور اسرائیل به شهروندان و ساکنان ایران، لبنان، سوریه و عراق تابعیت یا مجوز اقامت نمی‌دهد؛ استثناها فقط موارد بشردوستانه‌ی ویژه و منافع ویژه‌ی دولت است.',
+  },
+};
+
 export const ROUTES_TR_IL_AE: RouteV2[] = [
   // ───────────────────────────── TÜRKIYE ─────────────────────────────
   {
@@ -609,6 +627,7 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
       fa: 'مسیری به اقامت دائم ندارد. اجازه‌ی اقامت B/2 حداکثر ۲ سال است؛ گام بعدی ویزای متخصص فناوری پیشرفته (B/1) است که هر بار تا ۱ سال و در مجموع تا ۵ سال داده می‌شود.',
     },
     sources: [
+      IL_ENTRY_LAW_SOURCE,
       {
         url: 'https://innovationisrael.org.il/en/programs/tech-innovation-visa/',
         checked: RECHECKED,
@@ -625,9 +644,10 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
         label: 'Israel Innovation Authority, high-tech experts (B/1 up to 5 years)',
       },
     ],
+    blockedCitizenships: IL_IRAN_BLOCK,
     verified: true,
     review:
-      '27 Oct 2026: the IIA procedure PDF (approved by the IIA council 6 Nov 2023, uploaded 2026/05) is cited as the procedure in force; the IIA page still says "approved in 2024". pr rewritten to the IIA wording (B/2 up to two years; next step B/1 up to 5 years, IIA expert page); dropped "63 months" and "not a work permit", both from the 2016 PIBA pilot 5.3.0029, which could not be re-read and is no longer cited (the IIA page says the procedure facilitates "entry, stay, and work authorization"). Supporting-framework definition added from the procedure. Switched to verified: no money figure depends on an unread page. Nationality: no official page read mentions Iran; PIBA decides; no block set. Not encoded: living-funds amount (declaration only, no figure); processing time and fees (not published). No grant comes with approval.',
+      '27 Oct 2026: the IIA procedure PDF (approved by the IIA council 6 Nov 2023, uploaded 2026/05) is cited as the procedure in force; the IIA page still says "approved in 2024". pr rewritten to the IIA wording (B/2 up to two years; next step B/1 up to 5 years, IIA expert page); dropped "63 months" and "not a work permit", both from the 2016 PIBA pilot 5.3.0029, which could not be re-read and is no longer cited (the IIA page says the procedure facilitates "entry, stay, and work authorization"). Supporting-framework definition added from the procedure. Switched to verified: no money figure depends on an unread page. Nationality: 14 Dec 2026, blocked for IR under the Citizenship and Entry into Israel Law (Temporary Provision) 2022, s.3 and schedule (Knesset text). Not encoded: living-funds amount (declaration only, no figure); processing time and fees (not published). No grant comes with approval.',
   },
   {
     key: 'il-expert-b1',
@@ -721,6 +741,7 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
       fa: 'مسیری به اقامت دائم ندارد. حداکثر یک سال است و هر سال تا پنج سال تمدید می‌شود؛ دستورالعمل ۲۰۱۶ اداره‌ی جمعیت و مهاجرت در مجموع ۶۳ ماه می‌دهد.',
     },
     sources: [
+      IL_ENTRY_LAW_SOURCE,
       {
         url: 'https://innovationisrael.org.il/en/programs/visas-for-foreign-high-tech-experts-incentive-program/',
         checked: CHECKED,
@@ -742,6 +763,7 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
         label: 'National Insurance Institute average wage (2026 figure)',
       },
     ],
+    blockedCitizenships: IL_IRAN_BLOCK,
     verified: false,
     review:
       'Included as entrepreneur because the notes position B/1 as the founder\'s required next step after the Innovation Visa (B/2); it is an employer-sponsored expert visa, so the founder\'s own company would need to be the IIA-authorised employer. Salary figure ILS 27,132 is calculated (2 × ILS 13,566), not published by PIBA, so verified=false. Duration conflict: IIA says up to 5 years; 2016 PIBA procedure says 63 months (not re-read). 27 Oct 2026: visa-exempt citizenship corrected from a weight-2 "fast track" to a weight-3 condition (IIA lists it among the criteria the expert must meet), still unscored because the MFA visa-exemption table returned no results; fees added from the PIBA calculator (application 1,340 and annual 10,680 per expert paid by the employer, the annual fee is 1/200 per day under 6 months; B/1 licence and re-entry visa 195 a year each; page dated 14.04.2025, updated each 1 January). Salary: PIBA gives no amount; BTL lists 13,566 (art. 1) and 13,769 (art. 2), and which one PIBA uses is not stated (2 × 13,769 = 27,538). Spouse gets a work visa (IIA). Stays unverified.',
@@ -811,12 +833,14 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
       fa: 'مسیری به اقامت دائم ندارد. حداکثر یک سال است و هر سال تمدید می‌شود.',
     },
     sources: [
+      IL_ENTRY_LAW_SOURCE,
       {
         url: 'https://www.gov.il/en/service/student_visa_application_type',
         checked: CHECKED,
         label: 'gov.il student visa service (updated 2024-02-13)',
       },
     ],
+    blockedCitizenships: IL_IRAN_BLOCK,
     verified: true,
     review:
       'Not encoded: living-costs amount (proof of means, no figure); tuition (amount varies, receipt only); processing time (not published). Online payment requires a card belonging to an Israeli citizen or resident.',
