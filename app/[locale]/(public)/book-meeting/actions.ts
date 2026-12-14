@@ -1,0 +1,42 @@
+'use server';
+// ============================================================================
+// Own booking server actions (spec 19-1 §11.4). Thin: every rule lives in
+// lib/booking/service.ts. Each returns plain data the client renders; none
+// throws to the browser.
+// ============================================================================
+import { headers } from 'next/headers';
+import { cancelBooking, createBooking, viewBooking, type CancelOutcome, type CreateResult, type ManageView } from '@/lib/booking/service';
+import { clientIp, liveDeps } from '@/lib/booking/server';
+
+export async function createBookingAction(payload: unknown): Promise<CreateResult> {
+  const deps = liveDeps();
+  if (!deps) return { ok: false, code: 'off' };
+  try {
+    return await createBooking(payload, { ip: clientIp(await headers()) }, deps);
+  } catch (e) {
+    console.error('[booking] create crashed:', e instanceof Error ? e.message : e);
+    return { ok: false, code: 'failed' };
+  }
+}
+
+export async function viewBookingAction(token: string): Promise<ManageView> {
+  const deps = liveDeps();
+  if (!deps) return { ok: false, code: 'invalid' };
+  try {
+    return await viewBooking(token, deps);
+  } catch (e) {
+    console.error('[booking] view crashed:', e instanceof Error ? e.message : e);
+    return { ok: false, code: 'invalid' };
+  }
+}
+
+export async function cancelBookingAction(token: string): Promise<CancelOutcome> {
+  const deps = liveDeps();
+  if (!deps) return 'failed';
+  try {
+    return await cancelBooking(token, { ip: clientIp(await headers()) }, deps);
+  } catch (e) {
+    console.error('[booking] cancel crashed:', e instanceof Error ? e.message : e);
+    return 'failed';
+  }
+}

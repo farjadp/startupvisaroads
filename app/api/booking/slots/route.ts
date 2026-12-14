@@ -1,0 +1,32 @@
+// ============================================================================
+// GET /api/booking/slots
+// The bookable slots for our own calendar (spec 19-1 §11.4.1), as UTC
+// instants; the browser groups and labels them in the visitor's zone. No
+// query parameters: the window and hours are the server's rules, never the
+// client's. 404 when own booking is off; 503 when the calendar cannot be
+// read (the page then falls back to Google's frame and Telegram).
+// ============================================================================
+import { NextResponse, type NextRequest } from 'next/server';
+import { rateLimit, getClientIp } from '@/lib/rateLimit';
+import { availableSlots } from '@/lib/booking/service';
+import { liveDeps } from '@/lib/booking/server';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(req: NextRequest) {
+  const deps = liveDeps();
+  if (!deps) return NextResponse.json({ error: 'off' }, { status: 404 });
+  if (!rateLimit(`booking-slots:${getClientIp(req)}`, 60, 10 * 60_000).ok) {
+    return NextResponse.json({ error: 'rate' }, { status: 429 });
+  }
+  try {
+    const slots = await availableSlots(deps);
+    return NextResponse.json(
+      { slots, durationMin: deps.rules.durationMin, zone: deps.rules.zone },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (e) {
+    console.error('[booking] slots failed:', e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+  }
+}

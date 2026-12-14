@@ -1,0 +1,269 @@
+// ============================================================================
+// lib/booking/service.ts
+// Server only. The booking rules in one place (spec 19-1 §11.4):
+//
+//  slots   working hours − Google free/busy − our live bookings, cached ≤ 60s.
+//  create  honeypot → rate limit → zod → the start must be one we offer *now*
+//          (fresh free/busy, never the client's word) → idempotency → a
+//          PENDING row holding the unique slot lock → the calendar creates
+//          the event (its own lock re-checks free/busy) → CONFIRMED.
+//          Only a CONFIRMED booking returns a confirmation; anything else is
+//          'taken' or 'failed', never something that looks like success.
+//  cancel  signed token → the booking → cancel the Google event → CANCELLED,
+//          and the slot is free again.
+//
+// Dependencies are passed in (calendar, store, clock, notifier), so tests
+// run the whole flow against the mock calendar and an in-memory store.
+// ============================================================================
+import { createHash } from 'crypto';
+import type { Env, Rules } from './config';
+import { CONSENT_VERSION, retentionMonths } from './config';
+import type { CalendarAdapter } from './calendar';
+import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
+import { fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
+import { DuplicateRefError, SlotTakenError, type BookingRow, type BookingStore } from './store';
+import { manageToken, manageUrl, newReference, verifyManageToken } from './token';
+import { rateLimit } from '@/lib/rateLimit';
+
+/** A PENDING row older than this has lost its request; its lock no longer counts. */
+const PENDING_TTL_MS = 3 * 60_000;
+const CACHE_MS = 60_000;
+
+export type Notifier = {
+  booked(b: BookingRow, link: string): Promise<void>;
+  cancelled(b: BookingRow): Promise<void>;
+};
+
+export type Deps = {
+  calendar: CalendarAdapter;
+  store: BookingStore;
+  rules: Rules;
+  siteUrl: string;
+  now?: () => Date;
+  notify?: Notifier;
+  env?: Env;
+};
+
+export type Confirmation = {
+  ref: string;
+  start: string;
+  end: string;
+  tz: string;
+  durationMin: number;
+  manageUrl: string;
+};
+
+export type CreateResult =
+  | { ok: true; booking: Confirmation }
+  | { ok: false; code: 'invalid'; fields: Partial<Record<string, ErrorCode>> }
+  | { ok: false; code: 'rate' | 'taken' | 'failed' | 'off' };
+
+// ─── slots ─────────────────────────────────────────────────────────────────
+
+type CacheEntry = { at: number; busy: Interval[] };
+const busyCache = new Map<string, CacheEntry>();
+
+/** Test hook. */
+export function clearSlotCache(): void {
+  busyCache.clear();
+}
+
+async function busyTimes(deps: Deps, fresh: boolean): Promise<Interval[]> {
+  const now = (deps.now ?? (() => new Date()))();
+  const { from, to } = slotWindow(deps.rules, now);
+  const cacheKey = deps.calendar.kind;
+  const hit = busyCache.get(cacheKey);
+  let google: Interval[];
+  if (!fresh && hit && now.getTime() - hit.at < CACHE_MS) {
+    google = hit.busy;
+  } else {
+    google = await deps.calendar.freeBusy(from, to);
+    busyCache.set(cacheKey, { at: now.getTime(), busy: google });
+  }
+  const ours = await deps.store.liveBetween(from, to, new Date(now.getTime() - PENDING_TTL_MS));
+  return [...google, ...ours.map((b) => ({ start: b.startsAt.getTime(), end: b.endsAt.getTime() }))];
+}
+
+/** Bookable slots now. Throws when the calendar cannot be read (the caller shows the fallback). */
+export async function availableSlots(deps: Deps, opts: { fresh?: boolean } = {}): Promise<Slot[]> {
+  const now = (deps.now ?? (() => new Date()))();
+  return generateSlots(deps.rules, now, await busyTimes(deps, Boolean(opts.fresh)));
+}
+
+// ─── create ────────────────────────────────────────────────────────────────
+
+export function hashIp(ip: string, env: Env = process.env): string {
+  const salt = env.BOOKING_TOKEN_SECRET || env.LINK_SIGNING_SECRET || env.JWT_SECRET || 'visaroads-booking';
+  return createHash('sha256').update(`booking-ip:${salt}:${ip}`).digest('hex').slice(0, 32);
+}
+
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
+
+function confirmation(b: BookingRow, deps: Deps): Confirmation {
+  return {
+    ref: b.ref,
+    start: b.startsAt.toISOString(),
+    end: b.endsAt.toISOString(),
+    tz: b.inviteeTz,
+    durationMin: Math.round((b.endsAt.getTime() - b.startsAt.getTime()) / 60_000),
+    manageUrl: manageUrl(deps.siteUrl, manageToken(b.id, deps.env)),
+  };
+}
+
+export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Deps): Promise<CreateResult> {
+  const env = deps.env ?? process.env;
+  const now = (deps.now ?? (() => new Date()))();
+
+  // Honeypot: bots fill the hidden field. Do nothing, show nothing that looks booked.
+  if (raw && typeof raw === 'object' && typeof (raw as { website?: unknown }).website === 'string' && (raw as { website: string }).website.trim()) {
+    return { ok: false, code: 'failed' };
+  }
+
+  const ipHash = hashIp(ctx.ip, env);
+  if (!rateLimit(`booking:${ipHash}`, 5, 10 * 60_000).ok) return { ok: false, code: 'rate' };
+
+  const parsed = requestSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, code: 'invalid', fields: fieldErrors(parsed.error) };
+  const req: BookingRequest = parsed.data;
+
+  // A retried click: hand back what the first one made.
+  const prior = await deps.store.byIdempotencyKey(req.idempotencyKey);
+  if (prior) {
+    if (prior.status === 'CONFIRMED') return { ok: true, booking: confirmation(prior, deps) };
+    if (prior.status === 'PENDING') return { ok: false, code: 'failed' };
+    // FAILED / CANCELLED: the browser makes a new key for a new attempt.
+    return { ok: false, code: 'failed' };
+  }
+
+  // The slot must be one we offer at this moment, against fresh free/busy.
+  let slot: Slot | null;
+  try {
+    slot = isOffered(await availableSlots(deps, { fresh: true }), req.start);
+  } catch (e) {
+    console.error('[booking] free/busy failed at confirm:', e instanceof Error ? e.message : e);
+    return { ok: false, code: 'failed' };
+  }
+  if (!slot) {
+    // A real slot that is busy now → taken; a past, off-hours or out-of-window time was never ours to offer.
+    const inHours = isOffered(generateSlots(deps.rules, now, []), req.start);
+    return inHours ? { ok: false, code: 'taken' } : { ok: false, code: 'invalid', fields: { start: 'start' } };
+  }
+  const start = new Date(slot.start);
+  const end = new Date(slot.end);
+
+  if ((await deps.store.liveOverlapping(start, end, new Date(now.getTime() - PENDING_TTL_MS))).length) return { ok: false, code: 'taken' };
+  await deps.store.releaseStale(new Date(now.getTime() - PENDING_TTL_MS));
+
+  const purgeAfter = new Date(end);
+  purgeAfter.setUTCMonth(purgeAfter.getUTCMonth() + retentionMonths(env));
+
+  let row: BookingRow | null = null;
+  for (let attempt = 0; attempt < 4 && !row; attempt++) {
+    try {
+      row = await deps.store.createPending({
+        ref: newReference(),
+        meetingType: 'consult',
+        startsAt: start,
+        endsAt: end,
+        inviteeTz: req.tz,
+        slotLock: start.toISOString(),
+        idempotencyKey: req.idempotencyKey,
+        name: req.details.name,
+        email: req.details.email,
+        phone: req.details.phone,
+        whatsapp: req.details.whatsapp,
+        telegram: req.details.telegram || null,
+        route: req.intake.route,
+        stage: req.intake.stage,
+        horizon: req.intake.horizon,
+        note: req.intake.note || null,
+        consentVersion: CONSENT_VERSION,
+        consentAt: now,
+        ipHash,
+        purgeAfter,
+      });
+    } catch (e) {
+      if (e instanceof SlotTakenError) return { ok: false, code: 'taken' };
+      if (e instanceof DuplicateRefError) continue;
+      // Two clicks racing with one key: the other one owns it.
+      const other = await deps.store.byIdempotencyKey(req.idempotencyKey);
+      if (other?.status === 'CONFIRMED') return { ok: true, booking: confirmation(other, deps) };
+      console.error('[booking] could not store:', e instanceof Error ? e.message : e);
+      return { ok: false, code: 'failed' };
+    }
+  }
+  if (!row) return { ok: false, code: 'failed' };
+
+  const link = manageUrl(deps.siteUrl, manageToken(row.id, env));
+  const made = await deps.calendar.createEvent({
+    start,
+    end,
+    title: `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
+    description: [
+      `شماره‌ی رزرو: ${row.ref}`,
+      'لینک Google Meet همین دعوت‌نامه است.',
+      `لغو یا رزرو دوباره: ${link}`,
+      '',
+      `Booking reference: ${row.ref}`,
+      `Cancel or rebook: ${link}`,
+    ].join('\n'),
+    guestEmail: row.email,
+    guestName: row.name,
+    requestId: row.idempotencyKey,
+  });
+
+  if (made.status === 'taken') {
+    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'taken in Google' });
+    busyCache.clear();
+    return { ok: false, code: 'taken' };
+  }
+  if (made.status === 'failed') {
+    console.error('[booking] calendar create failed:', made.error);
+    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: made.error.slice(0, 500) });
+    return { ok: false, code: 'failed' };
+  }
+
+  const confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId });
+  busyCache.clear();
+  // The booking exists; a notice that fails must not undo it.
+  await deps.notify?.booked(confirmed, link).catch((e) => console.error('[booking] notify failed:', e));
+  return { ok: true, booking: confirmation(confirmed, deps) };
+}
+
+// ─── manage ────────────────────────────────────────────────────────────────
+
+export type ManageView =
+  | { ok: true; status: 'CONFIRMED' | 'CANCELLED' | 'PAST'; ref: string; start: string; end: string; tz: string; firstName: string }
+  | { ok: false; code: 'invalid' };
+
+export async function viewBooking(token: unknown, deps: Deps): Promise<ManageView> {
+  const id = verifyManageToken(token, deps.env);
+  if (!id) return { ok: false, code: 'invalid' };
+  const b = await deps.store.byId(id);
+  if (!b || (b.status !== 'CONFIRMED' && b.status !== 'CANCELLED')) return { ok: false, code: 'invalid' };
+  const now = (deps.now ?? (() => new Date()))();
+  const status = b.status === 'CANCELLED' ? 'CANCELLED' : b.startsAt <= now ? 'PAST' : 'CONFIRMED';
+  return { ok: true, status, ref: b.ref, start: b.startsAt.toISOString(), end: b.endsAt.toISOString(), tz: b.inviteeTz, firstName: firstName(b.name) };
+}
+
+export type CancelOutcome = 'cancelled' | 'already' | 'past' | 'invalid' | 'failed' | 'rate';
+
+export async function cancelBooking(token: unknown, ctx: { ip: string }, deps: Deps): Promise<CancelOutcome> {
+  const env = deps.env ?? process.env;
+  if (!rateLimit(`booking-cancel:${hashIp(ctx.ip, env)}`, 10, 10 * 60_000).ok) return 'rate';
+  const id = verifyManageToken(token, env);
+  if (!id) return 'invalid';
+  const b = await deps.store.byId(id);
+  if (!b || (b.status !== 'CONFIRMED' && b.status !== 'CANCELLED')) return 'invalid';
+  if (b.status === 'CANCELLED') return 'already';
+  const now = (deps.now ?? (() => new Date()))();
+  if (b.startsAt <= now) return 'past';
+  if (b.googleEventId) {
+    const r = await deps.calendar.cancelEvent(b.googleEventId);
+    if (r === 'failed') return 'failed';
+  }
+  const done = await deps.store.update(b.id, { status: 'CANCELLED', slotLock: null, cancelledAt: now });
+  busyCache.clear();
+  await deps.notify?.cancelled(done).catch((e) => console.error('[booking] notify failed:', e));
+  return 'cancelled';
+}
