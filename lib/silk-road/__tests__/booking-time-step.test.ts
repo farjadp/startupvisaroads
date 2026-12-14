@@ -37,3 +37,14 @@ describe('time step text (design QA 10)', () => {
     expect(text(legend).length).toBeGreaterThan(10);
   });
 });
+
+describe('zone line (design QA 7)', () => {
+  it('the zone select starts folded and really hidden (no display class overriding [hidden])', () => {
+    const box = render().match(/<div id="booking-zone-box"[^>]*>/)?.[0] ?? '';
+    expect(box).toContain('hidden=""');
+    expect(box).not.toMatch(/class="(?:[^"]* )?flex[ "]/);
+  });
+  it('one week of the grid at a time', () => {
+    expect(render().match(/role="row"/g)).toHaveLength(2); // weekday header + one week
+  });
+});

@@ -217,7 +217,8 @@ export default function SrTimeStep({
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-bold leading-[1.8] text-sr-mulberry-ink">
           <span>
             {C.time.zoneLine} <bdi className="font-black text-sr-mulberry">{ZONE_NAMES[tz] ?? tz.replace(/_/g, ' ')}</bdi>
-            {clock !== null && <span className="ms-2 text-[13px] font-bold text-sr-ink-muted">{C.time.nowThere(faTime(clock, tz))}</span>}
+            {clock !== null && ' '}
+            {clock !== null && <span className="ms-1 text-[13px] font-bold text-sr-ink-muted">{C.time.nowThere(faTime(clock, tz))}</span>}
           </span>
           <button
             type="button"
@@ -232,7 +233,7 @@ export default function SrTimeStep({
             {C.time.zoneChange}
           </button>
         </p>
-        <div id="booking-zone-box" hidden={!zoneOpen} className="flex flex-col gap-1.5 motion-safe:animate-sr-fade">
+        <div id="booking-zone-box" hidden={!zoneOpen} className={`${zoneOpen ? 'flex' : 'hidden'} flex-col gap-1.5 motion-safe:animate-sr-fade`}>
           <label htmlFor="booking-zone" className="text-[13.5px] font-extrabold text-sr-mulberry">
             {C.time.zoneLabel}
           </label>
