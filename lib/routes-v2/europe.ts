@@ -27,9 +27,10 @@ export const ROUTES_EUROPE: RouteV2[] = [
     criteria: [
       {
         key: 'team-size',
-        label: { en: 'Team of up to 3 people sharing one business plan', fa: 'تیم حداکثر سه‌نفره با یک طرح کسب‌وکار مشترک' },
+        label: { en: 'Up to 3 non-EU/EEA founders sharing one business plan', fa: 'حداکثر سه بنیان‌گذار غیراروپایی (خارج از EU/EEA و سوئیس) با یک طرح کسب‌وکار مشترک' },
         weight: 3,
         // Team size as stated on startupdenmarkprogramme.dk/application-guide-startups (listed below); scored from `founders` (14 Dec 2026).
+        // The cap counts non-EU/EEA, non-Swiss founders only (fact-check 14 Dec 2026): EU co-founders need no permit and are not counted.
         scoreable: true,
         test: { field: 'founders', op: 'lte', value: 3 },
       },

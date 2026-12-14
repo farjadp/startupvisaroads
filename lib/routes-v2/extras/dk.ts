@@ -37,7 +37,7 @@ const DK_TIMELINE: Timeline = {
 export const EXTRAS_DK: Record<string, RouteExtras> = {
   // ───────────────────────────── START-UP DENMARK ─────────────────────────────
   'dk-startup': {
-    // A team of up to 3 sharing one plan (europe.ts dk-startup `team-size`).
+    // A team of up to 3 non-EU/EEA founders sharing one plan (europe.ts dk-startup `team-size`).
     founders: { max: 3 },
     funds: [
       {
@@ -253,7 +253,7 @@ export const EXTRAS_DK: Record<string, RouteExtras> = {
           { en: '5', fa: '۵' },
         ],
         answer: 1,
-        why: { en: 'Individuals or teams of up to 3 people with a shared plan can apply.', fa: 'فرد یا تیمی حداکثر سه‌نفره با طرح مشترک می‌تواند درخواست بدهد.' },
+        why: { en: 'Individuals or teams of up to 3 non-EU/EEA founders with a shared plan can apply.', fa: 'فرد یا تیمی حداکثر سه‌نفره از بنیان‌گذاران غیراروپایی با طرح مشترک می‌تواند درخواست بدهد.' },
       },
       {
         key: 'score',
