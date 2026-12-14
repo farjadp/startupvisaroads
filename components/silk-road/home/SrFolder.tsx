@@ -37,6 +37,8 @@ import React, { useRef, useState } from 'react';
 import { nextIndex } from '@/lib/silk-road/keys';
 import { sheetPosition } from '@/lib/silk-road/folder';
 import { toPersianDigits } from '@/lib/fa/format';
+import SrClip from '../SrClip';
+import SrStamp from '../SrStamp';
 
 type Item = { title: string; body: string };
 
@@ -133,12 +135,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
                   <span aria-hidden="true" className="font-sr text-[46px] font-extrabold leading-[0.9] text-sr-mulberry">
                     {toPersianDigits(twoDigits(i))}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="inline-block -rotate-3 rounded-[4px] border-2 border-sr-mulberry bg-sr-saffron px-3 py-1 text-[11px] font-black leading-[1.85] text-sr-mulberry"
-                  >
-                    {it.title}
-                  </span>
+                  <SrStamp>{it.title}</SrStamp>
                 </div>
                 <div>
                   <h3 className="mb-[6px] text-2xl font-black leading-[1.85] text-sr-mulberry">{it.title}</h3>
@@ -159,19 +156,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
         </div>
 
         {/* Binder clip (.sr-clip): grips the folder's top edge and the front paper; its wire handles stand above. */}
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          viewBox="0 0 56 64"
-          className="pointer-events-none absolute -top-[30px] end-1 z-[7] h-16 w-14 -rotate-[4deg] drop-shadow-[0_5px_5px_theme(colors.sr.mulberry/35%)]"
-        >
-          <path d="M15 28 L11.5 8 Q11 3 16 3 L21 3 Q25.5 3 25 8 L23 26" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-sr-mulberry" />
-          <path d="M41 28 L44.5 8 Q45 3 40 3 L35 3 Q30.5 3 31 8 L33 26" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-sr-mulberry" />
-          <path d="M8 27 L48 27 L54 59 Q54.5 63 50.5 63 L5.5 63 Q1.5 63 2 59 Z" strokeWidth="1.5" className="fill-sr-saffron stroke-sr-gold-dark" />
-          <rect x="6.5" y="24" width="43" height="7" rx="3.5" strokeWidth="1" className="fill-sr-gold-dark stroke-sr-mulberry/40" />
-          <path d="M9 36 L47 36" strokeWidth="1.5" strokeLinecap="round" className="stroke-sr-parchment/50" />
-          <path d="M4 56 L52 56" strokeWidth="1" className="stroke-sr-gold-dark/70" />
-        </svg>
+        <SrClip className="absolute -top-[30px] end-1 z-[7] h-16 w-14 -rotate-[4deg]" />
       </div>
     </div>
   );
