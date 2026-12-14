@@ -322,3 +322,11 @@ describe('v2 nav', () => {
     expect(links.map((l) => l.href)).toEqual(['/which-path', '/tools', '/x']);
   });
 });
+
+describe('Latin runs in checker names', () => {
+  it('a Latin list with a comma stays one isolated run', async () => {
+    const { latinRuns } = await import('@/lib/silk-road/guide');
+    expect(latinRuns('ویزای نوآوری ملی استرالیا (National Innovation, subclass 858)').filter((r) => r.latin).map((r) => r.text)).toEqual(['National Innovation, subclass 858']);
+    expect(latinRuns('Start-up Denmark، و').filter((r) => r.latin).map((r) => r.text)).toEqual(['Start-up Denmark']);
+  });
+});

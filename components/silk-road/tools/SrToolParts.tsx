@@ -74,7 +74,8 @@ export function SrSegment({
               }`}
             >
               <input type="radio" name={name} value={o.id} checked={on} onChange={() => onChange(o.id)} className="sr-only" />
-              {o.label}
+              {/* One flex item: mixed Persian/Latin runs keep their spaces and order. */}
+              <span>{o.label}</span>
             </label>
           );
         })}
