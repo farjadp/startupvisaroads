@@ -46,6 +46,11 @@ const config: Config = {
         marquee: "marquee 30s linear infinite",
         // Silk Road hero: the dashed route draws itself once (components/silk-road/home/SrHero.tsx).
         "sr-route": "srRoute 1.6s cubic-bezier(0.16,1,0.3,1) 0.2s both",
+        // Silk Road hero headline: each line rises into its mask once. CSS, not
+        // JS, so the h1 is on screen before hydration (foundation §5).
+        "sr-rise": "srRise 0.8s cubic-bezier(0.16,1,0.3,1) both",
+        "sr-fade": "srFade 0.5s cubic-bezier(0.16,1,0.3,1) both",
+        "sr-zoom": "srZoom 0.9s cubic-bezier(0.16,1,0.3,1) both",
         // Route guides (components/route): step cards, approval dots, the raised flag.
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
@@ -56,6 +61,18 @@ const config: Config = {
         pricingGrow: {
           "0%": { transform: "scaleX(0)" },
           "100%": { transform: "scaleX(1)" },
+        },
+        srRise: {
+          "0%": { transform: "translateY(105%)" },
+          "100%": { transform: "none" },
+        },
+        srFade: {
+          "0%": { opacity: "0", transform: "scale(0.6)" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+        srZoom: {
+          "0%": { transform: "scale(1.08)" },
+          "100%": { transform: "scale(1)" },
         },
         srRoute: {
           "0%": { strokeDashoffset: "1" },
