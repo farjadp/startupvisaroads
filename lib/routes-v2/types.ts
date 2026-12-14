@@ -37,6 +37,7 @@ export type ProfileField =
   | 'admission' // boolean: has an admission / acceptance letter
   | 'jobOffer' // boolean
   | 'endorsement' // boolean: has an endorsement / support letter from a designated body
+  | 'founders' // number of founders in the team applying together (site route finder; the app does not ask it yet, so it stays unscored there)
   | 'citizenship'; // ISO 3166 alpha-2 of the passport held, or 'other'
 
 export type Test =
