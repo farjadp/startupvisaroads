@@ -90,9 +90,10 @@ export function isFaListed(path: string, v2: boolean): boolean {
  * a 301 to their English page (lib/fa/redirects.ts), not a 404. /services
  * and /book-meeting did this before they joined FA_PATHS (production answers
  * 301 → /en/<path> for both). So do the tools pages: today every /fa/tools
- * URL is 301 → /en/tools…, and with the switch off it stays so.
+ * URL is 301 → /en/tools…, and with the switch off it stays so. So does
+ * /destinations (production: 301 → /en/destinations, 14 Dec 2026).
  */
-export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/services', '/book-meeting', ...TOOL_PATHS]);
+export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', ...TOOL_PATHS]);
 
 /**
  * Persian pages served with robots noindex,follow and left out of the

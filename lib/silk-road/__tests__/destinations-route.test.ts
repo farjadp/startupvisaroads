@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { destinationsAvailable } from '@/lib/silk-road/site-v2';
-import { FA_PATHS, FA_PAIRED, FA_V2_ONLY, isFaListed, isFaPath } from '@/lib/fa/paths';
+import { FA_PATHS, FA_PAIRED, FA_V2_ONLY, FA_V2_OFF_TO_EN, isFaListed, isFaPath } from '@/lib/fa/paths';
+import { faRedirectTarget } from '@/lib/fa/redirects';
 
 describe('/fa/destinations behind the v2 switch', () => {
   it('exists only in Persian with the switch on', () => {
@@ -18,6 +19,13 @@ describe('/fa/destinations behind the v2 switch', () => {
     expect(isFaListed('/destinations', false)).toBe(false);
     expect(isFaListed('/destinations', true)).toBe(true);
     expect(isFaListed('/europe/denmark', false)).toBe(true);
+  });
+
+  it('with the switch off it 301s to /en/destinations, as production does; on, it is served', () => {
+    expect(FA_V2_OFF_TO_EN.has('/destinations')).toBe(true);
+    expect(faRedirectTarget('/fa/destinations', false)).toBe('/en/destinations');
+    expect(faRedirectTarget('/fa/destinations/', false)).toBe('/en/destinations/');
+    expect(faRedirectTarget('/fa/destinations', true)).toBeNull();
   });
 
   it('the page calls notFound() with the switch off', async () => {

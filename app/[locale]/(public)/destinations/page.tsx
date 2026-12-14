@@ -1,7 +1,9 @@
 // ============================================================================
 // Page: /fa/destinations — every destination with a Persian guide, search,
 // region filter and a two-destination comparison (website v2, template 01).
-// Persian only, v2 only: while the switch is off (and on /en) it 404s, and
+// Persian only, v2 only: while the switch is off the middleware 301s
+// /fa/destinations to /en/destinations as production does (FA_V2_OFF_TO_EN);
+// the page itself 404s off and on /en, and
 // the sitemap, nav and link inventory leave it out (lib/fa/paths FA_V2_ONLY).
 // ============================================================================
 import type { Metadata } from 'next';
