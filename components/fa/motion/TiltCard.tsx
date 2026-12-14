@@ -15,7 +15,8 @@ export default function TiltCard({ children, className }: { children: React.Reac
   const py = useMotionValue(0.5);
   const rx = useSpring(useTransform(py, [0, 1], [7, -7]), { stiffness: 220, damping: 22 });
   const ry = useSpring(useTransform(px, [0, 1], [-9, 9]), { stiffness: 220, damping: 22 });
-  const glow = useTransform([px, py], ([x, y]) => `radial-gradient(420px circle at ${(x as number) * 100}% ${(y as number) * 100}%, rgba(204,255,0,0.22), transparent 60%)`);
+  // --sr-tilt-glow: website v2 sets the Silk saffron (AppShowcase silk); unset = the live acid.
+  const glow = useTransform([px, py], ([x, y]) => `radial-gradient(420px circle at ${(x as number) * 100}% ${(y as number) * 100}%, color-mix(in srgb, var(--sr-tilt-glow, rgb(204 255 0)) 22%, transparent), transparent 60%)`);
 
   const onMove = (e: React.PointerEvent) => {
     if (reduced || e.pointerType === 'touch') return;

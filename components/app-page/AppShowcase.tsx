@@ -9,6 +9,7 @@
 // Motion grammar follows components/fa/motion: decelerating ease, once per
 // element, and everything off under prefers-reduced-motion.
 // ============================================================================
+import { APP_SILK_REMAP } from './silk-remap';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   animate,
@@ -39,11 +40,16 @@ export type ShowcaseFacts = {
   funds: FundsFigure;
 };
 
-type Props = { locale: string; facts: ShowcaseFacts };
+type Props = {
+  locale: string;
+  facts: ShowcaseFacts;
+  /** Website v2 (spec 05 §3.3): the Silk Road palette over the same markup; default unchanged. */
+  variant?: 'ink' | 'silk';
+};
 
 const HERO_CYCLE: ScreenKey[] = ['start', 'assess', 'results', 'route', 'funds'];
 
-export default function AppShowcase({ locale, facts }: Props) {
+export default function AppShowcase({ locale, facts, variant = 'ink' }: Props) {
   const isFa = locale === 'fa';
   const c = appPageCopy(locale);
   const num = (n: number) => (isFa ? toFaDigits(n) : String(n));
@@ -55,7 +61,13 @@ export default function AppShowcase({ locale, facts }: Props) {
   };
 
   return (
-    <div className={`w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a] ${T.body}`}>
+    <div
+      className={
+        variant === 'silk'
+          ? `w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)] ${T.body} ${APP_SILK_REMAP}`
+          : `w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a] ${T.body}`
+      }
+    >
       <Hero c={c} T={T} isFa={isFa} num={num} facts={facts} />
       <Marquee items={c.countries} T={T} />
       <Stats c={c} T={T} num={num} facts={facts} />
