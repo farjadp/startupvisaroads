@@ -26,6 +26,7 @@ import { NAV } from '@/lib/nav';
 import { BOARD_KEYS, instalmentRoutes, type InstalmentRoute } from '@/lib/silk-road/instalments';
 import { pricingLabels as L } from '@/content/fa/silk-road-labels';
 import SrMasthead from './SrMasthead';
+import { localeless } from '@/lib/silk-road/links';
 import SrCostLayers from './SrCostLayers';
 import SrSplitBand from './SrSplitBand';
 import SrInstalmentBoard, { type BoardColumn } from './SrInstalmentBoard';
@@ -105,7 +106,8 @@ export default function SrPricingPage({ groups, copy, showDrafts }: { groups: Gr
         sub={copy.hero.lede || undefined}
         image={{ key: 'finland-3', alt: 'بندر هلسینکی هنگام طلوع' }}
         actions={{
-          primary: { label: copy.hero.cta, href: ctaHref(ASSESSMENT_PATH, 'hero', locale) },
+          // Locale-less: SrMasthead's link adds /fa itself (ctaHref's /fa/… doubled it, SEO gate 14 Dec 2026).
+          primary: { label: copy.hero.cta, href: localeless(ctaHref(ASSESSMENT_PATH, 'hero', locale)) },
           secondary: { label: chrome.seeRoutes, href: '#routes' },
         }}
         meta={<SrCostLayers labels={chrome.layers} />}

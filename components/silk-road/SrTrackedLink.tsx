@@ -8,6 +8,7 @@
 import React from 'react';
 import { Link } from '@/navigation';
 import { trackNav } from '@/lib/analytics';
+import { localeless } from '@/lib/silk-road/links';
 
 export default function SrTrackedLink({
   href,
@@ -23,11 +24,13 @@ export default function SrTrackedLink({
   className?: string;
   children: React.ReactNode;
 }) {
+  // next-intl's Link adds the locale; never let a caller's /fa or /en double it.
+  const path = localeless(href);
   return (
     <Link
-      href={href}
+      href={path}
       className={className}
-      onClick={() => trackNav({ locale: 'fa', area, label: label ?? (typeof children === 'string' ? children : href), href })}
+      onClick={() => trackNav({ locale: 'fa', area, label: label ?? (typeof children === 'string' ? children : path), href: path })}
     >
       {children}
     </Link>

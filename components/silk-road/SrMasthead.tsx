@@ -23,6 +23,7 @@ import React from 'react';
 import Image from 'next/image';
 import { Link } from '@/navigation';
 import SrTrackedLink from './SrTrackedLink';
+import { localeless } from '@/lib/silk-road/links';
 
 const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-saffron';
 /** Stitch .vr-masthead-arc path, mirrored (x → 1440 − x) so the route runs right to left. */
@@ -51,7 +52,7 @@ function Crumbs({ crumbs }: { crumbs: Crumb[] }) {
             )}
             <li>
               {c.href !== undefined ? (
-                <Link href={c.href} className={`inline-flex min-h-6 items-center rounded-sm transition-colors duration-150 hover:text-white hover:underline ${focusGold}`}>
+                <Link href={localeless(c.href)} className={`inline-flex min-h-6 items-center rounded-sm transition-colors duration-150 hover:text-white hover:underline ${focusGold}`}>
                   {c.label}
                 </Link>
               ) : (
