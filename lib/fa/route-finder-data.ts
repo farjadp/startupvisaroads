@@ -7,7 +7,8 @@
 // ============================================================================
 import { ROUTES_V2 } from '@/lib/routes-v2';
 import { extrasOf } from '@/lib/routes-v2/extras';
-import { toFinderRoute, recommendableCountries, type FinderRoute } from './route-finder';
+import { toUsdExact } from '@/lib/fx';
+import { findLever, runFinder, toFinderRoute, recommendableCountries, type FinderAnswers, type FinderRoute } from './route-finder';
 
 let cache: FinderRoute[] | null = null;
 
@@ -18,3 +19,31 @@ export function finderRoutes(): FinderRoute[] {
 
 /** The h1's number: countries with an open or limited route the finder can recommend and a Persian guide. */
 export const finderCountryCount = (): number => recommendableCountries(finderRoutes());
+
+/** The Telegram text for a v2 finder lead: answers as sent, the result recomputed on the server. */
+export function finderLeadText(a: FinderAnswers, who: { name: string; email: string; telegram: string; source: string }): string {
+  const routes = finderRoutes();
+  const r = runFinder(a, routes, toUsdExact);
+  const lever = findLever(a, routes, toUsdExact);
+  const top = r.top
+    .map((c, i) => `${i + 1}. ${c.key}: ${c.display.kind === 'pct' ? `${c.display.pct}% (${c.display.scored}/${c.display.of} criteria)` : `thin, ${c.display.met}/${c.display.checkable} checkable met`}`)
+    .join('\n');
+  const answers = Object.entries(a.answers)
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+  return `🧭 New Persian route-finder lead (/fa/which-path, v2)
+----------------------------
+👤 Name: ${who.name}
+📧 Email: ${who.email || '-'}
+✈️ Telegram: ${who.telegram || '-'}
+----------------------------
+Top routes:
+${top || '-'}
+Closed for them: ${r.closed.map((c) => `${c.key} (${c.why})`).join(', ') || '-'}
+Lever: ${lever ? `${lever.question} ${lever.from} → ${lever.to} (${lever.improved.length} improved, ${lever.opened.length} opened)` : '-'}${who.source ? `\n${who.source}` : ''}
+----------------------------
+persona=${a.persona}
+${answers}
+priority=${a.priority ?? '-'}`;
+}
+

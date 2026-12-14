@@ -14,6 +14,8 @@ import { reportLead } from '@/lib/openaiAds';
 import { recommendPath, type QuizAnswers } from '@/lib/fa/path-quiz';
 import { EN_RESULT } from './en-copy';
 import { leadSourceLine } from '@/lib/lead-source';
+import { parseFinderForm } from '@/lib/fa/route-finder';
+import { finderLeadText } from '@/lib/fa/route-finder-data';
 
 const KEYS: (keyof QuizAnswers)[] = ['goal', 'team', 'business', 'language', 'capital', 'background', 'horizon'];
 
@@ -32,6 +34,14 @@ export async function sendWhichPathLead(formData: FormData): Promise<{ success: 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if (!name || (!emailOk && !telegram)) {
     return { success: false, message: 'validation' };
+  }
+
+  // Website v2 route finder (/fa/which-path with NEXT_PUBLIC_SITE_V2 on): its own answers,
+  // the result recomputed here from the same engine. Without finder=v2 the message is the v1 one, unchanged.
+  if (String(formData.get('finder') ?? '') === 'v2') {
+    const a = parseFinderForm((k) => String(formData.get(k) ?? '').slice(0, 20));
+    if (!a.persona) return { success: false, message: 'validation' };
+    return sendTelegram(token, chatId, finderLeadText(a, { name, email, telegram, source: leadSourceLine(formData) }), { email, name });
   }
 
   const answers: Partial<QuizAnswers> = {};
@@ -75,6 +85,24 @@ horizon=${answers.horizon}`;
       return { success: false, message: 'telegram' };
     }
     return { success: true, message: 'ok', eventId: await reportLead({ email, name }) };
+  } catch (e) {
+    console.error('Telegram network error', e);
+    return { success: false, message: 'network' };
+  }
+}
+
+async function sendTelegram(token: string, chatId: string, text: string, lead: { email: string; name: string }): Promise<{ success: boolean; message: string; eventId?: string }> {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text }),
+    });
+    if (!res.ok) {
+      console.error('Telegram API error', await res.text());
+      return { success: false, message: 'telegram' };
+    }
+    return { success: true, message: 'ok', eventId: await reportLead(lead) };
   } catch (e) {
     console.error('Telegram network error', e);
     return { success: false, message: 'network' };
