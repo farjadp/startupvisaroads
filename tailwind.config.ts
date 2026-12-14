@@ -51,6 +51,12 @@ const config: Config = {
         "sr-rise": "srRise 0.8s cubic-bezier(0.16,1,0.3,1) both",
         "sr-fade": "srFade 0.5s cubic-bezier(0.16,1,0.3,1) both",
         "sr-zoom": "srZoom 0.9s cubic-bezier(0.16,1,0.3,1) both",
+        // Hero photo: a slow push-in that never stops (pausable, off under reduced motion).
+        "sr-ken": "srKen 24s ease-in-out infinite alternate",
+        // Hero roadmap: the gold dot travels station to station, right to left.
+        // Hero roadmap line (HTML, dashed border): grows from station 1 once.
+        "sr-route-x": "pricingGrow 1.4s cubic-bezier(0.16,1,0.3,1) 0.2s both",
+        "sr-travel": "srTravel 9s cubic-bezier(0.65,0,0.35,1) 1.6s infinite",
         // Route guides (components/route): step cards, approval dots, the raised flag.
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
@@ -73,6 +79,21 @@ const config: Config = {
         srZoom: {
           "0%": { transform: "scale(1.08)" },
           "100%": { transform: "scale(1)" },
+        },
+        srKen: {
+          "0%": { transform: "scale(1)" },
+          "100%": { transform: "scale(1.08)" },
+        },
+        // The track spans station 1 (right edge) to station 3 (left edge);
+        // translateX(-100%) is one full track width. Paused at 0% the dot
+        // rests on station 1.
+        srTravel: {
+          "0%": { transform: "translateX(0)", opacity: "1" },
+          "25%, 35%": { transform: "translateX(-50%)", opacity: "1" },
+          "60%, 85%": { transform: "translateX(-100%)", opacity: "1" },
+          "92%": { transform: "translateX(-100%)", opacity: "0" },
+          "93%": { transform: "translateX(0)", opacity: "0" },
+          "100%": { transform: "translateX(0)", opacity: "1" },
         },
         srRoute: {
           "0%": { strokeDashoffset: "1" },

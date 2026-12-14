@@ -12,7 +12,7 @@
 // ============================================================================
 import React from 'react';
 import Image from 'next/image';
-import { ArrowLeft, ArrowUpLeft, MessageCircle, Send } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Send } from 'lucide-react';
 import { Link } from '@/navigation';
 import JsonLd from '@/components/JsonLd';
 import { faqJsonLd, faServiceJsonLd, faRoutesJsonLd } from '@/lib/fa/content';
@@ -134,7 +134,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 5. STEPS — the method, with the hero roadmap folded in */}
+      {/* 5. STEPS — the method (the roadmap's three steps, outputs and link now sit in the hero) */}
       <section aria-labelledby="sr-method-heading" className="bg-white py-20 lg:py-28">
         <div className={wrap}>
           <Reveal className="max-w-3xl">
@@ -148,41 +148,17 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
           <div className="mt-14">
             <SrRule className="mb-8 h-[2px] w-full" />
             <ol className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {h.method.steps.map((s, i) => {
-                const r = h.hero.roadmap.steps[i];
-                return (
-                  <Reveal key={s.title} as="li" delay={i * 0.12} className="flex flex-col rounded-sr-card border border-sr-navy/10 bg-white p-7 shadow-sm">
-                    <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full border-2 border-sr-gold bg-white font-estedad text-lg font-black text-sr-navy">
-                      {s.n}
-                    </span>
-                    <h3 className="mt-6 font-estedad text-2xl font-black leading-[1.5]">{s.title}</h3>
-                    <p className="mt-3 leading-[1.95] text-sr-navy/80">{s.body}</p>
-                    {r && (
-                      <div className="mt-auto border-t border-sr-navy/10 pt-5">
-                        <h4 className="mt-5 font-bold leading-7">{r.title}</h4>
-                        <p className="mt-1 text-sm leading-7 text-sr-navy/75">{r.body}</p>
-                        <p className="mt-3 flex items-start gap-2 text-sm font-bold leading-7 text-sr-navy">
-                          <ArrowLeft aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-sr-gold-dark" />
-                          {r.output}
-                        </p>
-                      </div>
-                    )}
-                  </Reveal>
-                );
-              })}
+              {h.method.steps.map((s, i) => (
+                <Reveal key={s.title} as="li" delay={i * 0.12} className="flex h-full flex-col rounded-sr-card border border-sr-navy/10 bg-white p-7 shadow-sm">
+                  <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full border-2 border-sr-gold bg-white font-estedad text-lg font-black text-sr-navy">
+                    {s.n}
+                  </span>
+                  <h3 className="mt-6 font-estedad text-2xl font-black leading-[1.5]">{s.title}</h3>
+                  <p className="mt-3 leading-[1.95] text-sr-navy/80">{s.body}</p>
+                </Reveal>
+              ))}
             </ol>
           </div>
-
-          <Reveal className="mt-10 flex flex-col gap-4 rounded-sr-card bg-sr-mist p-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h3 className="font-estedad text-xl font-black leading-[1.6]">{h.hero.roadmap.heading}</h3>
-              <p className="mt-1 text-sm leading-7 text-sr-navy/75">{h.hero.roadmap.intro}</p>
-            </div>
-            <Link href={h.hero.roadmap.cta.href} className={`shrink-0 ${textLinkLight}`}>
-              {h.hero.roadmap.cta.label}
-              <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          </Reveal>
         </div>
       </section>
 

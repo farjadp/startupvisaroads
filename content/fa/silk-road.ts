@@ -103,4 +103,15 @@ export const ui = {
   teamListLabel: 'اعضای تیم',
   journalCover: 'مجله',
   socialLabel: 'شبکه‌های اجتماعی',
+  /** Hero motion toggle (aria-pressed): pauses the slow zoom and the travelling dot. */
+  motionPause: 'توقف حرکت',
+  motionResume: 'ادامهٔ حرکت',
+  /** First focusable element of the v2 shell; targets <main id="main-content">. */
+  skipToContent: 'رفتن به محتوای اصلی',
+  /** Label of the compact contact row in the gold band (inner pages). */
+  contactRowLabel: 'راه‌های تماس',
+  phone: 'تماس',
+  whatsapp: 'واتساپ',
+  telegramSupport: 'پشتیبانی در تلگرام',
+  telegramChannel: 'کانال تلگرام',
 } as const;
