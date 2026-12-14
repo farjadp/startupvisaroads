@@ -62,10 +62,10 @@ export default function Faq({ items, idPrefix = 'q', variant = 'ink' }: { items:
 }
 
 /**
- * The answers stay in the server HTML (collapsed with `hidden`), so every
- * answer is crawlable and readable without JavaScript, like the FAQPage
- * JSON-LD that carries them. Opening fades and drops the answer in
- * (opacity + transform); the height change itself is instant.
+ * The answers stay in the server HTML (collapsed to zero height and
+ * `visibility: hidden`), so every answer is crawlable, like the FAQPage
+ * JSON-LD that carries them. Open and close animate the height over 250 ms
+ * (grid rows) with a fade; reduced motion swaps instantly.
  */
 function SilkFaq({
   items,
@@ -110,17 +110,21 @@ function SilkFaq({
                 </motion.span>
               </button>
             </h3>
-            <motion.div
+            {/* Height animates with grid-template-rows 0fr → 1fr (250 ms); visibility
+                flips at the end of the close so a closed answer is out of the
+                tab order and the accessibility tree. Instant under reduced motion. */}
+            <div
               id={id}
               role="region"
               aria-labelledby={`${id}-q`}
-              hidden={!isOpen}
-              initial={false}
-              animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
-              transition={reduced ? { duration: 0 } : { duration: 0.25, ease }}
+              className={`grid transition-[grid-template-rows,visibility] duration-[250ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                isOpen ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'
+              }`}
             >
-              <p className="max-w-3xl pb-7 leading-[1.9] text-sr-navy/80">{f.a}</p>
-            </motion.div>
+              <div className="min-h-0 overflow-hidden">
+                <p className={`max-w-3xl pb-7 leading-[1.9] text-sr-navy/80 transition-opacity duration-[250ms] motion-reduce:transition-none ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{f.a}</p>
+              </div>
+            </div>
           </div>
         );
       })}
