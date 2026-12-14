@@ -17,6 +17,7 @@ export default function Faq({
   headingLevel = 'h3',
   defaultOpen = null,
   onOpen,
+  look = 'list',
 }: {
   items: FaFaq[];
   idPrefix?: string;
@@ -27,6 +28,8 @@ export default function Faq({
   defaultOpen?: number | null;
   /** Silk only: called when a question opens (the programme page completes its FAQ stop). */
   onOpen?: () => void;
+  /** Silk only: `cards` (article page, spec 12 §3) sizes in em so it follows the text-size control. */
+  look?: 'list' | 'cards';
 }) {
   const [open, setOpen] = useState<number | null>(variant === 'silk' ? defaultOpen : null);
   const reduced = useReducedMotion();
@@ -42,6 +45,7 @@ export default function Faq({
         }}
         reduced={reduced === true}
         Heading={headingLevel}
+        cards={look === 'cards'}
       />
     );
   return (
@@ -103,7 +107,9 @@ function SilkFaq({
   setOpen,
   reduced,
   Heading,
+  cards,
 }: {
+  cards: boolean;
   items: FaFaq[];
   idPrefix: string;
   open: number | null;
@@ -115,12 +121,19 @@ function SilkFaq({
   // Stitch .sr-faq-list: a mulberry rule on top, hairlines between, 17px / 800
   // questions, a Fraunces + that turns to ×, 14px answers.
   return (
-    <div className="flex flex-col border-t border-sr-mulberry">
+    <div className={cards ? 'flex flex-col gap-3' : 'flex flex-col border-t border-sr-mulberry'}>
       {items.map((f, k) => {
         const isOpen = open === k;
         const id = `${idPrefix}-${k}`;
         return (
-          <div key={f.q} className="border-b border-sr-mulberry/25">
+          <div
+            key={f.q}
+            className={
+              cards
+                ? `rounded-sr-card border px-5 transition-colors duration-150 ${isOpen ? 'border-sr-saffron bg-white' : 'border-sr-line-light bg-sr-blush-tint'}`
+                : 'border-b border-sr-mulberry/25'
+            }
+          >
             <Heading>
               <button
                 type="button"
@@ -130,11 +143,11 @@ function SilkFaq({
                 onClick={() => setOpen(isOpen ? null : k)}
                 className="group flex min-h-11 w-full items-center justify-between gap-4 py-[18px] text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
               >
-                <span className="text-[17px] font-extrabold leading-[1.7] text-sr-mulberry">{f.q}</span>
+                <span className={`${cards ? 'text-[1em]' : 'text-[17px]'} font-extrabold leading-[1.7] text-sr-mulberry`}>{f.q}</span>
                 <motion.span
                   aria-hidden
                   // The + is CSS content, not text, so the h3's text stays the question alone (search parity).
-                  className="grid h-8 w-8 shrink-0 place-items-center font-sr-num text-2xl font-semibold leading-none text-sr-mulberry before:content-['+']"
+                  className={`grid h-8 w-8 shrink-0 place-items-center font-sr-num text-2xl font-semibold leading-none before:content-['+'] ${cards ? 'text-sr-gold-ink' : 'text-sr-mulberry'}`}
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={reduced ? { duration: 0 } : { duration: 0.25, ease }}
                 />
@@ -152,7 +165,7 @@ function SilkFaq({
               }`}
             >
               <div className="min-h-0 overflow-hidden">
-                <p className={`max-w-[60ch] pb-[18px] text-sm leading-[1.85] text-sr-mulberry-ink transition-opacity duration-[250ms] motion-reduce:transition-none ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{f.a}</p>
+                <p className={`max-w-[60ch] pb-[18px] ${cards ? 'text-[0.95em] leading-[1.9]' : 'text-sm leading-[1.85]'} text-sr-mulberry-ink transition-opacity duration-[250ms] motion-reduce:transition-none ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{f.a}</p>
               </div>
             </div>
           </div>

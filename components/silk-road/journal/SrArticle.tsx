@@ -290,8 +290,8 @@ export default function SrArticle({
                 <h2 id="faq-heading" className="text-[1.35em] font-black text-sr-navy">
                   {w.faq}
                 </h2>
-                <div className="mt-4 text-[0.9em]">
-                  <Faq items={a.faqs} variant="silk" idPrefix="faq" headingLevel="h3" />
+                <div className="mt-4">
+                  <Faq items={a.faqs} variant="silk" look="cards" idPrefix="faq" headingLevel="h3" />
                 </div>
               </section>
             )}
