@@ -9,6 +9,8 @@
 // state changes. Copy never lives here — it lives in content/fa/<page>.ts.
 // ============================================================================
 import React from 'react';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import SrGuideLayout from '@/components/silk-road/guide/SrGuideLayout';
 import { ArrowLeft, Send, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import { Link } from '@/navigation';
@@ -152,6 +154,10 @@ export default function FaPageLayout({
   // The Start-up Visa sub-pages carry no entity of their own but are guides, like their English twins.
   const isGuide = (!!page.entity && page.entity.type !== 'Service') || page.path.startsWith('/canada-startup-visa/');
   if (isGuide && page.sections.length >= 4) {
+    // Website v2 (C04 Silk Road), template 03: behind the v2 switch; off = the live guide.
+    if (siteV2For('fa')) {
+      return <SrGuideLayout page={page} trail={trail} extra={extra} afterHero={afterHero} beforeClosing={beforeClosing} widgets={widgets} />;
+    }
     return <FaGuideLayout page={page} trail={trail} extra={extra} afterHero={afterHero} beforeClosing={beforeClosing} widgets={widgets} />;
   }
   const img = page.image ? `/fa/img/${page.image}.webp` : null;
