@@ -6,6 +6,7 @@
 // fold under «پرسش‌های بیشتر» (still in the HTML). Extracted from
 // SrGuideLayout so the three templates share one FAQ.
 // ============================================================================
+import { faqQuestionLevel } from '@/lib/silk-road/headings';
 import React from 'react';
 import type { FaPage } from '@/lib/fa/content';
 import { toPersianDigits as fa } from '@/lib/fa/format';
@@ -30,7 +31,7 @@ export default function SrGuideFaq({
   const faqGroup = (g: (typeof groups)[number], gi: number) => (
     <div key={gi} id={g.heading ? `faq-${gi + 1}` : undefined} className="scroll-mt-[136px]">
       {g.heading && <h3 className="mb-3 text-sm font-extrabold text-sr-mulberry">{g.heading}</h3>}
-      <SrFaqList items={g.faqs} idPrefix={idPrefix(gi)} headingLevel={questionLevel} defaultOpen={gi === 0 ? 0 : null} />
+      <SrFaqList items={g.faqs} idPrefix={idPrefix(gi)} headingLevel={faqQuestionLevel(Boolean(g.heading), questionLevel)} defaultOpen={gi === 0 ? 0 : null} />
     </div>
   );
   if (page.faqs.length === 0) return null;
