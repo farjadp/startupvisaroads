@@ -56,11 +56,11 @@ export const liveHome = {
 /**
  * One destination strip in the home page atlas.
  *
- * `image` is the drop-in point for the city photographs the spec asks for
- * (§4, open question 4). Until licensed photos exist it stays undefined and
- * the strip draws a navy gradient with the country name. Set it to a key of
- * public/fa/img/<key>.webp to show a photo; `imageAlt` must then describe it
- * («‹شهر›، ‹کشور›»).
+ * `image` is a key of public/fa/img/<key>.webp — the licensed Pexels photos
+ * the Persian guides already use (credits in public/fa/img/credits.json).
+ * `imageAlt` describes it («‹جا›، ‹شهر›، ‹کشور›»). Without an image (UK has
+ * no photo; the USA photo has no credit entry) the strip keeps the navy
+ * gradient with the country name.
  *
  * `statusFrom` names the lib/nav.ts link whose status tag the strip shows, so
  * the atlas and the header can never disagree (Canada shows the paused
@@ -77,21 +77,21 @@ export type AtlasDestination = {
 
 /** Stitch's fifteen destinations, in Stitch's order. Every href is in FA_PATHS. */
 export const atlasDestinations: AtlasDestination[] = [
-  { key: 'denmark', name: 'دانمارک', href: '/europe/denmark' },
-  { key: 'netherlands', name: 'هلند', href: '/europe/netherlands' },
-  { key: 'finland', name: 'فنلاند', href: '/europe/finland' },
-  { key: 'estonia', name: 'استونی', href: '/europe/estonia' },
-  { key: 'italy', name: 'ایتالیا', href: '/europe/italy' },
-  { key: 'spain', name: 'اسپانیا', href: '/europe/spain' },
-  { key: 'belgium', name: 'بلژیک', href: '/europe/belgium' },
-  { key: 'bulgaria', name: 'بلغارستان', href: '/europe/bulgaria' },
+  { key: 'denmark', name: 'دانمارک', href: '/europe/denmark', image: 'denmark', imageAlt: 'بندر نی‌هاون، کپنهاگ، دانمارک' },
+  { key: 'netherlands', name: 'هلند', href: '/europe/netherlands', image: 'netherlands', imageAlt: 'خانه‌های باریک کنار کانال، آمستردام، هلند' },
+  { key: 'finland', name: 'فنلاند', href: '/europe/finland', image: 'finland', imageAlt: 'کلیسای جامع هلسینکی، فنلاند' },
+  { key: 'estonia', name: 'استونی', href: '/europe/estonia', image: 'estonia', imageAlt: 'خیابانی سنگ‌فرش در شهر قدیم تالین، استونی' },
+  { key: 'italy', name: 'ایتالیا', href: '/europe/italy', image: 'italy', imageAlt: 'چشم‌انداز فلورانس و رود آرنو، ایتالیا' },
+  { key: 'spain', name: 'اسپانیا', href: '/europe/spain', image: 'spain', imageAlt: 'ساختمان متروپلیس در خیابان گران‌ویا، مادرید، اسپانیا' },
+  { key: 'belgium', name: 'بلژیک', href: '/europe/belgium', image: 'belgium', imageAlt: 'افق آنتورپ با کلیسای جامع بانوی ما، بلژیک' },
+  { key: 'bulgaria', name: 'بلغارستان', href: '/europe/bulgaria', image: 'bulgaria', imageAlt: 'گنبدهای کلیسای جامع الکساندر نوسکی، صوفیه، بلغارستان' },
   { key: 'uk', name: 'بریتانیا', href: '/uk/innovator-founder' },
-  { key: 'canada', name: 'کانادا', href: '/pnp', statusFrom: '/canada-startup-visa' },
+  { key: 'canada', name: 'کانادا', href: '/pnp', statusFrom: '/canada-startup-visa', image: 'pnp', imageAlt: 'دریاچه‌ای مه‌گرفته در پارک ملی بنف، آلبرتا، کانادا' },
   { key: 'usa', name: 'آمریکا', href: '/usa' },
-  { key: 'chile', name: 'شیلی', href: '/start-up-chile' },
-  { key: 'turkey', name: 'ترکیه', href: '/turkey-tech-visa' },
-  { key: 'australia', name: 'استرالیا', href: '/australia' },
-  { key: 'israel', name: 'اسرائیل', href: '/israel', statusFrom: '/israel' },
+  { key: 'chile', name: 'شیلی', href: '/start-up-chile', image: 'chile', imageAlt: 'افق سانتیاگو با رشته‌کوه آند، شیلی' },
+  { key: 'turkey', name: 'ترکیه', href: '/turkey-tech-visa', image: 'turkey', imageAlt: 'افق استانبول کنار بسفر، ترکیه' },
+  { key: 'australia', name: 'استرالیا', href: '/australia', image: 'australia', imageAlt: 'خانهٔ اپرا و پل بندر سیدنی در غروب، استرالیا' },
+  { key: 'israel', name: 'اسرائیل', href: '/israel', statusFrom: '/israel', image: 'israel', imageAlt: 'افق تل‌آویو و ساحل سنگی، اسرائیل' },
 ];
 
 /** Interface words for the v2 home that carry no claim (control labels). */

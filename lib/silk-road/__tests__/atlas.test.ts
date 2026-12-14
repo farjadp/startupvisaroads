@@ -40,9 +40,14 @@ describe('v2 home destinations atlas', () => {
     expect(statusFor({ href: '/x', statusFrom: '/not-in-nav' })).toBeNull();
   });
 
-  it('ships no photograph until one is licensed, and needs alt text when one is', () => {
+  it('uses only credited photos, each with Persian alt text', async () => {
+    const { readFileSync, existsSync } = await import('node:fs');
+    const credits = JSON.parse(readFileSync('public/fa/img/credits.json', 'utf8')) as Record<string, unknown>;
     for (const d of atlasDestinations) {
-      if (d.image) expect(d.imageAlt, d.key).toBeTruthy();
+      if (!d.image) continue;
+      expect(existsSync(`public/fa/img/${d.image}.webp`), d.key).toBe(true);
+      expect(credits[d.image], d.key).toBeTruthy();
+      expect(d.imageAlt, d.key).toMatch(/[\u0600-\u06FF]/);
     }
   });
 

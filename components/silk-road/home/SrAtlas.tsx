@@ -12,9 +12,9 @@
 // `hidden` — so nothing depends on JavaScript to be crawled.
 //
 // No passport rank and no «مقایسه با مقصد دیگر» yet (spec §4: no data, no
-// Persian comparison page). City photographs drop in through
-// content/fa/silk-road.ts → atlasDestinations[].image; until then each strip
-// is a navy gradient carrying the country name.
+// Persian comparison page). City photographs come from
+// content/fa/silk-road.ts → atlasDestinations[].image (the guides' licensed
+// photos); a strip without one stays a navy gradient with the country name.
 //
 // Motion: the strips re-flow with a layout (FLIP, transform-based) animation
 // of 350 ms and the opened panel fades in; reduced motion swaps instantly.
@@ -60,7 +60,11 @@ export default function SrAtlas({ entries, label, guidePrefix }: { entries: Atla
             {d.image ? (
               <Image src={`/fa/img/${d.image}.webp`} alt={d.imageAlt ?? ''} fill sizes="(min-width: 1024px) 50vw, 100vw" className="-z-10 object-cover opacity-60" />
             ) : null}
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-sr-deep via-sr-deep/40 to-transparent" />
+            {/* Scrim: light on a closed strip, heavy under an open panel's text so it reads over any photo. */}
+            <div
+              aria-hidden="true"
+              className={`absolute inset-0 -z-10 bg-gradient-to-t from-sr-deep ${isOpen && d.image ? 'via-sr-deep/85 to-sr-deep/25' : 'via-sr-deep/40 to-transparent'}`}
+            />
 
             <motion.button
               layout="position"
