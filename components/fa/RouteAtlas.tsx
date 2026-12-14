@@ -43,11 +43,11 @@ function Tile({ r }: { r: AtlasRoute }) {
           <span className={`px-1.5 py-0.5 text-[10px] font-bold leading-5 md:text-[11px] ${STATUS_CLS[r.status]}`}>{STATUS_LABEL[r.status]}</span>
         </span>
         <span className="mt-3 font-estedad text-lg font-black leading-snug md:text-xl">{r.name}</span>
-        <span className="text-xs leading-5 text-[#1a1a1a]/70">{r.programme}</span>
-        <span className={`mt-auto pt-4 font-estedad text-xl font-black leading-tight md:text-2xl ${closed ? 'text-[#1a1a1a]/60' : 'text-[var(--t)]'}`}>
+        <span className="text-xs leading-5 text-[#1a1a1a]/70 [[data-sr-shell]_&]:text-sr-ink-muted">{r.programme}</span>
+        <span className={`mt-auto pt-4 font-estedad text-xl font-black leading-tight md:text-2xl ${closed ? 'text-[#1a1a1a]/60 [[data-sr-shell]_&]:text-sr-ink-muted' : r.accent ? 'text-[var(--t)] [[data-sr-shell]_&]:text-sr-ink' : 'text-[var(--t)]'}`}>
           {r.figure}
         </span>
-        <span className="text-[11px] leading-5 text-[#1a1a1a]/65 md:text-xs">{r.figureLabel}</span>
+        <span className="text-[11px] leading-5 text-[#1a1a1a]/65 [[data-sr-shell]_&]:text-sr-ink-muted md:text-xs">{r.figureLabel}</span>
       </Link>
     </li>
   );
@@ -68,7 +68,7 @@ export default function RouteAtlas() {
           ))}
         </ul>
       </div>
-      <p className="mb-2 max-w-[60ch] text-sm leading-7 text-[#1a1a1a]/70">
+      <p className="mb-2 max-w-[60ch] text-sm leading-7 text-[#1a1a1a]/70 [[data-sr-shell]_&]:text-sr-ink-muted">
         هر کاشی به راهنمای کامل همان مسیر می‌رود. «باز» و «بسته» برای دارنده‌ی پاسپورت ایرانی است.
       </p>
 
@@ -78,7 +78,7 @@ export default function RouteAtlas() {
           <div key={region} className="mt-10">
             <h3 className="mb-4 flex items-baseline gap-3 font-estedad text-xl font-black md:text-2xl">
               {REGION_LABEL[region]}
-              <span className="font-vazir text-sm font-normal text-[#1a1a1a]/60">{toPersianDigits(routes.length)} مسیر</span>
+              <span className="font-vazir text-sm font-normal text-[#1a1a1a]/60 [[data-sr-shell]_&]:text-sr-ink-muted">{toPersianDigits(routes.length)} مسیر</span>
             </h3>
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-4">
               {routes.map((r) => (
@@ -90,8 +90,8 @@ export default function RouteAtlas() {
       })}
 
       <details className="group mt-10 border-t border-[#1a1a1a]/15 pt-4">
-        <summary className="cursor-pointer text-sm font-bold text-[#1a1a1a]/75 hover:text-[#1a1a1a]">منبع رسمی هر عدد</summary>
-        <ul className="mt-4 grid gap-x-8 gap-y-2 text-xs leading-6 text-[#1a1a1a]/70 md:grid-cols-2">
+        <summary className="cursor-pointer text-sm font-bold text-[#1a1a1a]/75 [[data-sr-shell]_&]:text-sr-ink-muted hover:text-[#1a1a1a]">منبع رسمی هر عدد</summary>
+        <ul className="mt-4 grid gap-x-8 gap-y-2 text-xs leading-6 text-[#1a1a1a]/70 [[data-sr-shell]_&]:text-sr-ink-muted md:grid-cols-2">
           {ATLAS.map((r) => (
             <li key={r.key}>
               <span className="font-bold text-[#1a1a1a]">{r.name}، {r.programme}:</span>{' '}
