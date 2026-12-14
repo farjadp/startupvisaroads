@@ -134,7 +134,7 @@ export default function SrArticle({
 
       {/* 1. Masthead */}
       <header className="border-b border-sr-line-light">
-        <div className={`mx-auto grid w-full max-w-sr-article gap-7 px-5 pb-8 pt-7 md:px-8 lg:items-end lg:gap-12 ${a.coverImage ? 'lg:grid-cols-[minmax(0,1fr)_360px]' : ''} min-[1264px]:px-0`}>
+        <div className={`mx-auto grid w-full max-w-sr-article gap-7 px-5 pb-8 pt-7 md:px-8 lg:gap-9 min-[1264px]:px-0`}>
           <div className="min-w-0">
             <nav aria-label="breadcrumb" className="flex flex-wrap items-center justify-between gap-3">
               <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-sr-ink-muted">
@@ -188,18 +188,19 @@ export default function SrArticle({
             </p>
           </div>
           {a.coverImage && (
-            <figure className="relative overflow-hidden rounded-sr-strip border border-sr-line-light bg-sr-blush">
+            // Covers carry their own printed title: below the title block, never under text, never cropped (QA 14 Dec).
+            <figure className="max-w-[760px] overflow-hidden rounded-sr-strip border border-sr-line-light bg-sr-blush">
               <Image
                 src={a.coverImage}
                 alt={a.title}
                 width={1200}
-                height={750}
+                height={675}
                 priority
-                sizes="(min-width:1024px) 360px, 100vw"
+                sizes="(min-width:800px) 760px, 100vw"
                 unoptimized={isDataImageUrl(a.coverImage)}
-                className="block aspect-[16/10] h-auto w-full object-cover"
+                className="block aspect-[16/9] h-auto w-full object-contain"
               />
-              <SrRouteMark className="absolute bottom-3 start-3 h-[22px] w-[132px] drop-shadow" />
+              <SrRouteMark className="mx-3 my-2 block h-[22px] w-[132px]" />
             </figure>
           )}
         </div>

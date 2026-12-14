@@ -78,27 +78,29 @@ export default function SrArticleCard({
   );
 
   if (variant === 'lead')
+    // Split, not an overlay (QA 14 Dec): covers print their own title, so the real title and excerpt sit on paper beside the picture.
     return (
-      <article className="group relative isolate flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[18px] bg-sr-deep p-6 text-white md:min-h-[380px] md:p-9 lg:min-h-[430px]">
-        <div className="absolute inset-0 -z-20">{cover('(min-width:1280px) 830px, (min-width:1024px) 64vw, 100vw')}</div>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-sr-lead-scrim" />
-        <p className="mb-3.5 self-start rounded-full bg-sr-saffron px-3 py-1 text-xs font-black text-sr-deep">{w.featuredBadge}</p>
-        <H className="max-w-[30ch] text-[26px] font-black leading-[1.35] [text-wrap:balance] md:text-[clamp(26px,2.7vw,34px)]">
-          <Link href={href} className={`${titleLink(true)} group-hover:text-sr-saffron-soft`}>
-            <SrLatin text={a.title} />
-          </Link>
-        </H>
-        {a.excerpt && (
-          <p className="mt-3 line-clamp-2 max-w-[62ch] text-[15px] leading-[1.85] text-white/90">
-            <SrLatin text={a.excerpt} />
-          </p>
-        )}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <Meta a={a} tone="dark" />
-          {/* Visual only: the title link already covers the card. */}
-          <span aria-hidden="true" className="inline-flex min-h-10 items-center rounded-full border border-white/40 px-4 text-[13px] font-extrabold transition-colors duration-150 group-hover:border-sr-saffron group-hover:bg-sr-saffron group-hover:text-sr-deep">
-            {w.readArticle} ←
-          </span>
+      <article className="group relative grid overflow-hidden rounded-[18px] border border-sr-line-light bg-white md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <div className="aspect-[16/9] bg-sr-blush md:aspect-auto md:min-h-[320px]">{cover('(min-width:1280px) 460px, (min-width:768px) 55vw, 100vw')}</div>
+        <div className="flex flex-col p-6 md:p-8">
+          <p className="mb-3.5 self-start rounded-full bg-sr-saffron px-3 py-1 text-xs font-black text-sr-deep">{w.featuredBadge}</p>
+          <H className="max-w-[30ch] text-[24px] font-black leading-[1.4] text-sr-navy [text-wrap:balance] md:text-[clamp(24px,2.3vw,30px)]">
+            <Link href={href} className={`${titleLink(false)} group-hover:text-sr-gold-ink`}>
+              <SrLatin text={a.title} />
+            </Link>
+          </H>
+          {a.excerpt && (
+            <p className="mt-3 line-clamp-3 max-w-[62ch] text-[15px] leading-[1.85] text-sr-ink">
+              <SrLatin text={a.excerpt} />
+            </p>
+          )}
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+            <Meta a={a} />
+            {/* Visual only: the title link already covers the card. */}
+            <span aria-hidden="true" className="inline-flex min-h-10 items-center rounded-full border border-sr-navy/40 px-4 text-[13px] font-extrabold text-sr-navy transition-colors duration-150 group-hover:border-sr-saffron group-hover:bg-sr-saffron group-hover:text-sr-deep">
+              {w.readArticle} ←
+            </span>
+          </div>
         </div>
       </article>
     );

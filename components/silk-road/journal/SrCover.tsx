@@ -8,6 +8,7 @@
 //      in CSS with a gold margin rule, the category label and the route arc.
 //      No logo, no wordmark, no words from the title. aria-hidden.
 // Fills its parent (the caller sets the box size: no layout shift). No hooks.
+// No text is ever laid over a cover (QA 14 Dec): covers print their own title.
 // ============================================================================
 import React from 'react';
 import Image from 'next/image';
@@ -53,7 +54,8 @@ export default function SrCover({
         fetchPriority={priority ? 'high' : undefined}
         loading={priority ? undefined : eager ? 'eager' : 'lazy'}
         unoptimized={isDataImageUrl(src)}
-        className={`h-full w-full object-cover object-[center_45%] ${hover} ${className}`}
+        // Own covers print the title in the picture: show all of it on the caller's tinted mat, no crop, no zoom.
+        className={`h-full w-full object-contain ${className}`}
       />
     );
   const photo = coverFallback(categorySlug);

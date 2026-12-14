@@ -289,15 +289,10 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
               {articles.map((post, i) => (
                 <Reveal key={post.id} as="li" delay={i * 0.07}>
                   <Link href={`/blog/${post.slug}`} className={`group flex h-full flex-col overflow-hidden rounded-sr-card bg-white shadow-sm transition-shadow duration-150 hover:shadow-md ${focusNavy}`}>
-                    <div className="relative aspect-[4/3] overflow-hidden bg-sr-navy">
+                    <div className={`relative aspect-[16/9] overflow-hidden ${post.coverImage ? 'bg-sr-blush' : 'bg-sr-navy'}`}>
                       {post.coverImage ? (
-                        <Image
-                          src={post.coverImage}
-                          alt={post.title}
-                          fill
-                          sizes="(min-width: 768px) 33vw, 100vw"
-                          className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:scale-[1.03]"
-                        />
+                        // Covers print their own title: shown whole on a tinted mat, never cropped (QA 14 Dec).
+                        <Image src={post.coverImage} alt={post.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-contain" />
                       ) : (
                         <div aria-hidden="true" className="grid h-full w-full place-items-center font-sr text-4xl font-black text-white/20">
                           {ui.journalCover}
