@@ -1,164 +1,135 @@
 // ============================================================================
 // Component: components/silk-road/home/SrHero.tsx
-// v2 home hero, as the Stitch home frame draws it: a full-bleed photograph on
-// navy (navy scrim, slow zoom), the headline centred in white, the sub line
-// and the two buttons centred under it, and along the bottom the three
-// roadmap steps as stations on a dashed gold route drawn right to left, with
-// a gold dot that travels between them.
+// v2 home hero, line for line from the Stitch home frame's code
+// (design/silk-road/stitch/home/code.html → .sr-hero): a full-bleed photograph
+// on mulberry-deep under the design's two-layer scrim, min-height 760px with
+// the (transparent) header over its top, the centred core — h1 at
+// clamp(46px, 6.4vw, 84px) / 900 / 1.15 with a gold middle line, the lead at
+// 16px / 1.95, the saffron pill and the underlined text button — and along
+// the bottom the sweeping golden flight path with its three stations and the
+// pause button (SrFlightPath).
 //
 // SEO: the h1 is the live three-line headline with its id, unchanged. The
-// roadmap heading is an h2 and its steps h3, as on the live page.
-// Copy: content/fa/home.ts → hero (headline, sub, buttons, note, positioning,
-// roadmap, route chips); «گفت‌وگو با تیم» → /contact and the motion toggle
-// words come from content/fa/silk-road.ts.
+// roadmap heading is an h2 and its steps h3, as on the live page; the
+// assessment note, positioning line, programme link and route chips stay.
+// The design's kicker («دفتر کار و سفر…») has no approved copy and is left out.
+// Copy: content/fa/home.ts → hero; «گفت‌وگو با تیم» → /contact and the pause
+// words from content/fa/silk-road.ts.
 //
-// Motion is CSS only, so the h1 and the photograph are on screen without JS:
-// headline lines rise once, the route draws once (one-off, off under reduced
-// motion); the photo's slow zoom and the travelling dot loop and are paused
-// by SrHeroMotionToggle (data-motion on this section) and start paused under
-// prefers-reduced-motion.
+// Motion is CSS for what must show without JS: the headline lines rise once
+// (off under reduced motion); the photo's slow zoom loops and is paused by
+// the flight path's button (data-motion on this section) and under
+// prefers-reduced-motion. The travelling dot is JS (SrFlightPath).
 // ============================================================================
 import React from 'react';
 import Image from 'next/image';
-import { ArrowLeft, ArrowUpLeft, Compass, FileText, Mic } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
 import { Link } from '@/navigation';
 import { home } from '@/content/fa/home';
-import { heroSecondary, imageAlt } from '@/content/fa/silk-road';
-import SrHeroMotionToggle from './SrHeroMotionToggle';
+import { heroSecondary, imageAlt, ui } from '@/content/fa/silk-road';
+import SrFlightPath from './SrFlightPath';
 
-const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 const rise = 'block animate-sr-rise motion-reduce:animate-none';
-/** Looping motion: runs by default, paused under reduced motion, and the toggle's choice wins either way. */
+/** Looping motion: runs by default, paused under reduced motion, and the pause button's choice wins either way. */
 const loop =
   'motion-reduce:[animation-play-state:paused] group-data-[motion=on]/hero:![animation-play-state:running] group-data-[motion=off]/hero:![animation-play-state:paused]';
-const STATION_ICONS = [Compass, FileText, Mic];
+const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-saffron';
+const textCta = `group inline-flex min-h-11 items-center gap-2 border-b border-sr-saffron/50 px-[14px] py-2 text-sm font-bold text-sr-parchment transition-colors duration-200 hover:text-sr-saffron ${focusGold}`;
 
 export default function SrHero() {
   const h = home.hero;
   const r = h.roadmap;
   return (
-    <section aria-labelledby="fa-home-heading" data-sr-hero="" className="group/hero relative isolate overflow-hidden bg-sr-navy text-white">
-      <Image
-        src="/fa/img/home.webp"
-        alt={imageAlt.home}
-        fill
-        priority
-        sizes="100vw"
-        className={`-z-20 object-cover animate-sr-ken ${loop}`}
-      />
-      {/* Navy scrim: even over the photo, heavier at the bottom under the stations. */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-sr-navy/75" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-sr-deep via-sr-deep/30 to-sr-navy/40" />
+    // -mt-20 / pt-20: the fixed header (h-20) sits over the photograph, as the design's .sr-nav does.
+    <section
+      aria-labelledby="fa-home-heading"
+      data-sr-hero=""
+      className="group/hero relative isolate -mt-20 flex min-h-[760px] flex-col justify-between overflow-hidden bg-sr-mulberry-deep pt-20 text-sr-parchment"
+    >
+      {/* .sr-hero-bg: object-position center 42%, scale 1.03 */}
+      <div className="absolute inset-0 -z-20 scale-[1.03]">
+        <Image src="/fa/img/home.webp" alt={imageAlt.home} fill priority sizes="100vw" className={`object-cover object-[center_42%] animate-sr-ken ${loop}`} />
+      </div>
+      {/* .sr-hero-scrim */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-sr-hero-scrim" />
 
-      <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-[1320px] flex-col px-5 pb-8 pt-12 sm:px-8 lg:pt-16">
-        {/* Headline block, centred */}
-        <div className="mx-auto flex max-w-3xl flex-1 flex-col items-center justify-center text-center">
-          <h1 id="fa-home-heading" className="font-estedad text-[clamp(2.5rem,6.4vw,4rem)] font-black leading-[1.28] text-white">
-            <span className="block overflow-hidden pb-[0.08em]">
-              <span className={rise}>{h.headline_1}</span>
-            </span>
-            <span className="block overflow-hidden pb-[0.08em]">
-              <span className={`${rise} text-sr-gold [animation-delay:90ms]`}>{h.headline_2}</span>
-            </span>
-            <span className="block overflow-hidden pb-[0.12em]">
-              <span className={`${rise} [animation-delay:180ms]`}>{h.headline_3}</span>
-            </span>
-          </h1>
-          <p className="mt-6 max-w-[56ch] text-base leading-[1.95] text-white/85 sm:text-lg">{h.sub}</p>
-          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center sm:gap-4">
-            <Link
-              href={h.primary.href}
-              aria-describedby="hero-assessment-note"
-              className={`group inline-flex min-h-14 items-center justify-center gap-4 rounded-full bg-sr-gold px-8 py-4 font-bold text-sr-navy transition-colors duration-150 hover:bg-white ${focusGold}`}
-            >
-              {h.primary.label}
-              <ArrowLeft aria-hidden="true" className="h-5 w-5 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
-            </Link>
-            <Link
-              href={heroSecondary.href}
-              className={`inline-flex min-h-14 items-center justify-center rounded-full border-2 border-white/70 px-8 py-4 font-bold text-white transition-colors duration-150 hover:border-sr-gold hover:text-sr-gold ${focusGold}`}
-            >
-              {heroSecondary.label}
-            </Link>
-          </div>
-          <p id="hero-assessment-note" className="mt-3 text-xs leading-6 text-white/75">
-            {h.assessmentNote}
-          </p>
-          <p className="mt-4 max-w-[60ch] text-xs leading-6 text-white/75">{h.positioning}</p>
+      {/* .sr-hero-core */}
+      <div className="mx-auto flex w-full max-w-[820px] flex-col items-center gap-[18px] px-6 pb-5 pt-11 text-center">
+        <h1
+          id="fa-home-heading"
+          className="text-[clamp(46px,6.4vw,84px)] font-black leading-[1.15] text-sr-parchment [text-shadow:0_10px_34px_theme(colors.sr.night/72%)]"
+        >
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span className={rise}>{h.headline_1}</span>
+          </span>
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span className={`${rise} text-sr-saffron [animation-delay:90ms]`}>{h.headline_2}</span>
+          </span>
+          <span className="block overflow-hidden pb-[0.1em]">
+            <span className={`${rise} [animation-delay:180ms]`}>{h.headline_3}</span>
+          </span>
+        </h1>
+        <p className="max-w-[56ch] text-base leading-[1.95] text-white/[0.92] [text-shadow:0_2px_12px_theme(colors.sr.night/70%)]">{h.sub}</p>
+
+        {/* .sr-hero-actions */}
+        <div className="mt-[6px] flex flex-wrap items-center justify-center gap-4">
+          <Link
+            href={h.primary.href}
+            aria-describedby="hero-assessment-note"
+            className={`group inline-flex min-h-[52px] items-center gap-[10px] rounded-full bg-sr-saffron px-[30px] py-3 text-[15px] font-black text-sr-mulberry-deep shadow-[0_12px_32px_theme(colors.sr.night/45%)] transition-[transform,background-color] duration-200 ease-[ease] hover:bg-sr-saffron-soft motion-safe:hover:-translate-y-0.5 ${focusGold}`}
+          >
+            {h.primary.label}
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          </Link>
+          <Link href={heroSecondary.href} className={textCta}>
+            {heroSecondary.label}
+          </Link>
         </div>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs leading-[1.85] text-white/75">
+          <p id="hero-assessment-note">{h.assessmentNote}</p>
+          <p className="max-w-[60ch]">{h.positioning}</p>
+        </div>
+      </div>
 
-        {/* Roadmap: three stations on a dashed gold route, right to left */}
-        <div className="mt-12">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="font-estedad text-lg font-black leading-8 text-white">{r.heading}</h2>
-              <p className="text-xs leading-6 text-white/75">{r.intro}</p>
-            </div>
-            <SrHeroMotionToggle />
-          </div>
+      {/* .sr-flight-band */}
+      <div className="relative mt-3 w-full px-[5.5%] pb-7 pt-[18px]">
+        <SrFlightPath
+          steps={r.steps}
+          labels={{ pause: ui.motionPause, resume: ui.motionResume }}
+          head={
+            <>
+              <h2 className="text-sm font-black leading-[1.6] text-sr-parchment">{r.heading}</h2>
+              <p className="text-xs leading-[1.6] text-white/75">{r.intro}</p>
+            </>
+          }
+        />
 
-          <div className="relative">
-            {/* Route line between the station centres (md+), drawn from the first station. */}
-            <div aria-hidden="true" className="absolute inset-x-[16.667%] top-6 hidden md:block">
-              <div className="h-0 origin-right animate-sr-route-x border-t-2 border-dashed border-sr-gold/70 motion-reduce:animate-none" />
-              {/* The travelling dot: the track is the line; it rests on station 1 when paused. */}
-              <div className={`absolute inset-0 animate-sr-travel ${loop}`}>
-                <span className="absolute -top-[5px] right-0 h-3 w-3 translate-x-1/2 rounded-full bg-sr-gold shadow-[0_0_0_4px_rgba(201,161,91,0.25)]" />
-              </div>
-            </div>
-            {/* Below md the route runs down the start side, through the station icons. */}
-            <div aria-hidden="true" className="absolute bottom-6 start-6 top-6 border-s-2 border-dashed border-sr-gold/60 md:hidden" />
-
-            <ol className="relative grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
-              {r.steps.map((s, i) => {
-                const Icon = STATION_ICONS[i] ?? Compass;
-                return (
-                  <li key={s.n} className="flex items-start gap-4 md:flex-col md:items-center md:text-center">
-                    <span
+        {/* A hairline row under the flight path: the route chips (live) and the programme link. */}
+        <div className="mx-auto mt-5 flex max-w-[1180px] flex-col gap-2 border-t border-white/[0.16] pt-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <nav aria-label={h.routesLabel} className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-6">
+            <p className="text-[13px] text-white/75">{h.routesLabel}</p>
+            <ul className="flex flex-wrap gap-x-6 gap-y-0">
+              {h.routes.map((route) => (
+                <li key={route.href}>
+                  <Link
+                    href={route.href}
+                    className={`group inline-flex min-h-11 items-center gap-2 text-[13px] font-bold text-sr-parchment transition-colors duration-200 hover:text-sr-saffron ${focusGold}`}
+                  >
+                    {route.label}
+                    <ArrowUpLeft
                       aria-hidden="true"
-                      className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-sr-gold bg-sr-navy text-sr-gold animate-sr-fade motion-reduce:animate-none ${
-                        ['[animation-delay:300ms]', '[animation-delay:800ms]', '[animation-delay:1300ms]'][i] ?? ''
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div className="min-w-0 md:mt-3">
-                      <p className="text-xs font-bold text-sr-gold">{s.n}</p>
-                      <h3 className="font-estedad text-lg font-black leading-8">{s.title}</h3>
-                      <p className="mt-1 max-w-[34ch] text-sm leading-7 text-white/80">{s.body}</p>
-                      <p className="mt-2 inline-flex items-start gap-2 text-sm font-bold leading-7 text-sr-gold">
-                        <ArrowLeft aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0" />
-                        {s.output}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-
-          <div className="mt-6 flex justify-center">
-            <Link href={r.cta.href} className={`group inline-flex min-h-11 items-center gap-2 border-b-2 border-sr-gold pb-0.5 text-sm font-bold text-white transition-colors duration-150 hover:text-sr-gold ${focusGold}`}>
-              {r.cta.label}
-              <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          </div>
+                      className="h-3.5 w-3.5 text-sr-saffron transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Link href={r.cta.href} className={`${textCta} self-start lg:self-auto`}>
+            {r.cta.label}
+            <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
+          </Link>
         </div>
-
-        {/* Route chips */}
-        <nav aria-label={h.routesLabel} className="mt-8 flex flex-col gap-2 border-t border-white/15 pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-          <p className="text-sm text-white/75">{h.routesLabel}</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-1">
-            {h.routes.map((route) => (
-              <li key={route.href}>
-                <Link href={route.href} className={`group inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-bold text-white underline-offset-4 hover:text-sr-gold hover:underline ${focusGold}`}>
-                  {route.label}
-                  <ArrowUpLeft aria-hidden="true" className="h-3.5 w-3.5 text-sr-gold transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </div>
     </section>
   );

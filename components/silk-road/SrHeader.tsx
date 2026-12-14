@@ -108,31 +108,38 @@ export default function SrHeader() {
 
   const click = (label: string, href: string, area: 'header' | 'cta' = 'header') => trackNav({ locale: 'fa', area, label, href });
 
-  const navText = 'text-[14px] font-bold text-white transition-colors duration-150 hover:text-sr-gold';
+  // Stitch .sr-nav-links: 13px / 700, colour to saffron on hover (200 ms).
+  const navText = 'text-[13px] font-bold text-white transition-colors duration-200 hover:text-sr-saffron';
+  // On the home page the bar sits on the hero photograph, transparent with a
+  // hairline (Stitch .sr-nav), until the reader scrolls or opens a menu.
+  const overHero = pathname === '/' && !scrolled && !drawerOpen && openMenu === null;
 
   return (
     <>
       {/* First focusable element of the v2 shell: jumps to <main id="main-content"> (layout). */}
       <a
         href="#main-content"
-        className="fixed start-4 top-3 z-[60] -translate-y-[200%] rounded-full bg-sr-gold px-5 py-3 font-vazir text-sm font-bold text-sr-navy shadow-lg transition-transform duration-150 focus:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+        className="fixed start-4 top-3 z-[60] -translate-y-[200%] rounded-full bg-sr-gold px-5 py-3 font-sr text-sm font-bold text-sr-navy shadow-lg transition-transform duration-150 focus:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
       >
         {ui.skipToContent}
       </a>
       <header
         ref={barRef}
-        data-sr-shell=""
         className={`fixed inset-x-0 top-0 z-50 h-20 border-b transition-[background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
-          scrolled ? 'border-sr-gold/20 bg-sr-navy/95 shadow-xl backdrop-blur-md' : 'border-transparent bg-sr-navy'
+          overHero
+            ? 'border-white/[0.16] bg-transparent'
+            : scrolled
+              ? 'border-sr-gold/20 bg-sr-mulberry/95 shadow-xl backdrop-blur-md'
+              : 'border-transparent bg-sr-mulberry'
         }`}
       >
         <div className="relative mx-auto flex h-full max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
-          <Link href="/" onClick={() => click('VisaRoads', '/')} className={`relative z-10 shrink-0 font-serif text-[28px] font-bold tracking-tight text-white ${focusRing}`}>
+          <Link href="/" onClick={() => click('VisaRoads', '/')} className={`relative z-10 shrink-0 font-sr-num text-[28px] font-extrabold tracking-[-0.03em] text-white ${focusRing}`}>
             VisaRoads<span className="text-sr-gold">.</span>
           </Link>
 
           <nav aria-label={nav.ui.primaryNav} className="hidden lg:block">
-            <ul className="flex items-center gap-7 xl:gap-9">
+            <ul className="flex items-center gap-5 xl:gap-7">
               {nav.top.map((item) => {
                 if (item.kind === 'link') {
                   const current = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -220,7 +227,7 @@ export default function SrHeader() {
               hrefLang="en"
               lang="en"
               onClick={() => click(nav.ui.otherLanguage, langHref)}
-              className={`hidden min-h-11 items-center rounded-full border border-white/25 px-4 font-sans text-xs font-bold text-white transition-colors duration-150 hover:border-sr-gold hover:text-sr-gold lg:inline-flex ${focusRing}`}
+              className={`hidden min-h-11 items-center rounded-full border border-sr-saffron/45 px-[14px] font-sr-num text-xs font-semibold tracking-[0.06em] text-sr-saffron transition-colors duration-200 hover:border-sr-saffron lg:inline-flex ${focusRing}`}
             >
               {nav.ui.otherLanguage}
             </Link>
@@ -228,7 +235,7 @@ export default function SrHeader() {
               <Link
                 href={nav.secondary.href}
                 onClick={() => click(nav.secondary!.label, nav.secondary!.href)}
-                className={`hidden min-h-11 items-center rounded-full px-3 text-[14px] font-bold text-white underline-offset-8 transition-colors duration-150 hover:text-sr-gold hover:underline xl:inline-flex ${focusRing}`}
+                className={`hidden min-h-11 items-center rounded-full px-3 text-[13px] font-bold text-white underline-offset-8 transition-colors duration-150 hover:text-sr-gold hover:underline xl:inline-flex ${focusRing}`}
               >
                 {nav.secondary.label}
               </Link>
@@ -236,7 +243,7 @@ export default function SrHeader() {
             <Link
               href={nav.cta.href}
               onClick={() => click(nav.cta.label, nav.cta.href, 'cta')}
-              className={`group hidden min-h-11 items-center gap-2 rounded-full bg-sr-gold px-6 text-[14px] font-bold text-sr-navy transition-colors duration-150 hover:bg-white lg:inline-flex ${focusRing}`}
+              className={`group hidden min-h-11 items-center gap-2 rounded-full bg-sr-saffron px-6 text-[13px] font-black text-sr-mulberry-deep transition-colors duration-200 hover:bg-sr-saffron-soft lg:inline-flex ${focusRing}`}
             >
               {nav.cta.label}
               <ArrowLeft className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" aria-hidden="true" />
