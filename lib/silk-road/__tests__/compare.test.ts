@@ -57,10 +57,16 @@ describe('destinations data', () => {
     expect(byKey.denmark.updated).toBe(GUIDE_PAGES['/europe/denmark'].updated);
     expect(byKey.denmark.latin).toBe('Denmark');
     expect(byKey.netherlands.haystack).toContain('netherlands');
-    expect(byKey.canada.status).toContain('متوقف');
-    expect(byKey.canada.statusTone).toBe('paused');
+    // Each row's status comes from its own guide (SEO gate 14 Dec 2026): /fa/pnp has
+    // no status line, so the Canada row shows none, never the federal SUV's «متوقف».
+    expect(byKey.canada.href).toBe('/pnp');
+    expect(byKey.canada.status).toBeNull();
+    expect(byKey.canada.statusTone).toBeNull();
     expect(byKey.israel.statusTone).toBe('closed');
-    expect(entries.filter((e) => e.status).map((e) => e.key).sort()).toEqual(['canada', 'israel']);
+    expect(entries.filter((e) => e.status).map((e) => e.key).sort()).toEqual(['israel']);
+    for (const e of entries) {
+      if (e.status) expect(GUIDE_PAGES[e.href].status?.tone).toBe(e.statusTone);
+    }
     expect(byKey.denmark.statusTone).toBeNull();
   });
 

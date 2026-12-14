@@ -30,7 +30,6 @@ import { page as chile } from '@/content/fa/start-up-chile';
 import { page as turkey } from '@/content/fa/turkey-tech-visa';
 import { page as australia } from '@/content/fa/australia';
 import { page as israel } from '@/content/fa/israel';
-import { page as canadaSuv } from '@/content/fa/canada-startup-visa';
 import type { StampTone } from '@/components/silk-road/SrStamp';
 
 /** The guide behind each atlas destination, by its path. */
@@ -38,8 +37,6 @@ export const GUIDE_PAGES: Record<string, FaPage> = Object.fromEntries(
   [denmark, netherlands, finland, estonia, italy, spain, belgium, bulgaria, uk, pnp, usa, chile, turkey, australia, israel].map((p) => [p.path, p]),
 );
 
-/** Pages a status tag comes from that are not atlas guides. */
-const STATUS_PAGES: Record<string, FaPage> = { [canadaSuv.path]: canadaSuv };
 
 export type FactRowKey = 'evaluator' | 'capital' | 'funds' | 'team' | 'permit' | 'pr' | 'language' | 'family';
 export type RowKey = 'programme' | 'status' | FactRowKey;
@@ -101,7 +98,7 @@ export type DestinationEntry = AtlasEntry & {
   /** The head of the guide's <title> (guideHead): ItemList name, table row. */
   routeName: string;
   rows: Record<FactRowKey, CellValue[]>;
-  /** The status stamp's tone, from the page the status comes from (Canada: the paused SUV). */
+  /** The status stamp's tone, from the row's own guide; null when that guide has no status line. */
   statusTone: StampTone | null;
   /** Normalised search text: name, English name, eyebrow, programme, place, region. */
   haystack: string;
@@ -115,10 +112,14 @@ export function buildDestinations(): DestinationEntry[] {
     const rows = Object.fromEntries(FACT_ROWS.map((r) => [r, resolveRow(guide.facts, r)])) as Record<FactRowKey, CellValue[]>;
     const latin = guide.entity?.country ?? '';
     const programme = guide.entity?.name ?? a.eyebrow;
-    const from = a.statusFrom ? (GUIDE_PAGES[a.statusFrom] ?? STATUS_PAGES[a.statusFrom]) : undefined;
+    // SEO gate 14 Dec 2026: a row's status comes from that row's own guide only.
+    // Canada's row is /fa/pnp, which has no status line, so it shows none (the
+    // paused federal SUV tag implied the provincial programmes were paused).
+    const own = a.statusFrom === a.href && guide.status ? a.status : null;
     return {
       ...a,
-      statusTone: a.status ? (from?.status?.tone ?? 'plain') : null,
+      status: own,
+      statusTone: own ? guide.status!.tone : null,
       region,
       latin,
       programme,
