@@ -92,7 +92,7 @@ export default function SrManuscript({ items, cta }: { items: Item[]; cta: { lab
           >
             {/* .fi-ms-list row: saffron rule on the start side. */}
             <div className="flex gap-3 border-s-[3px] border-sr-saffron bg-sr-blush-tint px-4 py-3.5 motion-safe:animate-sr-panel">
-              <span aria-hidden="true" className="shrink-0 text-sm font-black text-sr-gold-dark">
+              <span aria-hidden="true" className="shrink-0 text-sm font-black text-sr-mulberry">
                 {fa(String(i + 1).padStart(2, '0'))}
               </span>
               <p className="text-sm leading-[1.95] text-sr-mulberry-ink">{it.body}</p>

@@ -89,12 +89,11 @@ export default function SrGuideLayout({
     ...(page.faqs.length > 0 ? [{ id: 'faq', label: 'سؤالات متداول' }] : []),
   ];
   const groups = page.faqGroups ?? [{ heading: '', faqs: page.faqs }];
-  const grouped = groups.some((g) => g.heading);
   const visual = page.sections.some((s) => s.lead || s.widget);
   const faqGroup = (g: (typeof groups)[number], gi: number) => (
     <div key={gi} id={g.heading ? `faq-${gi + 1}` : undefined} className="scroll-mt-[136px]">
       {g.heading && <h3 className="mb-3 text-sm font-extrabold text-sr-mulberry">{g.heading}</h3>}
-      <SrFaqList items={g.faqs} idPrefix={`faq${gi + 1}`} headingLevel={grouped ? 'h4' : 'h3'} defaultOpen={gi === 0 ? 0 : null} />
+      <SrFaqList items={g.faqs} idPrefix={`faq${gi + 1}`} headingLevel="h4" defaultOpen={gi === 0 ? 0 : null} />
     </div>
   );
 
@@ -135,7 +134,12 @@ export default function SrGuideLayout({
         {(rule || extra) && (
           <div className="bg-sr-blush px-5 py-14 md:px-8 lg:px-[5.5%]">
             <div className="mx-auto max-w-sr-programme space-y-14">
-              {rule && <Eligibility only={rule.key} />}
+              {/* The live calculator, unchanged; its lime pass marks take the Silk saffron here. */}
+              {rule && (
+                <div className="text-sr-mulberry [&_.bg-\[\#CCFF00\]]:bg-sr-saffron">
+                  <Eligibility only={rule.key} />
+                </div>
+              )}
               {extra}
             </div>
           </div>
@@ -176,6 +180,7 @@ export default function SrGuideLayout({
           <div className="bg-sr-blush px-5 py-14 md:px-8 lg:px-[5.5%]">
             <div className="mx-auto max-w-sr-programme">
               <Downloads
+                variant="silk"
                 items={page.downloads}
                 intro={page.downloadsIntro ?? 'گزارش‌ها و اینفوگرافیک‌هایی که این راهنما از آن‌ها ساخته شده — برای خواندن آفلاین و فرستادن برای هم‌بنیان‌گذارتان.'}
               />

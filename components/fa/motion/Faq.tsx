@@ -21,7 +21,7 @@ export default function Faq({
   items: FaFaq[];
   idPrefix?: string;
   variant?: 'ink' | 'silk';
-  /** Silk only: grouped questions are h4 under their group's h3 (programme page parity). */
+  /** Silk only: the programme page keeps the live h4 questions (search parity). */
   headingLevel?: 'h3' | 'h4';
   /** Silk only: the question open on first paint. Every answer is in the HTML either way. */
   defaultOpen?: number | null;
