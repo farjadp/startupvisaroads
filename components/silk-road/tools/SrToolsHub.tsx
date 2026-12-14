@@ -17,6 +17,7 @@ import { toolsCommon as T, toolsHub as H } from '@/content/fa/tools';
 import SrLatin from '../guide/SrLatin';
 import SrToolLink from './SrToolLink';
 import { ringMul } from './SrToolParts';
+import { teamMatch as TM } from '@/content/fa/team-match';
 
 const flagOf = (country: string): FlagCode | null => (country.toLowerCase() in FLAG_NAME ? (country.toLowerCase() as FlagCode) : null);
 
@@ -100,6 +101,14 @@ export default function SrToolsHub({ jsonLd, checks }: { jsonLd: React.ReactNode
               <Card href={ROUTE_MAP_PATH} tool="map" primary title={H.cards.map.title} question={H.cards.map.question} cta={H.cards.map.cta} time={T.minutes(2)} />
               <Card href="/book-meeting" tool="mentor" title={H.cards.mentor.title} question={H.cards.mentor.question} cta={H.cards.mentor.cta} time={H.cards.mentor.time} free={false} />
             </ul>
+            {/* Investor team-matching: opens the route map with the investor persona set (the card sits under its result panel). */}
+            <p className="mt-4 text-[13.5px] leading-[1.8] text-sr-mulberry-ink">
+              {TM.hubLead}{' '}
+              <SrToolLink href={`${ROUTE_MAP_PATH}#m_persona=investor`} tool="team-match" placement="hub" className={`inline-flex min-h-11 items-center gap-1.5 rounded-sm font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${ringMul}`}>
+                {TM.hubLink}
+                <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
+              </SrToolLink>
+            </p>
           </Group>
 
           <Group id="hub-eligible" heading={H.groups.eligible.heading} note={H.groups.eligible.note}>
