@@ -235,3 +235,35 @@ describe('tool map', () => {
     expect(articleInsertAt('<p>short</p>')).toBe(-1);
   });
 });
+
+describe('CRS calculator form', () => {
+  // Imported lazily so the rest of the file does not load the CRS grid.
+  it('no score until the age is valid; then the engine’s own total', async () => {
+    const { INITIAL_CRS_FORM, crsOf, toCandidate } = await import('@/lib/fa/crs-tool');
+    const { calculateCRS } = await import('@/lib/express-entry/crs-engine');
+    expect(crsOf(INITIAL_CRS_FORM)).toBeNull();
+    expect(crsOf({ ...INITIAL_CRS_FORM, age: '16' })).toBeNull();
+    const f = { ...INITIAL_CRS_FORM, age: '۲۹' };
+    expect(crsOf(f)!.total).toBe(calculateCRS(toCandidate(f)!).total);
+  });
+
+  it('a spouse who is not coming leaves the single tables in use', async () => {
+    const { INITIAL_CRS_FORM, crsOf } = await import('@/lib/fa/crs-tool');
+    const single = crsOf({ ...INITIAL_CRS_FORM, age: '30' })!;
+    const without = crsOf({ ...INITIAL_CRS_FORM, age: '30', marital: 'without' })!;
+    const withSpouse = crsOf({ ...INITIAL_CRS_FORM, age: '30', marital: 'with' })!;
+    expect(without.total).toBe(single.total);
+    expect(withSpouse.total).toBeLessThan(single.total);
+  });
+
+  it('levers: only gains, largest first, a nomination worth the grid’s points', async () => {
+    const { INITIAL_CRS_FORM, crsLevers, crsOf } = await import('@/lib/fa/crs-tool');
+    const f = { ...INITIAL_CRS_FORM, age: '30' };
+    const levers = crsLevers(f);
+    expect(levers.length).toBeGreaterThan(2);
+    for (let i = 1; i < levers.length; i++) expect(levers[i - 1].gain).toBeGreaterThanOrEqual(levers[i].gain);
+    const pnp = levers.find((l) => l.key === 'pnp')!;
+    expect(pnp.newScore).toBe(crsOf({ ...f, pnp: true })!.total);
+    expect(crsLevers({ ...f, pnp: true }).find((l) => l.key === 'pnp')).toBeUndefined();
+  });
+});
