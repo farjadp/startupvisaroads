@@ -44,8 +44,11 @@ export default function SrGuideLayout({
   afterHero,
   beforeClosing,
   widgets,
+  overview,
 }: {
   page: FaPage;
+  /** Template 02 (country overview): the routes block after the facts; the hero ghost points to it. */
+  overview?: { id: string; label: string; node: React.ReactNode };
   trail: { name: string; path: string }[];
   extra?: React.ReactNode;
   afterHero?: React.ReactNode;
@@ -72,13 +75,15 @@ export default function SrGuideLayout({
     <article data-sr-guide="" className={`w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)] ${SR_GREY_REMAP}`}>
       <JsonLd data={[faWebPageJsonLd(page), faqJsonLd(page.faqs), breadcrumbJsonLd(SITE_URL, [{ name: 'خانه', path: '' }, ...trail])]} />
       <RouteProvider stops={stops} flag={flag as RouteFlag | undefined} theme={SR_ROUTE_THEME} labels={LABELS}>
-        <SrGuideHero page={page} trail={trail} flag={flag} ghost={ghostTarget(page)} navStatus={navStatus} />
+        <SrGuideHero page={page} trail={trail} flag={flag} ghost={overview ? overview.id : ghostTarget(page)} ghostLabel={overview?.label} navStatus={navStatus} />
 
         {afterHero}
 
         <RouteRail variant="silk" />
 
         {page.facts && <SrFactsBand facts={page.facts} visual={visual} />}
+
+        {overview?.node}
 
         {page.sections.map((s, i) => {
           const shot = gallery.find((_, k) => gallerySlot(k, page.sections.length, gallery.length) === i + 1);

@@ -16,6 +16,8 @@ import EnGuideLayout from '@/components/guide/EnGuideLayout';
 import UsaCluster from './UsaCluster';
 import UsaAssessment from './UsaAssessment';
 import { siteV2For } from '@/lib/silk-road/site-v2';
+import UsaRoutesOverview from '@/components/silk-road/guide/UsaRoutesOverview';
+import { specialistLabels } from '@/content/fa/silk-road-labels';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -53,15 +55,18 @@ export function usaRoute(opts: {
     const lang = locale as 'fa' | 'en';
     const hub = HUB[lang];
     const trail = page.path === hub.path ? [hub] : [hub, { name: opts.name[lang], path: page.path }];
+    // Website v2, template 02: on the hub the cluster becomes the route accordion (same links, same notes).
+    const v2Hub = siteV2For(lang) && page.path === hub.path;
     const extra = (
       <>
         {opts.withAssessment && <UsaAssessment locale={lang} />}
-        <UsaCluster locale={lang} current={page.path} variant={siteV2For(lang) ? 'silk' : 'ink'} />
+        {!v2Hub && <UsaCluster locale={lang} current={page.path} variant={siteV2For(lang) ? 'silk' : 'ink'} />}
       </>
     );
+    const overview = v2Hub ? { id: 'routes', label: specialistLabels.country.seeRoutes, node: <UsaRoutesOverview current={page.path} /> } : undefined;
 
     return lang === 'fa' ? (
-      <FaPageLayout page={page} trail={trail} extra={extra} />
+      <FaPageLayout page={page} trail={trail} extra={extra} overview={overview} />
     ) : (
       <EnGuideLayout page={page} trail={trail} extra={extra} />
     );

@@ -39,6 +39,7 @@ export default function SrGuideHero({
   trail,
   flag,
   ghost,
+  ghostLabel,
   navStatus,
 }: {
   page: FaPage;
@@ -46,6 +47,8 @@ export default function SrGuideHero({
   flag?: FlagCode;
   /** id of the first steps stop, or null (no steps, or paused/closed). */
   ghost: string | null;
+  /** The ghost's words when it does not point to the steps (country overview: «مسیرها را ببینید»). */
+  ghostLabel?: string;
   /** The header's status label for this route (lib/nav.ts), if any. */
   navStatus?: string;
 }) {
@@ -156,7 +159,7 @@ export default function SrGuideHero({
                 href={`#${ghost}`}
                 className={`inline-flex min-h-[50px] items-center justify-center rounded-full border-[1.5px] border-white/[0.48] bg-sr-mulberry-deep/[0.65] px-[22px] py-2.5 text-sm font-extrabold text-white transition-colors duration-200 hover:border-sr-saffron hover:text-sr-saffron ${focusGold}`}
               >
-                {programmeLabels.seeSteps}
+                {ghostLabel ?? programmeLabels.seeSteps}
               </a>
             )}
           </div>

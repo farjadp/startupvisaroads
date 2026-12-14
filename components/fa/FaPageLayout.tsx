@@ -139,9 +139,12 @@ export default function FaPageLayout({
   afterHero,
   beforeClosing,
   widgets,
+  overview,
 }: {
   page: FaPage;
   trail: { name: string; path: string }[];
+  /** Website v2 only (template 02): the country overview's routes block, after the facts; the hero ghost points to it. */
+  overview?: { id: string; label: string; node: React.ReactNode };
   /** Rendered after the sections, before the FAQ — a form, a link grid. */
   extra?: React.ReactNode;
   /** Full-width band directly under the hero — e.g. a sibling-page switcher. */
@@ -162,7 +165,7 @@ export default function FaPageLayout({
   if (isGuide && page.sections.length >= 4) {
     // Website v2 (C04 Silk Road), template 03: behind the v2 switch; off = the live guide.
     if (siteV2For('fa')) {
-      return <SrGuideLayout page={page} trail={trail} extra={extra} afterHero={afterHero} beforeClosing={beforeClosing} widgets={widgets} />;
+      return <SrGuideLayout page={page} trail={trail} extra={extra} afterHero={afterHero} beforeClosing={beforeClosing} widgets={widgets} overview={overview} />;
     }
     return <FaGuideLayout page={page} trail={trail} extra={extra} afterHero={afterHero} beforeClosing={beforeClosing} widgets={widgets} />;
   }
