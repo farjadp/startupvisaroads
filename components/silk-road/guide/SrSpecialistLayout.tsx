@@ -41,6 +41,9 @@ import SrCostList from './SrCostList';
 import SrComparisonCards, { type SrCard } from './SrComparisonCards';
 import { SR_ROUTE_LABELS as LABELS, navStatusFor } from './route-labels';
 import { SR_GREY_REMAP } from './remap';
+import SrToolCard from '../tools/SrToolCard';
+import { guideCard, requirementsIndex } from '@/lib/silk-road/tool-map';
+import { checkRouteFor } from '@/lib/fa/tools-data';
 
 /** Guides of the cluster that a fact code points to (live routes only). */
 const FACT_LINKS: Record<string, string> = { 'O-1A': '/usa/o-1a', 'EB-2 NIW': '/usa-eb2-niw' };
@@ -96,6 +99,10 @@ export default function SrSpecialistLayout({
     ...(page.faqs.length > 0 ? [{ id: 'faq', label: 'سؤالات متداول' }] : []),
   ];
   const csv = page.path.startsWith('/canada-startup-visa/');
+  // The guide's tool card (spec tools.md §6), as on template 03: after the requirements stop.
+  const tool = guideCard(page.path);
+  const toolAfter = tool ? requirementsIndex(page.sections.map((s) => s.heading)) : -1;
+  const toolName = tool?.slug ? checkRouteFor(tool.slug)?.name : undefined;
   const cards: SrCard[] | null = page.facts
     ? page.facts.map((f) => ({ code: f.label, value: f.value, note: f.note, href: FACT_LINKS[f.label] }))
     : null;
@@ -158,17 +165,25 @@ export default function SrSpecialistLayout({
         )}
 
         {page.sections.map((s, i) => (
-          <SrStop
-            key={i}
-            s={s}
-            i={i}
-            total={page.sections.length}
-            mode={mode}
-            pagePath={page.path}
-            widget={widget(i + 1)}
-            counter={!numberedHeading(s.heading)}
-            bulletList={bulletList(i + 1)}
-          />
+          <React.Fragment key={i}>
+            <SrStop
+              s={s}
+              i={i}
+              total={page.sections.length}
+              mode={mode}
+              pagePath={page.path}
+              widget={widget(i + 1)}
+              counter={!numberedHeading(s.heading)}
+              bulletList={bulletList(i + 1)}
+            />
+            {tool && i === toolAfter && (
+              <div className="bg-sr-blush px-5 md:px-8 lg:px-[5.5%]">
+                <div className="mx-auto max-w-sr-programme py-2">
+                  <SrToolCard target={tool} routeName={toolName} placement="guide" />
+                </div>
+              </div>
+            )}
+          </React.Fragment>
         ))}
 
         {(rule || extra) && (
