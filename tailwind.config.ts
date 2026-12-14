@@ -61,11 +61,14 @@ const config: Config = {
         "sr-panel": srTokens.shadow.panel.$value,
         "sr-sheet": srTokens.shadow.sheet.$value,
         "sr-desk": srTokens.shadow.desk.$value,
+        "sr-popover": srTokens.shadow.popover.$value,
       },
       maxWidth: {
         "sr-programme": srTokens.size["wrap-programme"].$value,
         "sr-wide": srTokens.size["content-wide"].$value,
         "sr-desk": srTokens.size["wrap-desk"].$value,
+        "sr-article": srTokens.size["wrap-article"].$value,
+        "sr-measure": srTokens.size.measure.$value,
       },
       backgroundImage: {
         "sr-hero-scrim": srTokens.gradient["hero-scrim"].$value,
@@ -74,6 +77,9 @@ const config: Config = {
         "sr-masthead-scrim": srTokens.gradient["masthead-scrim"].$value,
         "sr-card-media": srTokens.gradient["card-media"].$value,
         "sr-pano-scrim": srTokens.gradient["pano-scrim"].$value,
+        "sr-lead-scrim": srTokens.gradient["lead-scrim"].$value,
+        "sr-cover-foot": srTokens.gradient["cover-foot"].$value,
+        "sr-progress": srTokens.gradient["reading-progress"].$value,
       },
       animation: {
         marquee: "marquee 30s linear infinite",

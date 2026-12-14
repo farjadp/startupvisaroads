@@ -9,6 +9,8 @@ import { blogType } from '@/lib/fa/blog-type';
 import { buildBlogPageHref, computeReadingTime, getBlogIndexData } from '@/lib/blog';
 import BlogSearchInput from '@/components/blog/BlogSearchInput';
 import { faCategoryLabel } from '@/lib/fa/categories';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import { renderJournalV2 } from '@/components/silk-road/journal/journalRoute';
 
 export const revalidate = 600;
 
@@ -46,6 +48,11 @@ export default async function BlogPage({
 }) {
   const { locale } = await params;
   const resolvedSearchParams = await searchParams;
+  // Website v2 (C04 Silk Road), templates 09/10: behind the switch; off = the live magazine below.
+  if (siteV2For(locale)) {
+    const v2 = await renderJournalV2(locale, resolvedSearchParams);
+    if (v2) return v2;
+  }
   const activeCategorySlug = resolvedSearchParams.category;
   const searchQuery = resolvedSearchParams.q;
   const page = Math.max(1, parseInt(resolvedSearchParams.page || '1', 10));

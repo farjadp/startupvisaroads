@@ -1,0 +1,160 @@
+// ============================================================================
+// Component: components/silk-road/journal/SrArticleCard.tsx
+// The magazine card (spec 09 §4, 10 §5e). One link per card: the title's
+// anchor is stretched over the card (its ::after), so the picture and the
+// arrow are not second and third links to the same URL; the focus ring is
+// drawn on that ::after around the whole card. Every field is the article's
+// own: title, excerpt, cover, category, computed reading time, createdAt.
+//
+// Variants
+//   lead  (09) the newest article over its photo under the lead scrim
+//   brief (09) the two notes beside it
+//   row   (09) the latest stories, thumb at the start
+//   grid  (10) archive cards; the list view is CSS on the parent's
+//         data-view (group/view), so the HTML is the same in both views.
+//         Below 480px every card is a list row (spec 10 §7).
+// ============================================================================
+import React from 'react';
+import { Link } from '@/navigation';
+import type { JournalArticle } from '@/lib/silk-road/journal';
+import { minutesLabel } from '@/lib/silk-road/journal';
+import SrLatin from '@/components/silk-road/guide/SrLatin';
+import SrCover from './SrCover';
+import SrDateStamp from './SrDateStamp';
+import { journalWords as w, stretched } from './ui';
+
+type Variant = 'lead' | 'brief' | 'row' | 'grid';
+
+const titleLink = (light: boolean) =>
+  `${stretched} ${light ? 'focus-visible:after:outline-sr-saffron' : 'focus-visible:after:outline-sr-navy'} transition-colors duration-150`;
+
+function Meta({ a, tone = 'light', stamp = true }: { a: JournalArticle; tone?: 'light' | 'dark'; stamp?: boolean }) {
+  const text = tone === 'dark' ? 'text-sr-saffron-soft' : 'text-sr-gold-ink';
+  return (
+    <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-extrabold ${text}`}>
+      {a.category && <span>{a.category.label}</span>}
+      {a.category && <span aria-hidden="true">·</span>}
+      <span>{minutesLabel(a.minutes)}</span>
+      {stamp && <SrDateStamp date={a.date} iso={a.iso} tone={tone} className="ms-1" />}
+    </p>
+  );
+}
+
+export default function SrArticleCard({
+  article: a,
+  variant,
+  headingLevel = 3,
+  priority = false,
+  eager = false,
+}: {
+  article: JournalArticle;
+  variant: Variant;
+  headingLevel?: 2 | 3;
+  priority?: boolean;
+  eager?: boolean;
+}) {
+  const H = headingLevel === 2 ? 'h2' : 'h3';
+  const href = `/blog/${a.slug}`;
+  const cover = (sizes: string, extra = {}) => (
+    <SrCover src={a.coverImage} alt={a.title} categorySlug={a.category?.slug} categoryLabel={a.category?.label} minutes={a.minutes} sizes={sizes} priority={priority} eager={eager} {...extra} />
+  );
+
+  if (variant === 'lead')
+    return (
+      <article className="group relative isolate flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[18px] bg-sr-deep p-6 text-white md:min-h-[380px] md:p-9 lg:min-h-[430px]">
+        <div className="absolute inset-0 -z-20">{cover('(min-width:1280px) 830px, (min-width:1024px) 64vw, 100vw')}</div>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-sr-lead-scrim" />
+        <p className="mb-3.5 self-start rounded-full bg-sr-saffron px-3 py-1 text-xs font-black text-sr-deep">{w.featuredBadge}</p>
+        <H className="max-w-[30ch] text-[26px] font-black leading-[1.35] [text-wrap:balance] md:text-[clamp(26px,2.7vw,34px)]">
+          <Link href={href} className={`${titleLink(true)} group-hover:text-sr-saffron-soft`}>
+            <SrLatin text={a.title} />
+          </Link>
+        </H>
+        {a.excerpt && (
+          <p className="mt-3 line-clamp-2 max-w-[62ch] text-[15px] leading-[1.85] text-white/90">
+            <SrLatin text={a.excerpt} />
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <Meta a={a} tone="dark" />
+          {/* Visual only: the title link already covers the card. */}
+          <span aria-hidden="true" className="inline-flex min-h-10 items-center rounded-full border border-white/40 px-4 text-[13px] font-extrabold transition-colors duration-150 group-hover:border-sr-saffron group-hover:bg-sr-saffron group-hover:text-sr-deep">
+            {w.readArticle} ←
+          </span>
+        </div>
+      </article>
+    );
+
+  if (variant === 'brief')
+    return (
+      <article className="group relative flex flex-col gap-2.5 border-b-[1.5px] border-sr-saffron pb-5 last:border-b-0 last:pb-0">
+        <div className="aspect-[16/9] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush sm:aspect-auto sm:h-[126px]">
+          {cover('(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw')}
+        </div>
+        <Meta a={a} />
+        <H className="text-lg font-black leading-[1.45] text-sr-navy">
+          <Link href={href} className={`${titleLink(false)} group-hover:text-sr-gold-ink`}>
+            <SrLatin text={a.title} />
+          </Link>
+        </H>
+        {a.excerpt && (
+          <p className="line-clamp-2 text-sm leading-[1.85] text-sr-ink-muted">
+            <SrLatin text={a.excerpt} />
+          </p>
+        )}
+      </article>
+    );
+
+  if (variant === 'row')
+    return (
+      <article className="group relative grid grid-cols-[104px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light py-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-[22px]">
+        <div className="h-[78px] overflow-hidden rounded-sr-card bg-sr-blush sm:h-[108px]">{cover('(min-width:640px) 168px, 104px')}</div>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Meta a={a} />
+          <H className="text-base font-black leading-normal text-sr-navy sm:text-[19px]">
+            <Link href={href} className={`${titleLink(false)} group-hover:text-sr-gold-ink`}>
+              <SrLatin text={a.title} />
+            </Link>
+          </H>
+          {a.excerpt && (
+            <p className="line-clamp-2 text-sm leading-[1.85] text-sr-ink-muted max-[479px]:hidden">
+              <SrLatin text={a.excerpt} />
+            </p>
+          )}
+        </div>
+      </article>
+    );
+
+  // grid (10): a list row below 480px; from 480 a grid card unless the parent's view is list.
+  const asList = 'group-data-[view=list]/view:grid group-data-[view=list]/view:grid-cols-[160px_minmax(0,1fr)] group-data-[view=list]/view:gap-5 lg:group-data-[view=list]/view:grid-cols-[200px_minmax(0,1fr)] group-data-[view=list]/view:border-b group-data-[view=list]/view:py-[18px]';
+  return (
+    <article
+      data-card=""
+      className={`group relative grid h-full grid-cols-[104px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light pb-5 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2.5 ${asList}`}
+    >
+      <div className="h-[78px] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:h-auto min-[480px]:aspect-[16/9] min-[480px]:rounded-sr-strip group-data-[view=list]/view:aspect-auto group-data-[view=list]/view:h-24 lg:group-data-[view=list]/view:h-[120px]">
+        {cover('(min-width:1280px) 310px, (min-width:1024px) 30vw, (min-width:768px) 50vw, (min-width:480px) 50vw, 104px')}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        {a.category && <p className="text-xs font-extrabold text-sr-gold-ink">{a.category.label}</p>}
+        <H className="line-clamp-2 text-base font-black leading-[1.48] text-sr-navy min-[480px]:text-[17.5px]">
+          <Link href={href} className={`${titleLink(false)} group-hover:text-sr-gold-ink`}>
+            <SrLatin text={a.title} />
+          </Link>
+        </H>
+        {a.excerpt && (
+          <p className="line-clamp-2 text-sm leading-[1.8] text-sr-ink-muted max-[479px]:hidden">
+            <SrLatin text={a.excerpt} />
+          </p>
+        )}
+        <p className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 text-[12.5px] font-bold text-sr-ink-muted">
+          <SrDateStamp date={a.date} iso={a.iso} />
+          <span>{w.minutesRead(minutesLabel(a.minutes).replace(' دقیقه', ''))}</span>
+          <span aria-hidden="true" className="ms-auto text-base text-sr-navy transition-transform duration-150 motion-safe:group-hover:-translate-x-1">
+            ←
+          </span>
+        </p>
+      </div>
+    </article>
+  );
+}
