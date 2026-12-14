@@ -191,6 +191,14 @@ export const videoLabels = {
   play: 'پخش',
   /** Live label of the channel link (components/fa/VideoRail.tsx). */
   channel: 'کانال @FarjadTalks',
+  /* The band reads the channel's RSS feed (lib/silk-road/youtube-feed.ts). // در انتظار تأیید فرشاد */
+  subscribe: 'عضویت در کانال یوتیوب',
+  latest: 'تازه‌ترین',
+  popular: 'پربازدیدترین',
+  tabsLabel: 'ترتیب ویدئوها',
+  /** Exactly what the feed says: how many recent videos it lists and their summed views. No subscriber count. */
+  stat: '{n} ویدئوی اخیر کانال · روی هم {views} بازدید',
+  views: 'بازدید',
 };
 
 /** Alt text for a team member's real photograph (content/team.ts → photo). */

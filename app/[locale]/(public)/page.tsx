@@ -15,6 +15,7 @@ import { buildMetadata } from '@/lib/seo';
 import prisma from '@/lib/prisma';
 import FaHome from '@/components/fa/FaHome';
 import SrHome from '@/components/silk-road/home/SrHome';
+import { loadChannelVideos } from '@/lib/silk-road/youtube-feed';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 import { home as faHome } from '@/content/fa/home';
 import { faImageUrl } from '@/lib/fa/content';
@@ -72,7 +73,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
    if (locale === 'fa') {
       // Website v2 (C04 Silk Road) behind NEXT_PUBLIC_SITE_V2; same metadata,
       // same JSON-LD builders, same articles query.
-      return siteV2For(locale) ? <SrHome articles={latestArticles} /> : <FaHome articles={latestArticles} />;
+      // v2 reads the channel's RSS feed (6 h revalidate; null → the hand-kept list).
+      return siteV2For(locale) ? <SrHome articles={latestArticles} videos={await loadChannelVideos()} /> : <FaHome articles={latestArticles} />;
    }
 
    return (

@@ -102,6 +102,27 @@ describe('SrHome (v2 home)', () => {
     expect(out).not.toContain('/fa/img/about.webp');
   });
 
+  it('videos from the feed: most-viewed featured, real counts in Persian digits, two tabs, honest stat line', async () => {
+    const { default: SrHome } = await import('@/components/silk-road/home/SrHome');
+    const feed = [
+      { id: 'aaaaaaaaaa1', title: 'ویدئوی تازه', published: '2026-12-08T02:24:59+00:00', views: 1494, short: false },
+      { id: 'bbbbbbbbbb2', title: 'پربازدید', published: '2026-11-13T01:35:36+00:00', views: 11899, short: false },
+      { id: 'cccccccccc3', title: 'سوم', published: '2026-11-12T07:37:07+00:00', views: 3732, short: false },
+    ];
+    const out = renderToStaticMarkup(React.createElement(SrHome, { articles: [], videos: feed }));
+    const band = out.slice(out.indexOf('sr-videos-heading'));
+    // Featured = most viewed, first after the heading block.
+    expect(band.indexOf('پربازدید</h3>')).toBeGreaterThan(-1);
+    expect(band).toContain('۱۱٬۸۹۹ بازدید');
+    expect(band).toContain('۱٬۴۹۴ بازدید');
+    expect(band).toContain('۳ ویدئوی اخیر کانال · روی هم ۱۷٬۱۲۵ بازدید');
+    expect(band).toContain('role="tablist"');
+    expect(band).toContain('تازه‌ترین');
+    expect(band).not.toMatch(/مشترک|subscriber/i);
+    expect(band).toContain('https://www.youtube.com/@FarjadTalks?sub_confirmation=1');
+    expect(band).not.toContain('<iframe');
+  });
+
   it('videos load lite: thumbnails only, no iframe until a click', async () => {
     const out = await homeHtml();
     expect(out).not.toContain('<iframe');

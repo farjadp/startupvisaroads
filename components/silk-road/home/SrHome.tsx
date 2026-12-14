@@ -37,6 +37,7 @@ import SrAtlas from './SrAtlas';
 import SrJourney from './SrJourney';
 import SrChannels from './SrChannels';
 import SrVideoFeature from './SrVideoFeature';
+import type { FeedVideo } from '@/lib/silk-road/youtube-feed';
 import SrQuizBand from '../SrQuizBand';
 import { destinationsLabels } from '@/content/fa/silk-road-labels';
 
@@ -82,7 +83,7 @@ function TeamMark({ m }: { m: TeamMember }) {
   );
 }
 
-export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
+export default function SrHome({ articles, videos }: { articles: SrHomeArticle[]; videos?: FeedVideo[] | null }) {
   const h = home;
   const atlas = homeAtlas();
   const quiz = { ...assessmentCard(), ...mapBand };
@@ -227,9 +228,11 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
       </section>
 
       {/* 8. VIDEOS — one featured, the others beside it; iframes load on click only */}
+      {/* The live intro names three specific videos, so it shows only with that hand-kept list (feed unreadable). */}
       <SrVideoFeature
-        videos={videosById([...liveHome.videos.ids])}
-        labels={{ heading: liveHome.videos.heading, intro: liveHome.videos.intro, channel: videoLabels.channel, play: videoLabels.play }}
+        feed={videos ?? null}
+        fallback={videosById([...liveHome.videos.ids])}
+        labels={{ ...videoLabels, heading: liveHome.videos.heading, intro: videos ? undefined : liveHome.videos.intro }}
       />
 
       {/* 9. JOURNAL — hidden when the database returns nothing */}
