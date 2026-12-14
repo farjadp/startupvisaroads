@@ -1,7 +1,7 @@
 // ============================================================================
 // content/fa/services.ts — /fa/services (website v2, template 05; spec 05).
 // Persian only and v2 only (lib/fa/paths FA_V2_ONLY): with the switch off the
-// route 404s. No copied text: every sentence on the page is imported from
+// route 301s to /en/services, as before. Noindex until original copy (FA_NOINDEX). No copied text: every sentence on the page is imported from
 // the live home and mentorship content; the few new labels (title,
 // description, h1, section and row labels) are in content/fa/silk-road-labels
 // (servicesLabels) and await Farjad's approval.
@@ -28,9 +28,6 @@ function secondSentence(s: string): string {
 const mentorshipGallery = mentorship.gallery?.find((g) => g.src === 'mentorship-2');
 if (!mentorshipGallery) throw new Error('services: the mentorship-2 photo and its alt are missing from content/fa/mentorship.ts');
 
-/** The six questions of spec 05 §6.1, all live. They are page.faqs → FAQPage. */
-const faqs = [home.faqs[0], home.faqs[2], mentorship.faqs[0], mentorship.faqs[1], mentorship.faqs[4], home.faqs[5]];
-if (faqs.some((f) => !f)) throw new Error('services: a live FAQ the page quotes is missing');
 
 export const page: FaPage = {
   path: '/services',
@@ -44,9 +41,11 @@ export const page: FaPage = {
     cta: home.hero.primary,
   },
   updated: '2026-12-14',
-  // The itinerary, split band and FAQ render this page; it has no free sections.
+  // The itinerary renders this page; it has no free sections. No FAQ of its own:
+  // the six it quoted duplicated /fa and /fa/mentorship (SEO gate, 14 Dec 2026),
+  // so the page links to the mentorship FAQ instead.
   sections: [],
-  faqs,
+  faqs: [],
   closing: [home.hero.primary, home.service.cta],
   image: 'mentorship-2',
   imageAlt: mentorshipGallery.alt,

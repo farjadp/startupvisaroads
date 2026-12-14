@@ -79,6 +79,21 @@ export function isFaListed(path: string, v2: boolean): boolean {
 }
 
 /**
+ * v2-only pages that, while the switch is off, keep production's behaviour:
+ * a 301 to their English page (lib/fa/redirects.ts), not a 404. /services
+ * did this before it joined FA_PATHS (SEO gate, 14 Dec 2026).
+ */
+export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/services']);
+
+/**
+ * Persian pages served with robots noindex,follow and left out of the
+ * sitemap. /services: 65% of its text repeats /fa and /fa/mentorship;
+ * noindex until Farjad approves original copy (content/fa/silk-road-labels
+ * › servicesLabels.noindexTodo).
+ */
+export const FA_NOINDEX: ReadonlySet<string> = new Set(['/services']);
+
+/**
  * The v2 switch, read here directly (not through lib/silk-road/site-v2) so
  * the client bundle inlines it: the English header calls localeSwitchTarget.
  */
@@ -151,7 +166,8 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   '/which-path': '/which-path',
   '/mentorship': '/mentorship',
   // v2 only (spec 05 §1.2): same purpose as /en/services, so an honest pair.
-  '/services': '/services',
+  // Unpaired until /fa/services has original copy (FA_NOINDEX): /en/services must not advertise it.
+  '/services': null,
   '/partners': '/partners',
   '/pricing': '/pricing',
   '/app': '/app',

@@ -1,30 +1,27 @@
 // ============================================================================
 // Component: components/silk-road/SrServicesPage.tsx
 // /fa/services, template 05 (spec 05 §3.1): the cinema masthead, the
-// three-stop itinerary with its document sheet, the navy responsibility
-// split, the FAQ split and the next band. SrCtaBand and SrFooter follow
+// three-stop itinerary with its document sheet, a link to the mentorship
+// FAQ and the next band (noindex until original copy: SEO gate 14 Dec 2026). SrCtaBand and SrFooter follow
 // from the public layout. Every sentence is live copy (content/fa/services).
-// JSON-LD: WebPage (about = Service), FAQPage, BreadcrumbList; the
+// JSON-LD: WebPage (about = Service), BreadcrumbList (no FAQPage: the answers live on /fa/mentorship); the
 // ProfessionalService node stays on /fa and is referenced by @id.
 // ============================================================================
 import React from 'react';
 import JsonLd from '@/components/JsonLd';
-import Faq from '@/components/fa/motion/Faq';
 import { SITE_URL } from '@/lib/seo';
-import { breadcrumbJsonLd, faqJsonLd, faWebPageJsonLd } from '@/lib/fa/content';
+import { breadcrumbJsonLd, faWebPageJsonLd } from '@/lib/fa/content';
 import { withLeadSource } from '@/lib/lead-source';
 import { isFaListed } from '@/lib/fa/paths';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
-import { page, itinerary, split } from '@/content/fa/services';
+import { page, itinerary } from '@/content/fa/services';
 import { home } from '@/content/fa/home';
-import { liveHome, teamActions } from '@/content/fa/silk-road';
+import { teamActions } from '@/content/fa/silk-road';
 import { destinationsLabels, servicesLabels as L } from '@/content/fa/silk-road-labels';
 import { NAV } from '@/lib/nav';
 import SrMasthead from './SrMasthead';
 import SrItinerary from './SrItinerary';
-import SrSplitBand from './SrSplitBand';
 import SrTrackedLink from './SrTrackedLink';
-import SrLatin from './guide/SrLatin';
 
 export const SERVICES_TRAIL = [{ name: L.crumb, path: '/services' }];
 
@@ -49,7 +46,7 @@ export default function SrServicesPage() {
 
   return (
     <div className="bg-white font-sr text-sr-mulberry-ink">
-      <JsonLd data={[faWebPageJsonLd(page), faqJsonLd(page.faqs), breadcrumbJsonLd(SITE_URL, [{ name: 'خانه', path: '' }, ...trail])]} />
+      <JsonLd data={[faWebPageJsonLd(page), breadcrumbJsonLd(SITE_URL, [{ name: 'خانه', path: '' }, ...trail])]} />
 
       <SrMasthead
         variant="cinema"
@@ -62,13 +59,11 @@ export default function SrServicesPage() {
             {L.h1.after}
           </>
         }
-        sub={page.hero.sub}
         image={{ key: page.image!, alt: page.imageAlt ?? '' }}
         actions={{
           primary: { label: home.hero.primary.label, href: withLeadSource(home.hero.primary.href, 'services', 'hero') },
           secondary: { label: L.seeStages, href: '#stages' },
         }}
-        meta={<p className="text-[13px] font-bold leading-[1.7] text-sr-saffron-soft">{home.hero.positioning}</p>}
       />
 
       <SrItinerary
@@ -77,42 +72,20 @@ export default function SrServicesPage() {
         eyebrow={itinerary.eyebrow}
         heading={itinerary.heading}
         headingId="stages-heading"
-        intro={itinerary.intro}
         stops={itinerary.stops}
         sheet={{ title: L.sheetTitle, titleAs: 'h3', titleId: 'stages-sheet', items: itinerary.sheetItems }}
-        footnote={itinerary.footnote}
       />
 
-      <SrSplitBand
-        eyebrow={split.eyebrow}
-        heading={split.heading}
-        headingId="split-heading"
-        columns={[
-          {
-            title: split.team.title,
-            body: [split.team.lead],
-            items: split.team.items.map((it) => (
-              <React.Fragment key={it.title}>
-                <strong className="font-black text-white">{it.title}</strong> <SrLatin text={it.body} />
-              </React.Fragment>
-            )),
-          },
-          { title: split.licensed.title, body: [split.licensed.lead], items: split.licensed.items },
-        ]}
-      />
-
-      <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-24 bg-sr-blush px-5 py-[52px] md:px-8 lg:px-[5.5%]">
-        <div className="mx-auto grid max-w-sr-programme grid-cols-1 gap-10 lg:grid-cols-[.85fr_1.15fr]">
-          <div>
-            <h2 id="faq-heading" className="text-[clamp(26px,3vw,36px)] font-black leading-[1.25] text-sr-mulberry">
-              {liveHome.faqHeading}
-            </h2>
-          </div>
-          <div className="rounded-sr-panel bg-white px-6 py-2">
-            <Faq variant="silk" items={page.faqs} idPrefix="faq0" headingLevel="h3" defaultOpen={0} />
-          </div>
+      {/* SEO gate 14 Dec 2026: the FAQ and the responsibility split repeated /fa and
+          /fa/mentorship word for word. Until original copy is approved the page is
+          noindex and points to the mentorship FAQ instead of copying it. */}
+      <nav aria-label={L.faqLink} className="border-t border-sr-line-light bg-sr-blush px-5 py-8 md:px-8 lg:px-[5.5%]">
+        <div className="mx-auto flex max-w-sr-programme flex-wrap items-center gap-x-4 gap-y-2">
+          <SrTrackedLink href="/mentorship#faq" area="page" className={PILL}>
+            {L.faqLink}
+          </SrTrackedLink>
         </div>
-      </section>
+      </nav>
 
       <nav aria-label={L.nextNav} className="border-t border-sr-line-light bg-white px-5 py-9 md:px-8 lg:px-[5.5%]">
         <div className="mx-auto flex max-w-sr-programme flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

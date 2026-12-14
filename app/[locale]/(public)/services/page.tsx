@@ -20,7 +20,7 @@ import {
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
-import { notFound } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import { metaFor } from '@/lib/pageMeta';
 import { buildMetadata } from '@/lib/seo';
 import { faMeta } from '@/lib/fa/content';
@@ -32,8 +32,14 @@ import PartnerBand from '@/components/partners/PartnerBand';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  // /fa/services is website v2 only (template 05): no metadata, a 404, while the switch is off.
-  if (locale === 'fa') return faServicesAvailable(locale) ? buildMetadata(faMeta(faPage, locale)) : {};
+  // /fa/services is website v2 only (template 05). Off: middleware 301s it to /en/services
+  // (FA_V2_OFF_TO_EN). On: noindex,follow until it has original copy (FA_NOINDEX).
+  if (locale === 'fa') {
+    if (!faServicesAvailable(locale)) return {};
+    const meta = buildMetadata({ ...faMeta(faPage, locale), noindex: true, nofollow: false });
+    // No hreflang at all while noindex: canonical only.
+    return { ...meta, alternates: { canonical: meta.alternates?.canonical } };
+  }
   return metaFor('/services', locale);
 }
 
@@ -43,7 +49,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (locale === 'fa') {
-    if (!faServicesAvailable(locale)) notFound();
+    // Middleware already 301s /fa/services to English while v2 is off; this is the backstop.
+    if (!faServicesAvailable(locale)) permanentRedirect('/en/services');
     setRequestLocale(locale);
     return <SrServicesPage />;
   }

@@ -195,6 +195,17 @@ export const destinationsLabels = {
  * content/fa/mentorship.ts (content/fa/services.ts assembles them).
  */
 export const servicesLabels = {
+  /**
+   * TODO(owner) — services: noindex until original copy approved. SEO gate
+   * 14 Dec 2026: 65% of the page repeated /fa and /fa/mentorship and its six
+   * FAQ items duplicated their FAQ markup. Until Farjad supplies original
+   * copy, /fa/services is noindex,follow, out of the sitemap, unpaired (no
+   * hreflang), has no FAQPage, and shows only the itinerary, the document
+   * sheet and links (lib/fa/paths › FA_NOINDEX, FA_PAIRED).
+   */
+  noindexTodo: true,
+  /** Link row that replaces the copied FAQ (existing wording: the FAQ stop label). */
+  faqLink: 'سؤالات متداول',
   title: 'خدمات و نحوه‌ی همکاری — انتخاب مسیر، بیزینس‌پلن، مدل مالی و تمرین مصاحبه',
   description:
     'سه مرحله‌ی کار با Startup Visa Roads برای تیم‌های استارتاپی: انتخاب مسیر، ساخت بیزینس‌پلن و مدل مالی، و آمادگی برای ارائه و مصاحبه. هر مرحله چه خروجی‌ای دارد و چه کاری با وکیل یا مشاور دارای مجوز است.',
