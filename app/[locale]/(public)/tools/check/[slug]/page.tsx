@@ -12,6 +12,7 @@ import { setRequestLocale } from 'next-intl/server';
 import JsonLd from '@/components/JsonLd';
 import { SITE_URL, buildMetadata } from '@/lib/seo';
 import { breadcrumbJsonLd, faqJsonLd } from '@/lib/fa/content';
+import { CHECKER_SEO } from '@/content/fa/checker-seo';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 import { TOOL_CHECK_SLUGS, TOOLS_HUB_PATH, checkPath, isToolCheckSlug } from '@/lib/fa/tool-paths';
 import { checkRouteFor } from '@/lib/fa/tools-data';
@@ -28,6 +29,18 @@ export function generateStaticParams() {
   return TOOL_CHECK_SLUGS.map((slug) => ({ locale: 'fa', slug }));
 }
 
+/** Route-specific search copy (content/fa/checker-seo.ts); the template is the fallback for a checker added later. */
+function metaFor(r: NonNullable<ReturnType<typeof checkRouteFor>>) {
+  const seo = CHECKER_SEO[r.slug];
+  const checkable = r.criteria.filter((c) => c.scoreable).length;
+  return {
+    title: seo?.title ?? C.meta.title(r.name),
+    description: seo?.description ?? C.meta.description(r.name, r.agency, checkable),
+    sub: seo?.intro ?? C.sub(r.agency),
+    how: seo ? [seo.what, seo.judged, C.how.legal] : C.how.body(r.name, r.agency),
+  };
+}
+
 function load(locale: string, slug: string) {
   if (locale !== 'fa' || !siteV2For('fa') || !isToolCheckSlug(slug)) return null;
   return checkRouteFor(slug);
@@ -37,8 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const r = load(locale, slug);
   if (!r) return {};
-  const checkable = r.criteria.filter((c) => c.scoreable).length;
-  return buildMetadata({ locale, path: checkPath(r.slug as never), title: C.meta.title(r.name), description: C.meta.description(r.name, r.agency, checkable) });
+  const m = metaFor(r);
+  return buildMetadata({ locale, path: checkPath(r.slug as never), title: m.title, description: m.description });
 }
 
 export default async function RouteCheckPage({ params }: Props) {
@@ -54,6 +67,7 @@ export default async function RouteCheckPage({ params }: Props) {
   const guideFaq = (guide?.faqs ?? []).slice(0, 3);
   const checkable = r.criteria.filter((c) => c.scoreable);
   const judged = r.criteria.filter((c) => !c.scoreable);
+  const m = metaFor(r);
 
   const jsonLd = (
     <JsonLd
@@ -62,8 +76,8 @@ export default async function RouteCheckPage({ params }: Props) {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
           '@id': url,
-          name: C.meta.title(r.name),
-          description: C.meta.description(r.name, r.agency, checkable.length),
+          name: m.title,
+          description: m.description,
           url,
           inLanguage: 'fa-IR',
           applicationCategory: 'UtilitiesApplication',
@@ -144,8 +158,8 @@ export default async function RouteCheckPage({ params }: Props) {
       crumb={r.name}
       eyebrow={`${T.minutes(2)} · ${T.free}`}
       title={C.h1(r.name)}
-      sub={C.sub(r.agency)}
-      how={{ heading: C.how.heading, body: C.how.body(r.name, r.agency) }}
+      sub={m.sub}
+      how={{ heading: C.how.heading, body: m.how }}
       extra={extra}
       faq={ownFaq}
       faqHeading={C.faqHeading}

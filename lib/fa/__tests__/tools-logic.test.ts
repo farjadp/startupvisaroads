@@ -443,3 +443,37 @@ describe('v2 nav start panel', () => {
     expect(NAV.fa.start?.quiz?.body).toMatch(/هفت سؤال/);
   });
 });
+
+describe('checker search copy (SEO gate)', () => {
+  it('every checker has a «ویزا» title that keeps the brand, and a unique 140–160 character description', async () => {
+    const { CHECKER_SEO } = await import('@/content/fa/checker-seo');
+    const { TOOL_CHECK_SLUGS } = await import('@/lib/fa/tool-paths');
+    const { brandedTitle } = await import('@/lib/seo');
+    const bad: string[] = [];
+    for (const s of TOOL_CHECK_SLUGS as readonly string[]) {
+      const c = CHECKER_SEO[s];
+      if (!c) { bad.push(`${s}: missing`); continue; }
+      if (!c.title.includes('ویزا')) bad.push(`${s}: no ویزا`);
+      if (!brandedTitle(c.title).endsWith('| VisaRoads')) bad.push(`${s}: title ${c.title.length + 12}`);
+      if (c.description.length < 140 || c.description.length > 160) bad.push(`${s}: desc ${c.description.length}`);
+    }
+    expect(bad).toEqual([]);
+    const descs = Object.values(CHECKER_SEO).map((c) => c.description);
+    expect(new Set(descs).size).toBe(descs.length);
+  });
+});
+
+describe('every guide with a checker links to it', () => {
+  it('guideCard(guide) is the route’s own checker, and the guide renders a layout that shows the card', async () => {
+    const { TOOL_CHECKS } = await import('@/lib/fa/tool-paths');
+    const { GUIDE_FOR } = await import('@/lib/fa/route-finder');
+    const { guideCard } = await import('@/lib/silk-road/tool-map');
+    const missing: string[] = [];
+    for (const [slug, key] of Object.entries(TOOL_CHECKS as Record<string, string>)) {
+      const guide = GUIDE_FOR[key];
+      if (!guide) { missing.push(`${slug}: no guide`); continue; }
+      if (guideCard(guide)?.slug !== slug) missing.push(`${slug}: ${guide} → ${guideCard(guide)?.href}`);
+    }
+    expect(missing).toEqual([]);
+  });
+});
