@@ -12,7 +12,7 @@ import { teamMatchSchema } from '@/lib/team-match/schema';
 import { ALERTS_PER_HOUR, CONSENT_TEXT_HASH, DAILY_LIMIT, GLOBAL_DAILY_CAP, handleTeamMatch, MAX_BODY, safeFirstName, telegramSummary, THROTTLED_ALERT, type SaveRow, type TeamMatchDeps } from '@/lib/team-match/service';
 import { clientIpBucket } from '@/lib/client-ip';
 import { readCapped } from '@/lib/read-capped';
-import { TEAM_MATCH_HONESTY, teamMatch as C } from '@/content/fa/team-match';
+import { TEAM_MATCH_HONESTY, TEAM_MATCH_PRIVACY, teamMatch as C } from '@/content/fa/team-match';
 import { ROUTES_V2 } from '@/lib/routes-v2';
 
 vi.mock('@/lib/analytics', () => ({ trackLead: vi.fn(), trackNav: vi.fn(), trackToolCard: vi.fn(), trackToolResult: vi.fn() }));
@@ -309,6 +309,11 @@ describe('submission: size cap, rate limit, honeypot, save, notify', () => {
     expect(safeFirstName('A'.repeat(50))).toHaveLength(30);
     expect(safeFirstName('1234 @@')).toBe('(no name)');
     expect(telegramSummary({ name: '\u2066Ali\u2069', budget: 'gt500k', role: 'capital', countries: ['any'], timeline: 'unsure', passport: undefined })).not.toMatch(/[\u2066\u2069]/);
+  });
+
+  it('the consent line states the 12-month retention, and the privacy link goes to the English page', () => {
+    expect(C.contact.consent).toContain('اطلاعات شما حداکثر ۱۲ ماه نگه داشته می‌شود.');
+    expect(TEAM_MATCH_PRIVACY.href).toBe('/en/privacy');
   });
 
   it('the summary is one line after the name', () => {

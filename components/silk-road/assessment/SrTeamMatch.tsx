@@ -26,7 +26,7 @@ import {
   type StepErrors,
   type TeamMatchDraft,
 } from '@/lib/team-match/options';
-import { TEAM_MATCH_SOURCES, TEAM_MATCH_SOURCES_CHECKED, teamMatch as C } from '@/content/fa/team-match';
+import { TEAM_MATCH_PRIVACY, TEAM_MATCH_SOURCES, TEAM_MATCH_SOURCES_CHECKED, teamMatch as C } from '@/content/fa/team-match';
 import { readLeadSource } from '@/lib/lead-source';
 import { faDate } from '@/lib/fa/format';
 import { trackLead } from '@/lib/analytics';
@@ -293,6 +293,15 @@ export default function SrTeamMatch({ countries, passport, persona }: { countrie
                 />
                 <span>{C.contact.consent}</span>
               </label>
+              {/* Outside the label, so a tap on the link does not tick the box. The English page opens in a new tab and keeps the form. */}
+              <a
+                href={TEAM_MATCH_PRIVACY.href}
+                target="_blank"
+                rel="noopener"
+                className={`ms-8 inline-flex min-h-11 items-center self-start text-[13px] font-bold text-sr-mulberry underline underline-offset-4 ${ringMul}`}
+              >
+                {TEAM_MATCH_PRIVACY.label}
+              </a>
               {errors.consent && (
                 <p id={`${id('consent')}-error`} className="text-[13px] font-bold leading-[1.7] text-sr-danger">
                   {C.errors.consent}
