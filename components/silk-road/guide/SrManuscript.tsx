@@ -90,12 +90,17 @@ export default function SrManuscript({ items, cta }: { items: Item[]; cta: { lab
             hidden={i !== active}
             className="rounded-sr-row focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-mulberry"
           >
-            {/* .fi-ms-list row: saffron rule on the start side. */}
-            <div className="flex gap-3 border-s-[3px] border-sr-saffron bg-sr-blush-tint px-4 py-3.5 motion-safe:animate-sr-panel">
-              <span aria-hidden="true" className="shrink-0 text-sm font-black text-sr-mulberry">
-                {fa(String(i + 1).padStart(2, '0'))}
-              </span>
-              <p className="text-sm leading-[1.95] text-sr-mulberry-ink">{it.body}</p>
+            {/* A manuscript leaf: the item's own title on a heading rule, then its text written on ruled lines (28px). */}
+            <div className="border-s-[3px] border-sr-saffron bg-sr-blush-tint motion-safe:animate-sr-panel">
+              <p className="flex items-baseline gap-3 border-b border-sr-mulberry/20 px-4 pb-2 pt-3">
+                <span aria-hidden="true" className="shrink-0 text-sm font-black text-sr-gold-dark">
+                  {fa(String(i + 1).padStart(2, '0'))}
+                </span>
+                <span className="text-[15px] font-black text-sr-mulberry">{it.title}</span>
+              </p>
+              <p className="bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,theme(colors.sr.mulberry/10%)_27px,theme(colors.sr.mulberry/10%)_28px)] bg-[length:100%_28px] bg-local px-4 pb-[13px] pt-[6px] text-sm leading-[28px] text-sr-mulberry-ink">
+                {it.body}
+              </p>
             </div>
           </div>
         ))}

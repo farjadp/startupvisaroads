@@ -76,13 +76,13 @@ export default function SrPaperCheck({
       {/* Ruled sheet: 1px navy/5 every 28px. */}
       <ol
         aria-labelledby={headingId}
-        className="relative grid gap-2.5 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,theme(colors.sr.mulberry/5%)_27px,theme(colors.sr.mulberry/5%)_28px)]"
+        className="relative grid bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,theme(colors.sr.mulberry/5%)_27px,theme(colors.sr.mulberry/5%)_28px)]"
       >
         {items.map((t, i) => {
           const yes = answers[i] === true;
           const no = answers[i] === false;
           return (
-            <li key={i} className="flex flex-col gap-2.5 rounded-sr-row border border-sr-line-light bg-sr-blush-tint px-3.5 py-3">
+            <li key={i} className="flex flex-col gap-2.5 border-b border-dashed border-sr-mulberry/25 bg-transparent px-1 py-3.5 last:border-b-0">
               <p className="flex gap-2 text-sm font-bold leading-[1.85] text-sr-mulberry">
                 <span className="flex h-[1.85em] shrink-0 items-center gap-1 self-start">
                   {/* The drawn tick (stroke-dashoffset), only for «داریم». */}

@@ -170,7 +170,7 @@ export default function SrGuideHero({
               }`}
             >
               <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-sm [&::-webkit-details-marker]:hidden ${focusGold}`}>
-                <strong className="min-w-0 flex-1 text-white">
+                <strong className="min-w-0 text-white">
                   <SrLatin text={status.title} />
                 </strong>
                 <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-sr-saffron/60 text-sr-saffron transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none">
