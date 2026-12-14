@@ -56,7 +56,7 @@ const PROSE = [
   '[&_strong]:font-extrabold [&_strong]:text-sr-navy [&_em]:not-italic [&_em]:font-bold',
   '[&_a]:font-bold [&_a]:text-sr-gold-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 hover:[&_a]:text-sr-navy [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-sr-navy',
   '[&_sup_a]:no-underline [&_sup]:text-[0.7em]',
-  '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-6 [&_ol]:ps-6 [&_li]:mt-[0.5em] [&_li::marker]:text-sr-gold-ink',
+  '[&_ul]:list-disc [&_ol]:[list-style-type:persian] [&_ul]:ps-6 [&_ol]:ps-6 [&_li]:mt-[0.5em] [&_li::marker]:text-sr-gold-ink',
   '[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-sr-strip',
   '[&_[data-sr=note]]:rounded-sr-strip [&_[data-sr=note]]:border-s-4 [&_[data-sr=note]]:border-sr-saffron [&_[data-sr=note]]:bg-sr-blush-tint [&_[data-sr=note]]:p-5',
   '[&_[data-sr=table]]:overflow-x-auto [&_[data-sr=table]]:rounded-sr-strip [&_[data-sr=table]]:border [&_[data-sr=table]]:border-sr-line-light [&_[data-sr=table]:focus-visible]:outline [&_[data-sr=table]:focus-visible]:outline-2 [&_[data-sr=table]:focus-visible]:outline-sr-navy',
