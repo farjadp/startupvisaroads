@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authorisedCron } from '@/lib/cron-auth';
 import prisma from '@/lib/prisma';
 import { maintenanceDeps } from '@/lib/booking/server';
+import { errorCode } from '@/lib/booking/calendar';
 import { purgeExpired, reconcilePending, TIMEOUT_MARK } from '@/lib/booking/service';
 import { prismaStore } from '@/lib/booking/store';
 
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
     });
     return NextResponse.json({ ok: true, reconciled, expired, abandoned: abandoned.count });
   } catch (e) {
-    console.error('[booking] maintenance failed:', e instanceof Error ? e.name : 'error');
+    console.error('[booking] maintenance failed:', errorCode(e));
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

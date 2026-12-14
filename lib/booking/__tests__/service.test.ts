@@ -407,3 +407,24 @@ describe('consent text (security review M3)', () => {
     for (const who of ['گوگل', 'تلگرام', 'Resend']) expect(text).toContain(who);
   });
 });
+
+describe('error codes only (security review L2)', () => {
+  it('a calendar failure is stored and logged as a code, never its text', async () => {
+    const { deps, calendar, store } = setup();
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    calendar.createEvent = async () => ({ status: 'failed', error: 'Invalid attendee sara@example.com' });
+    expect(await createBooking(request(), { ip: ip() }, deps)).toEqual({ ok: false, code: 'failed' });
+    const [row] = [...store.rows.values()];
+    expect(row.error).toBe('calendar-failed');
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('sara@example.com');
+    spy.mockRestore();
+  });
+
+  it('errorCode keeps codes and names, drops messages', async () => {
+    const { errorCode, BridgeError } = await import('../calendar');
+    expect(errorCode(new BridgeError('timeout', false))).toBe('timeout');
+    expect(errorCode(Object.assign(new Error('Unique constraint on sara@example.com'), { code: 'P2002' }))).toBe('P2002');
+    expect(errorCode(new TypeError('fetch failed for sara@example.com'))).toBe('TypeError');
+    expect(errorCode('sara@example.com')).toBe('error');
+  });
+});

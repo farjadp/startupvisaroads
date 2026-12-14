@@ -64,6 +64,19 @@ export class BridgeError extends Error {
   }
 }
 
+/**
+ * What may be logged or stored about a failure (security review L2): a
+ * short code, never a message — a bridge, Prisma or Resend message can
+ * carry the guest's email.
+ */
+export function errorCode(e: unknown): string {
+  if (e instanceof BridgeError) return e.message;
+  const code = (e as { code?: unknown })?.code;
+  if (typeof code === 'string' && /^[A-Z0-9_-]{1,20}$/i.test(code)) return code;
+  if (e instanceof Error && /^[A-Za-z]{1,40}$/.test(e.name)) return e.name;
+  return 'error';
+}
+
 /** Create waits for the script's lock (≤ 8 s) plus the insert: give it 30 s before calling the answer lost. */
 const CREATE_TIMEOUT_MS = 30_000;
 

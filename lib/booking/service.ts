@@ -18,7 +18,7 @@
 import { createHash } from 'crypto';
 import type { Env, Rules } from './config';
 import { CONSENT_VERSION, readLimits, retentionMonths } from './config';
-import type { CalendarAdapter } from './calendar';
+import { errorCode, type CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
 import { calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
 import { DuplicateRefError, SlotTakenError, TIMEOUT_MARK, type BookingRow, type BookingStore } from './store';
@@ -157,7 +157,7 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   try {
     slot = isOffered(await availableSlots(deps, { fresh: true }), req.start);
   } catch (e) {
-    console.error('[booking] free/busy failed at confirm:', e instanceof Error ? e.message : e);
+    console.error('[booking] free/busy failed at confirm:', errorCode(e));
     return { ok: false, code: 'failed' };
   }
   if (!slot) {
@@ -208,7 +208,7 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
       // Two clicks racing with one key: the other one owns it.
       const other = await deps.store.byIdempotencyKey(req.idempotencyKey);
       if (other?.status === 'CONFIRMED') return { ok: true, booking: confirmation(other, deps) };
-      console.error('[booking] could not store:', e instanceof Error ? e.message : e);
+      console.error('[booking] could not store:', errorCode(e));
       return { ok: false, code: 'failed' };
     }
   }
@@ -224,6 +224,9 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   return finishCreate(row, deps);
 }
 
+
+/** Adapter error codes are short ascii; anything else is replaced, so no message text reaches a log or the row. */
+const safeCode = (s: string) => (/^[a-z0-9-]{1,20}$/.test(s) ? s : 'calendar-failed');
 
 /**
  * Ask the calendar to make the event for a stored PENDING row, and settle
@@ -261,13 +264,14 @@ async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> 
     return { ok: false, code: 'taken' };
   }
   if (made.status === 'failed' && row.error !== TIMEOUT_MARK) {
-    console.error('[booking] calendar create failed:', made.error);
-    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: made.error.slice(0, 40) });
+    const code = safeCode(made.error);
+    console.error('[booking] calendar create failed:', code);
+    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: code });
     return { ok: false, code: 'failed' };
   }
   if (made.status !== 'created') {
     // The event may exist: keep the row and its slot; the reconciler or a retry settles it.
-    console.error('[booking] calendar answer lost:', made.error);
+    console.error('[booking] calendar answer lost:', safeCode(made.error));
     await deps.store.update(row.id, { error: TIMEOUT_MARK });
     return { ok: false, code: 'pending' };
   }
@@ -275,7 +279,7 @@ async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> 
   const confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId, error: null });
   busyCache.clear();
   // The booking exists; a notice that fails must not undo it.
-  await deps.notify?.booked(confirmed, link).catch((e) => console.error('[booking] notify failed:', e));
+  await deps.notify?.booked(confirmed, link).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
   return { ok: true, booking: confirmation(confirmed, deps) };
 }
 
@@ -315,7 +319,7 @@ export async function reconcilePending(deps: Deps): Promise<{ confirmed: number;
     const found = await deps.calendar.lookupEvent(row.idempotencyKey);
     if (found.status === 'found') {
       const done = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: found.eventId, error: null });
-      await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env))).catch((e) => console.error('[booking] notify failed:', e));
+      await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env))).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
       out.confirmed++;
     } else if (found.status === 'none') {
       await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'no-event' });
@@ -362,6 +366,6 @@ export async function cancelBooking(token: unknown, ctx: { ip: string }, deps: D
   }
   const done = await deps.store.update(b.id, { status: 'CANCELLED', slotLock: null, cancelledAt: now });
   busyCache.clear();
-  await deps.notify?.cancelled(done).catch((e) => console.error('[booking] notify failed:', e));
+  await deps.notify?.cancelled(done).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
   return 'cancelled';
 }

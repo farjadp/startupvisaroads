@@ -14,6 +14,7 @@
 import { flow } from '@/content/fa/booking';
 import { HORIZON_OPTIONS, labelOf, ROUTE_OPTIONS, STAGE_OPTIONS } from '@/content/fa/booking-options';
 import type { Notifier } from './service';
+import { errorCode } from './calendar';
 import type { BookingRow } from './store';
 import { faGregorianDate, faJalaliDate, faTime } from './time';
 
@@ -71,16 +72,16 @@ async function email(b: BookingRow, link: string): Promise<void> {
   if (!apiKey || !fromEmail) return; // not configured: Google's invitation is the email
   const { subject, html } = confirmationEmail(b, link);
   const r = await sendEmail({ to: b.email, subject, html, fromName: s.marketing_sender_name || 'VisaRoads', fromEmail, apiKey });
-  if (r.error) throw new Error(`Resend: ${r.error.message}`);
+  if (r.error) throw new Error('resend-failed'); // the message can hold the address: never logged
 }
 
 /** The production notifier. Each channel fails on its own; none can undo a booking. */
 export const liveNotifier: Notifier = {
   async booked(b, link) {
     const results = await Promise.allSettled([telegram(teamNotice(b, 'booked')), email(b, link)]);
-    for (const r of results) if (r.status === 'rejected') console.error('[booking] notice failed:', r.reason);
+    for (const r of results) if (r.status === 'rejected') console.error('[booking] notice failed:', errorCode(r.reason));
   },
   async cancelled(b) {
-    await telegram(teamNotice(b, 'cancelled')).catch((e) => console.error('[booking] notice failed:', e));
+    await telegram(teamNotice(b, 'cancelled')).catch((e) => console.error('[booking] notice failed:', errorCode(e)));
   },
 };

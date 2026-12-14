@@ -10,6 +10,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { rateLimit } from '@/lib/rateLimit';
 import { availableSlots, isClosedToday } from '@/lib/booking/service';
 import { clientIp, liveDeps } from '@/lib/booking/server';
+import { errorCode } from '@/lib/booking/calendar';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (e) {
-    console.error('[booking] slots failed:', e instanceof Error ? e.message : e);
+    console.error('[booking] slots failed:', errorCode(e));
     return NextResponse.json({ error: 'unavailable' }, { status: 503 });
   }
 }
