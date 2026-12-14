@@ -253,6 +253,13 @@ html[dir="rtl"] details > summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html[dir="rtl"] .animate-marquee { animation: none; }
 }
+/* Website v2 (C04 Silk Road): the v2 header carries data-sr-shell. On those
+   pages the focus ring and selection use the Silk Road gold and navy instead
+   of the ink-coral lime above (gold outline reads on navy, the navy ring on
+   white and on the gold band). Tokens: design/silk-road/tokens.json. */
+html[dir="rtl"]:has([data-sr-shell]) :focus-visible { outline: 2px solid #C9A15B; outline-offset: 3px; box-shadow: 0 0 0 2px #1B2A44; }
+html[dir="rtl"]:has([data-sr-shell]) ::selection { background: #C9A15B; color: #1B2A44; }
+html[dir="rtl"]:has([data-sr-shell]) { accent-color: #C9A15B; }
 
 /* ---------------------------------------------------------------------------
    Persian article bodies.
