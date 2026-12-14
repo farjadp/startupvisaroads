@@ -176,7 +176,8 @@ export default function SrOwnBooking({
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   useEffect(() => {
-    if (s.view !== 'flow' || manage) return;
+    // The manage link (#manage=…) is read after the first render: never stamp a step on it.
+    if (s.view !== 'flow' || manage || window.location.hash.startsWith('#manage=')) return;
     const url = window.location.pathname + searchWithStep(window.location.search, s.step) + window.location.hash;
     if (fromPop.current) {
       fromPop.current = false;
