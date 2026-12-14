@@ -14,7 +14,8 @@ type Props = {
   kicker: string;
   title: string;
   body?: string;
-  headingLevel?: 'h2' | 'h3';
+  /** `p` when the card sits before any section (spec 21 §3: no h2 ahead of the outline). */
+  headingLevel?: 'h2' | 'h3' | 'p';
   /** An optional link under the body (rendered by the caller). */
   children?: React.ReactNode;
   className?: string;

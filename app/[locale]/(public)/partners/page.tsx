@@ -10,6 +10,8 @@ import { partnerCopy } from '@/content/partners';
 import { partnersJsonLd } from '@/lib/partners-json-ld';
 import JsonLd from '@/components/JsonLd';
 import PartnersPage from '@/components/partners/PartnersPage';
+import SrPartnersPage from '@/components/silk-road/partners/SrPartnersPage';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -24,7 +26,7 @@ export default async function Partners({ params }: { params: Promise<{ locale: s
   return (
     <>
       <JsonLd data={partnersJsonLd(locale, { title, description: String(meta.description ?? '') })} />
-      <PartnersPage copy={partnerCopy(locale)} locale={locale} />
+      {siteV2For(locale) ? <SrPartnersPage copy={partnerCopy(locale)} /> : <PartnersPage copy={partnerCopy(locale)} locale={locale} />}
     </>
   );
 }
