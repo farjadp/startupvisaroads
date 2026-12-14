@@ -35,6 +35,22 @@ export const teamActions: { talk: FaCta; all: FaCta } = {
 export const imageAlt = {
   home: 'کیف سفر سرمه‌ای با برچسب زرد روی سکوی ایستگاه قطار',
   about: 'اتاقی آرام با یک صندلی، گیاه و نور آفتاب روی دیوار',
+  whichPath: 'جاده‌ای خاکی میان دو دیوار سنگی در مه',
+} as const;
+
+/**
+ * Strings the live home page (components/fa/FaHome.tsx) writes inline,
+ * moved here verbatim so the v2 components hold no copy. Not new wording.
+ */
+export const liveHome = {
+  faqHeading: 'پرسش‌های رایج',
+  faqAll: { label: 'همه‌ی سؤالات متداول', href: '/faq' } as FaCta,
+  videos: {
+    heading: 'از یوتیوب فرجاد',
+    intro:
+      'آخرین وبینار درباره‌ی کشورهای دارای ویزای استارتاپ، مسیر شش‌ماهه‌ی نیوبرانزویک، و اینکه چطور یک استارتاپ برای مهاجرت می‌سازیم.',
+    ids: ['cXAWOW-Wdco', 'Fl1Q7gUU06A', 'qODv_KLFGbk'],
+  },
 } as const;
 
 /**

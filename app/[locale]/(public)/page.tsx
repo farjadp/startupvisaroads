@@ -14,6 +14,8 @@ import { getTranslations } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import prisma from '@/lib/prisma';
 import FaHome from '@/components/fa/FaHome';
+import SrHome from '@/components/silk-road/home/SrHome';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 import { home as faHome } from '@/content/fa/home';
 import { faImageUrl } from '@/lib/fa/content';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
@@ -68,7 +70,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
    // /fa is its own site, not a translation of this page.
    if (locale === 'fa') {
-      return <FaHome articles={latestArticles} />;
+      // Website v2 (C04 Silk Road) behind NEXT_PUBLIC_SITE_V2; same metadata,
+      // same JSON-LD builders, same articles query.
+      return siteV2For(locale) ? <SrHome articles={latestArticles} /> : <FaHome articles={latestArticles} />;
    }
 
    return (
