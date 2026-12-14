@@ -85,7 +85,7 @@ export default function SrOwnBooking({
   const [closed, setClosed] = useState(false);
   const [remembered, setRemembered] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [problem, setProblem] = useState<null | { kind: 'taken' | 'failed' | 'rate' | 'invalid' | 'exists' }>(null);
+  const [problem, setProblem] = useState<null | { kind: 'taken' | 'failed' | 'rate' | 'invalid' | 'exists' | 'pending' }>(null);
   const [serverErrors, setServerErrors] = useState<Partial<Record<string, ErrorCode>> | null>(null);
   const [booked, setBooked] = useState<Confirmed | null>(null);
   const [manage, setManage] = useState<string | null>(null);
@@ -245,6 +245,12 @@ export default function SrOwnBooking({
       track('booking_fallback', { reason: 'closed' });
       return;
     }
+    if (r.code === 'pending') {
+      // Keep the key: a second click asks the calendar about the same request, never a second event.
+      setProblem({ kind: 'pending' });
+      track('booking_failed', { reason: 'pending' });
+      return;
+    }
     if (r.code === 'exists') {
       idem.current = '';
       setProblem({ kind: 'exists' });
@@ -300,10 +306,10 @@ export default function SrOwnBooking({
   const problemBox =
     problem && problem.kind !== 'taken' && problem.kind !== 'invalid' ? (
       <div role="alert" className="flex flex-col items-start gap-2 rounded-sr-card border-s-[3.5px] border-sr-danger bg-sr-danger/[0.05] px-4 py-3">
-        <p className="text-[14.5px] font-black text-sr-danger">{problem.kind === 'exists' ? C.review.existsTitle : C.review.failedTitle}</p>
-        <p className="text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{problem.kind === 'exists' ? C.review.exists : problem.kind === 'rate' ? C.review.rate : C.review.failed}</p>
+        <p className="text-[14.5px] font-black text-sr-danger">{problem.kind === 'exists' ? C.review.existsTitle : problem.kind === 'pending' ? C.review.pendingTitle : C.review.failedTitle}</p>
+        <p className="text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{problem.kind === 'exists' ? C.review.exists : problem.kind === 'pending' ? C.review.pending : problem.kind === 'rate' ? C.review.rate : C.review.failed}</p>
         <div className="flex flex-wrap gap-4">
-          {problem.kind === 'exists' ? null : (
+          {problem.kind === 'exists' || problem.kind === 'pending' ? null : (
             <button type="button" onClick={() => setUseFallback(true)} className={QUIET}>
               {C.time.useGoogle}
             </button>

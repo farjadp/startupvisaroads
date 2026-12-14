@@ -6,6 +6,10 @@
 // service frees it when a booking fails or is cancelled.
 // ============================================================================
 import type { PrismaClient } from '@prisma/client';
+// Note: a Prisma NOT / not on a nullable column also drops NULL rows (SQL three-valued logic), so «not marked» is written as error null OR not the mark.
+
+/** Error mark of a row whose calendar answer was lost (lib/booking/service.ts). Here to avoid an import cycle. */
+export const TIMEOUT_MARK = 'calendar-timeout';
 
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'FAILED';
 
@@ -57,7 +61,9 @@ export interface BookingStore {
   liveForEmail(email: string, now: Date, pendingSince: Date): Promise<BookingRow[]>;
   /** Bookings (PENDING, CONFIRMED or CANCELLED) created at or after `since`, optionally from one hashed IP. */
   countSince(since: Date, ipHash?: string): Promise<number>;
-  /** Free slot locks held by PENDING rows older than `before` (a crashed request). */
+  /** PENDING rows created before `before`: the reconciler's work list. */
+  pendingBefore(before: Date): Promise<BookingRow[]>;
+  /** Free slot locks held by PENDING rows older than `before` (a crashed request); rows awaiting a lost calendar answer are left to the reconciler. */
   releaseStale(before: Date): Promise<number>;
 }
 
@@ -66,8 +72,9 @@ export interface BookingStore {
 type UniqueError = { code?: string; meta?: { target?: unknown } };
 
 export function prismaStore(prisma: PrismaClient): BookingStore {
+  // A PENDING row counts while fresh, or while it awaits a lost calendar answer (the event may exist).
   const live = (pendingSince: Date) => ({
-    OR: [{ status: 'CONFIRMED' }, { status: 'PENDING', createdAt: { gte: pendingSince } }],
+    OR: [{ status: 'CONFIRMED' }, { status: 'PENDING', createdAt: { gte: pendingSince } }, { status: 'PENDING', error: TIMEOUT_MARK }],
   });
   return {
     byIdempotencyKey: async (key) => (await prisma.booking.findUnique({ where: { idempotencyKey: key } })) as BookingRow | null,
@@ -100,8 +107,9 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
     countSince: (since, ipHash) =>
       prisma.booking.count({ where: { createdAt: { gte: since }, status: { in: ['PENDING', 'CONFIRMED', 'CANCELLED'] }, ...(ipHash ? { ipHash } : {}) } }),
     update: async (id, patch) => (await prisma.booking.update({ where: { id }, data: patch })) as BookingRow,
+    pendingBefore: async (before) => (await prisma.booking.findMany({ where: { status: 'PENDING', createdAt: { lt: before } }, take: 100 })) as BookingRow[],
     releaseStale: async (before) =>
-      (await prisma.booking.updateMany({ where: { status: 'PENDING', createdAt: { lt: before } }, data: { status: 'FAILED', slotLock: null, error: 'stale pending' } })).count,
+      (await prisma.booking.updateMany({ where: { status: 'PENDING', createdAt: { lt: before }, OR: [{ error: null }, { error: { not: TIMEOUT_MARK } }] }, data: { status: 'FAILED', slotLock: null, error: 'stale pending' } })).count,
   };
 }
 
@@ -110,7 +118,7 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
 export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } {
   const rows = new Map<string, BookingRow>();
   let n = 0;
-  const isLive = (r: BookingRow, since: Date) => r.status === 'CONFIRMED' || (r.status === 'PENDING' && r.createdAt >= since);
+  const isLive = (r: BookingRow, since: Date) => r.status === 'CONFIRMED' || (r.status === 'PENDING' && (r.createdAt >= since || r.error === TIMEOUT_MARK));
   return {
     rows,
     byIdempotencyKey: async (key) => [...rows.values()].find((r) => r.idempotencyKey === key) ?? null,
@@ -138,10 +146,11 @@ export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } 
       Object.assign(row, patch);
       return row;
     },
+    pendingBefore: async (before) => [...rows.values()].filter((r) => r.status === 'PENDING' && r.createdAt < before),
     async releaseStale(before) {
       let c = 0;
       for (const r of rows.values()) {
-        if (r.status === 'PENDING' && r.createdAt < before) {
+        if (r.status === 'PENDING' && r.createdAt < before && r.error !== TIMEOUT_MARK) {
           Object.assign(r, { status: 'FAILED', slotLock: null, error: 'stale pending' });
           c++;
         }

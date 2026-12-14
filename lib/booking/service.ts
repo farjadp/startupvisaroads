@@ -21,7 +21,8 @@ import { CONSENT_VERSION, readLimits, retentionMonths } from './config';
 import type { CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
 import { calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
-import { DuplicateRefError, SlotTakenError, type BookingRow, type BookingStore } from './store';
+import { DuplicateRefError, SlotTakenError, TIMEOUT_MARK, type BookingRow, type BookingStore } from './store';
+export { TIMEOUT_MARK };
 import { manageToken, manageUrl, newReference, verifyManageToken } from './token';
 import { rateLimit } from '@/lib/rateLimit';
 
@@ -56,7 +57,7 @@ export type Confirmation = {
 export type CreateResult =
   | { ok: true; booking: Confirmation }
   | { ok: false; code: 'invalid'; fields: Partial<Record<string, ErrorCode>> }
-  | { ok: false; code: 'rate' | 'taken' | 'failed' | 'off' | 'exists' | 'closed' };
+  | { ok: false; code: 'rate' | 'taken' | 'failed' | 'off' | 'exists' | 'closed' | 'pending' };
 
 // ─── slots ─────────────────────────────────────────────────────────────────
 
@@ -137,6 +138,8 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   const prior = await deps.store.byIdempotencyKey(req.idempotencyKey);
   if (prior) {
     if (prior.status === 'CONFIRMED') return { ok: true, booking: confirmation(prior, deps) };
+    // A lost calendar answer: ask again with the same requestId (never a second event).
+    if (prior.status === 'PENDING' && prior.error === TIMEOUT_MARK) return finishCreate(prior, deps);
     if (prior.status === 'PENDING') return { ok: false, code: 'failed' };
     // FAILED / CANCELLED: the browser makes a new key for a new attempt.
     return { ok: false, code: 'failed' };
@@ -218,10 +221,23 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
     return { ok: false, code: 'exists' };
   }
 
+  return finishCreate(row, deps);
+}
+
+
+/**
+ * Ask the calendar to make the event for a stored PENDING row, and settle
+ * the row. A lost answer is asked once more with the same requestId (the
+ * script returns the event it already made); still unknown → the row stays
+ * PENDING with TIMEOUT_MARK and the visitor is told to watch for the
+ * invitation ('pending').
+ */
+async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> {
+  const env = deps.env ?? process.env;
   const link = manageUrl(deps.siteUrl, manageToken(row.id, env));
-  const made = await deps.calendar.createEvent({
-    start,
-    end,
+  const input = {
+    start: row.startsAt,
+    end: row.endsAt,
     title: `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
     description: [
       `شماره‌ی رزرو: ${row.ref}`,
@@ -235,24 +251,58 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
     // Google sees the reference, the manage link, the email and a first + last name: no other visitor text.
     guestName: calendarName(row.name),
     requestId: row.idempotencyKey,
-  });
+  };
+  let made = await deps.calendar.createEvent(input);
+  if (made.status === 'unknown') made = await deps.calendar.createEvent(input);
 
   if (made.status === 'taken') {
-    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'taken in Google' });
+    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'taken' });
     busyCache.clear();
     return { ok: false, code: 'taken' };
   }
-  if (made.status === 'failed') {
+  if (made.status === 'failed' && row.error !== TIMEOUT_MARK) {
     console.error('[booking] calendar create failed:', made.error);
-    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: made.error.slice(0, 500) });
+    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: made.error.slice(0, 40) });
     return { ok: false, code: 'failed' };
   }
+  if (made.status !== 'created') {
+    // The event may exist: keep the row and its slot; the reconciler or a retry settles it.
+    console.error('[booking] calendar answer lost:', made.error);
+    await deps.store.update(row.id, { error: TIMEOUT_MARK });
+    return { ok: false, code: 'pending' };
+  }
 
-  const confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId });
+  const confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId, error: null });
   busyCache.clear();
   // The booking exists; a notice that fails must not undo it.
   await deps.notify?.booked(confirmed, link).catch((e) => console.error('[booking] notify failed:', e));
   return { ok: true, booking: confirmation(confirmed, deps) };
+}
+
+/**
+ * Settle rows whose calendar answer was lost (TIMEOUT_MARK) or whose request
+ * died mid-way (PENDING past the TTL): look the event up by requestId —
+ * found → CONFIRMED, none → FAILED and the slot is free. A failed lookup
+ * leaves the row for the next run. Called by the purge cron.
+ */
+export async function reconcilePending(deps: Deps): Promise<{ confirmed: number; failed: number; left: number }> {
+  const now = (deps.now ?? (() => new Date()))();
+  const out = { confirmed: 0, failed: 0, left: 0 };
+  for (const row of await deps.store.pendingBefore(new Date(now.getTime() - PENDING_TTL_MS))) {
+    const found = await deps.calendar.lookupEvent(row.idempotencyKey);
+    if (found.status === 'found') {
+      const done = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: found.eventId, error: null });
+      await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env))).catch((e) => console.error('[booking] notify failed:', e));
+      out.confirmed++;
+    } else if (found.status === 'none') {
+      await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'no-event' });
+      out.failed++;
+    } else {
+      out.left++;
+    }
+  }
+  busyCache.clear();
+  return out;
 }
 
 // ─── manage ────────────────────────────────────────────────────────────────

@@ -29,6 +29,21 @@ export function liveDeps(env: Env = process.env): Deps | null {
   };
 }
 
+/**
+ * Dependencies for the daily maintenance (reconcile lost answers, purge):
+ * the real bridge whenever it is configured — even with own booking or v2
+ * switched off, rows already made still need settling — the mock outside
+ * production, else no calendar (rows that need Google wait).
+ */
+export function maintenanceDeps(env: Env = process.env): Deps | null {
+  const bridge = Boolean(env.BOOKING_CALENDAR_URL && env.BOOKING_CALENDAR_SECRET);
+  const prod = env.NODE_ENV === 'production';
+  const mode = bridge && (prod || env.BOOKING_ALLOW_BRIDGE_IN_DEV === '1') ? 'bridge' : prod ? 'off' : 'mock';
+  const calendar = adapterFor(mode, env);
+  if (!calendar) return null;
+  return { calendar, store: prismaStore(prisma), rules: readRules(env), siteUrl: SITE_URL, notify: mode === 'bridge' ? liveNotifier : undefined, env };
+}
+
 /** The visitor's rate-limit key: the rightmost untrusted X-Forwarded-For hop (lib/client-ip.ts), never the client's own first value. */
 export function clientIp(h: Headers): string {
   return clientIpBucket(h);

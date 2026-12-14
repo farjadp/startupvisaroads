@@ -6,6 +6,7 @@
  *   create    { start, end, title, description, email, name, requestId }
  *                                             → { ok, status: 'created' | 'exists' | 'taken', eventId }
  *   cancel    { eventId }                     → { ok, status: 'cancelled' | 'gone' }
+ *   lookup    { requestId }                   → { ok, status: 'found' | 'none', eventId }
  * Every call carries the shared SECRET. The event gets a Google Meet link and
  * the visitor as guest; sendUpdates 'all' makes GOOGLE send the invitation
  * (and the cancellation) email, so the site needs no mail service.
@@ -39,6 +40,8 @@ function doPost(e) {
         return json_(create_(body));
       case 'cancel':
         return json_(cancel_(String(body.eventId || '')));
+      case 'lookup':
+        return json_(lookup_(String(body.requestId || '')));
       default:
         return json_({ ok: false, error: 'unknown action' });
     }
@@ -87,8 +90,9 @@ function create_(b) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[A-Za-z0-9_-]{16,64}$/.test(requestId)) return { ok: false, error: 'bad input' };
 
   // One booking at a time: the free/busy check and the insert must not interleave.
+  // Wait at most 8 s, well inside the site's 30 s: a busy lock is a clean "try again", never a lost answer.
   var lock = LockService.getScriptLock();
-  lock.waitLock(25000);
+  if (!lock.tryLock(8000)) return { ok: false, error: 'busy' };
   try {
     // Retry of the same request → the event it already made.
     var prior = Calendar.Events.list(CALENDAR_ID, {
@@ -137,6 +141,14 @@ function cleanName_(raw) {
     .filter(function (w) { return w; });
   var name = words.length > 1 ? words[0] + ' ' + words[words.length - 1] : words[0] || '';
   return name.slice(0, 80);
+}
+
+/** The event a create request made, found by its requestId (a lost answer is resolved with this). */
+function lookup_(requestId) {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(requestId)) return { ok: false, error: 'bad input' };
+  var found = Calendar.Events.list(CALENDAR_ID, { privateExtendedProperty: 'vrRequest=' + requestId, showDeleted: false, maxResults: 1 });
+  if (found.items && found.items.length) return { ok: true, status: 'found', eventId: found.items[0].id };
+  return { ok: true, status: 'none' };
 }
 
 function cancel_(eventId) {

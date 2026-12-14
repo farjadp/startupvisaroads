@@ -33,34 +33,66 @@ export type CreateInput = {
   requestId: string;
 };
 
-export type CreateResult = { status: 'created'; eventId: string } | { status: 'taken' } | { status: 'failed'; error: string };
+/**
+ * created / taken / failed are definite. unknown: the request may have
+ * reached Google (timeout, network drop, 5xx) — the event may exist. The
+ * caller keeps the row PENDING and asks again with the same requestId,
+ * which the script answers with the event it already made.
+ */
+export type CreateResult = { status: 'created'; eventId: string } | { status: 'taken' } | { status: 'failed'; error: string } | { status: 'unknown'; error: string };
 export type CancelResult = 'cancelled' | 'gone' | 'failed';
+export type LookupResult = { status: 'found'; eventId: string } | { status: 'none' } | { status: 'failed' };
 
 export interface CalendarAdapter {
   readonly kind: 'bridge' | 'mock';
   freeBusy(from: Date, to: Date): Promise<Interval[]>;
   createEvent(input: CreateInput): Promise<CreateResult>;
   cancelEvent(eventId: string): Promise<CancelResult>;
+  /** The event a create request made, if any (by its requestId). */
+  lookupEvent(requestId: string): Promise<LookupResult>;
 }
 
-export class BridgeError extends Error {}
+/** The bridge's own answer said no (nothing was done), as opposed to a lost answer. */
+export class BridgeError extends Error {
+  constructor(
+    message: string,
+    readonly definite: boolean,
+  ) {
+    super(message);
+  }
+}
+
+/** Create waits for the script's lock (≤ 8 s) plus the insert: give it 30 s before calling the answer lost. */
+const CREATE_TIMEOUT_MS = 30_000;
 
 // ─── bridge ────────────────────────────────────────────────────────────────
 
 export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fetch = fetch): CalendarAdapter {
   async function call<T>(action: string, payload: Record<string, unknown>, timeoutMs = 20_000): Promise<T> {
-    // Apps Script answers a POST with a 302 to googleusercontent.com; fetch follows it.
-    const res = await fetchImpl(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ secret, action, ...payload }),
-      redirect: 'follow',
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new BridgeError(`HTTP ${res.status}`);
-    const data = (await res.json()) as { ok?: boolean; error?: string } & T;
-    if (!data.ok) throw new BridgeError(data.error ?? 'refused');
+    let res: Response;
+    try {
+      // Apps Script answers a POST with a 302 to googleusercontent.com; fetch follows it.
+      res = await fetchImpl(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ secret, action, ...payload }),
+        redirect: 'follow',
+        signal: AbortSignal.timeout(timeoutMs),
+        cache: 'no-store',
+      });
+    } catch (e) {
+      const name = e instanceof Error ? e.name : '';
+      throw new BridgeError(name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network', false);
+    }
+    // 4xx: the request never ran. 5xx: it may have.
+    if (!res.ok) throw new BridgeError(`http-${res.status}`, res.status < 500);
+    let data: { ok?: boolean; error?: string } & T;
+    try {
+      data = (await res.json()) as { ok?: boolean; error?: string } & T;
+    } catch {
+      throw new BridgeError('bad-answer', false);
+    }
+    if (!data.ok) throw new BridgeError('refused', true);
     return data;
   }
 
@@ -82,12 +114,22 @@ export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fet
           email: input.guestEmail,
           name: input.guestName,
           requestId: input.requestId,
-        });
+        }, CREATE_TIMEOUT_MS);
         if (data.status === 'taken') return { status: 'taken' };
         if ((data.status === 'created' || data.status === 'exists') && data.eventId) return { status: 'created', eventId: data.eventId };
-        return { status: 'failed', error: 'unexpected answer' };
+        return { status: 'unknown', error: 'bad-answer' };
       } catch (e) {
-        return { status: 'failed', error: e instanceof Error ? e.message : String(e) };
+        if (e instanceof BridgeError) return e.definite ? { status: 'failed', error: e.message } : { status: 'unknown', error: e.message };
+        return { status: 'unknown', error: 'error' };
+      }
+    },
+    async lookupEvent(requestId) {
+      try {
+        const data = await call<{ status: 'found' | 'none'; eventId?: string }>('lookup', { requestId });
+        if (data.status === 'found' && data.eventId) return { status: 'found', eventId: data.eventId };
+        return data.status === 'none' ? { status: 'none' } : { status: 'failed' };
+      } catch {
+        return { status: 'failed' };
       }
     },
     async cancelEvent(eventId) {
@@ -109,6 +151,8 @@ export type MockCalendar = CalendarAdapter & {
   busy: Interval[];
   /** Make the next call fail (tests: bridge down). */
   failNext: 'freebusy' | 'create' | 'cancel' | null;
+  /** The next create makes the event but its answer is lost (tests: bridge timeout). */
+  loseNextAnswer: boolean;
 };
 
 export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
@@ -120,10 +164,11 @@ export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
     events,
     busy: [...seedBusy],
     failNext: null,
+    loseNextAnswer: false,
     async freeBusy(from, to) {
       if (self.failNext === 'freebusy') {
         self.failNext = null;
-        throw new BridgeError('mock: free/busy down');
+        throw new BridgeError('mock: free/busy down', true);
       }
       return [...self.busy, ...live()].filter((b) => b.end > from.getTime() && b.start < to.getTime());
     },
@@ -138,7 +183,15 @@ export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
       if ([...self.busy, ...live()].some((b) => b.start < span.end && span.start < b.end)) return { status: 'taken' };
       const id = `mock${++n}`;
       events.set(id, { ...input, id, cancelled: false });
+      if (self.loseNextAnswer) {
+        self.loseNextAnswer = false;
+        return { status: 'unknown', error: 'timeout' };
+      }
       return { status: 'created', eventId: id };
+    },
+    async lookupEvent(requestId) {
+      const e = [...events.values()].find((x) => x.requestId === requestId && !x.cancelled);
+      return e ? { status: 'found', eventId: e.id } : { status: 'none' };
     },
     async cancelEvent(eventId) {
       if (self.failNext === 'cancel') {

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RULES, bookingMode, readRules } from '../config';
 import { mockAdapter, type MockCalendar } from '../calendar';
 import { memoryStore } from '../store';
-import { availableSlots, cancelBooking, clearSlotCache, createBooking, isClosedToday, viewBooking, type Deps } from '../service';
+import { availableSlots, cancelBooking, clearSlotCache, createBooking, isClosedToday, reconcilePending, viewBooking, type Deps } from '../service';
 import { REFERENCE_RE, manageToken, newReference, verifyManageToken } from '../token';
 import { teamNotice } from '../notify';
 import { buildIcs } from '../ics';
@@ -322,5 +322,56 @@ describe('names (security review H1e)', () => {
     expect(event.guestName).toBe('سارا احمدی');
     expect(event.title).not.toContain('سارا');
     expect(event.description).not.toContain('سارا');
+  });
+});
+
+describe('lost calendar answers (security review M2)', () => {
+  it('asks again with the same requestId: one event, confirmed', async () => {
+    const { deps, calendar, store } = setup();
+    calendar.loseNextAnswer = true;
+    const r = await createBooking(request(), { ip: ip() }, deps);
+    expect(r.ok).toBe(true);
+    expect(calendar.events.size).toBe(1);
+    expect([...store.rows.values()][0].status).toBe('CONFIRMED');
+  });
+
+  it('still unknown: the row stays PENDING and holds the slot; a retry with the same key settles it', async () => {
+    const { deps, calendar, store } = setup();
+    const req = request();
+    let calls = 0;
+    const real = calendar.createEvent.bind(calendar);
+    calendar.createEvent = async (input) => {
+      calls++;
+      if (calls <= 2) {
+        await real(input);
+        return { status: 'unknown', error: 'timeout' };
+      }
+      return real(input);
+    };
+    expect(await createBooking(req, { ip: ip() }, deps)).toEqual({ ok: false, code: 'pending' });
+    const [row] = [...store.rows.values()];
+    expect(row.status).toBe('PENDING');
+    expect(row.slotLock).not.toBeNull();
+    // The slot is not offered to anyone else meanwhile.
+    expect(await createBooking(request({ details: { ...request().details, email: 'other@example.com' } }), { ip: ip() }, deps)).toEqual({ ok: false, code: 'taken' });
+    const again = await createBooking(req, { ip: ip() }, deps);
+    expect(again.ok).toBe(true);
+    expect([...calendar.events.values()].filter((e) => !e.cancelled)).toHaveLength(1);
+  });
+
+  it('the reconciler confirms rows whose event exists and frees the rest', async () => {
+    const { deps, calendar, store } = setup();
+    calendar.createEvent = async () => ({ status: 'unknown', error: 'timeout' });
+    expect(await createBooking(request(), { ip: ip() }, deps)).toEqual({ ok: false, code: 'pending' });
+    expect(await createBooking(request({ start: '2026-12-16T18:00:00.000Z', details: { ...request().details, email: 'b@example.com' } }), { ip: ip() }, deps)).toEqual({ ok: false, code: 'pending' });
+    const [a, b] = [...store.rows.values()];
+    // Google did make the first one.
+    calendar.events.set('evA', { start: a.startsAt, end: a.endsAt, title: '', description: '', guestEmail: a.email, guestName: '', requestId: a.idempotencyKey, id: 'evA', cancelled: false });
+    for (const r of [a, b]) r.createdAt = new Date(NOW.getTime() - 10 * 60_000);
+    expect(await reconcilePending(deps)).toEqual({ confirmed: 1, failed: 1, left: 0 });
+    expect(a.status).toBe('CONFIRMED');
+    expect(a.googleEventId).toBe('evA');
+    expect(b.status).toBe('FAILED');
+    expect(b.slotLock).toBeNull();
   });
 });
