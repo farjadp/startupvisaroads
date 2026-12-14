@@ -50,6 +50,10 @@ describe('booking flow reducer', () => {
   it('a new day clears the slot; a new zone keeps it (same instant)', () => {
     let s = run(initialFlow(), { type: 'day', day: '2026-12-16' }, { type: 'slot', start: '2026-12-16T14:00:00.000Z' });
     expect(run(s, { type: 'zone', tz: 'Europe/Helsinki' }).start).toBe('2026-12-16T14:00:00.000Z');
+    // 21:00 Toronto on the 16th is 05:30 on the 17th in Tehran: the day follows the slot.
+    const late = run(initialFlow(), { type: 'day', day: '2026-12-16' }, { type: 'slot', start: '2026-12-17T02:00:00.000Z' }, { type: 'zone', tz: 'Asia/Tehran' });
+    expect(late.day).toBe('2026-12-17');
+    expect(late.start).toBe('2026-12-17T02:00:00.000Z');
     s = run(s, { type: 'day', day: '2026-12-17' });
     expect(s.start).toBeNull();
   });

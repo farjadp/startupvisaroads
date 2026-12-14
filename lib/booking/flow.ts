@@ -5,11 +5,13 @@
 // 3 review · then 'done'. Rules:
 //  - a step can be opened only up to maxVisited (the rail's aria-disabled);
 //  - questions advance one by one; a tap answers and moves on;
-//  - choosing a day clears the slot; changing the zone keeps it (same instant);
+//  - choosing a day clears the slot; changing the zone keeps it (same instant)
+//    and moves to the date it falls on there;
 //  - 'taken' sends the reader back to time with the slot cleared;
 //  - nothing here talks to the server.
 // Also: prefill from /fa/which-path (query string or the remembered result).
 // ============================================================================
+import { dateKeyIn } from './time';
 import { HORIZON_KEYS, ROUTE_KEYS, STAGE_KEYS, type HorizonKey, type RouteKey, type StageKey } from './schema';
 
 export type Step = 0 | 1 | 2 | 3;
@@ -124,7 +126,8 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
       return { ...s, step, maxVisited: (Math.max(s.maxVisited, step) as Step), dir: 1 };
     }
     case 'zone':
-      return { ...s, tz: a.tz };
+      // Same instant, new wall clock: keep the slot and open the day it falls on in the new zone.
+      return { ...s, tz: a.tz, day: s.start ? dateKeyIn(Date.parse(s.start), a.tz) : s.day };
     case 'day':
       return a.day === s.day ? s : { ...s, day: a.day, start: null };
     case 'slot':
