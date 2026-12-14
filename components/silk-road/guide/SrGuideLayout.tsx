@@ -34,6 +34,7 @@ import SrStop, { stopModes } from './SrStop';
 import SrGuideFaq from './SrGuideFaq';
 import SrGuideTail from './SrGuideTail';
 import { SR_ROUTE_LABELS as LABELS, navStatusFor } from './route-labels';
+import { SR_GREY_REMAP } from './remap';
 import SrGuideClosing from './SrGuideClosing';
 
 
@@ -69,7 +70,7 @@ export default function SrGuideLayout({
   const visual = page.sections.some((s) => s.lead || s.widget);
 
   return (
-    <article className="w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)]">
+    <article data-sr-guide="" className={`w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)] ${SR_GREY_REMAP}`}>
       <JsonLd data={[faWebPageJsonLd(page), faqJsonLd(page.faqs), breadcrumbJsonLd(SITE_URL, [{ name: 'خانه', path: '' }, ...trail])]} />
       <RouteProvider stops={stops} flag={flag as RouteFlag | undefined} theme={SR_ROUTE_THEME} labels={LABELS}>
         <SrGuideHero page={page} trail={trail} flag={flag} ghost={ghostTarget(page)} navStatus={navStatus} />
