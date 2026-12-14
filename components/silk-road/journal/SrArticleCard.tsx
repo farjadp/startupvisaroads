@@ -182,7 +182,12 @@ export default function SrArticleCard({
       className={`group relative grid h-full grid-cols-[120px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light pb-5 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2.5 ${asList}`}
     >
       <div className={thumb === 'related' ? 'aspect-[16/9] self-start overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:aspect-auto min-[480px]:h-[136px] min-[480px]:rounded-sr-strip' : `aspect-[16/9] self-start overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:rounded-sr-strip`}>
-        {cover('(min-width:1280px) 310px, (min-width:1024px) 30vw, (min-width:768px) 50vw, (min-width:480px) 50vw, 120px')}
+        {cover(
+          thumb === 'related'
+            ? // Served at the displayed size (QA 14 Dec): 238px wide beside the article column at 1280.
+              '(min-width:1024px) 240px, (min-width:680px) 45vw, (min-width:480px) 90vw, 120px'
+            : '(min-width:1280px) 310px, (min-width:1024px) 30vw, (min-width:768px) 50vw, (min-width:480px) 50vw, 120px',
+        )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {a.category && <p className="text-xs font-extrabold text-sr-gold-ink">{a.category.label}</p>}

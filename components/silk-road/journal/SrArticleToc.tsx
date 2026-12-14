@@ -17,7 +17,7 @@ import { readFraction, readPercentLabel } from '@/lib/silk-road/journal';
 const ARTICLE_BODY_ID = 'article-body';
 
 const linkCls = (on: boolean) =>
-  `relative block rounded-[10px] py-2 pe-2 ps-4 text-[13.5px] font-bold leading-[1.7] transition-colors duration-150 line-clamp-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-navy ${
+  `relative block min-h-[44px] rounded-[10px] py-2 pe-2 ps-4 text-[13.5px] font-bold leading-[1.7] transition-colors duration-150 line-clamp-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-navy ${
     on ? 'bg-white text-sr-navy before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-sr-saffron' : 'text-sr-ink-muted hover:bg-white hover:text-sr-navy'
   }`;
 
