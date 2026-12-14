@@ -11,6 +11,8 @@ export const flow = {
   steps: ['چند پرسش کوتاه', 'زمان جلسه', 'اطلاعات شما', 'بازبینی و تأیید'] as const,
   stepShort: ['پرسش‌ها', 'زمان', 'اطلاعات', 'تأیید'] as const,
   stepDone: 'انجام شد',
+  stepN: (i: number) => `گام ${fa(i)}`,
+  stepOf: (i: number, n: number) => `گام ${fa(i)} از ${fa(n)}`,
   stepCurrent: 'گام فعلی',
   railLocked: 'اول گام قبل را کامل کنید',
   /** Stitch notice (spec 19-1 §9). */

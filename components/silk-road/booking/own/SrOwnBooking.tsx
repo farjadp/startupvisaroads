@@ -17,7 +17,7 @@
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { flow as C, ZONE_NAMES } from '@/content/fa/booking';
 import { trackBooking } from '@/lib/analytics';
-import { flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
+import { STEP_COUNT, flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
 import { recall, isFresh } from '@/lib/fa/quiz-memory';
 import { isValidZone } from '@/lib/booking/time';
 import type { Slot } from '@/lib/booking/slots';
@@ -384,7 +384,7 @@ export default function SrOwnBooking({
       {manage ? (
         <SrManageBooking token={manage} tz={tz} view={view} cancel={cancel} telegramUrl={telegramUrl} onRebook={restart} onCancelled={() => track('booking_cancelled')} />
       ) : (
-        <>
+        <div className="grid gap-6 xl:grid-cols-[230px_minmax(0,1fr)] xl:items-start xl:gap-8">
           <SrStepRail
             label={C.railLabel}
             steps={C.steps}
@@ -395,6 +395,7 @@ export default function SrOwnBooking({
             onJump={(i) => go(i as Step)}
             lockedHint={C.railLocked}
             doneLabel={C.stepDone}
+            stepN={C.stepN}
           />
 
           {s.view === 'done' && booked ? (
@@ -408,6 +409,7 @@ export default function SrOwnBooking({
                 </button>
               )}
               <div key={s.step} className="motion-safe:animate-sr-from-x [--sr-from:-16px]">
+                <p className="mb-1 text-[12.5px] font-extrabold text-sr-gold-ink">{C.stepOf(s.step + 1, STEP_COUNT)}</p>
                 <h2 id="booking-step-title" ref={heading} tabIndex={-1} className={STEP_H2}>
                   {TITLES[s.step]}
                 </h2>
@@ -481,7 +483,7 @@ export default function SrOwnBooking({
               )}
             </section>
           )}
-        </>
+        </div>
       )}
     </div>
   );
