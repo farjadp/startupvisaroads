@@ -31,6 +31,7 @@ import { srBodyClass } from '@/lib/silk-road/fonts';
 import SrHero from './SrHero';
 import SrFolder from './SrFolder';
 import SrAtlas from './SrAtlas';
+import SrQuizBand from '../SrQuizBand';
 
 export type SrHomeArticle = {
   id: string;
@@ -119,22 +120,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
 
         {/* The quiz card, as a thin band under the atlas (spec §4). */}
         <div className="mx-auto mt-7 max-w-[1180px] px-[5.5%]">
-          <Reveal>
-            <Link
-              href={quiz.href}
-              className={`group flex flex-col gap-3 rounded-sr-strip border border-sr-saffron/45 bg-sr-night/[0.65] p-6 transition-colors duration-200 hover:border-sr-saffron md:flex-row md:items-center md:justify-between md:gap-8 ${focusGold}`}
-            >
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-sr-saffron">{quiz.eyebrow}</p>
-                <h3 className="mt-1 text-xl font-black leading-[1.6]">{quiz.title}</h3>
-                <p className="mt-1 max-w-[70ch] text-sm leading-[1.85] text-white/[0.82]">{quiz.body}</p>
-              </div>
-              <span className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-sr-saffron px-[18px] text-[13px] font-black text-sr-mulberry-deep transition-colors duration-200 group-hover:bg-sr-saffron-soft md:self-auto">
-                {h.hero.primary.label}
-                <ArrowLeft aria-hidden="true" className={arrowNudge} />
-              </span>
-            </Link>
-          </Reveal>
+          <SrQuizBand card={quiz} action={h.hero.primary.label} tone="dark" />
         </div>
       </section>
 
