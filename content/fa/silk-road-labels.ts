@@ -264,3 +264,164 @@ export const pricingLabels = {
   /** Masthead ghost → /fa/services (Stitch «خدمات و نحوهٔ همکاری»), v2 only. */
   services: 'خدمات و نحوه‌ی همکاری',
 } as const;
+
+/**
+ * Template 07, the route finder (/fa/which-path) and the US readiness desk
+ * (/fa/usa/assessment): interface labels only (spec 07 §9). AWAITING
+ * APPROVAL, each one a label or a line that describes the real flow; no
+ * figure, date, status or promise. Questions, options, result titles, the
+ * «why» text, the lead copy and every US string stay live content
+ * (content/fa/which-path.ts, components/usa/UsaAssessment.tsx).
+ *
+ * HELD (not rendered until written and approved, Farjad 14 Dec 2026): the
+ * nine per-result «next step» lines and the seven short ledger labels; the
+ * ledger shows the live option label with the full question as its name.
+ */
+export const assessmentLabels = {
+  /** Pane label over the question (a <p>, not the h1). Stitch. */
+  paneLabel: 'ارزیابی رایگان مسیر',
+  /** Visual pane caption while answering. Stitch. */
+  caption: 'مسیر خود را با هفت پاسخ شفاف کنید',
+  /** Visual pane counter. */
+  counter: (n: string, total: string) => `گام ${n} از ${total}`,
+  resultCounter: 'نتیجه‌ی ارزیابی',
+  /** Result stamp (decision 14 Dec 2026: Stitch wording). */
+  resultBadge: 'پیشنهاد برای مطالعه',
+  whyLabel: 'چرا این مسیر؟',
+  /** The too-early result links to /mentorship; «راهنمای کامل این مسیر» would be wrong there. */
+  tooEarlyGuide: 'درباره‌ی منتورشیپ',
+  edit: 'ویرایش پاسخ‌ها',
+  fastFinish: 'نتیجه‌ی به‌روز',
+  disabledHint: 'اول یک گزینه را انتخاب کنید',
+  /** Ledger (the answers box on the visual pane). */
+  ledgerHead: 'پاسخ‌های شما',
+  ledgerHint: 'برای تغییر هر پاسخ، روی آن بزنید',
+  ledgerEmpty: 'پاسخ‌هایتان این‌جا جمع می‌شوند.',
+  ledgerChip: (question: string, answer: string) => `${question} ${answer}. تغییر پاسخ`,
+  /** Lead card: inline errors (the server's own rule, said before sending). */
+  errors: {
+    name: 'نام را وارد کنید',
+    contact: 'ایمیل یا آیدی تلگرام را وارد کنید',
+    contactEmail: 'این ایمیل معتبر نیست؛ ایمیل درست یا آیدی تلگرام را وارد کنید',
+    email: 'ایمیل را وارد کنید',
+    emailInvalid: 'یک ایمیل معتبر وارد کنید',
+  },
+  /** One line above each submit button: exactly what the live payload carries. */
+  privacyLead: 'با ارسال، نام، راه تماس و هفت پاسخ شما برای تیم ویزارودز فرستاده می‌شود.',
+  privacyUsa: 'با ارسال، پاسخ‌ها و راه تماس شما برای تیم ویزارودز فرستاده می‌شود.',
+  required: 'الزامی',
+  noscript: 'ارزیابی به جاوااسکریپت نیاز دارد. می‌توانید مستقیم در تلگرام بپرسید.',
+  /** Default desk photograph (public/fa/img/which-path.webp). */
+  defaultAlt: 'جاده‌ی سنگ‌ریزه‌ای میان دو دیوار سنگی که در مه دور می‌شود',
+  /** Intro band flag strip (live aria-label of the v1 strip). */
+  flagStrip: 'رفتن به اطلس مسیرها',
+  /** US desk: masthead action and the verdict pane's name. */
+  usaStart: 'شروع ارزیابی',
+  usaVerdict: 'نتیجه‌ی زنده',
+  /** /fa/contact channel ۰۳ in v2 only: the quiz has seven questions, not six (spec 07 §9). */
+  contactQuizFix: { from: 'شش سؤال', to: 'هفت سؤال' },
+} as const;
+
+/**
+ * Template 08, /fa/book-meeting (spec 08). New Persian page; AWAITING
+ * APPROVAL, all of it. The h1, the welcome, the free-session note, the
+ * reminders, the checklist and the contact block are faithful translations
+ * of the live English page (app/[locale]/(public)/book-meeting/page.tsx),
+ * kept whole by decision of 14 Dec 2026, including the recording rule and
+ * the «Data Processors» sentence (owner confirmation pending: do not add or
+ * remove). The other lines describe what Google's booking frame does.
+ */
+export const bookingLabels = {
+  h1: 'رزرو جلسه',
+  crumbHome: 'خانه',
+  crumb: 'رزرو جلسه',
+  /** The three steps happen inside Google's frame: a static legend, never a progress bar. */
+  stepsLabel: 'مراحل رزرو',
+  steps: ['زمان جلسه', 'مشخصات', 'تأیید'] as const,
+  /** Sub-bar ring: the remembered quiz result (this browser only). */
+  remembered: (title: string) => `مسیر پیشنهادی شما: ${title}`,
+
+  /** English page chips, translated. */
+  chips: ['جلسه‌ی آنلاین', 'جلسه‌های رایگان ۶۰ دقیقه‌ای', 'اطلاعات Google Meet پس از رزرو اضافه می‌شود'] as const,
+
+  /** Workspace. */
+  workspaceTitle: 'انتخاب روز و ساعت جلسه',
+  clocksLabel: 'ساعت این لحظه',
+  zones: [
+    { id: 'Asia/Tehran', label: 'تهران' },
+    { id: 'America/Toronto', label: 'تورنتو' },
+    { id: 'Europe/Helsinki', label: 'هلسینکی' },
+  ] as const,
+  workingHours: 'ساعت کاری',
+  clockNote: 'ساعت‌های تقویم به وقت دستگاه شما نمایش داده می‌شوند.',
+  frameTitle: 'تقویم رزرو جلسه‌ی مشاوره‌ی رایگان',
+  open: 'باز کردن تقویم',
+  opening: 'تقویم در حال باز شدن است',
+  tag: 'تقویم گوگل · با کلیک باز می‌شود',
+  thirdParty:
+    'با باز کردن تقویم، صفحه‌ی رزرو گوگل بارگذاری می‌شود. نام و ایمیلی که آن‌جا وارد می‌کنید را گوگل برای ساختن جلسه و فرستادن دعوت‌نامه می‌گیرد.',
+  slow: 'تقویم باز نشد؟ صفحه‌ی رزرو را در زبانه‌ی تازه باز کنید یا در تلگرام وقت بگیرید.',
+  newTab: 'صفحه‌ی رزرو در زبانه‌ی تازه',
+  newWindow: '(در پنجره‌ی تازه)',
+  skipFrame: 'رد شدن از تقویم',
+  alternatives: 'راه‌های دیگر رزرو',
+  telegram: 'وقت گرفتن در تلگرام',
+  whatsapp: 'واتس‌اپ',
+
+  /** Side panel. Title Stitch; lead from the English free-session line; list from the English chips and contact.disclaimer. */
+  asideTitle: 'در این جلسه چه می‌گذرد؟',
+  asideLead: 'آماده بیایید؛ برداشتی صادقانه از وضعیت خودتان و مسیری که با آن جور است می‌گیرید.',
+  asideList: ['رایگان · ۶۰ دقیقه · آنلاین با Google Meet', 'تمرکز بر آماده‌سازی کسب‌وکار است', 'خدمات حقوقی مهاجرت و ثبت پرونده ارائه نمی‌شود'] as const,
+  asideAlt: 'لپ‌تاپ روی لبه‌ی پنجره، رو به خیابانی شهری در روزی ابری',
+  asideFoot: 'هنوز نمی‌دانید کدام مسیر؟',
+
+  /** «After booking» ticket: what Google sends; guidance, never a confirmation. */
+  ticketSub: 'پس از رزرو',
+  ticketTitle: 'این‌ها به ایمیل شما می‌آید',
+  ticketMeta: [
+    { k: 'دعوت‌نامه', v: 'از طرف Google Calendar' },
+    { k: 'لینک جلسه', v: 'Google Meet، داخل دعوت‌نامه' },
+    { k: 'مدت', v: '۶۰ دقیقه' },
+  ] as const,
+  ticketNotice: 'اگر تا چند دقیقه ایمیلی نیامد، پوشه‌ی هرزنامه را ببینید یا در تلگرام خبر بدهید.',
+  ticketStub: 'این بلیت را گوگل برایتان می‌فرستد',
+
+  /** English page, translated: welcome. */
+  welcomeTitle: 'سلام، دوست عزیز.',
+  welcome:
+    'ممنون که به ما اعتماد کردید. تمام تلاشمان را می‌کنیم تا پاسخ درستی برای نیازتان داشته باشیم. اطلاعاتی که از شما گرفته می‌شود فقط برای همین هدف به کار می‌رود و کسی مزاحمتان نمی‌شود.',
+  privacyBox:
+    'به شما اطمینان می‌دهیم که حریم خصوصی‌تان باارزش‌ترین دارایی شما و خط قرمز ماست. حتی بسیاری از همکاران ما در Data Processors (شرکت مادر) به این اطلاعات دسترسی ندارند.',
+  /** English page, translated: free session. */
+  freeTitle: 'جلسه‌های مشاوره رایگان است',
+  free: 'جلسه‌ی مشاوره هزینه‌ای ندارد. زمانی را در تقویم انتخاب کنید، آماده بیایید، و ما برداشتی صادقانه از وضعیت شما و مسیری که با آن جور است به شما می‌دهیم.',
+  freeItem: 'جلسه‌ی آنلاین یک‌ساعته، بدون هزینه',
+  partners: { before: 'دفترهای مهاجرت و شرکا: از ', link: 'صفحه‌ی همکاری', middle: ' رزرو کنید یا به ', after: ' ایمیل بزنید.' },
+  /** English page, translated: reminders. */
+  remindersTitle: 'یادآوری‌های مهم',
+  reminders: [
+    { k: 'فقط منتورشیپ:', v: 'ما منتور استارتاپ هستیم و هرگز ادعا نکرده‌ایم وکیل یا مؤسسه‌ی مهاجرتی هستیم.' },
+    { k: 'بستر:', v: 'همه‌ی جلسه‌ها در Google Meet برگزار می‌شوند.' },
+    {
+      k: 'حریم خصوصی و ضبط:',
+      v: 'جلسه‌ها ضبط می‌شوند. نه ما و نه شما اجازه‌ی انتشار این جلسه‌ها را نداریم. انتشار بدون اجازه قطعاً پیگرد قانونی دارد. حریم خصوصی همه‌ی شرکت‌کنندگان کاملاً رعایت می‌شود.',
+    },
+  ] as const,
+  checklistTitle: 'چک‌لیست شما برای یک جلسه‌ی موفق',
+  checklist: [
+    'همیشه ایمیلتان را بررسی کنید و مطمئن شوید ایمیل‌ها از طرف ما هستند.',
+    'لینک جلسه به‌طور خودکار از طرف گوگل فرستاده می‌شود.',
+    'دقیقاً سر ساعتی که رزرو کرده‌اید حاضر باشید.',
+    'اطلاعات درست و دقیق به ما بدهید.',
+  ] as const,
+  /** English page, translated: contact block. */
+  helpTitle: 'کمک لازم دارید؟',
+  phone: 'تلفن',
+  whatsappChat: 'در واتس‌اپ با ما گفت‌وگو کنید',
+  email: 'ایمیل',
+  telegramSupport: 'تلگرام',
+  youtube: 'یوتیوب',
+  /** contact.channels[4] label. */
+  webinar: 'ثبت‌نام وبینار',
+  webinarLead: 'جلسه‌ی گروهی رایگان را ترجیح می‌دهید؟',
+} as const;
