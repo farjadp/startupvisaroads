@@ -1,0 +1,53 @@
+<div class="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto" dir="rtl"><section class="pt-16 pb-12 border-b border-ink/10"><div class="flex items-center gap-2 mb-4"><span class="font-mono text-xs uppercase tracking-widest text-ink/40">ابزارها / کانادا</span></div><h1 class="font-serif text-4xl md:text-5xl text-ink mb-4">تشخیص مسیر Express Entry</h1><p class="font-sans text-lg text-ink/60 max-w-xl">امتیاز CRS خود را تخمین بزنید و بهترین مسیرهای خود را برای اقامت دائم کانادا بیابید.</p></section><section class="py-12 max-w-3xl"><div data-diagnostic="fa"></div></section></div>
+---
+{
+  "title": {
+    "absolute": "تشخیص مسیر Express Entry | ابزارهای مهاجرتی | VisaRoads"
+  },
+  "description": "امتیاز CRS خود را تخمین بزنید، واجد شرایط بودن برای دوره‌های دسته‌ای ۲۰۲۶ را بررسی کنید و بهترین مسیرهای مهاجرتی خود را بیابید.",
+  "alternates": {
+    "canonical": "https://visaroads.com/fa/tools/express-entry",
+    "languages": {
+      "en": "https://visaroads.com/en/tools/express-entry",
+      "fa": "https://visaroads.com/fa/tools/express-entry",
+      "x-default": "https://visaroads.com/en/tools/express-entry"
+    }
+  },
+  "robots": {
+    "index": true,
+    "follow": true,
+    "googleBot": {
+      "index": true,
+      "follow": true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
+  },
+  "openGraph": {
+    "type": "website",
+    "url": "https://visaroads.com/fa/tools/express-entry",
+    "title": "تشخیص مسیر Express Entry | ابزارهای مهاجرتی",
+    "description": "امتیاز CRS خود را تخمین بزنید، واجد شرایط بودن برای دوره‌های دسته‌ای ۲۰۲۶ را بررسی کنید و بهترین مسیرهای مهاجرتی خود را بیابید.",
+    "siteName": "VisaRoads",
+    "locale": "fa_IR",
+    "images": [
+      {
+        "url": "https://visaroads.com/fa/opengraph-image",
+        "width": 1200,
+        "height": 630,
+        "alt": "تشخیص مسیر Express Entry | ابزارهای مهاجرتی"
+      }
+    ]
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "title": "تشخیص مسیر Express Entry | ابزارهای مهاجرتی",
+    "description": "امتیاز CRS خود را تخمین بزنید، واجد شرایط بودن برای دوره‌های دسته‌ای ۲۰۲۶ را بررسی کنید و بهترین مسیرهای مهاجرتی خود را بیابید.",
+    "images": [
+      "https://visaroads.com/fa/opengraph-image"
+    ],
+    "site": "@ashavidgroup",
+    "creator": "@ashavidgroup"
+  }
+}

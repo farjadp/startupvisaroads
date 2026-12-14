@@ -1,0 +1,52 @@
+<div class="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto" dir="ltr"><section class="pt-16 pb-12 border-b border-ink/10"><div class="flex items-center gap-2 mb-4"><span class="font-mono text-xs uppercase tracking-widest text-ink/40">Tools</span></div><h1 class="font-serif text-5xl md:text-6xl text-ink mb-4">Immigration Tools</h1><p class="font-sans text-lg text-ink/60 max-w-xl">Self-assessment tools to help you understand your immigration options before booking a consultation.</p></section><section class="py-12"><div class="grid gap-px bg-ink/10 border border-ink/10"><a href="/tools/express-entry" class="group flex flex-col md:flex-row md:items-center gap-4 p-8 bg-paper hover:bg-acid/5 transition-colors"><div class="flex-1 space-y-2"><div class="flex items-center gap-3 flex-wrap"><div class="text-ink/40 group-hover:text-ink transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calculator" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg></div><h2 class="font-serif text-2xl text-ink group-hover:underline underline-offset-2">Express Entry Diagnostic</h2><span class="font-mono text-[10px] px-2 py-0.5 uppercase tracking-wider bg-acid text-ink">Canada</span></div><p class="font-sans text-sm text-ink/60 max-w-2xl">Estimate your CRS score, identify which 2026 category draws you qualify for, and get ranked pathway recommendations tailored to your profile.</p></div><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right text-ink/20 group-hover:text-ink transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 shrink-0" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></section></div>
+---
+{
+  "title": {
+    "absolute": "Immigration Tools | Visa Roads | VisaRoads"
+  },
+  "description": "Free self-assessment tools to understand your immigration pathways before booking a consultation.",
+  "alternates": {
+    "canonical": "https://visaroads.com/en/tools",
+    "languages": {
+      "en": "https://visaroads.com/en/tools",
+      "x-default": "https://visaroads.com/en/tools"
+    }
+  },
+  "robots": {
+    "index": true,
+    "follow": true,
+    "googleBot": {
+      "index": true,
+      "follow": true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
+  },
+  "openGraph": {
+    "type": "website",
+    "url": "https://visaroads.com/en/tools",
+    "title": "Immigration Tools | Visa Roads",
+    "description": "Free self-assessment tools to understand your immigration pathways before booking a consultation.",
+    "siteName": "VisaRoads",
+    "locale": "en_US",
+    "images": [
+      {
+        "url": "https://visaroads.com/en/opengraph-image",
+        "width": 1200,
+        "height": 630,
+        "alt": "Immigration Tools | Visa Roads"
+      }
+    ]
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "title": "Immigration Tools | Visa Roads",
+    "description": "Free self-assessment tools to understand your immigration pathways before booking a consultation.",
+    "images": [
+      "https://visaroads.com/en/opengraph-image"
+    ],
+    "site": "@ashavidgroup",
+    "creator": "@ashavidgroup"
+  }
+}

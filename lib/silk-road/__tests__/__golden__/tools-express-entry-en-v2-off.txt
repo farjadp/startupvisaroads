@@ -1,0 +1,52 @@
+<div class="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto" dir="ltr"><section class="pt-16 pb-12 border-b border-ink/10"><div class="flex items-center gap-2 mb-4"><span class="font-mono text-xs uppercase tracking-widest text-ink/40">Tools / Canada</span></div><h1 class="font-serif text-4xl md:text-5xl text-ink mb-4">Express Entry Pathway Diagnostic</h1><p class="font-sans text-lg text-ink/60 max-w-xl">Estimate your CRS score and discover your best pathways to Canadian permanent residence.</p></section><section class="py-12 max-w-3xl"><div data-diagnostic="en"></div></section></div>
+---
+{
+  "title": {
+    "absolute": "Express Entry Pathway Diagnostic | Immigration Tools"
+  },
+  "description": "Estimate your CRS score, check your 2026 category draw eligibility, and get ranked pathway recommendations tailored to your profile.",
+  "alternates": {
+    "canonical": "https://visaroads.com/en/tools/express-entry",
+    "languages": {
+      "en": "https://visaroads.com/en/tools/express-entry",
+      "x-default": "https://visaroads.com/en/tools/express-entry"
+    }
+  },
+  "robots": {
+    "index": true,
+    "follow": true,
+    "googleBot": {
+      "index": true,
+      "follow": true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
+  },
+  "openGraph": {
+    "type": "website",
+    "url": "https://visaroads.com/en/tools/express-entry",
+    "title": "Express Entry Pathway Diagnostic | Immigration Tools",
+    "description": "Estimate your CRS score, check your 2026 category draw eligibility, and get ranked pathway recommendations tailored to your profile.",
+    "siteName": "VisaRoads",
+    "locale": "en_US",
+    "images": [
+      {
+        "url": "https://visaroads.com/en/opengraph-image",
+        "width": 1200,
+        "height": 630,
+        "alt": "Express Entry Pathway Diagnostic | Immigration Tools"
+      }
+    ]
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "title": "Express Entry Pathway Diagnostic | Immigration Tools",
+    "description": "Estimate your CRS score, check your 2026 category draw eligibility, and get ranked pathway recommendations tailored to your profile.",
+    "images": [
+      "https://visaroads.com/en/opengraph-image"
+    ],
+    "site": "@ashavidgroup",
+    "creator": "@ashavidgroup"
+  }
+}
