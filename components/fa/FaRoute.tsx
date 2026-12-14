@@ -9,11 +9,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useRoute } from '@/components/route/RouteProgress';
+import { checkVerdict } from '@/lib/fa/check-verdict';
 
 const FA = '۰۱۲۳۴۵۶۷۸۹';
 export const fa = (n: number | string) => String(n).replace(/\d/g, (d) => FA[Number(d)]);
-/** «۱، ۲ و ۳» */
-const faList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join('، ')} و ${xs[xs.length - 1]}`);
 
 /** One stop of a Persian guide, completed on view or when its detail is opened. */
 export function FaStop({ id, message, className, children }: { id: string; message: string; className?: string; children: React.ReactNode }) {
@@ -92,28 +91,11 @@ export function FaCheck({ stopId, items }: { stopId: string; items: string[] }) 
   const { complete } = useRoute();
   const [answers, setAnswers] = useState<Record<number, boolean>>({});
   const total = items.length;
-  const answered = Object.keys(answers).length;
-  const yes = Object.values(answers).filter(Boolean).length;
-  const gaps = items.map((_, i) => i).filter((i) => answers[i] === false);
+  const { answered, yes, title, body } = checkVerdict(answers, total);
 
   useEffect(() => {
     if (answered === total) complete(stopId, 'شرایط را با خودتان سنجیدید');
   }, [answered, total, complete, stopId]);
-
-  let title = `${fa(answered)} از ${fa(total)} پاسخ داده شد`;
-  let body = 'هر «هنوز نه» بخشی از پرونده است که پیش از درخواست باید درست شود.';
-  if (answered === total) {
-    if (yes === total) {
-      title = 'روی کاغذ آماده‌اید';
-      body = 'همه‌ی شرط‌ها را دارید. قدم بعد این است که هر کدام را با مدرک نشان دهید؛ پرونده باید معلوم کند کار خود شماست.';
-    } else if (yes * 2 >= total) {
-      title = 'نزدیک، با چند کمبود';
-      body = `پیش از درخواست، شرط${gaps.length > 1 ? '‌های' : ''} ${faList(gaps.map((g) => fa(g + 1)))} را درست کنید. ردشدن در سابقه می‌ماند و درخواست بعدی را سخت‌تر می‌کند.`;
-    } else {
-      title = 'هنوز آماده نیست';
-      body = 'با این وضعیت، درخواست بیشتر وقت و هزینه می‌سوزاند. ارزیابی رایگان مسیر شاید مسیر مناسب‌تری نشان دهد.';
-    }
-  }
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
