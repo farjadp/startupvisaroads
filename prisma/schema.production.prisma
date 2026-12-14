@@ -443,17 +443,18 @@ model CaseStudy {
 // Written consent from a client for a CLIENT_CASE. Revoking it withdraws
 // every linked case.
 model ConsentRecord {
-  id            String      @id @default(cuid())
+  id            String             @id @default(cuid())
   clientRef     String // internal client reference; never a name
-  scope         String      @default("{}") // JSON: what the client agreed to
+  scope         String             @default("{}") // JSON: what the client agreed to
   signedAt      DateTime
   documentUri   String? // private storage only, never a public URL
   revokedAt     DateTime?
   revokedReason String?
   recordedBy    String
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
   caseStudies   CaseStudy[]
+  teamMatches   TeamMatchRequest[]
 }
 
 // ─── Pricing page ────────────────────────────────────────────────────────────
@@ -597,4 +598,48 @@ model LinkedinPost {
 
   @@unique([destination, sourceType, sourceId])
   @@index([status, scheduledFor])
+}
+
+// ─── Investor team-matching (/fa/which-path, website v2) ────────────────────
+// A reader who said «سرمایه‌ای دارم» answered five questions and asked to be
+// introduced to a team. Read and moved through its statuses at
+// /en/admin/team-match; the public side only creates rows, never deletes.
+// The teams count / countries / reply time the card shows are Setting rows
+// (teamMatch.*), not columns here. Retention: see lib/team-match/core.ts.
+model TeamMatchRequest {
+  id             String         @id @default(cuid())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  /// NEW | CONTACTED | INTRODUCED | CLOSED
+  status         String         @default("NEW")
+  /// lt50k | 50to150k | 150to500k | gt500k | undisclosed
+  budget         String
+  /// fulltime | parttime | capital
+  role           String
+  /// JSON string[]: tech | sales | finance | ops | domain
+  skills         String         @default("[]")
+  skillsNote     String?
+  /// basic | working | fluent
+  english        String
+  otherLanguages String?
+  /// JSON string[]: V2Country codes, or ["any"]
+  countries      String         @default("[]")
+  /// 3m | 6m | 12m | unsure
+  timeline       String
+  name           String
+  telegram       String?
+  email          String?
+  whatsapp       String?
+  notes          String?
+  /// The map's passport answer (ir | eu | other), when given.
+  passport       String?
+  /// The map's persona (investor), when given.
+  persona        String?
+  /// Lead source line (utm / referrer), when the page had one.
+  source         String?
+  consentId      String?
+  consent        ConsentRecord? @relation(fields: [consentId], references: [id], onDelete: SetNull)
+  adminNotes     String?
+
+  @@index([status, createdAt])
 }
