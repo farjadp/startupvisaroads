@@ -4,9 +4,14 @@
 // `art="route"`: the dotted route from the destination cards runs right to
 // left and ends, instead of at a gold station, in a hollow circle with «?»
 // that fades in (250 ms; whole at once under reduced motion). No hooks, so it
-// renders inside a client parent that owns the action.
+// renders inside a client parent that owns the action. An `href` action is a
+// plain link instead (13: the reset is a crawlable page load).
 // ============================================================================
 import React from 'react';
+import Link from 'next/link';
+
+const actionClass =
+  'mt-1 inline-flex min-h-[46px] items-center rounded-full bg-sr-mulberry px-6 py-2.5 text-sm font-extrabold text-white transition-colors duration-150 hover:bg-sr-mulberry-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry';
 
 export default function SrEmptyState({
   title,
@@ -17,7 +22,7 @@ export default function SrEmptyState({
 }: {
   title: string;
   body: string;
-  action: { label: string; onClick: () => void };
+  action: { label: string; onClick: () => void } | { label: string; href: string };
   art?: 'route';
   headingLevel?: 2 | 3;
 }) {
@@ -39,13 +44,15 @@ export default function SrEmptyState({
       )}
       <H className="text-[22px] font-black leading-[1.5] text-sr-mulberry">{title}</H>
       <p className="max-w-[46ch] text-sm leading-[1.85] text-sr-ink-muted">{body}</p>
-      <button
-        type="button"
-        onClick={action.onClick}
-        className="mt-1 inline-flex min-h-[46px] items-center rounded-full bg-sr-mulberry px-6 py-2.5 text-sm font-extrabold text-white transition-colors duration-150 hover:bg-sr-mulberry-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry"
-      >
-        {action.label}
-      </button>
+      {'href' in action ? (
+        <Link href={action.href} className={actionClass}>
+          {action.label}
+        </Link>
+      ) : (
+        <button type="button" onClick={action.onClick} className={actionClass}>
+          {action.label}
+        </button>
+      )}
     </div>
   );
 }
