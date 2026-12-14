@@ -51,6 +51,8 @@ const config: Config = {
         "sr-panel": srTokens.radius.panel.$value,
         "sr-row": srTokens.radius.row.$value,
         "sr-board": srTokens.radius.board.$value,
+        "sr-spread": srTokens.radius.spread.$value,
+        "sr-ticket": srTokens.radius.ticket.$value,
       },
       boxShadow: {
         "sr-paper": srTokens.shadow.paper.$value,
@@ -58,10 +60,12 @@ const config: Config = {
         "sr-card-hover": srTokens.shadow["card-hover"].$value,
         "sr-panel": srTokens.shadow.panel.$value,
         "sr-sheet": srTokens.shadow.sheet.$value,
+        "sr-desk": srTokens.shadow.desk.$value,
       },
       maxWidth: {
         "sr-programme": srTokens.size["wrap-programme"].$value,
         "sr-wide": srTokens.size["content-wide"].$value,
+        "sr-desk": srTokens.size["wrap-desk"].$value,
       },
       backgroundImage: {
         "sr-hero-scrim": srTokens.gradient["hero-scrim"].$value,
@@ -69,6 +73,7 @@ const config: Config = {
         "sr-programme-scrim": srTokens.gradient["programme-hero-scrim"].$value,
         "sr-masthead-scrim": srTokens.gradient["masthead-scrim"].$value,
         "sr-card-media": srTokens.gradient["card-media"].$value,
+        "sr-pano-scrim": srTokens.gradient["pano-scrim"].$value,
       },
       animation: {
         marquee: "marquee 30s linear infinite",
