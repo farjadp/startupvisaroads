@@ -378,7 +378,6 @@ model AgentReport {
 
   @@index([agent, createdAt])
   @@index([createdAt])
-  @@index([email])
 }
 
 // Case studies (docs/product/case-studies-spec.md §7). One row per locale;
@@ -649,4 +648,5 @@ model Booking {
   @@index([purgeAfter])
   @@index([ipHash, createdAt])
   @@index([createdAt])
+  @@index([email])
 }
