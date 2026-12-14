@@ -121,7 +121,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
             </h2>
             <p className="max-w-[62ch] text-[15px] leading-[1.9] text-sr-mulberry-ink">{journey.lead}</p>
           </Reveal>
-          <SrJourney steps={journey.steps} labels={{ bring: journey.bringLabel, get: journey.getLabel, list: journey.listLabel }} cta={journey.cta} />
+          <SrJourney steps={journey.steps} labels={{ bring: journey.bringLabel, get: journey.getLabel, list: journey.listLabel, stepOf: journey.stepOf }} cta={journey.cta} />
         </div>
       </section>
 

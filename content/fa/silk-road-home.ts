@@ -37,6 +37,8 @@ export const journey = {
   bringLabel: 'چه می‌آورید',
   getLabel: 'چه می‌گیرید',
   listLabel: 'مراحل کار با ما',
+  /** The desktop road's position line on the active card. // در انتظار تأیید فرشاد */
+  stepOf: 'گام {i} از {n}',
   steps: [
     {
       title: 'گفت‌وگوی رایگان',
