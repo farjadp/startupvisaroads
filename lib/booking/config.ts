@@ -94,7 +94,10 @@ export function readRules(env: Env = process.env): Rules {
     }
   }
   r.durationMin = int(env.BOOKING_SLOT_MIN, r.durationMin, 15, 240);
+  // Slots must not overlap (security review L4): each start holds its own lock, so overlapping
+  // ranges could both be booked. A step shorter than the meeting falls back to the meeting length.
   r.stepMin = int(env.BOOKING_STEP_MIN, r.durationMin, 15, 240);
+  if (r.stepMin < r.durationMin) r.stepMin = r.durationMin;
   r.bufferMin = int(env.BOOKING_BUFFER_MIN, r.bufferMin, 0, 120);
   r.noticeHours = int(env.BOOKING_NOTICE_HOURS, r.noticeHours, 0, 24 * 14);
   r.maxDays = int(env.BOOKING_MAX_DAYS, r.maxDays, 1, 90);

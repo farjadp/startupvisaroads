@@ -430,3 +430,11 @@ describe('error codes only (security review L2)', () => {
     expect(errorCode('sara@example.com')).toBe('error');
   });
 });
+
+describe('slot step (security review L4)', () => {
+  it('a step shorter than the meeting is raised to the meeting length (slots never overlap)', () => {
+    expect(readRules({ BOOKING_SLOT_MIN: '60', BOOKING_STEP_MIN: '30' }).stepMin).toBe(60);
+    expect(readRules({ BOOKING_SLOT_MIN: '30', BOOKING_STEP_MIN: '45' }).stepMin).toBe(45);
+    expect(readRules({ BOOKING_SLOT_MIN: '45' }).stepMin).toBe(45);
+  });
+});
