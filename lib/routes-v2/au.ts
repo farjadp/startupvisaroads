@@ -88,7 +88,7 @@ export const ROUTES_AU: RouteV2[] = [
       },
       {
         key: 'age',
-        label: { en: 'Aged 18 to 54 at application (any age may apply)', fa: 'سن ۱۸ تا ۵۴ سال هنگام درخواست (هر سنی مجاز است)' },
+        label: { en: 'Aged 18 to 54 at application (outside that range, only with exceptional benefit to Australia)', fa: 'سن ۱۸ تا ۵۴ سال هنگام درخواست (خارج از این بازه فقط با نشان دادن سود استثنایی برای استرالیا)' },
         weight: 1,
         scoreable: true,
         test: { field: 'age', op: 'between', value: [18, 54] },

@@ -15,6 +15,7 @@
 import { describe, it, expect } from 'vitest';
 import { FA_PATHS } from '../paths';
 import { FA_SITE_PAGES } from '@/lib/autopilot/inventory';
+import { TOOL_PATHS } from '../tool-paths';
 
 /**
  * Paths that are deliberately not link targets for the writer.
@@ -47,6 +48,8 @@ const NOT_LINK_TARGETS: readonly string[] = [
   '/destinations',
   '/services',
   '/book-meeting',
+  // v2 only (spec tools.md): the tools section is linked from articles by the tool card, not by the writer.
+  ...TOOL_PATHS,
 ];
 
 describe('the Persian link inventory', () => {

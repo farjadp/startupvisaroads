@@ -8,9 +8,13 @@ import { Link } from '@/navigation';
 import { getTranslations } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import { ArrowUpRight, Calculator, MapPin } from 'lucide-react';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import SrToolsHubPage, { toolsHubMeta } from './SrToolsHubPage';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
+  // Website v2, Persian: the tools section hub (spec design/silk-road/specs/tools.md §1).
+  if (locale === 'fa' && siteV2For('fa')) return buildMetadata({ locale, path: '/tools', ...toolsHubMeta() });
   const isRtl = locale === 'fa';
   return buildMetadata({
     locale,
@@ -24,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function ToolsHubPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (locale === 'fa' && siteV2For('fa')) return <SrToolsHubPage />;
   const t = await getTranslations({ locale, namespace: 'Tools' });
   const isRtl = locale === 'fa';
 

@@ -37,6 +37,9 @@ import SrGuideTail from './SrGuideTail';
 import { SR_ROUTE_LABELS as LABELS, navStatusFor } from './route-labels';
 import { SR_GREY_REMAP } from './remap';
 import SrGuideClosing from './SrGuideClosing';
+import SrToolCard from '../tools/SrToolCard';
+import { guideCard, requirementsIndex } from '@/lib/silk-road/tool-map';
+import { checkRouteFor } from '@/lib/fa/tools-data';
 
 
 export default function SrGuideLayout({
@@ -72,6 +75,10 @@ export default function SrGuideLayout({
     ...(page.faqs.length > 0 ? [{ id: 'faq', label: 'سؤالات متداول' }] : []),
   ];
   const visual = page.sections.some((s) => s.lead || s.widget);
+  // The guide's tool card (spec tools.md §6): after the requirements stop.
+  const tool = guideCard(page.path);
+  const toolAfter = tool ? requirementsIndex(page.sections.map((s) => s.heading)) : -1;
+  const toolName = tool?.slug ? checkRouteFor(tool.slug)?.name : undefined;
 
   return (
     <article data-sr-guide="" className={`w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)] ${SR_GREY_REMAP}`}>
@@ -92,6 +99,13 @@ export default function SrGuideLayout({
           return (
             <React.Fragment key={i}>
               <SrStop s={s} i={i} total={page.sections.length} mode={modes[i]} pagePath={page.path} widget={s.widget ? widgets?.[s.widget] : undefined} />
+              {tool && i === toolAfter && (
+                <div className="bg-sr-blush px-5 md:px-8 lg:px-[5.5%]">
+                  <div className="mx-auto max-w-sr-programme py-2">
+                    <SrToolCard target={tool} routeName={toolName} placement="guide" />
+                  </div>
+                </div>
+              )}
               {shot && (
                 // A breath between stops: the photograph, the scrim, the live line.
                 <figure className="relative m-0 flex min-h-[300px] items-end overflow-hidden bg-sr-mulberry-deep text-white md:min-h-[340px]">

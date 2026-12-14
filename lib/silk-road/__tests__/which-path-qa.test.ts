@@ -16,8 +16,8 @@ describe('/fa/which-path design QA (14 Dec 2026)', () => {
     expect(src('lib/fa/path-quiz.ts')).toContain("eb2niw: { title: 'EB-2 NIW آمریکا', href: '/usa-eb2-niw' }");
   });
 
-  it('the disclaimer renders once on the result view', () => {
-    expect(src('components/silk-road/assessment/SrPathQuiz.tsx').match(/ui\.disclaimer/g)).toHaveLength(1);
+  it('the disclaimer renders once on the route map', () => {
+    expect(src('components/silk-road/assessment/SrRouteMap.tsx').match(/ui\.disclaimer/g)).toHaveLength(1);
   });
 
   it('the Telegram field is not called optional: email or Telegram is required', () => {

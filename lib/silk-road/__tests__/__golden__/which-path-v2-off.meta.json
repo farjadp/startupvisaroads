@@ -1,0 +1,51 @@
+{
+  "title": {
+    "absolute": "کدام مسیر مهاجرت برای من مناسب است؟ — ارزیابی رایگان ۳ دقیقه‌ای"
+  },
+  "description": "هفت سؤال درباره‌ی تیم، کسب‌وکار، زبان، سرمایه، سابقه و زمان‌بندی شما، و یک مسیر پیشنهادی با دلیلش. به‌همراه اطلس ۲۳ مسیر در ۱۵ کشور: از فنلاند، اسپانیا، بلغارستان و بلژیک تا استان‌های کانادا، ترکیه، انگلیس، استرالیا و شیلی.",
+  "alternates": {
+    "canonical": "https://visaroads.com/fa/which-path",
+    "languages": {
+      "en": "https://visaroads.com/en/which-path",
+      "fa": "https://visaroads.com/fa/which-path",
+      "x-default": "https://visaroads.com/en/which-path"
+    }
+  },
+  "robots": {
+    "index": true,
+    "follow": true,
+    "googleBot": {
+      "index": true,
+      "follow": true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
+  },
+  "openGraph": {
+    "type": "website",
+    "url": "https://visaroads.com/fa/which-path",
+    "title": "کدام مسیر مهاجرت برای من مناسب است؟ — ارزیابی رایگان ۳ دقیقه‌ای",
+    "description": "هفت سؤال درباره‌ی تیم، کسب‌وکار، زبان، سرمایه، سابقه و زمان‌بندی شما، و یک مسیر پیشنهادی با دلیلش. به‌همراه اطلس ۲۳ مسیر در ۱۵ کشور: از فنلاند، اسپانیا، بلغارستان و بلژیک تا استان‌های کانادا، ترکیه، انگلیس، استرالیا و شیلی.",
+    "siteName": "VisaRoads",
+    "locale": "fa_IR",
+    "images": [
+      {
+        "url": "https://visaroads.com/fa/img/which-path.webp",
+        "width": 1200,
+        "height": 630,
+        "alt": "کدام مسیر مهاجرت برای من مناسب است؟ — ارزیابی رایگان ۳ دقیقه‌ای"
+      }
+    ]
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "title": "کدام مسیر مهاجرت برای من مناسب است؟ — ارزیابی رایگان ۳ دقیقه‌ای",
+    "description": "هفت سؤال درباره‌ی تیم، کسب‌وکار، زبان، سرمایه، سابقه و زمان‌بندی شما، و یک مسیر پیشنهادی با دلیلش. به‌همراه اطلس ۲۳ مسیر در ۱۵ کشور: از فنلاند، اسپانیا، بلغارستان و بلژیک تا استان‌های کانادا، ترکیه، انگلیس، استرالیا و شیلی.",
+    "images": [
+      "https://visaroads.com/fa/img/which-path.webp"
+    ],
+    "site": "@ashavidgroup",
+    "creator": "@ashavidgroup"
+  }
+}

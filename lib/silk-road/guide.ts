@@ -112,7 +112,7 @@ export function splitHeadline(h: string): { lead: string; rest: string } {
 export function latinRuns(text: string): { text: string; latin: boolean }[] {
   const out: { text: string; latin: boolean }[] = [];
   // Unicode script, not A–Z: «Türkiye», «Déclaration», «España» stay one run.
-  const re = /\p{Script=Latin}[\p{Script=Latin}0-9.\-–+&'’/]*(?:\s+[\p{Script=Latin}0-9][\p{Script=Latin}0-9.\-–+&'’/]*)*/gu;
+  const re = /\p{Script=Latin}[\p{Script=Latin}0-9.\-–+&'’/]*(?:,?\s+[\p{Script=Latin}0-9][\p{Script=Latin}0-9.\-–+&'’/]*)*/gu;
   let last = 0;
   for (const m of text.matchAll(re)) {
     const i = m.index ?? 0;

@@ -33,9 +33,11 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
         weight: 2,
         scoreable: true,
         test: { field: 'investment', op: 'gte', value: 500000, currency: 'TRY' },
+        // The USD 100,000 capital share is the published alternative (it also waives the TRY company-capital, 20% share and five-employee rules), not a second requirement (design QA 14 Dec 2026).
+        alternatives: [[{ field: 'investment', op: 'gte', value: 100000, currency: 'USD' }]],
         note: {
-          en: 'Unconfirmed for founders: Ministry of Labour criterion B.5.2 exempts foreigners working inside a technopark from the financial and employment criteria. It does not say whether company partners are covered.',
-          fa: 'برای بنیان‌گذاران تأییدنشده است: معیار B.5.2 وزارت کار، خارجیانی را که در تکنوپارک کار می‌کنند از معیارهای مالی و اشتغال معاف می‌کند، اما روشن نمی‌کند که شرکای شرکت را هم در بر می‌گیرد یا نه.',
+          en: 'Or a capital share of at least USD 100,000, which also waives the TRY capital, 20% share and five-employee rules. Unconfirmed for founders: Ministry of Labour criterion B.5.2 exempts foreigners working inside a technopark from the financial and employment criteria. It does not say whether company partners are covered.',
+          fa: 'یا سهم سرمایه‌ی دست‌کم ۱۰۰٬۰۰۰ دلار آمریکا، که شرط سرمایه به لیر، سهم ۲۰ درصدی و استخدام پنج نفر را هم برمی‌دارد. برای بنیان‌گذاران تأییدنشده است: معیار B.5.2 وزارت کار، خارجیانی را که در تکنوپارک کار می‌کنند از معیارهای مالی و اشتغال معاف می‌کند، اما روشن نمی‌کند که شرکای شرکت را هم در بر می‌گیرد یا نه.',
         },
       },
       {
@@ -59,16 +61,6 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
         },
         weight: 2,
         scoreable: false,
-      },
-      {
-        key: 'usd-waiver',
-        label: {
-          en: 'Capital share of at least USD 100,000 (waives the TRY capital, share and five-employee rules)',
-          fa: 'سهم سرمایه‌ی دست‌کم ۱۰۰٬۰۰۰ دلار آمریکا (که شرط سرمایه به لیر، سهم ۲۰ درصدی و استخدام پنج نفر را برمی‌دارد)',
-        },
-        weight: 2,
-        scoreable: true,
-        test: { field: 'investment', op: 'gte', value: 100000, currency: 'USD' },
       },
       {
         key: 'turkish-employees',
@@ -275,6 +267,12 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
         weight: 3,
         scoreable: true,
         test: { field: 'investment', op: 'gte', value: 500000, currency: 'TRY' },
+        // The USD 100,000 partner share is the published alternative (it waives the rows below), not a second requirement.
+        alternatives: [[{ field: 'investment', op: 'gte', value: 100000, currency: 'USD' }]],
+        note: {
+          en: 'Or a partner capital share of at least USD 100,000, which also waives the company-capital, 20% share and employee rules.',
+          fa: 'یا سهم سرمایه‌ی شریک دست‌کم ۱۰۰٬۰۰۰ دلار آمریکا، که شرط سرمایه‌ی شرکت، سهم ۲۰ درصدی و استخدام را هم برمی‌دارد.',
+        },
       },
       {
         key: 'company-capital',
@@ -294,16 +292,6 @@ export const ROUTES_TR_IL_AE: RouteV2[] = [
         label: { en: "Partner's share of at least 20%", fa: 'سهم شریک دست‌کم ۲۰ درصد' },
         weight: 2,
         scoreable: false,
-      },
-      {
-        key: 'usd-waiver',
-        label: {
-          en: 'Partner capital share of at least USD 100,000 (waives the rows above)',
-          fa: 'سهم سرمایه‌ی شریک دست‌کم ۱۰۰٬۰۰۰ دلار آمریکا (که شرط‌های بالا را برمی‌دارد)',
-        },
-        weight: 2,
-        scoreable: true,
-        test: { field: 'investment', op: 'gte', value: 100000, currency: 'USD' },
       },
       {
         key: 'turkish-employees',

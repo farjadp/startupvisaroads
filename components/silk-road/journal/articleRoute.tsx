@@ -18,6 +18,10 @@ import { ROUTES_V2 } from '@/lib/routes-v2';
 import { SITE_URL } from '@/lib/seo';
 import { buildAtlas } from '@/lib/silk-road/atlas';
 import { normaliseBody } from '@/lib/silk-road/article-body';
+import { toolCardHtml, toolForArticle, withToolCard } from '@/lib/silk-road/tool-map';
+import { checkRouteFor } from '@/lib/fa/tools-data';
+import { toolCardCopy, toolsCommon } from '@/content/fa/tools';
+import { toolCardText } from '@/components/silk-road/tools/SrToolCard';
 import { guideFromLinks, pickRelated, toJournalArticle, type JournalArticle } from '@/lib/silk-road/journal';
 import SrArticle from './SrArticle';
 import { journalWords as w } from './ui';
@@ -59,7 +63,12 @@ export async function renderArticleV2({
   service: { path: string; title: string; desc: string };
   relatedBoxSlug: string | null;
 }): Promise<React.ReactElement> {
-  const body = normaliseBody(safeContent);
+  const normalised = normaliseBody(safeContent);
+  const guide = guideFromLinks(article.internalLinks, buildAtlas());
+  // The one inline tool card (spec tools.md §6): the guide's checker, else the category's tool, else the route map.
+  const tool = toolForArticle({ guideHref: guide?.href, categorySlug: article.category?.slug });
+  const toolText = toolCardText(tool, tool.slug ? checkRouteFor(tool.slug)?.name : undefined);
+  const body = { ...normalised, html: withToolCard(normalised.html, toolCardHtml(tool, { eyebrow: `${toolCardCopy.eyebrow} · ${toolsCommon.minutes(2)} · ${toolsCommon.free}`, ...toolText })) };
   const category = article.category ? { slug: article.category.slug, label: faCategoryLabel(article.category.slug, article.category.name) } : null;
 
   let related: JournalArticle[] = [];
@@ -98,7 +107,7 @@ export async function renderArticleV2({
       suv={suv}
       service={service}
       related={related}
-      guide={guideFromLinks(article.internalLinks, buildAtlas())}
+      guide={guide}
       canonicalUrl={`${SITE_URL}/fa/blog/${article.slug}`}
       appCard={appCardCopy('fa', ROUTES_V2.length, new Set(ROUTES_V2.map((r) => r.country)).size)}
     />

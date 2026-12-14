@@ -135,3 +135,20 @@ export function trackBooking(
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
   window.gtag('event', event, { ...params, page_type: 'book_meeting' });
 }
+
+/**
+ * The Persian tools section (spec design/silk-road/specs/tools.md §6): a click
+ * on a tool card, and a tool reaching a result. No personal data and no
+ * answers: the tool, where the card sat, and the link.
+ */
+export type ToolPlacement = 'guide' | 'article' | 'which-path' | 'hub' | 'checker' | 'booking';
+
+export function trackToolCard(params: { tool: string; placement: ToolPlacement; href: string }): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  window.gtag('event', 'tool_card_click', { locale: 'fa', tool: params.tool, placement: params.placement, link_url: params.href });
+}
+
+export function trackToolResult(tool: string): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  window.gtag('event', 'tool_result', { locale: 'fa', tool });
+}

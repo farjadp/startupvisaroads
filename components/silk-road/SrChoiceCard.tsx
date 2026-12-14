@@ -15,7 +15,7 @@ export const CARD =
 export const ON = 'border-sr-mulberry bg-sr-blush shadow-[inset_0_0_0_1px_theme(colors.sr.mulberry)]';
 export const OFF = 'border-sr-line-light bg-white hover:border-sr-saffron hover:bg-sr-blush-tint';
 
-function Text({ label, detail }: { label: string; detail?: string }) {
+function Text({ label, detail }: { label: React.ReactNode; detail?: string }) {
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className="text-[15px] font-bold leading-[1.7] text-sr-mulberry-ink">{label}</span>
@@ -34,7 +34,7 @@ export function SrRadioCard({
   buttonRef,
 }: {
   checked: boolean;
-  label: string;
+  label: React.ReactNode;
   detail?: string;
   tabIndex: number;
   onSelect: () => void;

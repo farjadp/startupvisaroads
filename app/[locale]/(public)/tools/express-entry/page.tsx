@@ -7,9 +7,13 @@ import type { Metadata } from 'next';
 import { getTranslations, getMessages } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import DiagnosticTool from '@/components/express-entry/DiagnosticTool';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import SrCrsTool, { crsToolMeta } from './SrCrsTool';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
+  // Website v2, Persian: the Silk Road calculator page (spec design/silk-road/specs/tools.md §4).
+  if (locale === 'fa' && siteV2For('fa')) return buildMetadata({ locale, path: '/tools/express-entry', ...crsToolMeta });
   const isRtl = locale === 'fa';
   return buildMetadata({
     locale,
@@ -25,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function ExpressEntryPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (locale === 'fa' && siteV2For('fa')) return <SrCrsTool />;
   const t = await getTranslations({ locale, namespace: 'ExpressEntry' });
   const messages = await getMessages({ locale });
 

@@ -37,6 +37,7 @@ export type ProfileField =
   | 'admission' // boolean: has an admission / acceptance letter
   | 'jobOffer' // boolean
   | 'endorsement' // boolean: has an endorsement / support letter from a designated body
+  | 'founders' // number of founders in the team applying together (site route finder; the app does not ask it yet, so it stays unscored there)
   | 'citizenship'; // ISO 3166 alpha-2 of the passport held, or 'other'
 
 export type Test =
@@ -54,6 +55,13 @@ export type Criterion = {
   test?: Test;
   /** Either-or conditions (any one is enough), e.g. UAE: revenue OR a sold business OR an incubator. Used instead of `test`. */
   anyOf?: Test[];
+  /**
+   * Other published ways to meet this same condition, each a group of tests
+   * that must all hold (EB-2: a bachelor's AND five years' experience; Turkey:
+   * USD 100,000 instead of TRY 500,000). Met if `test`/`anyOf` or any whole
+   * group is met. Optional: readers that ignore it score as before.
+   */
+  alternatives?: Test[][];
   /**
    * Other ways to meet this condition exist that no profile field can check
    * (UAE: property, a past sale). Then a met alternative still counts as met,
