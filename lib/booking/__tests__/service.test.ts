@@ -438,3 +438,14 @@ describe('slot step (security review L4)', () => {
     expect(readRules({ BOOKING_SLOT_MIN: '45' }).stepMin).toBe(45);
   });
 });
+
+describe('retry after a failure (design QA blocker 1)', () => {
+  it('the same key answers the old failure; a new key books', async () => {
+    const { deps, calendar } = setup();
+    const req = request();
+    calendar.failNext = 'create';
+    expect(await createBooking(req, { ip: ip() }, deps)).toEqual({ ok: false, code: 'failed' });
+    expect(await createBooking(req, { ip: ip() }, deps)).toEqual({ ok: false, code: 'failed' });
+    expect((await createBooking({ ...req, idempotencyKey: `${req.idempotencyKey}-2` }, { ip: ip() }, deps)).ok).toBe(true);
+  });
+});

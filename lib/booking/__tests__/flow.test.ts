@@ -105,3 +105,14 @@ describe('prefill from /fa/which-path', () => {
     expect(bookingHrefFromQuiz('nowhere', {})).toBe('/book-meeting');
   });
 });
+
+describe('keepKeyAfter (design QA blocker 1)', () => {
+  it('a server failure starts a new attempt; a thrown request or a lost calendar answer keeps the key', async () => {
+    const { keepKeyAfter } = await import('../flow');
+    expect(keepKeyAfter('failed')).toBe(false);
+    expect(keepKeyAfter('taken')).toBe(false);
+    expect(keepKeyAfter('rate')).toBe(false);
+    expect(keepKeyAfter('threw')).toBe(true);
+    expect(keepKeyAfter('pending')).toBe(true);
+  });
+});

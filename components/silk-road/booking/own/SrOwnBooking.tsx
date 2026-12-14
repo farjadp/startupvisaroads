@@ -17,7 +17,7 @@
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { flow as C, ZONE_NAMES } from '@/content/fa/booking';
 import { trackBooking } from '@/lib/analytics';
-import { flowReducer, initialFlow, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
+import { flowReducer, initialFlow, keepKeyAfter, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
 import { recall, isFresh } from '@/lib/fa/quiz-memory';
 import { isValidZone } from '@/lib/booking/time';
 import type { Slot } from '@/lib/booking/slots';
@@ -197,6 +197,7 @@ export default function SrOwnBooking({
     setProblem(null);
     setServerErrors(null);
     let r: CreateResult;
+    let threw = false;
     try {
       r = await create({
         intake: { route: s.answers.route, stage: s.answers.stage, horizon: s.answers.horizon, note: s.answers.note },
@@ -207,9 +208,11 @@ export default function SrOwnBooking({
         website: honeypot,
       });
     } catch {
+      threw = true;
       r = { ok: false, code: 'failed' };
     }
     setSubmitting(false);
+    if (!r.ok && !keepKeyAfter(threw ? 'threw' : r.code)) idem.current = '';
     userMoved.current = true;
     if (r.ok) {
       setBooked({ ref: r.booking.ref, start: r.booking.start, end: r.booking.end, tz: r.booking.tz, manageUrl: r.booking.manageUrl });
@@ -257,7 +260,7 @@ export default function SrOwnBooking({
       track('booking_failed', { reason: 'exists' });
       return;
     }
-    // failed / rate: stay on review, keep the key (a retry is the same booking).
+    // failed / rate: stay on review. The key was kept only if the request threw (see keepKeyAfter).
     setProblem({ kind: r.code === 'rate' ? 'rate' : 'failed' });
     track('booking_failed', { reason: r.code === 'rate' ? 'rate' : 'failed' });
   };

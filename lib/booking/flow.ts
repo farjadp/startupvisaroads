@@ -143,6 +143,20 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
   }
 }
 
+// ─── idempotency key after an answer ───────────────────────────────────────
+
+/**
+ * Keep the booking attempt's idempotency key for the next click? Only when
+ * the same attempt may still be in flight: the request itself threw (we do
+ * not know what the server did) or the server said the calendar answer was
+ * lost ('pending', settled by asking again with the same key). Any definite
+ * answer ends the attempt: a retry is a new attempt with a new key, or the
+ * server would answer it with the old outcome.
+ */
+export function keepKeyAfter(outcome: 'threw' | 'pending' | 'failed' | 'rate' | 'taken' | 'invalid' | 'exists' | 'closed' | 'off'): boolean {
+  return outcome === 'threw' || outcome === 'pending';
+}
+
 // ─── prefill from /fa/which-path ───────────────────────────────────────────
 
 /** The route quiz's result ids (lib/fa/path-quiz.ts PathId) → our destination keys. */
