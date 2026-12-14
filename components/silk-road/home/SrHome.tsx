@@ -263,7 +263,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
 
       {/* 8. VIDEOS */}
       <div className={wrap}>
-        <VideoRail heading={liveHome.videos.heading} intro={liveHome.videos.intro} videos={videosById([...liveHome.videos.ids])} />
+        <VideoRail heading={liveHome.videos.heading} intro={liveHome.videos.intro} videos={videosById([...liveHome.videos.ids])} variant="silk" />
       </div>
 
       {/* 9. JOURNAL — hidden when the database returns nothing */}
