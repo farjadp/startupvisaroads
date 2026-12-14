@@ -556,5 +556,25 @@
     "photographerUrl": "https://www.pexels.com/@lureofadventure",
     "description": "Stunning view of snow-capped mountains in Canmore, Alberta, with a forest and cabins.",
     "fetched": "2026-12-02"
+  },
+  "uk": {
+    "source": "Wikimedia Commons",
+    "file": "Houses.of.parliament.overall.arp.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Houses.of.parliament.overall.arp.jpg",
+    "photographer": "Adrian Pingstone",
+    "photographerUrl": "https://commons.wikimedia.org/wiki/User:Arpingstone",
+    "license": "Public domain",
+    "description": "The Houses of Parliament and Big Ben, seen across Westminster Bridge and the Thames, London.",
+    "fetched": "2026-12-14"
+  },
+  "usa": {
+    "source": "Wikimedia Commons",
+    "file": "Capitol_Building_Full_View.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg",
+    "photographer": "Noclip",
+    "photographerUrl": "https://en.wikipedia.org/wiki/User:Noclip",
+    "license": "Public domain",
+    "description": "The western front of the United States Capitol, Washington, D.C.",
+    "fetched": "2026-12-14"
   }
 }

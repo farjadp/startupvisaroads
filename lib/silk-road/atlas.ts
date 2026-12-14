@@ -99,6 +99,18 @@ export function buildAtlas(destinations: AtlasDestination[] = atlasDestinations)
   });
 }
 
+/**
+ * Destinations the home page atlas leaves out. Israel's route is closed to
+ * Iranian passports (Farjad's review, 14 Dec 2026), so the Persian home does
+ * not offer it; /fa/destinations, compare and the guide itself are unchanged.
+ */
+export const HOME_ATLAS_HIDDEN: ReadonlySet<string> = new Set(['israel']);
+
+/** The home page's atlas: every destination bar HOME_ATLAS_HIDDEN, in order. */
+export function homeAtlas(): AtlasEntry[] {
+  return buildAtlas().filter((d) => !HOME_ATLAS_HIDDEN.has(d.key));
+}
+
 /** The home page's sixth card («کدام مسیر برای تیم شما؟»), shown as a band under the atlas. */
 export function assessmentCard() {
   const card = home.paths.cards.find((c) => c.href === '/which-path');

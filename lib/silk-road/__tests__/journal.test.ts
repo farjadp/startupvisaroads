@@ -131,7 +131,8 @@ describe('journal: categories, covers and the country shelf', () => {
     expect(coverFallback('turkiye')).toBe('turkey');
     expect(coverFallback('canada')).toBe('pnp');
     expect(coverFallback('european-visas')).toBeNull();
-    expect(coverFallback('usa')).toBeNull();
+    // The USA has a credited photo since 14 Dec 2026 (the Capitol, public domain).
+    expect(coverFallback('usa')).toBe('usa');
     expect(coverFallback(null)).toBeNull();
   });
 

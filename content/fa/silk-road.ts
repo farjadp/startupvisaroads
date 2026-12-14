@@ -57,10 +57,11 @@ export const liveHome = {
  * One destination strip in the home page atlas.
  *
  * `image` is a key of public/fa/img/<key>.webp — the licensed Pexels photos
- * the Persian guides already use (credits in public/fa/img/credits.json).
- * `imageAlt` describes it («‹جا›، ‹شهر›، ‹کشور›»). Without an image (UK has
- * no photo; the USA photo has no credit entry) the strip keeps the navy
- * gradient with the country name.
+ * the Persian guides already use (credits in public/fa/img/credits.json),
+ * plus two public-domain Wikimedia Commons photos added 14 Dec 2026 for the
+ * UK (Westminster) and the USA (the Capitol): the usa-eb2-niw*.webp files are
+ * generated interiors, not the United States. `imageAlt` describes it
+ * («‹جا›، ‹شهر›، ‹کشور›»). Without an image the strip keeps the navy gradient.
  *
  * `statusFrom` names the lib/nav.ts link whose status tag the strip shows, so
  * the atlas and the header can never disagree (Canada shows the paused
@@ -85,9 +86,9 @@ export const atlasDestinations: AtlasDestination[] = [
   { key: 'spain', name: 'اسپانیا', href: '/europe/spain', image: 'spain', imageAlt: 'ساختمان متروپلیس در خیابان گران‌ویا، مادرید، اسپانیا' },
   { key: 'belgium', name: 'بلژیک', href: '/europe/belgium', image: 'belgium', imageAlt: 'افق آنتورپ با کلیسای جامع بانوی ما، بلژیک' },
   { key: 'bulgaria', name: 'بلغارستان', href: '/europe/bulgaria', image: 'bulgaria', imageAlt: 'گنبدهای کلیسای جامع الکساندر نوسکی، صوفیه، بلغارستان' },
-  { key: 'uk', name: 'بریتانیا', href: '/uk/innovator-founder' },
+  { key: 'uk', name: 'بریتانیا', href: '/uk/innovator-founder', image: 'uk', imageAlt: 'ساختمان پارلمان و برج بیگ‌بن از آن سوی پل وست‌مینستر و رود تیمز، لندن، بریتانیا' },
   { key: 'canada', name: 'کانادا', href: '/pnp', statusFrom: '/canada-startup-visa', image: 'pnp', imageAlt: 'دریاچه‌ای مه‌گرفته در پارک ملی بنف، آلبرتا، کانادا' },
-  { key: 'usa', name: 'آمریکا', href: '/usa' },
+  { key: 'usa', name: 'آمریکا', href: '/usa', image: 'usa', imageAlt: 'نمای غربی ساختمان کنگره‌ی آمریکا (کاپیتول)، واشنگتن دی‌سی، آمریکا' },
   { key: 'chile', name: 'شیلی', href: '/start-up-chile', image: 'chile', imageAlt: 'افق سانتیاگو با رشته‌کوه آند، شیلی' },
   { key: 'turkey', name: 'ترکیه', href: '/turkey-tech-visa', image: 'turkey', imageAlt: 'افق استانبول کنار بسفر، ترکیه' },
   { key: 'australia', name: 'استرالیا', href: '/australia', image: 'australia', imageAlt: 'خانهٔ اپرا و پل بندر سیدنی در غروب، استرالیا' },

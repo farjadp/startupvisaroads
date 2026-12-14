@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAtlas, assessmentCard, statusFor, guideHead } from '../atlas';
+import { buildAtlas, assessmentCard, statusFor, guideHead, homeAtlas } from '../atlas';
 import { atlasDestinations } from '@/content/fa/silk-road';
 import { home } from '@/content/fa/home';
 import { isFaPath } from '@/lib/fa/paths';
@@ -66,6 +66,21 @@ describe('v2 home destinations atlas', () => {
       expect(credits[d.image], d.key).toBeTruthy();
       expect(d.imageAlt, d.key).toMatch(/[\u0600-\u06FF]/);
     }
+  });
+
+  it('the home atlas leaves Israel out (closed to Iranian passports) and keeps the rest in order', () => {
+    const h = homeAtlas();
+    expect(h.map((d) => d.key)).not.toContain('israel');
+    expect(h.map((d) => d.key)).toEqual(atlas.map((d) => d.key).filter((k) => k !== 'israel'));
+    expect(h).toHaveLength(14);
+  });
+
+  it('gives every home strip a photo of its own country (UK and USA since 14 Dec 2026)', () => {
+    for (const d of homeAtlas()) expect(d.image, d.key).toBeTruthy();
+    expect(atlas.find((d) => d.key === 'uk')!.image).toBe('uk');
+    expect(atlas.find((d) => d.key === 'usa')!.image).toBe('usa');
+    expect(atlas.find((d) => d.key === 'uk')!.imageAlt).toContain('لندن');
+    expect(atlas.find((d) => d.key === 'usa')!.imageAlt).toContain('واشنگتن');
   });
 
   it('keeps the quiz card for the band under the atlas', () => {
