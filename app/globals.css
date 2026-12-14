@@ -267,7 +267,7 @@ html:has([data-sr-overhero]), html:has([data-sr-guide]) { scroll-padding-top: 15
    header (≈ 80 + 170 px on phones, 80 + 120 from 720 px); from lg only the
    header (80 px) is fixed. The compare heading and focused cards stay clear. */
 html:has([data-sr-destinations]) { scroll-padding-top: 264px; }
-@media (min-width: 720px) { html:has([data-sr-destinations]) { scroll-padding-top: 220px; } }
+@media (min-width: 720px) { html:has([data-sr-destinations]) { scroll-padding-top: 248px; } }
 @media (min-width: 1024px) { html:has([data-sr-destinations]) { scroll-padding-top: 104px; } }
 
 /* ---------------------------------------------------------------------------

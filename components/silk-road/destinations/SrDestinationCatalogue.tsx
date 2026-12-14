@@ -148,7 +148,7 @@ export default function SrDestinationCatalogue({ entries }: { entries: Destinati
       <div
         role="group"
         aria-label={L.controls}
-        className="sticky top-20 z-30 border-b border-sr-line-light bg-white/95 backdrop-blur lg:static lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none"
+        className="sticky top-20 z-30 overflow-x-clip border-b border-sr-line-light bg-white/95 backdrop-blur lg:static lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none"
       >
         <div className="mx-auto flex max-w-sr-wide flex-col gap-3 px-[5.5%] py-3 lg:flex-row lg:items-center lg:gap-5 lg:py-5">
           <div className="relative w-full lg:max-w-[420px]">
