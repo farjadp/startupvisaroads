@@ -7,13 +7,18 @@
 // The JSON-LD is the live page's, same builders and inputs.
 // ============================================================================
 import React from 'react';
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
 import JsonLd from '@/components/JsonLd';
 import { blogJsonLd, collectionPageJsonLd, SITE_URL } from '@/lib/seo';
 import { getBlogIndexData } from '@/lib/blog';
 import { buildAtlas } from '@/lib/silk-road/atlas';
-import { categoryItems, isMagazineHome, parseArchiveState, toJournalArticle, totalPagesFor, JOURNAL_PAGE_SIZE } from '@/lib/silk-road/journal';
-import { journalCounts } from '@/lib/silk-road/journal-data';
+import { faCategoryLabel } from '@/lib/fa/categories';
+import { categoryItems, isFilteredState, isMagazineHome, parseArchiveState, toJournalArticle, totalPagesFor, JOURNAL_PAGE_SIZE } from '@/lib/silk-road/journal';
+import { journalArchive, journalCounts } from '@/lib/silk-road/journal-data';
 import SrJournalHome from './SrJournalHome';
+import SrJournalArchive from './SrJournalArchive';
+import { VIEW_COOKIE, type JournalView } from './SrViewToggle';
 import { journalWords as w } from './ui';
 
 /** The live page's JSON-LD description (blog/page.tsx `pageDescription`, fa). */
@@ -34,9 +39,46 @@ export function journalJsonLd(locale: string) {
 }
 
 export async function renderJournalV2(locale: string, sp: Record<string, string | string[] | undefined>): Promise<React.ReactElement | null> {
+  // NaN, 0 and negative pages read as page 1 (the live page computed NaN); spec 10 §5a.
   const state = parseArchiveState(sp);
-  if (!isMagazineHome(state) || !state.pageValid) return null;
+  if (isMagazineHome(state)) return renderHome(locale);
 
+  const [index, { counts, total: allCount }, { total: liveTotal }] = await Promise.all([
+    journalArchive(locale, state),
+    journalCounts(locale, state.q),
+    journalCounts(locale),
+  ]);
+  const filtered = isFilteredState(state);
+  const totalPages = totalPagesFor(index.totalCount, filtered);
+  // Past the last page: a 404, not an empty 200 (soft-404 fix, spec 10 §5a / open question 4).
+  if (index.totalCount > 0 && state.page > totalPages) notFound();
+  if (index.totalCount === 0 && state.page > 1) notFound();
+
+  // Unfiltered archive pages hold the featured slot's continuation (live offset), filtered ones six from the start.
+  const rows = [...(index.featuredArticle ? [index.featuredArticle] : []), ...index.gridArticles];
+  const cats = categoryItems(index.categories, counts).filter((c) => (counts[c.slug] ?? 0) > 0 || c.slug === state.category || state.q);
+  const known = index.categories.find((c) => c.slug === state.category);
+  const view: JournalView = (await cookies()).get(VIEW_COOKIE)?.value === 'list' ? 'list' : 'grid';
+
+  return (
+    <>
+      {journalJsonLd(locale)}
+      <SrJournalArchive
+        state={state}
+        articles={rows.map(toJournalArticle)}
+        categories={cats}
+        categoryLabel={state.category ? (known ? faCategoryLabel(known.slug, known.name) : state.category) : null}
+        totalCount={index.totalCount}
+        allCount={allCount}
+        liveTotal={liveTotal}
+        totalPages={totalPages}
+        view={view}
+      />
+    </>
+  );
+}
+
+async function renderHome(locale: string): Promise<React.ReactElement> {
   const [{ categories, totalCount, featuredArticle, gridArticles }, { counts }] = await Promise.all([
     getBlogIndexData({ locale, page: 1, pageSize: JOURNAL_PAGE_SIZE }),
     journalCounts(locale),

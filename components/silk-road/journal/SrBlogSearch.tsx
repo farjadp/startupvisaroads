@@ -172,7 +172,7 @@ export default function SrBlogSearch({
           />
           <button
             type="submit"
-            className={`m-1 inline-flex min-h-[38px] shrink-0 items-center rounded-full bg-sr-navy px-5 text-[13.5px] font-extrabold text-white transition-colors duration-150 hover:bg-sr-deep ${focusNavy}`}
+            className={`m-0.5 inline-flex min-h-11 shrink-0 items-center rounded-full bg-sr-navy px-5 text-[13.5px] font-extrabold text-white transition-colors duration-150 hover:bg-sr-deep ${focusNavy}`}
           >
             {w.searchButton}
           </button>

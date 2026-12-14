@@ -16,13 +16,14 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string; page?: string; q?: string }>;
+  searchParams: Promise<{ category?: string; page?: string; q?: string; sort?: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
   const query = await searchParams;
   const isRtl = locale === 'fa';
   const T = blogType(isRtl);
-  const isQueryVariant = Boolean(query.category || query.q || (query.page && query.page !== '1'));
+  // v2 adds one state, ?sort=oldest (spec 10 §5b): noindex like every other query variant.
+  const isQueryVariant = Boolean(query.category || query.q || (query.page && query.page !== '1') || (siteV2For(locale) && query.sort));
   const canonicalPath = query.category ? `/blog/category/${query.category}` : '/blog';
   const metadata = buildMetadata({
     locale,
@@ -44,7 +45,7 @@ export default async function BlogPage({
   searchParams 
 }: { 
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string; page?: string; q?: string }>;
+  searchParams: Promise<{ category?: string; page?: string; q?: string; sort?: string }>;
 }) {
   const { locale } = await params;
   const resolvedSearchParams = await searchParams;

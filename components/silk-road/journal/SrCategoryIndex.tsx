@@ -34,20 +34,35 @@ export default function SrCategoryIndex({
   if (layout === 'bar')
     return (
       <nav aria-label={label} className="-mx-5 md:mx-0">
-        <ul className="flex gap-2 overflow-x-auto scroll-px-5 px-5 pb-3 pt-1 [scrollbar-width:thin] md:flex-wrap md:overflow-visible md:px-0 max-md:[mask-image:linear-gradient(to_left,transparent_0,#000_24px)]">
-          {[{ ...all, slug: '' }, ...items].map((c) => (
-            <li key={c.slug || 'all'} className="shrink-0">
-              <Link
-                href={c.href}
-                aria-current={c.current ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-[13.5px] font-extrabold transition-colors duration-150 md:min-h-10 ${focusNavy} ${
-                  c.current ? 'border-sr-navy bg-sr-navy text-sr-saffron-soft' : 'border-sr-line-light bg-white text-sr-navy hover:border-sr-saffron hover:bg-sr-blush-tint'
-                }`}
-              >
-                {c.label}
+        <ul className="flex gap-2 overflow-x-auto scroll-px-5 px-5 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:px-0 max-md:[mask-image:linear-gradient(to_left,transparent_0,#000_24px)]">
+          {[{ ...all, slug: '', disabled: false }, ...items].map((c) => {
+            const cls = `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13.5px] font-extrabold transition-colors duration-150 md:min-h-10 ${focusNavy} ${
+              c.current ? 'border-sr-navy bg-sr-navy text-sr-saffron-soft' : 'border-sr-line-light bg-white text-sr-navy hover:border-sr-saffron hover:bg-sr-blush-tint'
+            }`;
+            const n = c.count !== undefined ? <span className="font-sr-num text-[12px] tabular-nums opacity-80">{toPersianDigits(c.count)}</span> : null;
+            return (
+              <li key={c.slug || 'all'} className="shrink-0">
+                {c.disabled ? (
+                  <span aria-disabled="true" className={`${cls} opacity-45`}>
+                    {c.label}
+                    {n}
+                  </span>
+                ) : (
+                  <Link href={c.href} aria-current={c.current ? 'page' : undefined} className={cls}>
+                    {c.label}
+                    {n}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+          {clear && (
+            <li className="shrink-0">
+              <Link href={clear.href} className={`inline-flex min-h-11 items-center px-3 text-[13px] font-extrabold text-sr-gold-ink underline underline-offset-4 ${focusNavy}`}>
+                {clear.label}
               </Link>
             </li>
-          ))}
+          )}
         </ul>
       </nav>
     );
@@ -66,7 +81,7 @@ export default function SrCategoryIndex({
           <Link
             href={c.href}
             aria-current={c.current ? 'page' : undefined}
-            className={`${base} ${focusNavy} ${c.current ? 'bg-sr-navy text-white [&>span:last-child]:text-sr-saffron-soft' : 'text-sr-navy hover:bg-sr-blush-tint [&>span:last-child]:text-sr-gold-ink'}`}
+            className={`${base} ${focusNavy} ${c.current ? 'bg-sr-navy text-white motion-safe:-translate-x-1 motion-safe:transition-[transform,background-color] [&>span:last-child]:text-sr-saffron-soft' : 'text-sr-navy hover:bg-sr-blush-tint [&>span:last-child]:text-sr-gold-ink'}`}
           >
             <span>{c.label}</span>
             {count}
