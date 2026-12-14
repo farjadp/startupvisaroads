@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { bookingHrefFromQuiz, canAdvance, flowReducer, initialFlow, prefillFromQuery, routeFromHref, type FlowAction, type FlowState } from '../flow';
+
+const run = (s: FlowState, ...actions: FlowAction[]) => actions.reduce(flowReducer, s);
+
+describe('booking flow reducer', () => {
+  it('single tap answers and moves to the next question, then the note', () => {
+    let s = initialFlow();
+    expect(s.step).toBe(0);
+    expect(s.question).toBe(0);
+    s = run(s, { type: 'answer', key: 'route', value: 'finland' });
+    expect(s.question).toBe(1);
+    s = run(s, { type: 'answer', key: 'stage', value: 'mvp' });
+    expect(s.question).toBe(2);
+    s = run(s, { type: 'answer', key: 'horizon', value: 'medium' });
+    expect(s.question).toBe(3);
+    expect(canAdvance(s)).toBe(true);
+  });
+
+  it('ignores answers that are not on the list', () => {
+    const s = run(initialFlow(), { type: 'answer', key: 'route', value: 'mars' });
+    expect(s.answers.route).toBeUndefined();
+    expect(s.question).toBe(0);
+  });
+
+  it('changing an earlier answer goes on to the next unanswered one', () => {
+    let s = run(initialFlow(), { type: 'answer', key: 'route', value: 'finland' }, { type: 'answer', key: 'stage', value: 'mvp' }, { type: 'answer', key: 'horizon', value: 'long' });
+    s = run(s, { type: 'question', q: 0 }, { type: 'answer', key: 'route', value: 'denmark' });
+    expect(s.answers.route).toBe('denmark');
+    expect(s.question).toBe(3);
+  });
+
+  it('cannot skip ahead: questions, steps and next are gated', () => {
+    let s = initialFlow();
+    expect(run(s, { type: 'question', q: 2 }).question).toBe(0);
+    expect(run(s, { type: 'next' }).step).toBe(0);
+    expect(run(s, { type: 'go', step: 2 }).step).toBe(0);
+    s = run(s, { type: 'answer', key: 'route', value: 'italy' }, { type: 'answer', key: 'stage', value: 'idea' }, { type: 'answer', key: 'horizon', value: 'urgent' }, { type: 'next' });
+    expect(s.step).toBe(1);
+    expect(run(s, { type: 'next' }).step).toBe(1); // no slot yet
+    s = run(s, { type: 'day', day: '2026-12-16' }, { type: 'slot', start: '2026-12-16T14:00:00.000Z' }, { type: 'next' });
+    expect(s.step).toBe(2);
+    expect(s.maxVisited).toBe(2);
+    // Back to questions, then the rail can jump forward again to what was reached.
+    s = run(s, { type: 'go', step: 0 }, { type: 'go', step: 2 });
+    expect(s.step).toBe(2);
+    expect(run(s, { type: 'go', step: 3 }).step).toBe(2);
+  });
+
+  it('a new day clears the slot; a new zone keeps it (same instant)', () => {
+    let s = run(initialFlow(), { type: 'day', day: '2026-12-16' }, { type: 'slot', start: '2026-12-16T14:00:00.000Z' });
+    expect(run(s, { type: 'zone', tz: 'Europe/Helsinki' }).start).toBe('2026-12-16T14:00:00.000Z');
+    s = run(s, { type: 'day', day: '2026-12-17' });
+    expect(s.start).toBeNull();
+  });
+
+  it('a taken slot sends the reader back to time with the slot cleared', () => {
+    const s = run(
+      initialFlow({ route: 'finland', stage: 'mvp', horizon: 'medium' }),
+      { type: 'slot', start: '2026-12-16T14:00:00.000Z' },
+      { type: 'next' },
+      { type: 'next' },
+      { type: 'taken' },
+    );
+    expect(s.step).toBe(1);
+    expect(s.start).toBeNull();
+    expect(s.maxVisited).toBe(3);
+  });
+
+  it('restart keeps only the zone', () => {
+    const s = run(initialFlow({ route: 'finland', stage: 'mvp', horizon: 'medium' }), { type: 'zone', tz: 'Asia/Tehran' }, { type: 'done' }, { type: 'restart' });
+    expect(s.view).toBe('flow');
+    expect(s.step).toBe(0);
+    expect(s.answers.route).toBeUndefined();
+    expect(s.tz).toBe('Asia/Tehran');
+  });
+});
+
+describe('prefill from /fa/which-path', () => {
+  it('skips the questions when all three answers arrive', () => {
+    const s = initialFlow(prefillFromQuery(new URLSearchParams('path=atlantic&stage=revenue&horizon=urgent')));
+    expect(s.answers).toMatchObject({ route: 'canada', stage: 'revenue', horizon: 'urgent' });
+    expect(s.step).toBe(1);
+    expect(s.prefilled).toBe(true);
+  });
+
+  it('takes what is valid and ignores the rest', () => {
+    expect(prefillFromQuery(new URLSearchParams('route=estonia&stage=rich&horizon=soon'))).toEqual({ route: 'estonia' });
+    expect(prefillFromQuery(new URLSearchParams('path=eb2niw'))).toEqual({ route: 'usa' });
+    expect(prefillFromQuery(new URLSearchParams(''))).toEqual({});
+  });
+
+  it('reads the remembered quiz result by its guide path', () => {
+    expect(routeFromHref('/europe/netherlands')).toBe('netherlands');
+    expect(routeFromHref('/turkey-tech-visa')).toBe('turkey');
+    expect(routeFromHref('/blog')).toBeUndefined();
+  });
+
+  it('builds the link the quiz result can use', () => {
+    expect(bookingHrefFromQuiz('finland', { business: 'mvp', horizon: 'medium' })).toBe('/book-meeting?path=finland&stage=mvp&horizon=medium');
+    expect(bookingHrefFromQuiz('nowhere', {})).toBe('/book-meeting');
+  });
+});

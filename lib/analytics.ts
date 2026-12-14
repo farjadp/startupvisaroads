@@ -116,10 +116,22 @@ export function trackDestinationsCompare(first: string, second: string): void {
  * happens inside Google's frame and is never seen here, so no lead event.
  * No personal data: event name, locale, placement, channel.
  */
-export type BookingEvent = 'booking_calendar_open' | 'booking_calendar_new_tab' | 'booking_contact_click';
+export type BookingEvent =
+  | 'booking_calendar_open'
+  | 'booking_calendar_new_tab'
+  | 'booking_contact_click'
+  // Own booking (spec 19-1 phase 2). Step numbers and outcomes only: never a name, email, number, time or answer.
+  | 'booking_step'
+  | 'booking_confirmed'
+  | 'booking_failed'
+  | 'booking_fallback'
+  | 'booking_cancelled';
 export type BookingChannel = 'telegram' | 'whatsapp' | 'phone' | 'email' | 'youtube';
 
-export function trackBooking(event: BookingEvent, params: { locale: string; placement: string; channel?: BookingChannel }): void {
+export function trackBooking(
+  event: BookingEvent,
+  params: { locale: string; placement: string; channel?: BookingChannel; step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' },
+): void {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
   window.gtag('event', event, { ...params, page_type: 'book_meeting' });
 }

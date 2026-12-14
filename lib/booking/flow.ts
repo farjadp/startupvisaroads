@@ -1,0 +1,198 @@
+// ============================================================================
+// lib/booking/flow.ts
+// The booking panel's state machine (spec 19-1 §5.6), pure so it is tested
+// in __tests__/flow.test.ts. Steps: 0 questions · 1 time · 2 details ·
+// 3 review · then 'done'. Rules:
+//  - a step can be opened only up to maxVisited (the rail's aria-disabled);
+//  - questions advance one by one; a tap answers and moves on;
+//  - choosing a day clears the slot; changing the zone keeps it (same instant);
+//  - 'taken' sends the reader back to time with the slot cleared;
+//  - nothing here talks to the server.
+// Also: prefill from /fa/which-path (query string or the remembered result).
+// ============================================================================
+import { HORIZON_KEYS, ROUTE_KEYS, STAGE_KEYS, type HorizonKey, type RouteKey, type StageKey } from './schema';
+
+export type Step = 0 | 1 | 2 | 3;
+export const STEP_COUNT = 4;
+/** Intake sub-screens: 0 route · 1 stage · 2 horizon · 3 the optional note. */
+export type Question = 0 | 1 | 2 | 3;
+
+export type Answers = { route?: RouteKey; stage?: StageKey; horizon?: HorizonKey; note: string };
+
+export type DetailsDraft = {
+  name: string;
+  email: string;
+  phone: string;
+  whatsappSame: boolean;
+  whatsapp: string;
+  telegram: string;
+  consent: boolean;
+};
+
+export type FlowState = {
+  view: 'flow' | 'done';
+  step: Step;
+  maxVisited: Step;
+  question: Question;
+  answers: Answers;
+  /** Prefilled from the route quiz (shown as a note on the questions step). */
+  prefilled: boolean;
+  day: string | null;
+  start: string | null;
+  tz: string | null;
+  details: DetailsDraft;
+  /** Which way the panel moved last: 1 forward, -1 back (motion only). */
+  dir: 1 | -1;
+};
+
+export type FlowAction =
+  | { type: 'answer'; key: 'route' | 'stage' | 'horizon'; value: string }
+  | { type: 'question'; q: Question }
+  | { type: 'note'; value: string }
+  | { type: 'go'; step: Step }
+  | { type: 'next' }
+  | { type: 'zone'; tz: string }
+  | { type: 'day'; day: string }
+  | { type: 'slot'; start: string }
+  | { type: 'details'; patch: Partial<DetailsDraft> }
+  | { type: 'taken' }
+  | { type: 'done' }
+  | { type: 'restart' };
+
+export const emptyDetails: DetailsDraft = { name: '', email: '', phone: '', whatsappSame: true, whatsapp: '', telegram: '', consent: false };
+
+export function initialFlow(prefill: Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> = {}): FlowState {
+  const complete = Boolean(prefill.route && prefill.stage && prefill.horizon);
+  return {
+    view: 'flow',
+    step: complete ? 1 : 0,
+    maxVisited: complete ? 1 : 0,
+    question: firstOpenQuestion({ ...prefill, note: '' }),
+    answers: { ...prefill, note: '' },
+    prefilled: Boolean(prefill.route || prefill.stage || prefill.horizon),
+    day: null,
+    start: null,
+    tz: null,
+    details: emptyDetails,
+    dir: 1,
+  };
+}
+
+export function firstOpenQuestion(a: Answers): Question {
+  if (!a.route) return 0;
+  if (!a.stage) return 1;
+  if (!a.horizon) return 2;
+  return 3;
+}
+
+export const intakeDone = (a: Answers) => Boolean(a.route && a.stage && a.horizon);
+
+/** May the reader leave this step forward? (Details are checked by the form itself before `next`.) */
+export function canAdvance(s: FlowState): boolean {
+  if (s.step === 0) return intakeDone(s.answers);
+  if (s.step === 1) return Boolean(s.start);
+  return true;
+}
+
+const asKey = <T extends readonly string[]>(keys: T, v: string): T[number] | undefined => (keys as readonly string[]).includes(v) ? (v as T[number]) : undefined;
+
+export function flowReducer(s: FlowState, a: FlowAction): FlowState {
+  switch (a.type) {
+    case 'answer': {
+      const keys = a.key === 'route' ? ROUTE_KEYS : a.key === 'stage' ? STAGE_KEYS : HORIZON_KEYS;
+      const v = asKey(keys, a.value);
+      if (!v) return s;
+      const answers = { ...s.answers, [a.key]: v } as Answers;
+      // Single tap: answering moves to the next unanswered question after this one, else the first open one (the note when all are answered).
+      const KEYS = ['route', 'stage', 'horizon'] as const;
+      const at = KEYS.indexOf(a.key);
+      const later = KEYS.findIndex((k, i) => i > at && !answers[k]);
+      const question = (later >= 0 ? later : firstOpenQuestion(answers)) as Question;
+      return { ...s, answers, question, dir: 1 };
+    }
+    case 'question':
+      if (a.q > firstOpenQuestion(s.answers)) return s;
+      return { ...s, question: a.q, dir: a.q < s.question ? -1 : 1 };
+    case 'note':
+      return { ...s, answers: { ...s.answers, note: a.value.slice(0, 1000) } };
+    case 'go':
+      if (a.step > s.maxVisited || s.view !== 'flow') return s;
+      return { ...s, step: a.step, dir: a.step < s.step ? -1 : 1 };
+    case 'next': {
+      if (!canAdvance(s) || s.step === 3) return s;
+      const step = (s.step + 1) as Step;
+      return { ...s, step, maxVisited: (Math.max(s.maxVisited, step) as Step), dir: 1 };
+    }
+    case 'zone':
+      return { ...s, tz: a.tz };
+    case 'day':
+      return a.day === s.day ? s : { ...s, day: a.day, start: null };
+    case 'slot':
+      return { ...s, start: a.start };
+    case 'details':
+      return { ...s, details: { ...s.details, ...a.patch } };
+    case 'taken':
+      return { ...s, view: 'flow', step: 1, start: null, maxVisited: (Math.max(s.maxVisited, 1) as Step), dir: -1 };
+    case 'done':
+      return { ...s, view: 'done', dir: 1 };
+    case 'restart':
+      return { ...initialFlow(), tz: s.tz };
+  }
+}
+
+// ─── prefill from /fa/which-path ───────────────────────────────────────────
+
+/** The route quiz's result ids (lib/fa/path-quiz.ts PathId) → our destination keys. */
+const PATH_TO_ROUTE: Record<string, RouteKey> = {
+  finland: 'finland',
+  denmark: 'denmark',
+  netherlands: 'netherlands',
+  estonia: 'estonia',
+  italy: 'italy',
+  turkey: 'turkey',
+  atlantic: 'canada',
+  eb2niw: 'usa',
+  'too-early': 'unsure',
+};
+
+/** The quiz result's guide path → our destination key (for the remembered result, which keeps only the href). */
+const HREF_TO_ROUTE: Record<string, RouteKey> = {
+  '/europe/finland': 'finland',
+  '/europe/denmark': 'denmark',
+  '/europe/netherlands': 'netherlands',
+  '/europe/estonia': 'estonia',
+  '/europe/italy': 'italy',
+  '/turkey-tech-visa': 'turkey',
+  '/pnp/new-brunswick': 'canada',
+  '/usa-eb2-niw': 'usa',
+  '/mentorship': 'unsure',
+};
+
+export function routeFromHref(href: string): RouteKey | undefined {
+  return HREF_TO_ROUTE[href];
+}
+
+/** `?route=finland&stage=mvp&horizon=medium` (or `path=` with a quiz result id). Unknown values are ignored. */
+export function prefillFromQuery(q: URLSearchParams): Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> {
+  const out: Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> = {};
+  const route = asKey(ROUTE_KEYS, q.get('route') ?? '') ?? PATH_TO_ROUTE[q.get('path') ?? ''];
+  const stage = asKey(STAGE_KEYS, q.get('stage') ?? '');
+  const horizon = asKey(HORIZON_KEYS, q.get('horizon') ?? '');
+  if (route) out.route = route;
+  if (stage) out.stage = stage;
+  if (horizon) out.horizon = horizon;
+  return out;
+}
+
+/**
+ * The link /fa/which-path's result can use to send a reader here with the
+ * answers they already gave (business → stage, horizon → horizon).
+ */
+export function bookingHrefFromQuiz(path: string, answers: { business?: string; horizon?: string }): string {
+  const q = new URLSearchParams();
+  if (PATH_TO_ROUTE[path]) q.set('path', path);
+  if (answers.business && asKey(STAGE_KEYS, answers.business)) q.set('stage', answers.business);
+  if (answers.horizon && asKey(HORIZON_KEYS, answers.horizon)) q.set('horizon', answers.horizon);
+  const s = q.toString();
+  return `/book-meeting${s ? `?${s}` : ''}`;
+}
