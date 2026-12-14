@@ -22,6 +22,8 @@ import { metaFor } from '@/lib/pageMeta';
 import { buildMetadata } from '@/lib/seo';
 import { setRequestLocale } from 'next-intl/server';
 import FaPnpHub from '@/components/fa/FaPnpHub';
+import SrPnpHub from '@/components/silk-road/guide/SrPnpHub';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 import GuideJsonLd from '@/components/GuideJsonLd';
 import EntrepreneurComparison from '@/components/pnp/EntrepreneurComparison';
 import PnpStatusBoard from '@/components/pnp/PnpStatusBoard';
@@ -44,7 +46,8 @@ export default async function PNPPage({ params }: { params: Promise<{ locale: st
   // /fa/pnp is the Persian Entrepreneur PNP product page, not a translation
   // of the English page: provinces at a glance, what we do, links onward.
   if (locale === 'fa') {
-    return <FaPnpHub />;
+    // Website v2 (C04 Silk Road), template 02: behind the v2 switch; off = the live hub.
+    return siteV2For('fa') ? <SrPnpHub /> : <FaPnpHub />;
   }
 
   return (

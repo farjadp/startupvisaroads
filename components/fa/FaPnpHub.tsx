@@ -59,7 +59,7 @@ function SectionHead({ id, title, lead, dark }: { id: string; title: string; lea
 }
 
 /** The province list as schema.org ItemList, so the hub is read as a directory. */
-function itemListJsonLd() {
+export function itemListJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',

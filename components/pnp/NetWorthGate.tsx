@@ -19,7 +19,8 @@ const MIN = 100_000;
 const MAX = 1_000_000;
 const STEP = 25_000;
 
-export default function NetWorthGate({ lang }: { lang: Lang }) {
+/** `fill`: the range track's filled colour (v2 passes the Silk saffron from tokens.json). */
+export default function NetWorthGate({ lang, fill = '#CCFF00' }: { lang: Lang; fill?: string }) {
   const fa = lang === 'fa';
   const [worth, setWorth] = useState(400_000);
   const [clb, setClb] = useState(5);
@@ -68,7 +69,7 @@ export default function NetWorthGate({ lang }: { lang: Lang }) {
               value={worth}
               onChange={(e) => setWorth(Number(e.target.value))}
               className="mt-4 w-full accent-[#1a1a1a]"
-              style={{ background: `linear-gradient(${fa ? 'to left' : 'to right'}, #CCFF00 ${pct}%, transparent ${pct}%)` }}
+              style={{ background: `linear-gradient(${fa ? 'to left' : 'to right'}, ${fill} ${pct}%, transparent ${pct}%)` }}
             />
           </div>
           <div>

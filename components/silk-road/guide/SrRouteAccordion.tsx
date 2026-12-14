@@ -10,7 +10,7 @@
 // Hash-aware: /fa/usa#routes-o-1a opens that row. Closed rows use
 // grid-rows-[0fr] + inert, never `hidden`, so every word stays in the HTML.
 // Each row's button sits inside its h3, with aria-expanded/aria-controls.
-// Reduced motion: no height or fade transition.
+// Reduced motion: no height or fade transition (the rows open at once).
 // ============================================================================
 import React, { useEffect, useId, useState } from 'react';
 import Image from 'next/image';
@@ -29,6 +29,8 @@ export type SrRoute = {
   image?: { src: string; alt: string } | null;
   /** Figures from live content, label → value. */
   meta?: { label: string; value: string }[];
+  /** A Latin line under the note (the province's stream name). */
+  sub?: string;
   /** A short live status word (e.g. «پذیرش فعال»). */
   badge?: string;
   /** Link text (live CTA wording when the content has one). */
@@ -94,6 +96,11 @@ export default function SrRouteAccordion({ routes, idBase }: { routes: SrRoute[]
                     {r.note && (
                       <p className="m-0 text-sm leading-[1.9] text-sr-mulberry-ink">
                         <SrLatin text={r.note} />
+                      </p>
+                    )}
+                    {r.sub && (
+                      <p dir="ltr" className="m-0 text-end text-xs font-bold text-sr-ink-muted">
+                        {r.sub}
                       </p>
                     )}
                     {r.meta && r.meta.length > 0 && (
