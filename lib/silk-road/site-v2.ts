@@ -1,0 +1,18 @@
+// ============================================================================
+// lib/silk-road/site-v2.ts
+// The website v2 (C04 Silk Road) switch. Off unless NEXT_PUBLIC_SITE_V2 is
+// exactly "1", and only ever on for the Persian site: English renders the
+// current design in both states. See .env.example.
+// ============================================================================
+
+type Env = Record<string, string | undefined>;
+
+/** Is the v2 switch on at all? */
+export function isSiteV2(env: Env = process.env): boolean {
+  return env.NEXT_PUBLIC_SITE_V2 === '1';
+}
+
+/** Does this locale get the Silk Road shell and pages? Persian first, so only fa. */
+export function siteV2For(locale: string, env: Env = process.env): boolean {
+  return locale === 'fa' && isSiteV2(env);
+}

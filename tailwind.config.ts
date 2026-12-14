@@ -1,4 +1,11 @@
 import type { Config } from "tailwindcss";
+// Website v2 (C04 Silk Road) tokens. One file, read into the `sr` namespace
+// below; design/tokens.json (the brand tokens) is a separate source.
+import srTokens from "./design/silk-road/tokens.json";
+
+const SR_COLORS = Object.fromEntries(
+  Object.entries(srTokens.color).map(([k, v]) => [k, v.$value]),
+) as Record<keyof typeof srTokens.color, string>;
 
 const config: Config = {
   content: [
@@ -28,9 +35,17 @@ const config: Config = {
         paper: "#F2F0E9", // رنگ کاغذ کاهی/استخوانی
         ink: "#1a1a1a",   // مشکی جوهری (کمی گرم)
         acid: "#CCFF00",  // سبز نئونی/فسفری (برای تضاد)
+        sr: SR_COLORS,
+      },
+      borderRadius: {
+        "sr-card": srTokens.radius.card.$value,
+        "sr-strip": srTokens.radius.strip.$value,
+        "sr-arch": srTokens.radius.arch.$value,
       },
       animation: {
         marquee: "marquee 30s linear infinite",
+        // Silk Road hero: the dashed route draws itself once (components/silk-road/home/SrHero.tsx).
+        "sr-route": "srRoute 1.6s cubic-bezier(0.16,1,0.3,1) 0.2s both",
         // Route guides (components/route): step cards, approval dots, the raised flag.
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
@@ -41,6 +56,10 @@ const config: Config = {
         pricingGrow: {
           "0%": { transform: "scaleX(0)" },
           "100%": { transform: "scaleX(1)" },
+        },
+        srRoute: {
+          "0%": { strokeDashoffset: "1" },
+          "100%": { strokeDashoffset: "0" },
         },
         marquee: {
           "0%": { transform: "translateX(0)" },
