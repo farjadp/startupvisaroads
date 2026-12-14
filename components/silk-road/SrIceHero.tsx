@@ -64,7 +64,7 @@ export default function SrIceHero({
                     {c.href !== undefined ? (
                       <Link
                         href={localeless(c.href)}
-                        className={`relative inline-flex items-center rounded-sm transition-colors duration-150 after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:text-sr-mulberry hover:underline ${focusNavy}`}
+                        className={`-mx-2 -my-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm px-2 py-3 transition-colors duration-150 hover:text-sr-mulberry hover:underline ${focusNavy}`}
                       >
                         {c.label}
                       </Link>

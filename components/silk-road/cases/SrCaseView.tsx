@@ -92,7 +92,7 @@ export default function SrCaseView({ c, related }: { c: PublicCase; related: Cas
             <nav aria-label="مسیر صفحه" className="text-[13px] font-bold text-sr-saffron-soft">
               <ol className="flex flex-wrap items-center gap-2">
                 <li>
-                  <Link href="/fa" className={`relative rounded-sm after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:text-white hover:underline ${focusGold}`}>
+                  <Link href="/fa" className={`-mx-2 -my-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm px-2 py-3 hover:text-white hover:underline ${focusGold}`}>
                     {caseWords.home}
                   </Link>
                 </li>
@@ -100,7 +100,7 @@ export default function SrCaseView({ c, related }: { c: PublicCase; related: Cas
                   /
                 </li>
                 <li>
-                  <Link href="/fa/case-studies" className={`relative rounded-sm after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:text-white hover:underline ${focusGold}`}>
+                  <Link href="/fa/case-studies" className={`-mx-2 -my-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm px-2 py-3 hover:text-white hover:underline ${focusGold}`}>
                     {caseWords.crumb}
                   </Link>
                 </li>
