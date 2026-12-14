@@ -12,7 +12,7 @@ import SrLatin from './guide/SrLatin';
 type Props = {
   id: string;
   kicker: string;
-  title: string;
+  title: React.ReactNode;
   body?: string;
   /** `p` when the card sits before any section (spec 21 §3: no h2 ahead of the outline). */
   headingLevel?: 'h2' | 'h3' | 'p';

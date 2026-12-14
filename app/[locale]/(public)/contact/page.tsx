@@ -11,6 +11,8 @@ import { faImageUrl } from '@/lib/fa/content';
 import ContactEn from './ContactEn';
 import FaContact from '@/components/fa/FaContact';
 import { contact } from '@/content/fa/contact';
+import SrContactPage from '@/components/silk-road/contact/SrContactPage';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -23,5 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return locale === 'fa' ? <FaContact /> : <ContactEn />;
+  if (locale !== 'fa') return <ContactEn />;
+  return siteV2For(locale) ? <SrContactPage /> : <FaContact />;
 }
