@@ -44,13 +44,15 @@ export type SrHomeArticle = {
 const wrap = 'mx-auto max-w-[1320px] px-5 sm:px-8';
 const eyebrowLight = 'text-xs font-bold text-sr-navy/70';
 const eyebrowDark = 'text-xs font-bold text-sr-gold';
-const h2Light = 'font-estedad text-[clamp(2rem,4.4vw,3.25rem)] font-black leading-[1.35] text-sr-navy [text-wrap:balance]';
-const h2Dark = 'font-estedad text-[clamp(2rem,4.4vw,3.25rem)] font-black leading-[1.35] text-white [text-wrap:balance]';
+const h2Light = 'font-sr text-[clamp(2rem,4.4vw,3.25rem)] font-black leading-[1.35] text-sr-navy [text-wrap:balance]';
+const h2Dark = 'font-sr text-[clamp(2rem,4.4vw,3.25rem)] font-black leading-[1.35] text-white [text-wrap:balance]';
 const focusNavy = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-navy';
 const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 const textLinkLight = `group inline-flex min-h-11 items-center gap-2 border-b-2 border-sr-gold pb-0.5 font-bold text-sr-navy transition-colors duration-150 hover:border-sr-navy ${focusNavy}`;
 const textLinkDark = `group inline-flex min-h-11 items-center gap-2 border-b-2 border-sr-gold pb-0.5 font-bold text-white transition-colors duration-150 hover:text-sr-gold ${focusGold}`;
 const arrowNudge = 'h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1';
+/** Stitch .sr-text-cta on a light ground (as in .sr-timeline-head): 14px / 700, mulberry rule. */
+const textCtaLight = `group inline-flex min-h-11 items-center gap-2 border-b border-sr-mulberry px-[14px] py-2 text-sm font-bold text-sr-mulberry transition-colors duration-200 hover:border-sr-saffron ${focusNavy}`;
 
 export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
   const h = home;
@@ -58,7 +60,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
   const quiz = assessmentCard();
 
   return (
-    <div className="w-full bg-white font-vazir text-sr-navy">
+    <div className="w-full bg-white font-sr text-sr-navy">
       <JsonLd
         data={[
           faServiceJsonLd(),
@@ -74,29 +76,30 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
       <div className="overflow-hidden border-y border-sr-navy/10 bg-sr-mist py-4" dir="ltr" aria-hidden="true">
         <div className="flex animate-marquee gap-16 whitespace-nowrap motion-reduce:animate-none">
           {[...h.ticker, ...h.ticker].map((item, i) => (
-            <span key={i} className="font-estedad text-2xl font-black text-sr-navy/20 md:text-3xl">
+            <span key={i} className="font-sr text-2xl font-black text-sr-navy/20 md:text-3xl">
               {item}
             </span>
           ))}
         </div>
       </div>
 
-      {/* 3. THE FOLDER — what we do, four tabs */}
-      <section aria-labelledby="sr-service-heading" className="bg-sr-mist py-20 lg:py-28">
-        <div className={`${wrap} grid grid-cols-1 gap-12 lg:grid-cols-12`}>
-          <Reveal className="lg:col-span-5">
-            <h2 id="sr-service-heading" className={h2Light}>
+      {/* 3. THE FOLDER — what we do, four sheets (Stitch .sr-journal) */}
+      <section aria-labelledby="sr-service-heading" className="overflow-x-clip border-b border-sr-line-light bg-sr-blush px-[5.5%] pb-24 pt-[88px] text-sr-mulberry">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+          <Reveal className="flex flex-col gap-[18px]">
+            <h2 id="sr-service-heading" className="text-[clamp(32px,3.8vw,50px)] font-black leading-[1.28] text-sr-mulberry">
               {h.service.heading}
             </h2>
-            <p className="mt-6 max-w-[46ch] text-lg leading-[1.95] text-sr-navy/80">{h.service.lead}</p>
-            <Link href={h.service.cta.href} className={`mt-8 ${textLinkLight}`}>
-              {h.service.cta.label}
-              <ArrowLeft aria-hidden="true" className={arrowNudge} />
-            </Link>
+            <p className="max-w-[40ch] text-[15px] leading-[1.9] text-sr-mulberry-ink">{h.service.lead}</p>
+            {/* Where Stitch has its sample-output note (.sr-journal-note), the live programme link. */}
+            <div className="border-t border-dashed border-sr-mulberry/[0.28] pt-[14px]">
+              <Link href={h.service.cta.href} className={textCtaLight}>
+                {h.service.cta.label}
+                <ArrowLeft aria-hidden="true" className={arrowNudge} />
+              </Link>
+            </div>
           </Reveal>
-          <div className="lg:col-span-7">
-            <SrFolder items={h.service.items} label={ui.folderLabel} />
-          </div>
+          <SrFolder items={h.service.items} label={ui.folderLabel} />
         </div>
       </section>
 
@@ -122,7 +125,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
             >
               <div className="min-w-0">
                 <p className="text-xs font-bold text-sr-gold">{quiz.eyebrow}</p>
-                <h3 className="mt-1 font-estedad text-xl font-black leading-[1.6]">{quiz.title}</h3>
+                <h3 className="mt-1 font-sr text-xl font-black leading-[1.6]">{quiz.title}</h3>
                 <p className="mt-1 max-w-[70ch] text-sm leading-7 text-white/75">{quiz.body}</p>
               </div>
               <span className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-sr-gold px-5 text-sm font-bold text-sr-navy md:self-auto">
@@ -150,10 +153,10 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
             <ol className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {h.method.steps.map((s, i) => (
                 <Reveal key={s.title} as="li" delay={i * 0.12} className="flex h-full flex-col rounded-sr-card border border-sr-navy/10 bg-white p-7 shadow-sm">
-                  <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full border-2 border-sr-gold bg-white font-estedad text-lg font-black text-sr-navy">
+                  <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full border-2 border-sr-gold bg-white font-sr text-lg font-black text-sr-navy">
                     {s.n}
                   </span>
-                  <h3 className="mt-6 font-estedad text-2xl font-black leading-[1.5]">{s.title}</h3>
+                  <h3 className="mt-6 font-sr text-2xl font-black leading-[1.5]">{s.title}</h3>
                   <p className="mt-3 leading-[1.95] text-sr-navy/80">{s.body}</p>
                 </Reveal>
               ))}
@@ -175,7 +178,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
             <div className="mt-12 space-y-10">
               {h.iranian.items.map((it, i) => (
                 <Reveal key={it.title} delay={i * 0.08} className="border-s-2 border-sr-gold ps-6">
-                  <h3 className="font-estedad text-2xl font-bold leading-[1.5] text-sr-gold">{it.title}</h3>
+                  <h3 className="font-sr text-2xl font-bold leading-[1.5] text-sr-gold">{it.title}</h3>
                   <p className="mt-3 max-w-[60ch] leading-[1.95] text-white/80">{it.body}</p>
                 </Reveal>
               ))}
@@ -212,7 +215,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
               <ul aria-label={ui.teamListLabel} className="mt-10 grid grid-cols-1 gap-x-8 border-t border-white/10 sm:grid-cols-2">
                 {TEAM_MEMBERS.map((m) => (
                   <li key={m.id} className="border-b border-white/10 py-4">
-                    <p className="font-estedad text-lg font-bold">{m.nameFa}</p>
+                    <p className="font-sr text-lg font-bold">{m.nameFa}</p>
                     <p className="mt-1 text-sm leading-6 text-white/75">{m.roleFa}</p>
                     {m.locationFa && <p className="mt-1 text-xs text-sr-gold">{m.locationFa}</p>}
                   </li>
@@ -224,7 +227,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
             <Reveal delay={0.12}>
               <figure className="mt-10 border-s-2 border-sr-gold ps-6">
                 <blockquote>
-                  <h3 className="font-estedad text-2xl font-black leading-[1.6]">«{h.founder.quote}»</h3>
+                  <h3 className="font-sr text-2xl font-black leading-[1.6]">«{h.founder.quote}»</h3>
                   <div className="mt-4 space-y-4 leading-[1.95] text-white/80">
                     {h.founder.body.map((p, i) => (
                       <p key={i}>{p}</p>
@@ -232,7 +235,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
                   </div>
                 </blockquote>
                 <figcaption className="mt-5">
-                  <span className="font-estedad text-lg font-bold">{h.founder.name}</span>
+                  <span className="font-sr text-lg font-bold">{h.founder.name}</span>
                   <span className="ms-3 text-sm text-white/70">{h.founder.role}</span>
                 </figcaption>
                 <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -296,7 +299,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
                           className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div aria-hidden="true" className="grid h-full w-full place-items-center font-estedad text-4xl font-black text-white/20">
+                        <div aria-hidden="true" className="grid h-full w-full place-items-center font-sr text-4xl font-black text-white/20">
                           {ui.journalCover}
                         </div>
                       )}
@@ -310,7 +313,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
                         )}
                         <time dateTime={isoDate(post.createdAt)}>{faDate(post.createdAt)}</time>
                       </div>
-                      <h3 className="font-estedad text-xl font-bold leading-[1.6]">{post.title}</h3>
+                      <h3 className="font-sr text-xl font-bold leading-[1.6]">{post.title}</h3>
                     </div>
                   </Link>
                 </Reveal>
@@ -350,7 +353,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
               const inner = (
                 <>
                   <div>
-                    <h3 className="font-estedad text-xl font-black leading-[1.6]">{c.title}</h3>
+                    <h3 className="font-sr text-xl font-black leading-[1.6]">{c.title}</h3>
                     <p className="mt-2 text-sm leading-7 text-sr-navy/75">{c.body}</p>
                   </div>
                   <span className="mt-8 inline-flex items-center gap-2 border-b-2 border-sr-gold pb-0.5 text-sm font-bold" dir="auto">

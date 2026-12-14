@@ -2,51 +2,74 @@
 
 // ============================================================================
 // Component: components/silk-road/home/SrFolder.tsx
-// The four-tab folder: «ما دقیقاً چه کار می‌کنیم؟» with the four live service
-// items as tabs (content/fa/home.ts → service). WAI-ARIA tablist with
-// automatic activation; arrow keys follow the reading direction (RTL), Home
-// and End jump to the ends (lib/silk-road/keys.ts).
+// The folder of section two, rebuilt from the Stitch home frame's code
+// (design/silk-road/stitch/home/code.html → .sr-desk, .sr-tabs, .sr-sheet):
+// four sheets stacked on one spot, each with a data-pos of 0–3. The front
+// sheet (0) is flat; the three behind it are turned −2.8°, +2.6° and −1.5°,
+// shifted, and shaded parchment-edge → sheet-3 → sheet-4. Gold binder clip,
+// a stamp turned −3°, a 46px Fraunces numeral, file tabs that stand out above
+// the stack (the selected one lifts 4px).
 //
-// Every panel is in the server HTML — inactive ones carry `hidden` — so all
-// four headings and bodies stay crawlable, as on the live page.
+// Clicking a tab, or a sheet behind the front one, brings that sheet to the
+// front and cycles the others (lib/silk-road/folder.ts → sheetPosition).
+// WAI-ARIA tablist with automatic activation; the arrow keys follow the
+// reading direction (RTL), Home and End jump to the ends (lib/silk-road/keys).
 //
-// Motion: the front sheet's content fades and slides a few pixels, the two
-// sheets behind it turn slightly with each tab (transform and opacity only,
-// 250 ms). Reduced motion swaps instantly.
+// Content: the four live service items (content/fa/home.ts → service.items),
+// title and body. The design's sample outputs list, margin note and chart
+// have no approved copy and are left out; the stamp repeats the item title
+// (aria-hidden) until Farjad approves stamp wording.
+//
+// Every sheet is in the server HTML. The sheets behind the front one are
+// `inert` and aria-hidden — not focusable, not read — but their text stays
+// in the HTML, so all four headings and bodies are crawlable, as on the live
+// page.
+//
+// Motion: transform 450 ms cubic-bezier(.22,1,.36,1), as the design; no
+// transform transition under reduced motion.
 // ============================================================================
 import React, { useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import { nextIndex } from '@/lib/silk-road/keys';
+import { sheetPosition } from '@/lib/silk-road/folder';
 import { toPersianDigits } from '@/lib/fa/format';
 
 type Item = { title: string; body: string };
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+/** .sr-sheet[data-pos="n"]: stacking, turn and shift, and the sheet's shade. */
+const POS: Record<number, string> = {
+  0: 'z-[4] [transform:rotate(0deg)_translate(0,0)] bg-sr-parchment cursor-default',
+  1: 'z-[3] [transform:rotate(-2.8deg)_translate(-12px,10px)] bg-sr-parchment-edge cursor-pointer',
+  2: 'z-[2] [transform:rotate(2.6deg)_translate(14px,18px)] bg-sr-sheet-3 cursor-pointer',
+  3: 'z-[1] [transform:rotate(-1.5deg)_translate(-6px,26px)] bg-sr-sheet-4 cursor-pointer',
+};
+
+const twoDigits = (i: number) => String(i + 1).padStart(2, '0');
 
 export default function SrFolder({ items, label }: { items: Item[]; label: string }) {
-  const [active, setActive] = useState(0);
-  const reduced = useReducedMotion();
+  const [front, setFront] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const t = reduced ? { duration: 0 } : { duration: 0.25, ease: EASE };
+  const n = items.length;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const next = nextIndex(active, e.key, items.length, 'rtl');
+    const next = nextIndex(front, e.key, n, 'rtl');
     if (next === null) return;
     e.preventDefault();
-    setActive(next);
+    setFront(next);
     tabs.current[next]?.focus();
   };
 
   return (
-    <div>
+    // .sr-desk
+    <div className="relative pe-6 pt-12">
+      {/* .sr-tabs — pt-2 leaves room for the selected tab's 4px lift where the row scrolls (narrow screens). */}
       <div
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="-mb-px flex gap-1 overflow-x-auto pb-px [scrollbar-width:none]"
+        className="relative z-[6] -mb-[2px] flex items-end gap-2 overflow-x-auto ps-[18px] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((it, i) => {
-          const selected = i === active;
+          const selected = i === front;
           return (
             <button
               key={it.title}
@@ -59,56 +82,67 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
               aria-selected={selected}
               aria-controls={`sr-folder-panel-${i}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(i)}
-              className={`relative min-h-12 shrink-0 rounded-t-sr-card px-5 py-3 text-sm font-bold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-navy sm:text-base ${
-                selected ? 'bg-white text-sr-navy' : 'bg-sr-navy/[0.06] text-sr-navy/75 hover:bg-white/70 hover:text-sr-navy'
+              onClick={() => setFront(i)}
+              className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-sr-tab border border-b-0 border-sr-mulberry/[0.22] px-[18px] pb-[11px] pt-[9px] text-[13px] font-extrabold leading-[1.85] transition-[transform,background-color,color] duration-[250ms] ease-[ease] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${
+                selected
+                  ? '-translate-y-1 bg-sr-parchment text-sr-mulberry shadow-[0_-4px_14px_theme(colors.sr.mulberry/8%)]'
+                  : 'bg-sr-parchment-edge text-sr-ink-muted hover:text-sr-mulberry'
               }`}
             >
+              <b aria-hidden="true" className="me-[6px] font-sr-num font-extrabold text-sr-mulberry">
+                {toPersianDigits(twoDigits(i))}
+              </b>
               {it.title}
             </button>
           );
         })}
       </div>
 
-      <div className="relative">
-        {/* The sheets behind the front one. Decorative. */}
-        <motion.div
+      {/* .sr-stack — one grid cell holds all four sheets, so the stack is as tall as the tallest (min 410px). */}
+      <div className="relative grid min-h-[410px]">
+        {/* .sr-clip — the design draws one per sheet and hides it behind the front one, so one clip on the
+            front sheet's edge looks the same. Above the tabs (z-7): the live tab titles are longer than the
+            design's and the tab row reaches the clip. */}
+        <div
           aria-hidden="true"
-          className="absolute inset-0 rounded-sr-card rounded-ss-none bg-white/60 shadow-sm"
-          animate={{ rotate: active % 2 === 0 ? -1.2 : 1, y: 10 }}
-          transition={t}
+          className="pointer-events-none absolute -top-[14px] end-11 z-[7] h-[22px] w-11 rounded-t-[12px] border-[3px] border-b-0 border-sr-mulberry bg-sr-saffron shadow-[0_4px_10px_theme(colors.sr.mulberry/22%)]"
         />
-        <motion.div
-          aria-hidden="true"
-          className="absolute inset-0 rounded-sr-card rounded-ss-none bg-white/80 shadow-sm"
-          animate={{ rotate: active % 2 === 0 ? 0.8 : -0.7, y: 5 }}
-          transition={t}
-        />
-        <div className="relative min-h-[15rem] rounded-sr-card rounded-ss-none bg-white p-7 shadow-md sm:p-10">
-          {items.map((it, i) => {
-            const selected = i === active;
-            return (
-              <motion.div
-                key={it.title}
-                role="tabpanel"
-                id={`sr-folder-panel-${i}`}
-                aria-labelledby={`sr-folder-tab-${i}`}
-                tabIndex={0}
-                hidden={!selected}
-                initial={false}
-                animate={selected ? { opacity: 1, x: 0 } : { opacity: 0, x: 10 }}
-                transition={t}
-                className="rounded-sr-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-navy"
-              >
-                <p aria-hidden="true" className="font-estedad text-sm font-bold text-sr-gold-dark">
-                  {toPersianDigits(String(i + 1).padStart(2, '0'))}
-                </p>
-                <h3 className="mt-2 font-estedad text-2xl font-black leading-[1.5] text-sr-navy sm:text-3xl">{it.title}</h3>
-                <p className="mt-4 max-w-[60ch] text-base leading-[1.95] text-sr-navy/80 sm:text-lg">{it.body}</p>
-              </motion.div>
-            );
-          })}
-        </div>
+        {items.map((it, i) => {
+          const pos = sheetPosition(i, front, n);
+          const isFront = pos === 0;
+          return (
+            <article
+              key={it.title}
+              role="tabpanel"
+              id={`sr-folder-panel-${i}`}
+              aria-labelledby={`sr-folder-tab-${i}`}
+              aria-hidden={isFront ? undefined : true}
+              tabIndex={isFront ? 0 : undefined}
+              data-pos={pos}
+              onClick={isFront ? undefined : () => setFront(i)}
+              className={`relative origin-[center_80%] rounded-sr-sheet border border-sr-mulberry/20 shadow-[0_22px_46px_theme(colors.sr.mulberry/14%)] transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${POS[pos]}`}
+            >
+              {/* Behind the front sheet every child is hidden (.sr-sheet:not([data-pos="0"]) > *) and inert. */}
+              <div inert={!isFront} className={`flex h-full flex-col gap-[18px] px-6 pb-[30px] pt-[34px] sm:px-9 ${isFront ? '' : 'pointer-events-none opacity-0'}`}>
+                <div className="flex items-start justify-between gap-4 border-b border-sr-line-light pb-[14px]">
+                  <span aria-hidden="true" className="font-sr-num text-[46px] font-extrabold leading-[0.9] text-sr-mulberry">
+                    {twoDigits(i)}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block -rotate-3 rounded-[4px] border-2 border-sr-mulberry bg-sr-saffron px-3 py-1 text-[11px] font-black leading-[1.85] text-sr-mulberry"
+                  >
+                    {it.title}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="mb-[6px] text-2xl font-black leading-[1.85] text-sr-mulberry">{it.title}</h3>
+                  <p className="text-sm leading-[1.85] text-sr-mulberry-ink [text-wrap:pretty]">{it.body}</p>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   );
