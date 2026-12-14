@@ -7,8 +7,12 @@
 // one column, hairlines, a Fraunces + rotating to × (transform only). The default ("ink") renders exactly as before.
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Plus } from 'lucide-react';
-import type { FaFaq } from '@/lib/fa/content';
+import { ArrowLeft, Plus } from 'lucide-react';
+import { Link } from '@/navigation';
+import type { FaCta, FaFaq } from '@/lib/fa/content';
+
+/** Silk only: `more` adds one internal link under the answer (the v2 home). FAQPage JSON-LD still carries q and a. */
+type Item = FaFaq & { more?: FaCta };
 
 export default function Faq({
   items,
@@ -19,7 +23,7 @@ export default function Faq({
   onOpen,
   look = 'list',
 }: {
-  items: FaFaq[];
+  items: Item[];
   idPrefix?: string;
   variant?: 'ink' | 'silk';
   /** Silk only: the programme page keeps the live h4 questions (search parity). */
@@ -110,7 +114,7 @@ function SilkFaq({
   cards,
 }: {
   cards: boolean;
-  items: FaFaq[];
+  items: Item[];
   idPrefix: string;
   open: number | null;
   setOpen: (k: number | null) => void;
@@ -166,6 +170,15 @@ function SilkFaq({
             >
               <div className="min-h-0 overflow-hidden">
                 <p className={`max-w-[60ch] pb-[18px] ${cards ? 'text-[0.95em] leading-[1.9]' : 'text-sm leading-[1.85]'} text-sr-mulberry-ink transition-opacity duration-[250ms] motion-reduce:transition-none ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{f.a}</p>
+                {f.more && (
+                  <Link
+                    href={f.more.href}
+                    className="group mb-[18px] inline-flex min-h-11 items-center gap-2 border-b border-sr-mulberry text-sm font-bold text-sr-mulberry transition-colors duration-200 hover:border-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
+                  >
+                    {f.more.label}
+                    <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+                  </Link>
+                )}
               </div>
             </div>
           </div>
