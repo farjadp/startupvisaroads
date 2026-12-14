@@ -1,4 +1,4 @@
-vazirmatn-arabic.woff2 and vazirmatn-latin.woff2 are the Arabic and Latin
+vazirmatn-arabic.v1.woff2 and vazirmatn-latin.v1.woff2 are the Arabic and Latin
 subsets of Vazirmatn (variable, wght 100-900), as Google Fonts serves them.
 
 Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)

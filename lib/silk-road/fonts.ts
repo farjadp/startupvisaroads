@@ -6,7 +6,8 @@
 //   · Fraunces 600/800 — the wordmark, the large numerals, the + mark (font-sr-num)
 //
 // Vazirmatn for v2 is not a next/font instance: it is a copy of the Google
-// Fonts subsets in public/fonts/silk-road, declared in app/globals.css
+// Fonts subsets in public/fonts/silk-road (versioned names, served immutable
+// by next.config.ts headers()), declared in app/globals.css
 // (SrVazirmatn, font-display: optional, behind size-matched local fallbacks)
 // and preloaded by preloadSrFonts() from the v2 layout only. next/font cannot
 // preload for v2 alone: its preloads follow the module graph, and the layout
@@ -27,8 +28,8 @@ export const srNum = Fraunces({
 
 /** The v2 Vazirmatn files (app/globals.css, SrVazirmatn). */
 export const SR_TEXT_FONT_FILES = [
-  '/fonts/silk-road/vazirmatn-arabic.woff2',
-  '/fonts/silk-road/vazirmatn-latin.woff2',
+  '/fonts/silk-road/vazirmatn-arabic.v1.woff2',
+  '/fonts/silk-road/vazirmatn-latin.v1.woff2',
 ] as const;
 
 /**

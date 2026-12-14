@@ -55,7 +55,7 @@
    A face the device lacks is skipped, so each platform lands on its own. */
 @font-face {
   font-family: 'SrVazirmatn';
-  src: url('/fonts/silk-road/vazirmatn-arabic.woff2') format('woff2');
+  src: url('/fonts/silk-road/vazirmatn-arabic.v1.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: optional;
@@ -63,7 +63,7 @@
 }
 @font-face {
   font-family: 'SrVazirmatn';
-  src: url('/fonts/silk-road/vazirmatn-latin.woff2') format('woff2');
+  src: url('/fonts/silk-road/vazirmatn-latin.v1.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: optional;

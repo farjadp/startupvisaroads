@@ -72,6 +72,19 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Website v2 font files (app/globals.css SrVazirmatn, font-display:
+      // optional). They must come from cache without a revalidation round
+      // trip, or the second page misses optional's ~100 ms window and falls
+      // back. The names carry a version (.v1): change it when a file changes.
+      {
+        source: "/fonts/silk-road/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
     ];
   },
 };
