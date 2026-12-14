@@ -139,7 +139,7 @@ export function RouteProvider({
       {children}
       <div
         role="status"
-        className={`fixed left-1/2 bottom-5 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1a1a1a] px-5 py-2.5 ${labels.font} text-sm text-[#F2F0E9] shadow-lg transition-transform duration-300 ${
+        className={`fixed left-1/2 bottom-5 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1a1a1a] px-5 py-2.5 ${labels.font} text-sm text-[#F2F0E9] shadow-lg [[data-sr-shell]_&]:bg-sr-navy [[data-sr-shell]_&]:text-white transition-transform duration-300 ${
           toast ? 'translate-y-0' : 'translate-y-[200%]'
         }`}
       >
