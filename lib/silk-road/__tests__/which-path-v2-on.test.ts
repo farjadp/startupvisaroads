@@ -35,6 +35,11 @@ describe('/fa/which-path with v2 on', () => {
     const { toPersianDigits } = await import('@/lib/fa/format');
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toContain(intro.headline(toPersianDigits(finderCountryCount())));
+    // The stats line under the h1 counts from the same set.
+    const { finderPageStats } = await import('@/lib/fa/route-finder-data');
+    const st = finderPageStats();
+    expect(st.countries).toBe(finderCountryCount());
+    expect(html).toContain(finder.stats(st.routes, st.countries, st.open));
     for (const o of Object.values(finder.persona.options)) expect(html).toContain(o.label);
     expect(html).toContain('id="atlas-heading"');
     expect(html).toContain('id="compare-heading"');

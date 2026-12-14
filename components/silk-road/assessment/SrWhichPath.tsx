@@ -16,7 +16,7 @@ import { SR_GREY_REMAP } from '../guide/remap';
 import { finder as F } from '@/content/fa/which-path';
 import { faDate } from '@/lib/fa/format';
 import { FX } from '@/lib/fx';
-import { finderCountryCount, finderRoutes } from '@/lib/fa/route-finder-data';
+import { finderPageStats, finderRoutes } from '@/lib/fa/route-finder-data';
 import SrFinderIntro from './SrFinderIntro';
 import SrRouteFinder from './SrRouteFinder';
 import SrNextSteps from './SrNextSteps';
@@ -46,7 +46,7 @@ export default function SrWhichPath({ jsonLd }: { jsonLd: React.ReactNode }) {
     <div className="w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink">
       {jsonLd}
       <div className="px-4 pb-5 pt-6 md:px-[5.5%] lg:pt-9">
-        <SrFinderIntro countries={finderCountryCount()} />
+        <SrFinderIntro stats={finderPageStats()} />
       </div>
       <div className="px-4 pb-10 md:px-[5.5%]">
         <SrRouteFinder routes={finderRoutes()} fxDate={faDate(FX.date)} />
