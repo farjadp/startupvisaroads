@@ -15,6 +15,11 @@
 // WAI-ARIA tablist with automatic activation; the arrow keys follow the
 // reading direction (RTL), Home and End jump to the ends (lib/silk-road/keys).
 //
+// Folder (owner feedback, 14 Dec): the sheets sit in a folder — a back
+// panel behind them, a pocket flap over their foot (the front sheet's text
+// clears it), and an SVG binder clip gripping the top edge with its wire
+// handles above the tab row. All decorative and aria-hidden.
+//
 // Content: the four live service items (content/fa/home.ts → service.items),
 // title and body. The design's sample outputs list, margin note and chart
 // have no approved copy and are left out; the stamp repeats the item title
@@ -66,7 +71,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="relative z-[6] -mb-[2px] flex items-end gap-2 overflow-x-auto ps-[18px] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative z-[6] -mb-[2px] flex items-end gap-1.5 overflow-x-auto pe-16 ps-3 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((it, i) => {
           const selected = i === front;
@@ -83,10 +88,10 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
               aria-controls={`sr-folder-panel-${i}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => setFront(i)}
-              className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-sr-tab border border-b-0 border-sr-mulberry/[0.22] px-[18px] pb-[11px] pt-[9px] text-[13px] font-extrabold leading-[1.85] transition-[transform,background-color,color] duration-[250ms] ease-[ease] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${
+              className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-sr-tab border border-b-0 border-sr-mulberry/[0.22] px-[14px] pb-[11px] pt-[9px] text-[13px] font-extrabold leading-[1.85] transition-[transform,background-color,color] duration-[250ms] ease-[ease] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${
                 selected
                   ? '-translate-y-1 bg-sr-parchment text-sr-mulberry shadow-[0_-4px_14px_theme(colors.sr.mulberry/8%)]'
-                  : 'bg-sr-parchment-edge text-sr-ink-muted hover:text-sr-mulberry'
+                  : 'bg-sr-line-light text-sr-ink-muted hover:text-sr-mulberry'
               }`}
             >
               <b aria-hidden="true" className="me-[6px] font-sr-num font-extrabold text-sr-mulberry">
@@ -100,12 +105,10 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
 
       {/* .sr-stack — one grid cell holds all four sheets, so the stack is as tall as the tallest (min 410px). */}
       <div className="relative grid min-h-[410px]">
-        {/* .sr-clip — the design draws one per sheet and hides it behind the front one, so one clip on the
-            front sheet's edge looks the same. Above the tabs (z-7): the live tab titles are longer than the
-            design's and the tab row reaches the clip. */}
+        {/* Folder back panel: the papers sit inside it; its top edge meets the tab row. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-[14px] end-11 z-[7] h-[22px] w-11 rounded-t-[12px] border-[3px] border-b-0 border-sr-mulberry bg-sr-saffron shadow-[0_4px_10px_theme(colors.sr.mulberry/22%)]"
+          className="pointer-events-none absolute -inset-x-5 -bottom-8 -top-[6px] z-0 rounded-[6px_16px_16px_16px] border border-sr-mulberry/[0.14] bg-gradient-to-b from-sr-line-light to-sr-folder"
         />
         {items.map((it, i) => {
           const pos = sheetPosition(i, front, n);
@@ -123,7 +126,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
               className={`relative origin-[center_80%] rounded-sr-sheet border border-sr-mulberry/20 shadow-[0_22px_46px_theme(colors.sr.mulberry/14%)] transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${POS[pos]}`}
             >
               {/* Behind the front sheet every child is hidden (.sr-sheet:not([data-pos="0"]) > *) and inert. */}
-              <div inert={!isFront} className={`flex h-full flex-col gap-[18px] px-6 pb-[30px] pt-[34px] sm:px-9 ${isFront ? '' : 'pointer-events-none opacity-0'}`}>
+              <div inert={!isFront} className={`flex h-full flex-col gap-[18px] px-6 pb-[104px] pt-[34px] sm:px-9 ${isFront ? '' : 'pointer-events-none opacity-0'}`}>
                 <div className="flex items-start justify-between gap-4 border-b border-sr-line-light pb-[14px]">
                   <span aria-hidden="true" className="font-sr-num text-[46px] font-extrabold leading-[0.9] text-sr-mulberry">
                     {twoDigits(i)}
@@ -143,6 +146,30 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
             </article>
           );
         })}
+
+        {/* Front pocket flap: covers the foot of the papers so they sit tucked in the folder. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-5 -bottom-8 z-[5] h-[108px] rounded-[4px_4px_16px_16px] border border-sr-mulberry/[0.14] bg-gradient-to-b from-sr-line-light to-sr-folder shadow-[0_-10px_18px_-8px_theme(colors.sr.mulberry/30%)]"
+        >
+          <div className="absolute inset-x-4 top-[10px] h-px bg-sr-parchment/70" />
+          <div className="absolute inset-x-4 top-[11px] h-px bg-sr-mulberry/10" />
+        </div>
+
+        {/* Binder clip (.sr-clip): grips the folder's top edge and the front paper; its wire handles stand above. */}
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 56 64"
+          className="pointer-events-none absolute -top-[30px] end-1 z-[7] h-16 w-14 -rotate-[4deg] drop-shadow-[0_5px_5px_theme(colors.sr.mulberry/35%)]"
+        >
+          <path d="M15 28 L11.5 8 Q11 3 16 3 L21 3 Q25.5 3 25 8 L23 26" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-sr-mulberry" />
+          <path d="M41 28 L44.5 8 Q45 3 40 3 L35 3 Q30.5 3 31 8 L33 26" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-sr-mulberry" />
+          <path d="M8 27 L48 27 L54 59 Q54.5 63 50.5 63 L5.5 63 Q1.5 63 2 59 Z" strokeWidth="1.5" className="fill-sr-saffron stroke-sr-gold-dark" />
+          <rect x="6.5" y="24" width="43" height="7" rx="3.5" strokeWidth="1" className="fill-sr-gold-dark stroke-sr-mulberry/40" />
+          <path d="M9 36 L47 36" strokeWidth="1.5" strokeLinecap="round" className="stroke-sr-parchment/50" />
+          <path d="M4 56 L52 56" strokeWidth="1" className="stroke-sr-gold-dark/70" />
+        </svg>
       </div>
     </div>
   );
