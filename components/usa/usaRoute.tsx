@@ -15,6 +15,7 @@ import FaPageLayout from '@/components/fa/FaPageLayout';
 import EnGuideLayout from '@/components/guide/EnGuideLayout';
 import UsaCluster from './UsaCluster';
 import UsaAssessment from './UsaAssessment';
+import SrUsaDesk from '@/components/silk-road/assessment/SrUsaDesk';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 import UsaRoutesOverview from '@/components/silk-road/guide/UsaRoutesOverview';
 import { specialistLabels } from '@/content/fa/silk-road-labels';
@@ -59,7 +60,8 @@ export function usaRoute(opts: {
     const v2Hub = siteV2For(lang) && page.path === hub.path;
     const extra = (
       <>
-        {opts.withAssessment && <UsaAssessment locale={lang} />}
+        {/* Website v2, template 07: the Persian form in the Silk Road desk (same fields, action and verdict). */}
+        {opts.withAssessment && (lang === 'fa' && siteV2For('fa') ? <SrUsaDesk /> : <UsaAssessment locale={lang} />)}
         {!v2Hub && <UsaCluster locale={lang} current={page.path} variant={siteV2For(lang) ? 'silk' : 'ink'} />}
       </>
     );
