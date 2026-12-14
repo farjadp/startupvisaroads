@@ -1,0 +1,253 @@
+// ============================================================================
+// Component: components/silk-road/SrHeader.tsx
+// Website v2 (C04 Silk Road) header for the Persian site. Same data and
+// behaviour as components/Header.tsx — lib/nav.ts links, the Destinations
+// panel with status tags, the About menu, the language switch through
+// localeSwitchTarget, trackNav on every click, the mobile drawer — drawn in
+// navy and gold. Rendered only when the v2 switch is on (lib/silk-road/site-v2).
+//
+// Menus follow the disclosure pattern: a real button with aria-expanded,
+// Escape closes and returns focus, focus or a click leaving closes.
+// Motion: the bar turns translucent with a shadow once scrolled; the gold
+// underline of the current link slides between pages (shared layoutId).
+// ============================================================================
+'use client';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ChevronDown, Menu } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Link, usePathname } from '@/navigation';
+import { localeSwitchTarget } from '@/lib/fa/paths';
+import { NAV } from '@/lib/nav';
+import { trackNav } from '@/lib/analytics';
+import SrDestinationsPanel from './SrDestinationsPanel';
+import SrMobileDrawer from './SrMobileDrawer';
+
+const HOVER_CLOSE_MS = 160;
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
+
+export default function SrHeader() {
+  const nav = NAV.fa;
+  const pathname = usePathname();
+  const reduced = useReducedMotion();
+
+  const [scrolled, setScrolled] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedByHover = useRef<string | null>(null);
+  const barRef = useRef<HTMLElement>(null);
+
+  // /fa and /en are different sites: the paired page, or the other home.
+  const langHref = localeSwitchTarget(pathname, 'en') || '/';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setOpenMenu(null);
+    setDrawerOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!openMenu) {
+      openedByHover.current = null;
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const key = openMenu;
+      setOpenMenu(null);
+      triggers.current[key]?.focus();
+    };
+    const onDown = (e: MouseEvent) => {
+      if (barRef.current && !barRef.current.contains(e.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [openMenu]);
+
+  const cancelHoverClose = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  const hoverOpen = (key: string) => (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    cancelHoverClose();
+    setOpenMenu((m) => {
+      if (m !== key) openedByHover.current = key;
+      return key;
+    });
+  };
+  const hoverClose = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    cancelHoverClose();
+    hoverTimer.current = setTimeout(() => setOpenMenu(null), HOVER_CLOSE_MS);
+  };
+  const blurClose = (key: string) => (e: React.FocusEvent<HTMLElement>) => {
+    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) {
+      setOpenMenu((m) => (m === key ? null : m));
+    }
+  };
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    setTimeout(() => menuButtonRef.current?.focus(), 0);
+  }, []);
+
+  const click = (label: string, href: string, area: 'header' | 'cta' = 'header') => trackNav({ locale: 'fa', area, label, href });
+
+  const navText = 'text-[14px] font-bold text-white transition-colors duration-150 hover:text-sr-gold';
+
+  return (
+    <>
+      <header
+        ref={barRef}
+        className={`fixed inset-x-0 top-0 z-50 h-20 border-b transition-[background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+          scrolled ? 'border-sr-gold/20 bg-sr-navy/95 shadow-xl backdrop-blur-md' : 'border-transparent bg-sr-navy'
+        }`}
+      >
+        <div className="relative mx-auto flex h-full max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
+          <Link href="/" onClick={() => click('VisaRoads', '/')} className={`relative z-10 shrink-0 font-serif text-[28px] font-bold tracking-tight text-white ${focusRing}`}>
+            VisaRoads<span className="text-sr-gold">.</span>
+          </Link>
+
+          <nav aria-label={nav.ui.primaryNav} className="hidden lg:block">
+            <ul className="flex items-center gap-7 xl:gap-9">
+              {nav.top.map((item) => {
+                if (item.kind === 'link') {
+                  const current = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={pathname === item.href ? 'page' : undefined}
+                        onClick={() => click(item.label, item.href)}
+                        className={`relative inline-flex min-h-11 items-center ${navText} ${focusRing}`}
+                      >
+                        {item.label}
+                        {current && (
+                          <motion.span
+                            layoutId="sr-nav-underline"
+                            transition={reduced ? { duration: 0 } : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                            className="absolute inset-x-0 bottom-1 h-[2px] rounded-full bg-sr-gold"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </Link>
+                    </li>
+                  );
+                }
+                const key = item.kind === 'destinations' ? 'destinations' : item.key;
+                const panelId = `sr-nav-panel-${key}`;
+                const expanded = openMenu === key;
+                const wide = item.kind === 'destinations';
+                return (
+                  <li key={key} className={wide ? '' : 'relative'} onPointerEnter={hoverOpen(key)} onPointerLeave={hoverClose} onBlur={blurClose(key)}>
+                    <button
+                      ref={(el) => {
+                        triggers.current[key] = el;
+                      }}
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={panelId}
+                      onClick={() => {
+                        if (openedByHover.current === key) {
+                          openedByHover.current = null;
+                          return;
+                        }
+                        setOpenMenu(expanded ? null : key);
+                      }}
+                      className={`flex min-h-11 items-center gap-1 ${navText} ${expanded ? 'text-sr-gold' : ''} ${focusRing}`}
+                    >
+                      {item.label}
+                      <ChevronDown className={`h-3.5 w-3.5 opacity-70 transition-transform duration-150 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    </button>
+                    <div className={`absolute top-full z-20 pt-3 ${expanded ? 'block' : 'hidden'} ${wide ? 'inset-x-5 sm:inset-x-8' : 'end-0 w-max min-w-[240px]'}`}>
+                      {item.kind === 'destinations' ? (
+                        <SrDestinationsPanel id={panelId} nav={nav} pathname={pathname} onNavigate={() => setOpenMenu(null)} />
+                      ) : (
+                        <ul id={panelId} className="flex flex-col gap-1 rounded-sr-card border-t-2 border-sr-gold bg-sr-navy p-5 shadow-2xl">
+                          {item.links.map((l) => (
+                            <li key={l.href}>
+                              <Link
+                                href={l.href}
+                                aria-current={pathname === l.href ? 'page' : undefined}
+                                onClick={() => {
+                                  trackNav({ locale: 'fa', area: 'header', label: l.label, href: l.href });
+                                  setOpenMenu(null);
+                                }}
+                                className={`block py-1.5 text-[15px] transition-colors duration-150 hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold ${
+                                  pathname === l.href ? 'text-sr-gold' : 'text-white/85'
+                                }`}
+                              >
+                                {l.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href={langHref}
+              locale="en"
+              hrefLang="en"
+              lang="en"
+              onClick={() => click(nav.ui.otherLanguage, langHref)}
+              className={`hidden min-h-11 items-center rounded-full border border-white/25 px-4 font-sans text-xs font-bold text-white transition-colors duration-150 hover:border-sr-gold hover:text-sr-gold lg:inline-flex ${focusRing}`}
+            >
+              {nav.ui.otherLanguage}
+            </Link>
+            {nav.secondary && (
+              <Link
+                href={nav.secondary.href}
+                onClick={() => click(nav.secondary!.label, nav.secondary!.href)}
+                className={`hidden min-h-11 items-center rounded-full px-3 text-[14px] font-bold text-white underline-offset-8 transition-colors duration-150 hover:text-sr-gold hover:underline xl:inline-flex ${focusRing}`}
+              >
+                {nav.secondary.label}
+              </Link>
+            )}
+            <Link
+              href={nav.cta.href}
+              onClick={() => click(nav.cta.label, nav.cta.href, 'cta')}
+              className={`group hidden min-h-11 items-center gap-2 rounded-full bg-sr-gold px-6 text-[14px] font-bold text-sr-navy transition-colors duration-150 hover:bg-white lg:inline-flex ${focusRing}`}
+            >
+              {nav.cta.label}
+              <ArrowLeft className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" aria-hidden="true" />
+            </Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
+              aria-controls="sr-mobile-drawer"
+              aria-label={nav.ui.menu}
+              className={`flex h-11 w-11 items-center justify-center text-white lg:hidden ${focusRing}`}
+            >
+              <Menu className="h-7 w-7" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <SrMobileDrawer id="sr-mobile-drawer" open={drawerOpen} onClose={closeDrawer} nav={nav} pathname={pathname} langHref={langHref} />
+    </>
+  );
+}

@@ -86,4 +86,5 @@ export const ui = {
   folderLabel: 'خدمات',
   teamListLabel: 'اعضای تیم',
   journalCover: 'مجله',
+  socialLabel: 'شبکه‌های اجتماعی',
 } as const;
