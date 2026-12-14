@@ -25,7 +25,7 @@ Mode (`bookingMode` in `lib/booking/config.ts`):
 
 - **bridge**: production with `BOOKING_CALENDAR_URL` and `BOOKING_CALENDAR_SECRET` set.
 - **mock**: development and tests. It uses an in-memory calendar, never calls Google, never posts to Telegram and never sends email.
-- **off**: production without the two values, with `BOOKING_DISABLED=1`, or with no signing key of at least 16 characters (`BOOKING_TOKEN_SECRET`, else `LINK_SIGNING_SECRET`, else `JWT_SECRET`). The page shows Google's frame.
+- **off**: v2 switched off, production without the two values, `BOOKING_DISABLED=1`, or no `BOOKING_TOKEN_SECRET` of at least 16 characters (there is no fallback to other site secrets). The page shows Google's frame.
 
 If the bridge fails at run time, the page offers to retry, Google's frame and Telegram. It never shows a dead end.
 
@@ -38,19 +38,36 @@ Double booking is prevented four ways:
 
 Retries are safe because of the idempotency key (`requestId` → private extended property on the event).
 
+A lost calendar answer (timeout after 30 s, network drop, 5xx) is never treated as a failure: the event may exist. The server asks once more with the same `requestId`; if the answer is still lost, the row stays PENDING (`calendar-timeout`), keeps its slot, and the visitor is told to watch for the invitation. Pressing confirm again, or the maintenance cron (`lookup` by `requestId`), settles it. The script waits at most 8 s for its lock.
+
+## Abuse limits
+
+| Limit | Default | Where |
+|---|---|---|
+| Per IP (IPv6: per /64), 24 h | `BOOKING_MAX_PER_IP_DAY=3` | database count, holds across instances |
+| Site-wide new bookings, 24 h | `BOOKING_DAILY_CAP=10` | past it, the page shows a Telegram notice instead of the calendar |
+| Upcoming bookings per email | 1 | rebooking goes through the manage link |
+| Requests per IP, 10 min | 5 create / 60 slot reads | in memory, per instance |
+| Name | letters (Persian/Latin), spaces, `.'-`, 2–80 | no digits, `@` or web-address shapes |
+
+The visitor IP is the rightmost `X-Forwarded-For` address that is not a trusted proxy (`lib/client-ip.ts`: Cloudflare's published ranges built in, more in `TRUSTED_PROXY_CIDRS`). The first value is the client's own and is never used. Other site features still read the first value: `lib/rateLimit.ts` `getClientIp` (its callers), `app/[locale]/(public)/webinar/actions.ts`, `lib/openaiAds.ts`.
+
+Options not built (owner decision): verify the email before booking (a code or link first); a CAPTCHA. Neither is on: they add a step and, for a CAPTCHA, a third-party service.
+
 ## Switch it on (Farjad)
 
 1. **Apps Script.** Sign in to script.google.com as the account that owns the consultation calendar.
    - Create a new project named "VisaRoads booking" and paste `scripts/booking-calendar/Code.gs` into it.
    - Under Services (+), add **Google Calendar API** with the identifier `Calendar`.
-   - Run `setup()` once and authorise it. The log shows the free/busy for the next day and `SECRET=…`.
+   - Run `setup()` once and authorise it. The log confirms calendar access. It never prints the secret: copy `SECRET` from Project Settings → Script properties.
    - Optional: run `testCreateAndCancel()` after putting a second address of your own in it. It creates an event and cancels it straight away.
    - Optional: set the script property `BUSY_CALENDARS` to other calendar ids, separated by commas. Their busy times will block slots too.
    - Deploy as a web app: Deploy → New deployment → Web app, with Execute as **Me** and Who has access **Anyone**. Copy the `/exec` URL.
 2. **Cloud Run env** (service `startupvisaroads`, project `visaroads-website`, europe-west1):
    - `BOOKING_CALENDAR_URL`: the `/exec` URL.
-   - `BOOKING_CALENDAR_SECRET`: the SECRET from the log.
-   - `BOOKING_TOKEN_SECRET`: a new random string of at least 32 characters, used to sign the cancel links. If unset, the code falls back to `LINK_SIGNING_SECRET`, then to `JWT_SECRET`.
+   - `BOOKING_CALENDAR_SECRET`: the `SECRET` script property.
+   - `BOOKING_TOKEN_SECRET`: a new random string of at least 32 characters, used to sign the cancel links. Required: without it own booking stays off.
+   - Optional: `BOOKING_MAX_PER_IP_DAY`, `BOOKING_DAILY_CAP`, `TRUSTED_PROXY_CIDRS` (see Abuse limits).
    - Optional: `BOOKING_FROM_EMAIL`, for our own email on top of Google's. It is only sent when Resend is configured.
 3. **Availability.** These are DEFAULTS that you need to confirm. Set the variable to change one.
 
@@ -60,14 +77,14 @@ Retries are safe because of the idempotency key (`requestId` → private extende
    | `BOOKING_DAYS` | `mon,tue,wed,thu,fri` |
    | `BOOKING_HOURS` | `09:00-17:00` (last start 16:00) |
    | `BOOKING_SLOT_MIN` | `60` |
-   | `BOOKING_STEP_MIN` | same as slot |
+   | `BOOKING_STEP_MIN` | same as slot (never shorter than it) |
    | `BOOKING_BUFFER_MIN` | `15` around each busy time |
    | `BOOKING_NOTICE_HOURS` | `24` |
    | `BOOKING_MAX_DAYS` | `21` |
    | `BOOKING_RETENTION_MONTHS` | `12` after the meeting |
 
 4. **Database.** The migration `20261214160000_booking` only adds a table. It runs by itself at boot (`docker-entrypoint.sh` → `prisma migrate deploy`), and nothing else is needed.
-5. **Purge.** Add a daily Cloud Scheduler job: `GET https://<cloud-run-url>/api/cron/booking-purge` with `Authorization: Bearer $CRON_SECRET`.
+5. **Maintenance.** Add an hourly Cloud Scheduler job: `GET https://<cloud-run-url>/api/cron/booking-purge` with `Authorization: Bearer $CRON_SECRET`. Each run settles lost calendar answers (found → confirmed, none → slot freed), deletes expired rows together with their Google event (no emails; a row whose event cannot be deleted waits for the next run), and deletes failed attempts older than a day.
 6. **Check.** Open `/fa/book-meeting` and book a slot with your own second address. Then check four things:
    - the event and the invitation arrived;
    - Telegram got the notice;
@@ -78,7 +95,9 @@ To turn it off again, set `BOOKING_DISABLED=1`. Google's frame comes back at onc
 
 ## Privacy
 
-- Google receives only the name and the email, both needed for the invitation. The event description holds the reference and the manage link, never the answers, the note or the phone numbers.
+- Google receives the email and a first + last name (the guest), both needed for the invitation. The event title and description are fixed text with the reference and the manage link, never the answers, the note or the phone numbers. At the end of retention the event is deleted too.
+- Resend, when configured, receives the name and email for our own confirmation email. The consent note names Google, Telegram and Resend.
+- Logs and the `error` column hold short codes only, never a bridge, Prisma or Resend message.
 - The Telegram notice carries the reference, the times, the first name and the three answers. It says only whether a note exists. It carries no email, phone, WhatsApp or Telegram id.
 - Analytics events (`booking_step`, `booking_confirmed`, `booking_failed`, `booking_fallback`, `booking_cancelled`) carry only step numbers and outcomes.
 - The cancel link uses a signed token in the URL fragment (`/fa/book-meeting#manage=…`), not the booking reference, so it never reaches server logs or a Referer. It is a fragment, not `/fa/book-meeting/manage/…`, because new `/fa` paths must be added to `lib/fa/paths.ts`.
