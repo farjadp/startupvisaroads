@@ -44,7 +44,8 @@
     "slugify": "^1.6.9",
     "twilio": "^6.0.2",
     "twitter-api-v2": "^1.29.0",
-    "unpdf": "^1.8.1"
+    "unpdf": "^1.8.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.10.2",

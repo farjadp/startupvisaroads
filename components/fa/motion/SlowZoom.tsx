@@ -11,7 +11,20 @@ import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
 
-export default function SlowZoom({ src, alt, className }: { src: string; alt: string; className?: string }) {
+export default function SlowZoom({
+  src,
+  alt,
+  className,
+  sizes = '100vw',
+  priority = true,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  /** next/image sizes: pass the real rendered width when the photo is not full-bleed. */
+  sizes?: string;
+  priority?: boolean;
+}) {
   const reduced = useReducedMotion();
   return (
     <div className={`relative overflow-hidden ${className ?? ''}`}>
@@ -24,7 +37,7 @@ export default function SlowZoom({ src, alt, className }: { src: string; alt: st
           opacity: { duration: 1.2, ease: 'easeOut' },
         }}
       >
-        <Image src={src} alt={alt} fill priority sizes="100vw" className="object-cover" />
+        <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
       </motion.div>
     </div>
   );

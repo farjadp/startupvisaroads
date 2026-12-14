@@ -5,6 +5,7 @@ import { MAIN_CONTACT } from '@/content/contact';
 import { Link } from '@/navigation';
 import { metaFor, pageCopy } from '@/lib/pageMeta';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import { faImageUrl } from '@/lib/fa/content';
@@ -28,6 +29,9 @@ export default async function BookMeetingPage({ params }: { params: Promise<{ lo
   const { locale } = await params;
   if (locale === 'fa') {
     if (!bookMeetingAvailable(locale)) notFound();
+    // Own booking (spec 19-1) is switched by runtime env (Cloud Run), not build
+    // env: render /fa/book-meeting per request. /en stays static.
+    await connection();
     setRequestLocale(locale);
     const copy = pageCopy('/book-meeting', 'fa');
     if (!copy) notFound();

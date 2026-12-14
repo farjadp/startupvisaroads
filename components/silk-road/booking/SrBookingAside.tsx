@@ -23,7 +23,14 @@ export default function SrBookingAside({
 }) {
   return (
     <div className="flex h-full flex-col gap-5 bg-sr-mulberry-deep p-[18px] text-white sm:p-7 lg:p-8">
-      <SlowZoom src={photo.src} alt={photo.alt} className="aspect-[16/10] rounded-sr-card" />
+      {/* The desk's side pane: ~100vw minus gutters below lg, about a third of the 1120px desk above it. */}
+      <SlowZoom
+        src={photo.src}
+        alt={photo.alt}
+        sizes="(min-width: 1024px) 400px, calc(100vw - 32px)"
+        priority={false}
+        className="aspect-[16/10] rounded-sr-card"
+      />
       <h2 className="text-[21px] font-black leading-[1.4] text-sr-parchment">{title}</h2>
       <p className="text-[14.5px] leading-[1.9] text-white/90">{lead}</p>
       <ul className="flex flex-col gap-2.5">
