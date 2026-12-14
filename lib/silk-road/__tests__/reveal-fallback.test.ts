@@ -10,7 +10,7 @@ const root = process.cwd();
 describe('v2 content never waits on JS or a scroll (design QA 14 Dec 2026)', () => {
   it('Reveal marks its element for the no-JS / reduced-motion fallback', () => {
     const html = renderToStaticMarkup(React.createElement(Reveal, null, 'متن'));
-    expect(html).toContain('data-sr-reveal=""');
+    expect(html).toContain('data-sr-reveal="1"');
   });
 
   it('every in-view entrance carries the hook', () => {

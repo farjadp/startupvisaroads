@@ -26,7 +26,7 @@ export default function Reveal({ children, delay = 0, className, as = 'div', id 
   const M = motion[as] as typeof motion.div;
   return (
     <M
-      data-sr-reveal=""
+      data-sr-reveal="1"
       id={id}
       className={className ? `${REDUCED_FINAL} ${className}` : REDUCED_FINAL}
       initial={{ opacity: 0, y: 18, filter: 'blur(4px)' }}
