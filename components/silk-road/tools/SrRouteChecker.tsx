@@ -122,7 +122,7 @@ function Question({
           onChange={(e) => set(a.id, e.target.value.slice(0, 16))}
           aria-invalid={invalid || undefined}
           aria-describedby={[copy.hint ? `${id}-hint` : '', invalid ? errId : ''].filter(Boolean).join(' ') || undefined}
-          className={`${INPUT} text-end`}
+          className={`${INPUT} min-w-0 flex-1 text-end`}
         />
         {a.kind === 'money' ? (
           <select
@@ -130,7 +130,7 @@ function Question({
             value={answers[`${a.id}:cur`] ?? a.currency}
             onChange={(e) => set(`${a.id}:cur`, e.target.value)}
             dir="ltr"
-            className={`${INPUT} w-[104px] shrink-0`}
+            className={`${INPUT.replace('w-full ', '')} w-[104px] shrink-0`}
           >
             {moneyCurrencies(a.currency).map((c) => (
               <option key={c} value={c}>
