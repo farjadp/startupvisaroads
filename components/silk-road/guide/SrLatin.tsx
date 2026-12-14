@@ -13,8 +13,8 @@ export default function SrLatin({ text }: { text: string }) {
     <>
       {latinRuns(text).map((r, i) =>
         r.latin ? (
-          // Short runs (codes such as «O-1A», «CLB 5») never break across lines.
-          <bdi key={i} dir="ltr" className={r.text.length <= 14 ? 'whitespace-nowrap' : undefined}>
+          // Short runs (codes such as «O-1A», «CLB 5», names such as «Start-up Denmark») never break across lines.
+          <bdi key={i} dir="ltr" className={r.text.length <= 20 ? 'whitespace-nowrap' : undefined}>
             {r.text}
           </bdi>
         ) : (
