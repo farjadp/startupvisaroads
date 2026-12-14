@@ -17,7 +17,7 @@
 // ============================================================================
 import { createHash } from 'crypto';
 import type { Env, Rules } from './config';
-import { CONSENT_VERSION, retentionMonths } from './config';
+import { CONSENT_VERSION, readLimits, retentionMonths } from './config';
 import type { CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
 import { fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
@@ -134,6 +134,11 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
     // FAILED / CANCELLED: the browser makes a new key for a new attempt.
     return { ok: false, code: 'failed' };
   }
+
+  // Per-IP daily limit in the database: holds across Cloud Run instances (the in-memory limit above does not).
+  const dayAgo = new Date(now.getTime() - 86_400_000);
+  const limits = readLimits(env);
+  if ((await deps.store.countSince(dayAgo, ipHash)) >= limits.perIpDay) return { ok: false, code: 'rate' };
 
   // The slot must be one we offer at this moment, against fresh free/busy.
   let slot: Slot | null;

@@ -53,6 +53,8 @@ export interface BookingStore {
   /** Throws SlotTakenError when slotLock is already held, DuplicateRefError on a ref collision. */
   createPending(b: NewBooking): Promise<BookingRow>;
   update(id: string, patch: Partial<Pick<BookingRow, 'status' | 'slotLock' | 'googleEventId' | 'error' | 'cancelledAt'>>): Promise<BookingRow>;
+  /** Bookings (PENDING, CONFIRMED or CANCELLED) created at or after `since`, optionally from one hashed IP. */
+  countSince(since: Date, ipHash?: string): Promise<number>;
   /** Free slot locks held by PENDING rows older than `before` (a crashed request). */
   releaseStale(before: Date): Promise<number>;
 }
@@ -88,6 +90,8 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
         throw e;
       }
     },
+    countSince: (since, ipHash) =>
+      prisma.booking.count({ where: { createdAt: { gte: since }, status: { in: ['PENDING', 'CONFIRMED', 'CANCELLED'] }, ...(ipHash ? { ipHash } : {}) } }),
     update: async (id, patch) => (await prisma.booking.update({ where: { id }, data: patch })) as BookingRow,
     releaseStale: async (before) =>
       (await prisma.booking.updateMany({ where: { status: 'PENDING', createdAt: { lt: before } }, data: { status: 'FAILED', slotLock: null, error: 'stale pending' } })).count,
@@ -115,6 +119,8 @@ export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } 
       rows.set(row.id, row);
       return row;
     },
+    countSince: async (since, ipHash) =>
+      [...rows.values()].filter((r) => r.createdAt >= since && r.status !== 'FAILED' && (!ipHash || r.ipHash === ipHash)).length,
     async update(id, patch) {
       const row = rows.get(id);
       if (!row) throw new Error('no row');

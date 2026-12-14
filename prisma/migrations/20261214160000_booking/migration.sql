@@ -54,3 +54,8 @@ CREATE INDEX "Booking_status_startsAt_idx" ON "Booking"("status", "startsAt");
 -- CreateIndex
 CREATE INDEX "Booking_purgeAfter_idx" ON "Booking"("purgeAfter");
 
+-- CreateIndex
+CREATE INDEX "Booking_ipHash_createdAt_idx" ON "Booking"("ipHash", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "Booking_createdAt_idx" ON "Booking"("createdAt");

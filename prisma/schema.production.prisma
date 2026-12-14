@@ -645,4 +645,6 @@ model Booking {
   @@index([startsAt])
   @@index([status, startsAt])
   @@index([purgeAfter])
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
 }

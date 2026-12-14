@@ -115,6 +115,18 @@ export function bookingMode(env: Env = process.env): BookingMode {
   return 'off';
 }
 
+/** Abuse limits (security review H1). Each counts bookings that reached the database and were not refused. */
+export type Limits = {
+  /** Bookings one IP (IPv6: one /64) may make in 24 hours. DEFAULT 3. */
+  perIpDay: number;
+};
+
+export function readLimits(env: Env = process.env): Limits {
+  return {
+    perIpDay: int(env.BOOKING_MAX_PER_IP_DAY, 3, 1, 50),
+  };
+}
+
 /** Months a booking row is kept after its meeting. DEFAULT 12 (spec 19-1 §11.5). */
 export function retentionMonths(env: Env = process.env): number {
   return int(env.BOOKING_RETENTION_MONTHS, 12, 1, 60);

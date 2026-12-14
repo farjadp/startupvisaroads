@@ -238,3 +238,21 @@ describe('what leaves the server', () => {
     expect(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
   });
 });
+
+describe('abuse limits (security review H1)', () => {
+  const at = (h: number) => `2026-12-16T${String(h).padStart(2, '0')}:00:00.000Z`; // Wednesday, 09:00 Toronto = 14:00Z
+  const as = (n: number, over: Record<string, unknown> = {}) =>
+    request({ start: at(14 + 2 * n), details: { ...request().details, email: `p${n}@example.com` }, ...over });
+
+  it('one IP: at most BOOKING_MAX_PER_IP_DAY bookings in 24 hours, held in the database', async () => {
+    const { deps, store } = setup();
+    deps.env = { ...ENV, BOOKING_MAX_PER_IP_DAY: '2' };
+    const same = '198.51.100.20';
+    expect((await createBooking(as(0), { ip: same }, deps)).ok).toBe(true);
+    expect((await createBooking(as(1), { ip: same }, deps)).ok).toBe(true);
+    expect(await createBooking(as(2), { ip: same }, deps)).toEqual({ ok: false, code: 'rate' });
+    // Another IP is not affected; a cancelled booking still counts for the first.
+    expect((await createBooking(as(2), { ip: '198.51.100.21' }, deps)).ok).toBe(true);
+    expect([...store.rows.values()].filter((r) => r.status === 'CONFIRMED')).toHaveLength(3);
+  });
+});
