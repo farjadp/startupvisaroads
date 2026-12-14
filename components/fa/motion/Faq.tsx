@@ -101,12 +101,11 @@ function SilkFaq({
                 <span className="text-[17px] font-extrabold leading-[1.7] text-sr-mulberry">{f.q}</span>
                 <motion.span
                   aria-hidden
-                  className="grid h-8 w-8 shrink-0 place-items-center font-sr-num text-2xl font-semibold leading-none text-sr-mulberry"
+                  // The + is CSS content, not text, so the h3's text stays the question alone (search parity).
+                  className="grid h-8 w-8 shrink-0 place-items-center font-sr-num text-2xl font-semibold leading-none text-sr-mulberry before:content-['+']"
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={reduced ? { duration: 0 } : { duration: 0.25, ease }}
-                >
-                  +
-                </motion.span>
+                />
               </button>
             </h3>
             {/* Height animates with grid-template-rows 0fr → 1fr (250 ms); visibility
