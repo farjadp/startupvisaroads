@@ -116,7 +116,7 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
           {/* Stub */}
           <div className="flex flex-col items-center gap-4 bg-sr-mulberry p-6 text-center">
             <p className="text-[12px] font-bold text-white/75">{C.done.ref}</p>
-            <p dir="ltr" className="font-sr-num text-[24px] font-bold tracking-[0.12em] text-sr-saffron">
+            <p dir="ltr" className="whitespace-nowrap font-sr-num text-[24px] font-bold tracking-[0.12em] text-sr-saffron">
               {booking.ref}
             </p>
             <RefBars value={booking.ref} />

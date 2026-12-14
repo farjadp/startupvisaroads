@@ -169,7 +169,7 @@ export default function SrManageBooking({
 
             <div className="flex flex-col items-center justify-center gap-3 bg-sr-mulberry p-5 text-center">
               <p className="text-[12px] font-bold text-white/75">{C.done.ref}</p>
-              <p dir="ltr" className="font-sr-num text-[20px] font-bold tracking-[0.12em] text-sr-saffron">
+              <p dir="ltr" className="whitespace-nowrap font-sr-num text-[20px] font-bold tracking-[0.12em] text-sr-saffron">
                 {ok.ref}
               </p>
               <RefBars value={ok.ref} />

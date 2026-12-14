@@ -121,6 +121,7 @@ export default function SrBookMeeting({ title, description, image }: { title: st
           )}
           <SrDesk
             ratio="booking"
+            className="lg:[html[data-own-booking=done]_&]:grid-cols-1"
             asideLabel={L.asideTitle}
             main={main}
             aside={

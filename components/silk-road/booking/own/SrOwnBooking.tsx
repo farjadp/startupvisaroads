@@ -192,6 +192,19 @@ export default function SrOwnBooking({
     history.pushState(history.state, '', url);
   }, [s.step, s.view, manage]);
 
+  // ── a confirmed or managed booking takes the whole desk (re-gate blocker) ──
+  // The page reads <html data-own-booking="done">: the desk drops to one column (the
+  // aside moves below) and the static «after booking» ticket hides.
+  const wide = Boolean((s.view === 'done' && booked) || manage);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (wide) root.dataset.ownBooking = 'done';
+    else delete root.dataset.ownBooking;
+    return () => {
+      delete root.dataset.ownBooking;
+    };
+  }, [wide]);
+
   // ── focus the fallback when the reader's own action opened it (not on page load) ──
   const openFallback = () => {
     userMoved.current = true;
@@ -388,19 +401,21 @@ export default function SrOwnBooking({
       {manage ? (
         <SrManageBooking token={manage} tz={tz} zoneNameOf={zoneName} view={view} cancel={cancel} telegramUrl={telegramUrl} onRebook={restart} onCancelled={() => track('booking_cancelled')} />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[230px_minmax(0,1fr)] xl:items-start xl:gap-8">
-          <SrStepRail
-            label={C.railLabel}
-            steps={C.steps}
-            short={C.stepShort}
-            current={s.view === 'done' ? 4 : s.step}
-            maxVisited={s.maxVisited}
-            done={s.view === 'done'}
-            onJump={(i) => go(i as Step)}
-            lockedHint={C.railLocked}
-            doneLabel={C.stepDone}
-            stepN={C.stepN}
-          />
+        <div className={wide ? 'flex flex-col' : 'grid gap-6 xl:grid-cols-[230px_minmax(0,1fr)] xl:items-start xl:gap-8'}>
+          {/* Once booked the rail has done its job: the pass takes the full width. */}
+          {!wide && (
+            <SrStepRail
+              label={C.railLabel}
+              steps={C.steps}
+              short={C.stepShort}
+              current={s.step}
+              maxVisited={s.maxVisited}
+              onJump={(i) => go(i as Step)}
+              lockedHint={C.railLocked}
+              doneLabel={C.stepDone}
+              stepN={C.stepN}
+            />
+          )}
 
           {s.view === 'done' && booked ? (
             <SrBookingConfirmed ref={doneHeading} booking={booked} zoneName={zoneName(booked.tz)} businessZone={businessZone} telegramUrl={telegramUrl} />

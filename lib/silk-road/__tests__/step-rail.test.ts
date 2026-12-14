@@ -34,3 +34,18 @@ describe('manage pass (design QA 9)', () => {
     expect(h).not.toContain('VR');
   });
 });
+
+describe('confirmed pass (re-gate blocker)', () => {
+  it('the reference never wraps', async () => {
+    const { default: SrBookingConfirmed } = await import('@/components/silk-road/booking/own/SrBookingConfirmed');
+    const h = renderToStaticMarkup(
+      createElement(SrBookingConfirmed, {
+        booking: { ref: 'VR-XQYX-30', start: '2027-01-04T14:00:00.000Z', end: '2027-01-04T15:00:00.000Z', tz: 'America/Toronto', manageUrl: 'https://visaroads.com/fa/book-meeting#manage=x' },
+        zoneName: 'تورنتو',
+        businessZone: 'America/Toronto',
+        telegramUrl: 'https://t.me/x',
+      }),
+    );
+    expect(h).toMatch(/<p dir="ltr" class="whitespace-nowrap[^"]*">VR-XQYX-30<\/p>/);
+  });
+});
