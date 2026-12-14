@@ -427,3 +427,10 @@ describe('checker answers in the hash', () => {
     expect(checkHash(dk, {})).toBe('');
   });
 });
+
+describe('funds announcement', () => {
+  it('names the household and the amount', async () => {
+    const { fundsCopy } = await import('@/content/fa/tools');
+    expect(fundsCopy.announce('X', 4, [{ kind: 'total', amount: 356904, currency: 'DKK' }])).toBe('X، برای ۴ نفر: ۳۵۶٬۹۰۴ DKK');
+  });
+});

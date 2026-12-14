@@ -121,17 +121,23 @@ export default function SrSettlementFunds({ routes, fxDate, initialRoute }: { ro
 
   const tracked = useRef(false);
   const [said, setSaid] = useState('');
+  // Silent on load; after a family-size or route change, one polite line with the new amount.
+  const first = useRef(true);
   useEffect(() => {
     if (!route) return;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     const t = setTimeout(() => {
-      setSaid(C.resultHeading(route.name));
+      setSaid(C.announce(route.name, householdSize(w), groups));
       if (!tracked.current && (household !== 'solo' || key !== routes[0]?.key)) {
         tracked.current = true;
         trackToolResult('funds');
       }
     }, 600);
     return () => clearTimeout(t);
-  }, [route, household, key, routes]);
+  }, [route, household, key, routes, w, groups]);
 
   const hq = finderQuestion('household');
   const householdOpts = OPTIONS.household.map((o) => ({ id: o.id, label: (hq.options as Record<string, { label: string }>)[o.id]?.label ?? o.id }));

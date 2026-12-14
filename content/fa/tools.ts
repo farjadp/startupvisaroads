@@ -261,6 +261,13 @@ export const crsCopy = {
 // Family funds: /fa/tools/settlement-funds
 // ---------------------------------------------------------------------------
 export const fundsCopy = {
+  /** The polite announcement after a change: the route, the household and the new amount(s). */
+  announce: (name: string, size: number, groups: { kind: string; amount?: number; currency: string }[]) => {
+    const n = (x: number) => fa(x.toLocaleString('en-US', { maximumFractionDigits: 0 }).replace(/,/g, '٬'));
+    const totals = groups.filter((g) => g.kind === 'total' && g.amount !== undefined).map((g) => `${n(g.amount!)} ${g.currency}`);
+    const who = size > 1 ? `برای ${fa(size)} نفر` : 'برای یک نفر';
+    return totals.length ? `${name}، ${who}: ${totals.join(' و ')}` : `${name}، ${who}: چند گزینه‌ی رسمی`;
+  },
   // در انتظار تأیید فرشاد
   meta: {
     title: 'تمکن مالی برای خانواده: مبلغ رسمی هر مسیر مهاجرت',
