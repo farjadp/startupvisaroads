@@ -292,12 +292,15 @@ export default function SrPricingPage({ groups, copy, showDrafts }: { groups: Gr
           intro={copy.extras.intro || undefined}
           columns={[extras.slice(0, half), extras.slice(half)].map((list) => ({
             body: [],
+            // Each item keeps its live h3 (heading parity with the live page).
             items: list.map((it) => (
               <React.Fragment key={it.title}>
-                <strong className="font-black text-white">
+                <h3 className="text-[17px] font-black leading-[1.5] text-white">
                   <Txt s={it.title} />
-                </strong>{' '}
-                <Txt s={it.body} />
+                </h3>
+                <p className="mt-1">
+                  <Txt s={it.body} />
+                </p>
               </React.Fragment>
             )),
           }))}

@@ -154,6 +154,8 @@ export default function SrPageLayout({
 
         {page.facts && (
           <>
+            {/* The live page's heading for this band (FactsPanel), kept for heading parity. */}
+            <h2 className="sr-only">اعداد کلیدی این مسیر</h2>
             <SrFactsBand facts={page.facts} visual={false} />
             <div className="bg-sr-blush px-5 pb-6 md:px-8 lg:px-[5.5%]">
               <p className="mx-auto max-w-sr-programme text-xs leading-[1.85] text-sr-ink-muted">
