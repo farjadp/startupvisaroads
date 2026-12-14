@@ -313,7 +313,7 @@ export default function SrTeamMatch({ countries, passport, persona }: { countrie
   return (
     <section aria-labelledby={id('heading')} className="relative mt-3 rounded-sr-panel border-[1.5px] border-sr-saffron bg-white px-5 py-5 motion-safe:animate-sr-rise sm:px-6">
       <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-sr-blush-tint text-sr-mulberry">
+        <span aria-hidden="true" className="mt-0.5 hidden size-9 shrink-0 sm:inline-flex items-center justify-center rounded-full bg-sr-blush-tint text-sr-mulberry">
           <Users className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0 flex-1">

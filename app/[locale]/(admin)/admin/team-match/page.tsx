@@ -40,7 +40,9 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div className="grid grid-cols-[10rem_1fr] gap-3 border-b border-[#1a1a1a]/5 py-2 text-sm last:border-0">
       <dt className="text-[#1a1a1a]/50">{label}</dt>
-      <dd className="text-[#1a1a1a]">{children}</dd>
+      <dd dir="auto" className="text-start text-[#1a1a1a]">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -106,7 +108,7 @@ export default async function AdminTeamMatchPage({ searchParams }: { searchParam
                 </Link>
               </div>
               <StatusSwitch id={one.id} current={one.status} statuses={STATUS_OPTIONS} />
-              <dl className="mt-4" dir="auto">
+              <dl className="mt-4">
                 <Row label="Received">{fmt(one.createdAt)} UTC</Row>
                 <Row label="Budget">{C.budget.options[one.budget as keyof typeof C.budget.options] ?? one.budget}</Row>
                 <Row label="Role">{C.role.options[one.role as keyof typeof C.role.options] ?? one.role}</Row>
