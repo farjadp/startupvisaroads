@@ -212,7 +212,7 @@ export default async function SrFooter() {
               {t('disclaimer_heading')}
             </h3>
           </div>
-          <p className="max-w-4xl text-xs leading-6 text-white/65">{t('disclaimer_body')}</p>
+          <p className="max-w-4xl text-xs leading-6 text-white/65">{ui.footerDisclaimer}</p>
 
           <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/65 md:flex-row md:items-center md:justify-between">
             <p className="leading-6">

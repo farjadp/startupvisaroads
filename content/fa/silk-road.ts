@@ -126,5 +126,8 @@ export const ui = {
   footerAppsLabel: 'اپ VisaRoads',
   footerLegalLabel: 'اطلاعات حقوقی',
   /** Copyright line: the year is filled in, in Persian digits. VisaRoads Inc. is one word (memory: company-entities). */
+  /** v2 disclaimer: messages/fa.json Footer.disclaimer_body with the first sentence aligned to the copyright line (Farjad, 14 Dec 2026). Rest verbatim. */
+  footerDisclaimer:
+    'VisaRoads Inc.‎ یکی از شرکت‌های Ashavid Inc.‎ است و در حوزه‌ی توسعه‌ی بین‌المللی و آماده‌سازی استارتاپ‌ها مشاوره‌ی کسب‌وکار می‌دهد. ما وکیل مهاجرت یا مشاور رسمی مهاجرت (RCIC) نیستیم و مشاوره‌ی حقوقی یا نمایندگی پرونده‌ی مهاجرتی ارائه نمی‌دهیم. خدمات ما محدود است به تدوین بیزینس‌پلن، مدل مالی، تحقیق بازار و ساختاردهی شرکت. تمام مراحل حقوقی، ثبت درخواست ویزا و فرم‌های دولتی باید توسط وکیل مهاجرت دارای پروانه یا مشاور رسمی مهاجرت انجام شود. ما هیچ تضمینی برای صدور ویزا نمی‌دهیم؛ این تصمیم منحصراً در اختیار مقامات دولتی مربوطه است.',
   footerOwnership: 'یکی از شرکت‌های Ashavid Inc.، ثبت‌شده در انتاریوی کانادا',
 } as const;
