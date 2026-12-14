@@ -21,7 +21,13 @@ export default function DataTable({ table }: { table: FaTable }) {
           {table.caption}
         </figcaption>
       )}
-      <div className="overflow-x-auto rounded-2xl border border-[#1a1a1a]/15 bg-white [scrollbar-width:thin]">
+      {/* Keyboard-scrollable when the table is wider than the screen (WCAG 2.1.1). */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={table.caption ?? 'جدول'}
+        className="overflow-x-auto rounded-2xl border border-[#1a1a1a]/15 bg-white [scrollbar-width:thin] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp,#1a1a1a)]"
+      >
         <table className="w-full min-w-[32rem] border-collapse text-base leading-[1.7]">
           <thead>
             <tr className="bg-[var(--rd,#1a1a1a)] text-white">
