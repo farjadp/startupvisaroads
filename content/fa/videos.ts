@@ -102,6 +102,8 @@ export function videosById(ids: string[]): Video[] {
 }
 
 export const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+/** The 1280px thumbnail, for one large featured video (v2 home). Not every video has one; check before use. */
+export const thumbMax = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 /** VideoObject JSON-LD for a list of videos on a page. */

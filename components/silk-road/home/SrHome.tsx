@@ -7,12 +7,16 @@
 // blocks are built by the same functions from the same data.
 //
 // Copy: content/fa/home.ts, content/fa/team.ts, content/team.ts, lib/nav.ts,
-// and content/fa/silk-road.ts for the few approved new strings. The gold CTA
-// band that replaces the old closing line lives in the layout (SrCtaBand).
+// content/fa/silk-road.ts, and content/fa/silk-road-home.ts for the wording
+// changed after Farjad's review of 14 Dec 2026 (journey timeline, atlas head,
+// founder note, the Iranian questions folded into the FAQ, the channels, the
+// closing band). The closing band is SrHomeClosing, which the layout's
+// SrCtaBand shows on / in place of the shell's gold band.
 // ============================================================================
 import React from 'react';
 import Image from 'next/image';
 import { ArrowLeft, MessageCircle, Send } from 'lucide-react';
+import type { TeamMember } from '@/content/team';
 import { Link } from '@/navigation';
 import JsonLd from '@/components/JsonLd';
 import { faqJsonLd, faServiceJsonLd, faRoutesJsonLd } from '@/lib/fa/content';
@@ -22,15 +26,17 @@ import { home, CONTACT } from '@/content/fa/home';
 import { page as teamPage } from '@/content/fa/team';
 import { TEAM_MEMBERS } from '@/content/team';
 import { videosById } from '@/content/fa/videos';
+import { atlasHead, channels, founderNote, homeFaqs, journey, teamPhotoAlt, videoLabels } from '@/content/fa/silk-road-home';
 import { imageAlt, liveHome, teamActions, ui } from '@/content/fa/silk-road';
-import { assessmentCard, buildAtlas } from '@/lib/silk-road/atlas';
-import VideoRail from '@/components/fa/VideoRail';
+import { assessmentCard, homeAtlas } from '@/lib/silk-road/atlas';
 import Reveal from '@/components/fa/motion/Reveal';
 import Faq from '@/components/fa/motion/Faq';
 import { srBodyClass } from '@/lib/silk-road/fonts';
 import SrHero from './SrHero';
-import SrFolder from './SrFolder';
 import SrAtlas from './SrAtlas';
+import SrJourney from './SrJourney';
+import SrChannels from './SrChannels';
+import SrVideoFeature from './SrVideoFeature';
 import SrQuizBand from '../SrQuizBand';
 import { destinationsLabels } from '@/content/fa/silk-road-labels';
 
@@ -48,18 +54,36 @@ const wrap = 'mx-auto w-[89%] max-w-[1180px]';
 const eyebrowLight = 'text-xs font-extrabold text-sr-ink-muted';
 const eyebrowDark = 'text-xs font-extrabold text-sr-saffron';
 const h2Light = 'text-[clamp(30px,3.6vw,46px)] font-black leading-[1.3] text-sr-mulberry [text-wrap:balance]';
-const h2Dark = 'text-[clamp(30px,3.6vw,46px)] font-black leading-[1.3] text-sr-parchment [text-wrap:balance]';
 const focusNavy = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-navy';
 const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 const textLinkLight = `group inline-flex min-h-11 items-center gap-2 border-b-2 border-sr-gold pb-0.5 font-bold text-sr-navy transition-colors duration-150 hover:border-sr-navy ${focusNavy}`;
-const textLinkDark = `group inline-flex min-h-11 items-center gap-2 border-b-2 border-sr-gold pb-0.5 font-bold text-white transition-colors duration-150 hover:text-sr-gold ${focusGold}`;
 const arrowNudge = 'h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1';
 /** Stitch .sr-text-cta on a light ground (as in .sr-timeline-head): 14px / 700, mulberry rule. */
 const textCtaLight = `group inline-flex min-h-11 items-center gap-2 border-b border-sr-mulberry px-[14px] py-2 text-sm font-bold text-sr-mulberry transition-colors duration-200 hover:border-sr-saffron ${focusNavy}`;
 
+/**
+ * A team member's mark in the team band: the real photograph when content/team.ts
+ * has one, otherwise the first letter of the Persian name, both in the Silk
+ * Road arch. Never a stock, generated or borrowed face.
+ */
+function TeamMark({ m }: { m: TeamMember }) {
+  const arch = 'relative h-16 w-14 shrink-0 overflow-hidden rounded-t-full border-2 border-sr-saffron';
+  if (m.photo)
+    return (
+      <span className={`${arch} bg-sr-mulberry-deep`}>
+        <Image src={m.photo} alt={teamPhotoAlt(m.nameFa)} fill sizes="56px" className="object-cover object-top" />
+      </span>
+    );
+  return (
+    <span aria-hidden="true" className={`${arch} grid place-items-center bg-sr-mulberry-deep font-sr text-2xl font-black text-sr-saffron`}>
+      {m.nameFa.charAt(0)}
+    </span>
+  );
+}
+
 export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
   const h = home;
-  const atlas = buildAtlas();
+  const atlas = homeAtlas();
   const quiz = assessmentCard();
 
   return (
@@ -68,7 +92,8 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         data={[
           faServiceJsonLd(),
           faRoutesJsonLd(h.paths.cards.filter((c) => c.href !== '/which-path').map((c) => ({ name: c.title, path: c.href, description: c.body }))),
-          faqJsonLd(h.faqs),
+          // The visible FAQ below (homeFaqs): the live six, then the three Iranian questions.
+          faqJsonLd(homeFaqs.map(({ q, a }) => ({ q, a }))),
         ]}
       />
 
@@ -86,23 +111,16 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </div>
 
-      {/* 3. THE FOLDER — what we do, four sheets (Stitch .sr-journal) */}
-      <section aria-labelledby="sr-service-heading" className="overflow-x-clip border-b border-sr-line-light bg-sr-blush px-[5.5%] pb-24 pt-[88px] text-sr-mulberry">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-14 xl:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
-          <Reveal className="flex flex-col gap-[18px]">
+      {/* 3. THE JOURNEY — what we do, as five ordered stops on one road (Farjad's pick, 14 Dec 2026) */}
+      <section aria-labelledby="sr-service-heading" className="border-b border-sr-line-light bg-sr-blush px-[5.5%] pb-24 pt-[88px] text-sr-mulberry">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal className="mb-14 flex max-w-3xl flex-col gap-[18px]">
             <h2 id="sr-service-heading" className="text-[clamp(32px,3.8vw,50px)] font-black leading-[1.28] text-sr-mulberry">
-              {h.service.heading}
+              {journey.heading}
             </h2>
-            <p className="max-w-[40ch] text-[15px] leading-[1.9] text-sr-mulberry-ink">{h.service.lead}</p>
-            {/* Where Stitch has its sample-output note (.sr-journal-note), the live programme link. */}
-            <div className="border-t border-dashed border-sr-mulberry/[0.28] pt-[14px]">
-              <Link href={h.service.cta.href} className={textCtaLight}>
-                {h.service.cta.label}
-                <ArrowLeft aria-hidden="true" className={arrowNudge} />
-              </Link>
-            </div>
+            <p className="max-w-[62ch] text-[15px] leading-[1.9] text-sr-mulberry-ink">{journey.lead}</p>
           </Reveal>
-          <SrFolder items={h.service.items} label={ui.folderLabel} />
+          <SrJourney steps={journey.steps} labels={{ bring: journey.bringLabel, get: journey.getLabel, list: journey.listLabel }} cta={journey.cta} />
         </div>
       </section>
 
@@ -110,12 +128,12 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
       <section aria-labelledby="sr-paths-heading" className="bg-sr-mulberry-deep pb-[72px] pt-[84px] text-sr-parchment">
         <Reveal className="mx-auto mb-9 flex max-w-[1180px] flex-wrap items-end justify-between gap-5 px-[5.5%]">
           <h2 id="sr-paths-heading" className="text-[clamp(32px,4vw,52px)] font-black leading-[1.3] text-sr-parchment">
-            {h.paths.heading_1}
+            {atlasHead.heading_1}
             <br />
-            <span className="text-white/60">{h.paths.heading_2}</span>
+            <span className="text-white/60">{atlasHead.heading_2}</span>
           </h2>
           <div className="flex max-w-[44ch] flex-col items-start gap-3">
-            <p className="text-sm leading-[1.85] text-white/[0.82]">{h.paths.sub}</p>
+            <p className="text-sm leading-[1.85] text-white/[0.82]">{atlasHead.sub}</p>
             {/* The atlas head's way to the full list (spec 01 §8‌ج). */}
             <Link
               href="/destinations"
@@ -132,63 +150,6 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         {/* The quiz card, as a thin band under the atlas (spec §4). */}
         <div className="mx-auto mt-7 max-w-[1180px] px-[5.5%]">
           <SrQuizBand card={quiz} action={h.hero.primary.label} tone="dark" />
-        </div>
-      </section>
-
-      {/* 5. STEPS — the method (Stitch .sr-timeline): a mulberry rule, Persian numerals (body face) with a saffron line */}
-      <section aria-labelledby="sr-method-heading" className="border-b border-sr-line-light bg-sr-parchment px-[5.5%] py-[88px] text-sr-mulberry">
-        <div className="mx-auto max-w-[1180px]">
-          <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-3xl">
-              <p className={eyebrowLight}>{h.method.label}</p>
-              <h2 id="sr-method-heading" className="text-[clamp(30px,3.6vw,46px)] font-black leading-[1.3]">
-                {h.method.heading}
-              </h2>
-              <p className="mt-4 max-w-[60ch] text-[15px] leading-[1.85] text-sr-mulberry-ink">{h.method.intro}</p>
-            </div>
-          </Reveal>
-          <ol className="grid grid-cols-1 gap-7 border-t-2 border-sr-mulberry pt-7 md:grid-cols-3">
-            {h.method.steps.map((s, i) => (
-              <Reveal key={s.title} as="li" delay={i * 0.12} className="flex flex-col gap-[10px]">
-                <span aria-hidden="true" className="inline-flex items-center gap-[10px] font-sr text-[40px] font-extrabold leading-none text-sr-mulberry after:h-[2px] after:flex-1 after:bg-sr-saffron after:content-['']">
-                  {s.n}
-                </span>
-                <h3 className="text-[19px] font-black leading-[1.6]">{s.title}</h3>
-                <p className="text-sm leading-[1.85] text-sr-ink-muted">{s.body}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* 6. FOR IRANIAN APPLICANTS — the site's own content, navy band */}
-      <section aria-labelledby="sr-iranian-heading" className="bg-sr-deep py-20 text-white lg:py-28">
-        <div className={`${wrap} grid grid-cols-1 items-start gap-12 lg:grid-cols-12`}>
-          <div className="lg:col-span-7">
-            <Reveal>
-              <p className={eyebrowDark}>{h.iranian.label}</p>
-              <h2 id="sr-iranian-heading" className={`mt-3 max-w-[20ch] ${h2Dark}`}>
-                {h.iranian.heading}
-              </h2>
-            </Reveal>
-            <div className="mt-12 space-y-10">
-              {h.iranian.items.map((it, i) => (
-                <Reveal key={it.title} delay={i * 0.08} className="border-s-2 border-sr-gold ps-6">
-                  <h3 className="font-sr text-2xl font-bold leading-[1.5] text-sr-gold">{it.title}</h3>
-                  <p className="mt-3 max-w-[60ch] leading-[1.95] text-white/80">{it.body}</p>
-                </Reveal>
-              ))}
-            </div>
-            <Reveal delay={0.2}>
-              <Link href={h.iranian.cta.href} className={`mt-12 ${textLinkDark}`}>
-                {h.iranian.cta.label}
-                <ArrowLeft aria-hidden="true" className={arrowNudge} />
-              </Link>
-            </Reveal>
-          </div>
-          <Reveal className="relative hidden aspect-[4/5] overflow-hidden rounded-sr-arch lg:col-span-5 lg:block">
-            <Image src="/fa/img/which-path.webp" alt={imageAlt.whichPath} fill sizes="40vw" className="object-cover" />
-          </Reveal>
         </div>
       </section>
 
@@ -214,22 +175,25 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
             <Reveal delay={0.08}>
               <ul aria-label={ui.teamListLabel} className="mt-[10px] grid grid-cols-1 gap-6 border-t border-white/20 pt-[22px] sm:grid-cols-2">
                 {TEAM_MEMBERS.map((m) => (
-                  <li key={m.id}>
-                    <p className="mb-1 text-base font-black leading-[1.6] text-sr-saffron">{m.nameFa}</p>
-                    <p className="text-[13px] leading-[1.7] text-white/80">{m.roleFa}</p>
-                    {m.locationFa && <p className="mt-0.5 text-xs text-white/60">{m.locationFa}</p>}
+                  <li key={m.id} className="flex items-center gap-4">
+                    <TeamMark m={m} />
+                    <div className="min-w-0">
+                      <p className="mb-0.5 text-base font-black leading-[1.6] text-sr-saffron">{m.nameFa}</p>
+                      <p className="text-[13px] leading-[1.7] text-white/80">{m.roleFa}</p>
+                      {m.locationFa && <p className="mt-0.5 text-xs text-white/60">{m.locationFa}</p>}
+                    </div>
                   </li>
                 ))}
               </ul>
             </Reveal>
 
-            {/* The live founder note, kept word for word until Farjad approves a change (spec §4‌الف). */}
+            {/* The founder note: Farjad's new line (14 Dec 2026) and the live body in plainer words. */}
             <Reveal delay={0.12}>
               <figure className="mt-10 border-s-2 border-sr-gold ps-6">
                 <blockquote>
-                  <h3 className="font-sr text-2xl font-black leading-[1.6]">«{h.founder.quote}»</h3>
+                  <h3 className="font-sr text-2xl font-black leading-[1.6]">«{founderNote.quote}»</h3>
                   <div className="mt-4 space-y-4 leading-[1.95] text-white/80">
-                    {h.founder.body.map((p, i) => (
+                    {founderNote.body.map((p, i) => (
                       <p key={i}>{p}</p>
                     ))}
                   </div>
@@ -264,10 +228,11 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 8. VIDEOS */}
-      <div className={wrap}>
-        <VideoRail heading={liveHome.videos.heading} intro={liveHome.videos.intro} videos={videosById([...liveHome.videos.ids])} variant="silk" />
-      </div>
+      {/* 8. VIDEOS — one featured, the others beside it; iframes load on click only */}
+      <SrVideoFeature
+        videos={videosById([...liveHome.videos.ids])}
+        labels={{ heading: liveHome.videos.heading, intro: liveHome.videos.intro, channel: videoLabels.channel, play: videoLabels.play }}
+      />
 
       {/* 9. JOURNAL — hidden when the database returns nothing */}
       {articles.length > 0 && (
@@ -318,7 +283,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </section>
       )}
 
-      {/* 10. FAQ — all six (Stitch .sr-faq: heading column, then the list) */}
+      {/* 10. FAQ — the live six and the three Iranian questions (Stitch .sr-faq: heading column, then the list) */}
       <section aria-labelledby="sr-faq-heading" className="bg-sr-blush px-[5.5%] py-[84px] text-sr-mulberry">
         <div className="mx-auto grid max-w-[1040px] grid-cols-1 items-start gap-12 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
           <Reveal className="flex flex-col items-start gap-5">
@@ -330,49 +295,20 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
               <ArrowLeft aria-hidden="true" className={arrowNudge} />
             </Link>
           </Reveal>
-          <Faq items={h.faqs} idPrefix="home" variant="silk" />
+          <Faq items={homeFaqs} idPrefix="home" variant="silk" />
         </div>
       </section>
 
       {/* 11. FIVE WAYS TO REACH US — every action on the page */}
-      <section aria-labelledby="sr-channels-heading" className="bg-white py-20 lg:py-28">
-        <div className={wrap}>
+      <section aria-labelledby="sr-channels-heading" className="bg-white px-[5.5%] py-20 lg:py-28">
+        <div className="mx-auto max-w-[1180px]">
           <Reveal className="mb-12">
-            <p className={eyebrowLight}>{h.channels.label}</p>
+            <p className={eyebrowLight}>{channels.label}</p>
             <h2 id="sr-channels-heading" className={`mt-3 ${h2Light}`}>
-              {h.channels.heading}
+              {channels.heading}
             </h2>
           </Reveal>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-            {h.channels.items.map((c, i) => {
-              const inner = (
-                <>
-                  <div>
-                    <h3 className="font-sr text-xl font-black leading-[1.6]">{c.title}</h3>
-                    <p className="mt-2 text-sm leading-7 text-sr-navy/75">{c.body}</p>
-                  </div>
-                  <span className="mt-8 inline-flex items-center gap-2 border-b-2 border-sr-gold pb-0.5 text-sm font-bold" dir="auto">
-                    {c.cta.label}
-                    <ArrowLeft aria-hidden="true" className={arrowNudge} />
-                  </span>
-                </>
-              );
-              const cls = `group flex h-full min-h-[14rem] flex-col justify-between rounded-sr-card border border-sr-navy/10 bg-sr-mist p-6 transition-colors duration-150 hover:border-sr-gold hover:bg-white ${focusNavy}`;
-              return (
-                <Reveal key={c.title} as="li" delay={i * 0.05}>
-                  {c.external ? (
-                    <a href={c.cta.href} target="_blank" rel="noopener noreferrer" className={cls}>
-                      {inner}
-                    </a>
-                  ) : (
-                    <Link href={c.cta.href} className={cls}>
-                      {inner}
-                    </Link>
-                  )}
-                </Reveal>
-              );
-            })}
-          </ul>
+          <SrChannels items={channels.items} />
         </div>
       </section>
     </div>
