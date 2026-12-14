@@ -120,7 +120,7 @@ export const specialistLabels = {
 export const destinationsLabels = {
   title: 'مقصدهای استارتاپ ویزا و مقایسه‌ی کشورها',
   description: (n: string) =>
-    `${n} مقصد استارتاپ ویزا و مهاجرت کارآفرینی، از دانمارک و فنلاند تا کانادا و استرالیا، با نهاد ارزیاب، شرط سرمایه و تمکن مالی هر کدام. دو کشور را کنار هم ببینید و به راهنمای کامل بروید.`,
+    `${n} مقصد استارتاپ ویزا و مهاجرت کارآفرینی با نهاد ارزیاب، شرط سرمایه و تمکن مالی هر کدام؛ دو کشور را کنار هم ببینید و به راهنمای کامل بروید.`,
   h1: 'مقصد استارتاپ ویزای خود را انتخاب کنید',
   intro: (n: string) =>
     `${n} مقصدی که ویزارودز برایشان راهنمای فارسی نوشته است. جست‌وجو کنید، منطقه را انتخاب کنید و هر دو کشور را کنار هم ببینید.`,
@@ -136,6 +136,11 @@ export const destinationsLabels = {
   regions: { all: 'همه', europe: 'اروپا', americas: 'آمریکای شمالی و جنوبی', other: 'سایر مقصدها' },
   count: (shown: string, total: string) => `نمایش ${shown} از ${total} مقصد`,
   gridHeading: 'همه‌ی مقصدها',
+  /** The server-rendered table of every destination (audit 14 Dec, #2). */
+  tableHeading: 'جدول مقایسه‌ی مقصدها',
+  tableCaption: (n: string) => `${n} مقصد، هر ستون از واقعیت‌های راهنمای همان مقصد؛ «در راهنما» یعنی این مورد در فهرست واقعیت‌های راهنما نیامده است.`,
+  tableDestination: 'مقصد',
+  tableScroll: 'جدول را افقی بکشید تا همه‌ی ستون‌ها را ببینید.',
 
   /** Empty state (Stitch). */
   emptyTitle: 'مقصدی با این جست‌وجو پیدا نشد',
@@ -181,3 +186,4 @@ export const destinationsLabels = {
   compareFromGuide: 'مقایسه با مقصد دیگر',
   otherDestinations: 'مقصدهای دیگر را ببینید',
 } as const;
+

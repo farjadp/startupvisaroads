@@ -24,7 +24,7 @@ const focusNavy = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 export type CardEntry = Pick<
   DestinationEntry,
-  'key' | 'name' | 'href' | 'image' | 'imageAlt' | 'eyebrow' | 'body' | 'linkText' | 'status' | 'statusTone' | 'flag'
+  'key' | 'name' | 'href' | 'image' | 'imageAlt' | 'eyebrow' | 'summary' | 'linkText' | 'status' | 'statusTone' | 'flag'
 >;
 
 export default function SrDestinationCard({
@@ -103,7 +103,7 @@ export default function SrDestinationCard({
             {d.name}
           </h3>
           <p className="line-clamp-3 text-sm font-semibold leading-[1.75] text-sr-mulberry-ink">
-            <SrLatin text={d.body} />
+            <SrLatin text={d.summary} />
           </p>
         </div>
 

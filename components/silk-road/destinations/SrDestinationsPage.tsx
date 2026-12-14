@@ -10,6 +10,7 @@ import JsonLd from '@/components/JsonLd';
 import SrMasthead from '../SrMasthead';
 import SrQuizBand from '../SrQuizBand';
 import SrDestinationCatalogue from './SrDestinationCatalogue';
+import SrDestinationsTable from './SrDestinationsTable';
 import { buildDestinations } from '@/lib/silk-road/compare';
 import { assessmentCard } from '@/lib/silk-road/atlas';
 import { breadcrumbJsonLd, faRoutesJsonLd } from '@/lib/fa/content';
@@ -28,7 +29,8 @@ export default function SrDestinationsPage() {
     <div className="bg-sr-mist font-sr text-sr-mulberry-ink">
       <JsonLd
         data={[
-          faRoutesJsonLd(entries.map((e) => ({ name: e.name, path: e.href, description: e.body }))),
+          // Names: each guide's own title head (audit #3; /fa/pnp was «کانادا»).
+          faRoutesJsonLd(entries.map((e) => ({ name: e.routeName, path: e.href, description: e.summary }))),
           breadcrumbJsonLd(SITE_URL, [
             { name: L.crumbHome, path: '' },
             { name: L.crumb, path: DESTINATIONS_PATH },
@@ -43,6 +45,7 @@ export default function SrDestinationsPage() {
         image={{ key: 'denmark-2', alt: '' }}
       />
       <SrDestinationCatalogue entries={entries} />
+      <SrDestinationsTable entries={entries} />
       <div className="mx-auto max-w-sr-wide px-[5.5%] pb-16 md:pb-20">
         <SrQuizBand card={quiz} action={home.hero.primary.label} tone="light" />
       </div>

@@ -12,7 +12,7 @@
 // Server only: it imports all fifteen guides.
 // ============================================================================
 import type { FaFact, FaPage } from '@/lib/fa/content';
-import { buildAtlas, type AtlasEntry } from '@/lib/silk-road/atlas';
+import { buildAtlas, guideHead, type AtlasEntry } from '@/lib/silk-road/atlas';
 import { haystackOf, regionOf, type Region } from '@/lib/silk-road/destinations';
 import { destinationsLabels as L } from '@/content/fa/silk-road-labels';
 import { page as denmark } from '@/content/fa/europe-denmark';
@@ -92,6 +92,14 @@ export type DestinationEntry = AtlasEntry & {
   programme: string;
   /** ISO date of the guide's last review. */
   updated: string;
+  /**
+   * The card's text on /fa/destinations: the guide's own hero lead. The home
+   * atlas shows the home card or meta description (`body`); the hub shows a
+   * different live line so the two pages do not repeat each other (audit #2).
+   */
+  summary: string;
+  /** The head of the guide's <title> (guideHead): ItemList name, table row. */
+  routeName: string;
   rows: Record<FactRowKey, CellValue[]>;
   /** The status stamp's tone, from the page the status comes from (Canada: the paused SUV). */
   statusTone: StampTone | null;
@@ -115,6 +123,8 @@ export function buildDestinations(): DestinationEntry[] {
       latin,
       programme,
       updated: guide.updated,
+      summary: guide.hero.sub,
+      routeName: guideHead(guide.title),
       rows,
       haystack: haystackOf([a.name, a.title, latin, a.eyebrow, programme, a.imageAlt, L.regions[region]]),
     };
