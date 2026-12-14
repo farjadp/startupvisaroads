@@ -10,11 +10,16 @@
 // client; only the transition depends on the preference (it is not part of
 // the markup). Branching the element on useReducedMotion() left the server's
 // opacity:0 in place for reduced-motion readers — see useHydratedReducedMotion.
+//
+// Under prefers-reduced-motion the final state is forced by CSS (!important
+// beats motion's inline opacity/transform/filter), so the content is shown
+// at once — before hydration and before it scrolls into view — with no fade.
 // ============================================================================
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+const REDUCED_FINAL = 'motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:![filter:none]';
 
 export default function Reveal({ children, delay = 0, className, as = 'div', id }: { children: React.ReactNode; delay?: number; className?: string; as?: 'div' | 'section' | 'li' | 'figure'; id?: string }) {
   const reduced = useReducedMotion();
@@ -22,7 +27,7 @@ export default function Reveal({ children, delay = 0, className, as = 'div', id 
   return (
     <M
       id={id}
-      className={className}
+      className={className ? `${REDUCED_FINAL} ${className}` : REDUCED_FINAL}
       initial={{ opacity: 0, y: 18, filter: 'blur(4px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '-10% 0px' }}
