@@ -17,7 +17,8 @@ describe('aboutPageV2', () => {
     const { page } = await import('@/content/fa/about');
     const { aboutPageV2 } = await import('@/lib/silk-road/about');
     const v2 = JSON.stringify(aboutPageV2(page));
-    expect(v2).toContain('رایگان، هفت سؤال');
+    expect(v2).toContain('رایگان، روی نقشه‌ای که همه‌ی مسیرها را کنار هم نشان می‌دهد');
+    expect(v2).not.toMatch(/هفت سؤال|شش سؤال/);
     expect(v2).not.toContain('شش سؤال');
     expect(JSON.stringify(page)).toContain('رایگان، شش سؤال');
     expect(aboutPageV2(page).faqs).toBe(page.faqs);
@@ -70,7 +71,8 @@ describe('v2 switch on /fa/about and /fa/team', () => {
     const on = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: 'fa' }) }));
     expect(on).toContain('about-boundary');
     expect(on).toContain('about-team');
-    expect(on).toContain('هفت سؤال');
+    expect(on).toContain('همه‌ی مسیرها را کنار هم');
+    expect(on).not.toContain('هفت سؤال');
   });
 });
 

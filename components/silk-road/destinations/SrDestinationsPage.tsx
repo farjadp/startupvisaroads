@@ -18,13 +18,15 @@ import { SITE_URL } from '@/lib/seo';
 import { toPersianDigits as fa } from '@/lib/fa/format';
 import { destinationsLabels as L } from '@/content/fa/silk-road-labels';
 import { home } from '@/content/fa/home';
+import { mapBand } from '@/content/fa/silk-road-home';
 
 export const DESTINATIONS_PATH = '/destinations';
 
 export default function SrDestinationsPage() {
   const entries = buildDestinations();
   const n = fa(String(entries.length));
-  const quiz = assessmentCard();
+  // The band describes the route map, as on the home page and in the v2 nav, not the seven-question quiz.
+  const quiz = { ...assessmentCard(), ...mapBand };
   return (
     <div className="bg-sr-mist font-sr text-sr-mulberry-ink">
       <JsonLd
