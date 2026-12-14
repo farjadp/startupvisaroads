@@ -333,12 +333,15 @@ describe('route finder: the order (brief of 14 Dec 2026)', () => {
     expect(ee.rows.find((x) => x.key === 'income')).toMatchObject({ state: 'unscored', judged: false });
   });
 
-  it('other families are listed after, only when nothing failed', () => {
-    const r = run(professionalFamily4);
-    for (const c of r.others) {
-      expect(PERSONA_FAMILIES.professional).not.toContain(c.family);
+  it('other families are listed after, only families the answers speak to, only when nothing failed', () => {
+    const f = run(soloFounderIR);
+    expect(f.others.length).toBeGreaterThan(0);
+    for (const c of f.others) {
+      expect(['express', 'talent']).toContain(c.family);
       expect(c.gates.failed).toBe(0);
     }
+    // A professional answered no business question: no business routes as «others».
+    expect(run(professionalFamily4).others).toEqual([]);
   });
 
   it('thin routes never carry a %', () => {

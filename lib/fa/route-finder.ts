@@ -562,6 +562,20 @@ export function compareCards(families: V2Family[], priority: ((c: RouteCard) => 
     (priority ? priority(x) - priority(y) : 0);
 }
 
+/**
+ * Families worth showing after the persona's own («مسیرهای دیگری که به شما
+ * نزدیک‌اند»). Only families the persona's answers can actually speak to: a
+ * professional never answered a business question, so business routes would
+ * rest on nothing but a passport and a language score.
+ */
+export const OTHER_FAMILIES: Record<Persona, V2Family[]> = {
+  founder: ['express', 'talent'],
+  investor: ['express', 'talent'],
+  professional: [],
+  researcher: [],
+  student: [],
+};
+
 const usesSignals = (f: FinderRoute) => f.criteria.some((c) => c.test?.field === 'talentSignals' || c.anyOf?.some((t) => t.field === 'talentSignals'));
 
 /**
@@ -613,7 +627,7 @@ export function runFinder(a: FinderAnswers, routes: FinderRoute[], toUsd: ToUsd)
   const prio = p ? (c: RouteCard) => priorityKey(byKey.get(c.key)!.f, p, toUsd) : null;
   const sorted = cards.slice().sort(compareCards(families, prio));
   const ranked = sorted.filter((c) => families.includes(c.family));
-  const others = sorted.filter((c) => !families.includes(c.family) && c.family !== 'study' && c.gates.failed === 0 && c.gates.met > 0).slice(0, 3);
+  const others = sorted.filter((c) => OTHER_FAMILIES[a.persona!].includes(c.family) && c.gates.failed === 0 && c.gates.met > 0).slice(0, 3);
 
   let signalsClosed: string[] = [];
   if (a.persona === 'researcher' && passport) {
