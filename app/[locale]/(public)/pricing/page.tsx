@@ -13,6 +13,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { metaFor } from '@/lib/pageMeta';
 import JsonLd from '@/components/JsonLd';
 import PricingPage from '@/components/pricing/PricingPage';
+import SrPricingPage from '@/components/silk-road/SrPricingPage';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 import { loadPricing } from '@/lib/pricing/store';
 import { resolveCopy, resolveGroups, showDraftsByDefault } from '@/lib/pricing/resolve';
 import { pricingJsonLd } from '@/lib/pricing/json-ld';
@@ -45,7 +47,12 @@ export default async function Pricing({ params }: Props) {
   return (
     <>
       <JsonLd data={pricingJsonLd(doc, locale, { title, description: String(meta.description ?? '') })} />
-      <PricingPage locale={locale} groups={resolveGroups(doc, locale, opts)} copy={resolveCopy(doc.copy[locale], locale, opts)} showDrafts={opts.showDrafts} />
+      {locale === 'fa' && siteV2For('fa') ? (
+        // Website v2 (template 06): same data, Silk presentation.
+        <SrPricingPage groups={resolveGroups(doc, locale, opts)} copy={resolveCopy(doc.copy[locale], locale, opts)} showDrafts={opts.showDrafts} />
+      ) : (
+        <PricingPage locale={locale} groups={resolveGroups(doc, locale, opts)} copy={resolveCopy(doc.copy[locale], locale, opts)} showDrafts={opts.showDrafts} />
+      )}
     </>
   );
 }

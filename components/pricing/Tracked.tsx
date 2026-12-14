@@ -37,6 +37,16 @@ const CTA_VARIANTS = {
   ink: 'bg-[#1a1a1a] text-[#F2F0E9] border-[#1a1a1a] hover:bg-[#CCFF00] hover:text-[#1a1a1a]',
   acid: 'bg-[#CCFF00] text-[#1a1a1a] border-[#1a1a1a] hover:bg-[#F2F0E9]',
   outline: 'bg-transparent text-[#1a1a1a] border-[#1a1a1a] hover:bg-[#1a1a1a] hover:text-[#F2F0E9]',
+  // Website v2 (spec 06 §4): Silk Road skins; same link, same event.
+  'sr-gold': 'rounded-full border-sr-saffron bg-sr-saffron text-sr-mulberry-deep hover:bg-sr-saffron-soft',
+  'sr-navy': 'rounded-full border-sr-mulberry bg-sr-mulberry text-white hover:bg-sr-mulberry-deep',
+  'sr-outline': 'rounded-full border-sr-mulberry bg-transparent text-sr-mulberry hover:bg-sr-blush',
+} as const;
+
+const FOCUS = {
+  ink: 'focus-visible:outline-[#1a1a1a]',
+  sr: 'focus-visible:outline-sr-mulberry',
+  srDark: 'focus-visible:outline-sr-saffron-soft',
 } as const;
 
 /**
@@ -52,6 +62,7 @@ export function PricingCta({
   locale,
   variant = 'ink',
   className = '',
+  focus,
 }: {
   href: string;
   label: string;
@@ -59,9 +70,13 @@ export function PricingCta({
   locale: string;
   variant?: keyof typeof CTA_VARIANTS;
   className?: string;
+  /** Focus ring: ink (live), sr (on light Silk grounds), srDark (on navy). */
+  focus?: keyof typeof FOCUS;
 }) {
   const external = href.startsWith('https://');
-  const cls = `inline-flex min-h-12 items-center justify-center gap-2 border px-6 py-3 font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1a1a] ${CTA_VARIANTS[variant]} ${className}`;
+  const sr = variant.startsWith('sr-');
+  const ring = FOCUS[focus ?? (sr ? 'sr' : 'ink')];
+  const cls = `inline-flex ${sr ? 'min-h-[46px] text-sm font-black' : 'min-h-12 font-bold'} items-center justify-center gap-2 border px-6 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${ring} ${CTA_VARIANTS[variant]} ${className}`;
   const onClick = () => trackPricing('pricing_cta_click', { locale, route_key: routeKey });
   const inner = (
     <>
@@ -80,12 +95,16 @@ export function PricingCta({
   );
 }
 
-export function PartnerLink({ label, locale, arrow }: { label: string; locale: string; arrow: string }) {
+export function PartnerLink({ label, locale, arrow, tone = 'ink' }: { label: string; locale: string; arrow: string; tone?: 'ink' | 'sr' }) {
   return (
     <Link
       href="/partners"
       onClick={() => trackPricing('pricing_partner_click', { locale })}
-      className="inline-flex min-h-11 items-center gap-2 font-bold underline decoration-[#CCFF00] decoration-2 underline-offset-4 hover:decoration-[#F2F0E9]"
+      className={
+        tone === 'sr'
+          ? 'inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-white underline decoration-sr-saffron decoration-2 underline-offset-4 hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron-soft'
+          : 'inline-flex min-h-11 items-center gap-2 font-bold underline decoration-[#CCFF00] decoration-2 underline-offset-4 hover:decoration-[#F2F0E9]'
+      }
     >
       {label} <span aria-hidden>{arrow}</span>
     </Link>

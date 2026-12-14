@@ -1,0 +1,349 @@
+// ============================================================================
+// Component: components/silk-road/SrPricingPage.tsx
+// /fa/pricing in website v2 (C04 Silk Road, template 06). Same props and
+// data as components/pricing/PricingPage.tsx: every word and amount comes
+// from the admin document (resolveGroups / resolveCopy) or CHROME.fa; the
+// instalment board and refund slips quote the route guides
+// (lib/silk-road/instalments). Same section drop rules as the live page.
+// JSON-LD stays in the route (byte-identical).
+//
+// Order (spec 06 §3): inset masthead + three-costs figure → #routes cards →
+// comparison → payment (admin line + board) → costs band (navy) → FAQ →
+// final (navy). The shell adds SrCtaBand and the footer.
+// ============================================================================
+import React from 'react';
+import { Check } from 'lucide-react';
+import Reveal from '@/components/fa/motion/Reveal';
+import PriceCard from '@/components/pricing/PriceCard';
+import PaymentTimeline from '@/components/pricing/PaymentTimeline';
+import PricingFaq from '@/components/pricing/PricingFaq';
+import { PartnerLink, PricingCta, Txt } from '@/components/pricing/Tracked';
+import { CHROME, groupMeta } from '@/lib/pricing/chrome';
+import { CURRENCY_NAME, ctaHref, formatAmount, type CopyView, type GroupView } from '@/lib/pricing/resolve';
+import { ASSESSMENT_PATH } from '@/lib/pricing/defaults';
+import { withLeadSource } from '@/lib/lead-source';
+import { NAV } from '@/lib/nav';
+import { BOARD_KEYS, instalmentRoutes, type InstalmentRoute } from '@/lib/silk-road/instalments';
+import { pricingLabels as L } from '@/content/fa/silk-road-labels';
+import SrMasthead from './SrMasthead';
+import SrCostLayers from './SrCostLayers';
+import SrSplitBand from './SrSplitBand';
+import SrInstalmentBoard, { type BoardColumn } from './SrInstalmentBoard';
+import SrTrackedLink from './SrTrackedLink';
+
+const focusNavy = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry';
+const SECTION = 'scroll-mt-24 px-5 py-[52px] md:px-8 md:py-16 lg:px-[5.5%]';
+const WRAP = 'mx-auto max-w-sr-programme';
+const H2 = 'text-[clamp(26px,3vw,36px)] font-black leading-[1.3] text-sr-mulberry [text-wrap:balance]';
+const INTRO = 'mt-3 max-w-[62ch] text-[15.5px] leading-[1.9] text-sr-mulberry-ink';
+
+/** The board's column photos: the live collage's licensed photos and their live alts. */
+const COLUMN_IMAGE: Record<string, { src: string; alt: string }> = {
+  denmark: { src: '/fa/img/denmark-2.webp', alt: 'پل و ساحل کپنهاگ هنگام غروب' },
+  netherlands: { src: '/fa/img/netherlands-2.webp', alt: 'دوچرخه‌ها روی پلی در آمستردام' },
+};
+
+type NavNode = { href?: string; label?: string; [k: string]: unknown };
+
+/** A path's label as the site navigation writes it (e.g. «استونی», «قیمت‌ها»). */
+function navLabel(path: string): string {
+  let found = '';
+  const walk = (n: unknown) => {
+    if (found || !n || typeof n !== 'object') return;
+    if (Array.isArray(n)) return n.forEach(walk);
+    const o = n as NavNode;
+    if (o.href === path && typeof o.label === 'string') {
+      found = o.label;
+      return;
+    }
+    Object.values(o).forEach(walk);
+  };
+  walk(NAV.fa);
+  return found;
+}
+
+/** Route name: the admin group's guide label for that path, else the navigation's. */
+function routeName(r: InstalmentRoute): string {
+  return groupMeta(r.group, 'fa').guides.find((g) => g.href === r.guidePath)?.label || navLabel(r.guidePath);
+}
+
+export default function SrPricingPage({ groups, copy, showDrafts }: { groups: GroupView[]; copy: CopyView; showDrafts: boolean }) {
+  const locale = 'fa' as const;
+  const chrome = CHROME.fa;
+  const { tbdBanner, ...cardChrome } = chrome;
+  const num = (n: number) => formatAmount(n, locale);
+  const cmp = copy.comparison;
+
+  // Board gate (spec 06 §5.1): only routes whose admin group is active.
+  const active = new Set(groups.filter((g) => g.status === 'active').map((g) => g.key));
+  const routes = instalmentRoutes(active);
+  const columns: BoardColumn[] = routes
+    .filter((r) => BOARD_KEYS.includes(r.key))
+    .map((r) => ({ route: r, name: routeName(r), image: COLUMN_IMAGE[r.key] }));
+  const others = routes.filter((r) => !BOARD_KEYS.includes(r.key));
+  const axis = columns[0]?.route;
+
+  const pricing = navLabel('/pricing');
+  const extras = copy.extras.items;
+  const half = Math.ceil(extras.length / 2);
+
+  return (
+    <div className="bg-white font-sr text-sr-mulberry-ink">
+      {showDrafts && (
+        <p className="border-b border-sr-line-light bg-sr-blush px-4 py-2 text-center text-sm font-bold text-sr-mulberry" role="note">
+          {tbdBanner}
+        </p>
+      )}
+
+      {/* 1. Masthead */}
+      <SrMasthead
+        variant="inset"
+        crumbs={[{ label: 'خانه', href: '/' }, { label: pricing }]}
+        titleId="fa-pricing-heading"
+        eyebrow={copy.hero.eyebrow || undefined}
+        title={<Txt s={copy.hero.title} />}
+        sub={copy.hero.lede || undefined}
+        image={{ key: 'finland-3', alt: 'بندر هلسینکی هنگام طلوع' }}
+        actions={{
+          primary: { label: copy.hero.cta, href: ctaHref(ASSESSMENT_PATH, 'hero', locale) },
+          secondary: { label: chrome.seeRoutes, href: '#routes' },
+        }}
+        meta={<SrCostLayers labels={chrome.layers} />}
+      />
+
+      {/* 2. Price cards */}
+      <section id="routes" aria-labelledby="routes-heading" className={`${SECTION} bg-sr-blush-tint`}>
+        <div className={WRAP}>
+          <Reveal>
+            <h2 id="routes-heading" className={H2}>
+              <Txt s={copy.cards.title} />
+            </h2>
+            {copy.cards.intro && (
+              <p className={INTRO}>
+                <Txt s={copy.cards.intro} />
+              </p>
+            )}
+          </Reveal>
+          <div className="mt-9 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {groups.map((g) => {
+              const meta = groupMeta(g.key, locale);
+              return (
+                <PriceCard
+                  key={g.key}
+                  skin="silk"
+                  g={g}
+                  locale={locale}
+                  chrome={cardChrome}
+                  theme={meta.theme}
+                  guides={meta.guides}
+                  flag={meta.flag}
+                  prices={g.prices.map((p) => ({ label: p.label, amount: p.amount ? num(p.amount) : null }))}
+                  currency={{ name: CURRENCY_NAME[locale][g.currency], code: g.currency }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Comparison (only when approved rows exist, as live) */}
+      {cmp.rows.length > 0 && cmp.typicalHeading && (
+        <section aria-labelledby="compare-heading" className={`${SECTION} bg-white`}>
+          <div className={WRAP}>
+            <Reveal>
+              <h2 id="compare-heading" className={H2}>
+                <Txt s={cmp.title} />
+              </h2>
+              {cmp.intro && (
+                <p className={INTRO}>
+                  <Txt s={cmp.intro} />
+                </p>
+              )}
+            </Reveal>
+            <table className="mt-9 hidden w-full border-separate border-spacing-0 overflow-hidden rounded-sr-card border border-sr-line-light text-start md:table">
+              <thead>
+                <tr>
+                  <th scope="col" className="w-2/5 border-b border-sr-line-light p-4 text-start" />
+                  <th scope="col" className="border-b border-sr-line-light bg-sr-mulberry p-4 text-start text-lg font-black text-sr-saffron">
+                    <Txt s={cmp.usHeading} />
+                  </th>
+                  <th scope="col" className="border-b border-sr-line-light p-4 text-start text-lg font-black text-sr-ink-muted">
+                    <Txt s={cmp.typicalHeading} />
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {cmp.rows.map((r, i) => (
+                  <tr key={i} className="transition-colors duration-200 hover:bg-sr-blush-tint">
+                    <th scope="row" className="border-b border-sr-line-light p-4 text-start font-bold text-sr-mulberry">
+                      <Txt s={r.label} />
+                    </th>
+                    <td className="border-b border-sr-line-light bg-sr-blush p-4">
+                      <span className="flex items-start gap-2">
+                        <Check className="mt-1 h-4 w-4 shrink-0 text-sr-gold-ink" aria-hidden />
+                        <span>
+                          <Txt s={r.us} />
+                        </span>
+                      </span>
+                    </td>
+                    <td className="border-b border-sr-line-light p-4 text-sr-ink-muted">
+                      <Txt s={r.typical} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className="mt-8 space-y-4 md:hidden">
+              {cmp.rows.map((r, i) => (
+                <li key={i} className="overflow-hidden rounded-sr-card border border-sr-line-light bg-white">
+                  <p className="border-b border-sr-line-light p-4 font-bold text-sr-mulberry">
+                    <Txt s={r.label} />
+                  </p>
+                  <dl className="grid grid-cols-2 text-sm">
+                    <div className="border-e border-sr-line-light bg-sr-blush p-4">
+                      <dt className="mb-1 font-bold text-sr-mulberry">
+                        <Txt s={cmp.usHeading} />
+                      </dt>
+                      <dd>
+                        <Txt s={r.us} />
+                      </dd>
+                    </div>
+                    <div className="p-4">
+                      <dt className="mb-1 font-bold text-sr-ink-muted">
+                        <Txt s={cmp.typicalHeading} />
+                      </dt>
+                      <dd className="text-sr-ink-muted">
+                        <Txt s={r.typical} />
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Payment: the admin line, then the instalment board */}
+      {(copy.payment.steps.length > 0 || columns.length > 0) && (
+        <section id="payment" aria-labelledby="payment-heading" className={`${SECTION} bg-white`}>
+          <div className={WRAP}>
+            <Reveal>
+              {columns.length > 0 && <p className="mb-2 text-[13px] font-extrabold text-sr-gold-ink">{L.boardEyebrow}</p>}
+              <h2 id="payment-heading" className={H2}>
+                <Txt s={copy.payment.title} />
+              </h2>
+              {copy.payment.intro && (
+                <p className={INTRO}>
+                  <Txt s={copy.payment.intro} />
+                </p>
+              )}
+            </Reveal>
+            {copy.payment.steps.length > 0 && (
+              <div className="mt-10">
+                <PaymentTimeline skin="silk" steps={copy.payment.steps} numbers={copy.payment.steps.map((_, i) => num(i + 1))} locale={locale} />
+              </div>
+            )}
+            {axis && (
+              <div className="mt-14">
+                <SrInstalmentBoard columns={columns} caption={axis.caption ?? ''} sub={axis.rule ?? ''} />
+                {others.length > 0 && (
+                  <div className="mt-6">
+                    <p className="text-[13.5px] font-bold text-sr-mulberry">{L.sameStructureLead}</p>
+                    <ul className="mt-2 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
+                      {others.map((r) => {
+                        const name = routeName(r);
+                        return (
+                          <li key={r.key}>
+                            <SrTrackedLink
+                              href={`${r.guidePath}${r.anchor}`}
+                              area="page"
+                              className={`inline-flex min-h-11 items-center rounded-sm text-[13.5px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:decoration-2 ${focusNavy}`}
+                            >
+                              {L.sameStructure(name)}
+                            </SrTrackedLink>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+                <p className="mt-6 flex flex-wrap items-center gap-x-3 border-t border-dashed border-sr-line-light pt-5 text-[14px] leading-[1.8] text-sr-mulberry-ink">
+                  <span>{L.otherDestinations}</span>
+                  <SrTrackedLink
+                    href={withLeadSource('/contact', 'pricing', 'board')}
+                    area="cta"
+                    className={`inline-flex min-h-11 items-center rounded-sm font-extrabold text-sr-gold-ink underline underline-offset-4 hover:decoration-2 ${focusNavy}`}
+                  >
+                    {L.askTeam}
+                  </SrTrackedLink>
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Costs billed apart from our fee (navy) */}
+      {extras.length > 0 && (
+        <SrSplitBand
+          heading={copy.extras.title}
+          headingId="extras-heading"
+          intro={copy.extras.intro || undefined}
+          columns={[extras.slice(0, half), extras.slice(half)].map((list) => ({
+            body: [],
+            items: list.map((it) => (
+              <React.Fragment key={it.title}>
+                <strong className="font-black text-white">
+                  <Txt s={it.title} />
+                </strong>{' '}
+                <Txt s={it.body} />
+              </React.Fragment>
+            )),
+          }))}
+          aside={
+            <p className="rounded-sr-row border border-sr-saffron/50 bg-white/[0.06] px-4 py-3 text-sm leading-[1.85] text-sr-parchment">{chrome.feeOnly}</p>
+          }
+        />
+      )}
+
+      {/* 6. FAQ */}
+      {copy.faq.items.length > 0 && (
+        <section id="faq" aria-labelledby="faq-heading" className={`${SECTION} bg-sr-blush`}>
+          <div className={`${WRAP} grid grid-cols-1 gap-10 lg:grid-cols-[.85fr_1.15fr]`}>
+            <h2 id="faq-heading" className={H2}>
+              <Txt s={copy.faq.title} />
+            </h2>
+            <PricingFaq variant="silk" items={copy.faq.items} locale={locale} />
+          </div>
+        </section>
+      )}
+
+      {/* 7. Final (navy; the gold SrCtaBand follows in the shell) */}
+      <section aria-labelledby="final-heading" className={`${SECTION} bg-sr-mulberry text-white`}>
+        <div className={`${WRAP} grid items-end gap-10 lg:grid-cols-12`}>
+          <Reveal className="lg:col-span-8">
+            <h2 id="final-heading" className="text-[clamp(28px,3.6vw,44px)] font-black leading-[1.25] text-white [text-wrap:balance]">
+              <Txt s={copy.final.title} />
+            </h2>
+            {copy.final.body && (
+              <p className="mt-4 max-w-xl text-base leading-[1.9] text-white/85">
+                <Txt s={copy.final.body} />
+              </p>
+            )}
+            <div className="mt-7">
+              <PricingCta href={ctaHref(ASSESSMENT_PATH, 'final', locale)} label={copy.final.cta} routeKey="final" locale={locale} variant="sr-gold" focus="srDark" />
+            </div>
+          </Reveal>
+          <div className="border-t border-white/20 pt-6 text-sm lg:col-span-4 lg:border-t-0 lg:pt-0">
+            <p className="mb-1 text-white/80">
+              <Txt s={copy.final.partnerPrompt} />
+            </p>
+            <PartnerLink tone="sr" label={copy.final.partnerLink} locale={locale} arrow={chrome.partnerArrow} />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
