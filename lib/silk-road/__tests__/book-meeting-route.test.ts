@@ -30,6 +30,9 @@ describe('/fa/book-meeting behind the v2 switch (template 08)', () => {
     });
     vi.doMock('next/navigation', () => ({ notFound, permanentRedirect: vi.fn(), redirect: vi.fn() }));
     vi.doMock('next-intl/server', () => ({ setRequestLocale: vi.fn() }));
+    // /fa renders per request (own booking reads runtime env); /en must stay static.
+    const connection = vi.fn(async () => {});
+    vi.doMock('next/server', () => ({ connection }));
     vi.doMock('@/navigation', () => ({ Link: () => null }));
     vi.doMock('@/components/silk-road/booking/SrBookMeeting', () => ({ default: () => null }));
     const prev = process.env.NEXT_PUBLIC_SITE_V2;
@@ -39,15 +42,20 @@ describe('/fa/book-meeting behind the v2 switch (template 08)', () => {
       await expect(mod.default({ params: Promise.resolve({ locale: 'fa' }) })).rejects.toThrow('NEXT_NOT_FOUND');
       expect(await mod.generateMetadata({ params: Promise.resolve({ locale: 'fa' }) })).toEqual({});
       expect(await mod.default({ params: Promise.resolve({ locale: 'en' }) })).toBeTruthy();
+      expect(connection).not.toHaveBeenCalled();
       process.env.NEXT_PUBLIC_SITE_V2 = '1';
       notFound.mockClear();
       await mod.default({ params: Promise.resolve({ locale: 'fa' }) });
       expect(notFound).not.toHaveBeenCalled();
+      expect(connection).toHaveBeenCalledTimes(1);
+      await mod.default({ params: Promise.resolve({ locale: 'en' }) });
+      expect(connection).toHaveBeenCalledTimes(1);
       const meta = await mod.generateMetadata({ params: Promise.resolve({ locale: 'fa' }) });
       expect(meta.title).toBeTruthy();
     } finally {
       process.env.NEXT_PUBLIC_SITE_V2 = prev;
       vi.doUnmock('next/navigation');
+      vi.doUnmock('next/server');
     }
   });
 });
