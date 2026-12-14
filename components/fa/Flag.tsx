@@ -11,7 +11,7 @@
 //   - Float free of its meaning. Each flag carries the country's Persian name
 //     for assistive technology, so it is never a decorative rectangle.
 // ============================================================================
-import React from 'react';
+import React, { useId } from 'react';
 import { FLAG_NAME, FLAG_RATIO, type FlagCode } from '@/lib/fa/flags';
 
 // Official specifications, not eyeballed web hex.
@@ -64,7 +64,7 @@ const US_STARS: [number, number][] = Array.from({ length: 9 }, (_, row) =>
     .map((col) => [6.3 + col * 6.3, 5.4 + row * 5.4] as [number, number]),
 ).flat();
 
-function Shapes({ code }: { code: FlagCode }) {
+function Shapes({ code, uid }: { code: FlagCode; uid: string }) {
   switch (code) {
     // Nordic cross: bands at 12:4:12 vertically and 12:4:21 horizontally,
     // which is what puts the cross off-centre towards the hoist.
@@ -182,25 +182,25 @@ function Shapes({ code }: { code: FlagCode }) {
     // five-pointed Epsilon. Every one of those is a thing you get subtly
     // wrong by eye.
     //
-    // The ids are namespaced `au-` rather than made unique per instance:
-    // Flag renders in both server and client components, so useId is not
-    // available, and two Australian flags on one page would resolve their
-    // clip-path references to identical definitions anyway.
+    // The clip-path ids carry a per-instance suffix from useId (available in
+    // server and client components alike): the v2 shell draws this flag in
+    // the header panel, the atlas and the footer, and repeated ids are
+    // invalid HTML even though each resolves to an identical definition.
     case 'au':
       return (
         <>
           <defs>
-            <clipPath id="au-c1">
+            <clipPath id={`au-c1-${uid}`}>
               <path d="M0,0H6V3H0z" />
             </clipPath>
-            <clipPath id="au-c2">
+            <clipPath id={`au-c2-${uid}`}>
               <path d="M0,0V1.5H6V3H6zM6,0H3V3H0V3z" />
             </clipPath>
           </defs>
           <g transform="scale(840)">
             <rect width={12} height={6} fill={C.auBlue} />
-            <path d="M0,0 6,3M6,0 0,3" stroke={C.white} strokeWidth={0.6} clipPath="url(#au-c1)" />
-            <path d="M0,0 6,3M6,0 0,3" stroke={C.auRed} strokeWidth={0.4} clipPath="url(#au-c2)" />
+            <path d="M0,0 6,3M6,0 0,3" stroke={C.white} strokeWidth={0.6} clipPath={`url(#au-c1-${uid})`} />
+            <path d="M0,0 6,3M6,0 0,3" stroke={C.auRed} strokeWidth={0.4} clipPath={`url(#au-c2-${uid})`} />
             <path d="M3,0V3M0,1.5H6" stroke={C.white} />
             <path d="M3,0V3M0,1.5H6" stroke={C.auRed} strokeWidth={0.6} />
           </g>
@@ -269,6 +269,10 @@ function Shapes({ code }: { code: FlagCode }) {
 }
 
 export default function Flag({ code, className }: { code: FlagCode; className?: string }) {
+  // Only the Australian flag defines ids; the hook runs for every flag so the
+  // call order never depends on the code. Stripped to [A-Za-z0-9_-] so the id
+  // is safe inside url(#…).
+  const uid = useId().replace(/[^A-Za-z0-9_-]/g, '');
   // Canada's official artwork is authored at 9600x4800; the others are drawn
   // directly in their ratio units.
   const { w, h } =
@@ -294,7 +298,7 @@ export default function Flag({ code, className }: { code: FlagCode; className?: 
       className={className}
       preserveAspectRatio="xMidYMid meet"
     >
-      <Shapes code={code} />
+      <Shapes code={code} uid={uid} />
       {/* A hairline, because three of the four flags carry white to the edge
           and would otherwise bleed into a pale background. */}
       <rect width={w} height={h} fill="none" stroke="currentColor" strokeOpacity={0.25} strokeWidth={h / 40} />
