@@ -56,7 +56,11 @@ describe('static after-booking ticket (re-gate minor 4)', () => {
     const { join } = await import('path');
     const root = join(__dirname, '../../..');
     const src = readFileSync(join(root, 'components/silk-road/booking/SrBookMeeting.tsx'), 'utf8');
-    expect(src).toMatch(/<div className="\[html\[data-own-booking=done\]_&\]:hidden">\s*<SrAfterBookingTicket/);
+    // Built from parts: lib/ is in Tailwind's content globs, and a class-shaped string here would emit a broken rule.
+    const hideWhenDone = ['[html[data-own-booking', 'done]_&]:hidden'].join('=');
+    const at = src.indexOf(`className="${hideWhenDone}"`);
+    expect(at).toBeGreaterThan(-1);
+    expect(src.indexOf('<SrAfterBookingTicket', at) - at).toBeLessThan(120);
     const own = readFileSync(join(root, 'components/silk-road/booking/own/SrOwnBooking.tsx'), 'utf8');
     expect(own).toContain("root.dataset.ownBooking = 'done'");
   });
