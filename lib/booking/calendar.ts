@@ -48,6 +48,8 @@ export interface CalendarAdapter {
   freeBusy(from: Date, to: Date): Promise<Interval[]>;
   createEvent(input: CreateInput): Promise<CreateResult>;
   cancelEvent(eventId: string): Promise<CancelResult>;
+  /** Delete a past meeting's event at the end of retention, telling nobody. */
+  purgeEvent(eventId: string): Promise<CancelResult>;
   /** The event a create request made, if any (by its requestId). */
   lookupEvent(requestId: string): Promise<LookupResult>;
 }
@@ -123,6 +125,14 @@ export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fet
         return { status: 'unknown', error: 'error' };
       }
     },
+    async purgeEvent(eventId) {
+      try {
+        const data = await call<{ status: 'purged' | 'gone' }>('purge', { eventId });
+        return data.status === 'gone' ? 'gone' : 'cancelled';
+      } catch {
+        return 'failed';
+      }
+    },
     async lookupEvent(requestId) {
       try {
         const data = await call<{ status: 'found' | 'none'; eventId?: string }>('lookup', { requestId });
@@ -150,7 +160,7 @@ export type MockCalendar = CalendarAdapter & {
   /** Extra busy times (tests: "someone else booked this in Google meanwhile"). */
   busy: Interval[];
   /** Make the next call fail (tests: bridge down). */
-  failNext: 'freebusy' | 'create' | 'cancel' | null;
+  failNext: 'freebusy' | 'create' | 'cancel' | 'purge' | null;
   /** The next create makes the event but its answer is lost (tests: bridge timeout). */
   loseNextAnswer: boolean;
 };
@@ -188,6 +198,13 @@ export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
         return { status: 'unknown', error: 'timeout' };
       }
       return { status: 'created', eventId: id };
+    },
+    async purgeEvent(eventId) {
+      if (self.failNext === 'purge') {
+        self.failNext = null;
+        return 'failed';
+      }
+      return events.delete(eventId) ? 'cancelled' : 'gone';
     },
     async lookupEvent(requestId) {
       const e = [...events.values()].find((x) => x.requestId === requestId && !x.cancelled);

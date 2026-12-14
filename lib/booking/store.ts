@@ -61,6 +61,9 @@ export interface BookingStore {
   liveForEmail(email: string, now: Date, pendingSince: Date): Promise<BookingRow[]>;
   /** Bookings (PENDING, CONFIRMED or CANCELLED) created at or after `since`, optionally from one hashed IP. */
   countSince(since: Date, ipHash?: string): Promise<number>;
+  /** Rows whose retention ended (purgeAfter before `now`), oldest first, at most 200. */
+  expired(now: Date): Promise<BookingRow[]>;
+  deleteIds(ids: string[]): Promise<number>;
   /** PENDING rows created before `before`: the reconciler's work list. */
   pendingBefore(before: Date): Promise<BookingRow[]>;
   /** Free slot locks held by PENDING rows older than `before` (a crashed request); rows awaiting a lost calendar answer are left to the reconciler. */
@@ -107,6 +110,8 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
     countSince: (since, ipHash) =>
       prisma.booking.count({ where: { createdAt: { gte: since }, status: { in: ['PENDING', 'CONFIRMED', 'CANCELLED'] }, ...(ipHash ? { ipHash } : {}) } }),
     update: async (id, patch) => (await prisma.booking.update({ where: { id }, data: patch })) as BookingRow,
+    expired: async (now) => (await prisma.booking.findMany({ where: { purgeAfter: { lt: now } }, orderBy: { purgeAfter: 'asc' }, take: 200 })) as BookingRow[],
+    deleteIds: async (ids) => (ids.length ? (await prisma.booking.deleteMany({ where: { id: { in: ids } } })).count : 0),
     pendingBefore: async (before) => (await prisma.booking.findMany({ where: { status: 'PENDING', createdAt: { lt: before } }, take: 100 })) as BookingRow[],
     releaseStale: async (before) =>
       (await prisma.booking.updateMany({ where: { status: 'PENDING', createdAt: { lt: before }, OR: [{ error: null }, { error: { not: TIMEOUT_MARK } }] }, data: { status: 'FAILED', slotLock: null, error: 'stale pending' } })).count,
@@ -145,6 +150,12 @@ export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } 
       if (!row) throw new Error('no row');
       Object.assign(row, patch);
       return row;
+    },
+    expired: async (now) => [...rows.values()].filter((r) => r.purgeAfter < now),
+    async deleteIds(ids) {
+      let c = 0;
+      for (const id of ids) if (rows.delete(id)) c++;
+      return c;
     },
     pendingBefore: async (before) => [...rows.values()].filter((r) => r.status === 'PENDING' && r.createdAt < before),
     async releaseStale(before) {

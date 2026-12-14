@@ -280,6 +280,29 @@ async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> 
 }
 
 /**
+ * End of retention: delete the row AND its Google event (Code.gs purge,
+ * no emails). A cancelled booking's event is already gone. When the
+ * calendar cannot be reached (or there is none), rows that still have an
+ * event are kept for the next run; the others are deleted.
+ */
+export async function purgeExpired(deps: Pick<Deps, 'store' | 'now'> & { calendar: CalendarAdapter | null }): Promise<{ deleted: number; kept: number }> {
+  const now = (deps.now ?? (() => new Date()))();
+  const rows = await deps.store.expired(now);
+  const ids: string[] = [];
+  let kept = 0;
+  for (const r of rows) {
+    if (!r.googleEventId || r.status === 'CANCELLED' || r.status === 'FAILED') {
+      ids.push(r.id);
+      continue;
+    }
+    const res = deps.calendar ? await deps.calendar.purgeEvent(r.googleEventId) : 'failed';
+    if (res === 'failed') kept++;
+    else ids.push(r.id);
+  }
+  return { deleted: await deps.store.deleteIds(ids), kept };
+}
+
+/**
  * Settle rows whose calendar answer was lost (TIMEOUT_MARK) or whose request
  * died mid-way (PENDING past the TTL): look the event up by requestId —
  * found → CONFIRMED, none → FAILED and the slot is free. A failed lookup

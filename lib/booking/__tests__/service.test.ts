@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RULES, bookingMode, readRules } from '../config';
 import { mockAdapter, type MockCalendar } from '../calendar';
 import { memoryStore } from '../store';
-import { availableSlots, cancelBooking, clearSlotCache, createBooking, isClosedToday, reconcilePending, viewBooking, type Deps } from '../service';
+import { availableSlots, cancelBooking, clearSlotCache, createBooking, isClosedToday, purgeExpired, reconcilePending, viewBooking, type Deps } from '../service';
 import { REFERENCE_RE, manageToken, newReference, verifyManageToken } from '../token';
 import { teamNotice } from '../notify';
 import { buildIcs } from '../ics';
@@ -373,5 +373,29 @@ describe('lost calendar answers (security review M2)', () => {
     expect(a.googleEventId).toBe('evA');
     expect(b.status).toBe('FAILED');
     expect(b.slotLock).toBeNull();
+  });
+});
+
+describe('retention purge (security review M1)', () => {
+  it('deletes the Google event before the row; a failed delete keeps the row for the next run', async () => {
+    const { deps, calendar, store } = setup();
+    const a = await createBooking(request(), { ip: ip() }, deps);
+    const b = await createBooking(request({ start: '2026-12-16T18:00:00.000Z', details: { ...request().details, email: 'b@example.com' } }), { ip: ip() }, deps);
+    expect(a.ok && b.ok).toBe(true);
+    const later = new Date('2028-06-01T00:00:00Z');
+    calendar.failNext = 'purge';
+    const first = await purgeExpired({ store, calendar, now: () => later });
+    expect(first).toEqual({ deleted: 1, kept: 1 });
+    expect(calendar.events.size).toBe(1);
+    expect(store.rows.size).toBe(1);
+    expect(await purgeExpired({ store, calendar, now: () => later })).toEqual({ deleted: 1, kept: 0 });
+    expect(calendar.events.size).toBe(0);
+    expect(store.rows.size).toBe(0);
+  });
+
+  it('without a calendar, rows that still own an event wait', async () => {
+    const { deps, store } = setup();
+    expect((await createBooking(request(), { ip: ip() }, deps)).ok).toBe(true);
+    expect(await purgeExpired({ store, calendar: null, now: () => new Date('2028-06-01T00:00:00Z') })).toEqual({ deleted: 0, kept: 1 });
   });
 });

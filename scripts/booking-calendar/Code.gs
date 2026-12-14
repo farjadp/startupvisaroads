@@ -6,6 +6,7 @@
  *   create    { start, end, title, description, email, name, requestId }
  *                                             → { ok, status: 'created' | 'exists' | 'taken', eventId }
  *   cancel    { eventId }                     → { ok, status: 'cancelled' | 'gone' }
+ *   purge     { eventId }                     → { ok, status: 'purged' | 'gone' }   (no emails)
  *   lookup    { requestId }                   → { ok, status: 'found' | 'none', eventId }
  * Every call carries the shared SECRET. The event gets a Google Meet link and
  * the visitor as guest; sendUpdates 'all' makes GOOGLE send the invitation
@@ -40,6 +41,8 @@ function doPost(e) {
         return json_(create_(body));
       case 'cancel':
         return json_(cancel_(String(body.eventId || '')));
+      case 'purge':
+        return json_(purge_(String(body.eventId || '')));
       case 'lookup':
         return json_(lookup_(String(body.requestId || '')));
       default:
@@ -141,6 +144,22 @@ function cleanName_(raw) {
     .filter(function (w) { return w; });
   var name = words.length > 1 ? words[0] + ' ' + words[words.length - 1] : words[0] || '';
   return name.slice(0, 80);
+}
+
+/** End of retention: delete a booking event without telling anyone (the meeting is long past). */
+function purge_(eventId) {
+  if (!/^[a-v0-9_]{5,1024}$/i.test(eventId)) return { ok: false, error: 'bad id' };
+  var event;
+  try {
+    event = Calendar.Events.get(CALENDAR_ID, eventId);
+  } catch (err) {
+    return { ok: true, status: 'gone' };
+  }
+  var props = (event.extendedProperties && event.extendedProperties.private) || {};
+  if (props.source !== 'visaroads-booking') return { ok: false, error: 'not a booking event' };
+  if (event.status === 'cancelled') return { ok: true, status: 'gone' };
+  Calendar.Events.remove(CALENDAR_ID, eventId, { sendUpdates: 'none' });
+  return { ok: true, status: 'purged' };
 }
 
 /** The event a create request made, found by its requestId (a lost answer is resolved with this). */
