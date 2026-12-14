@@ -6,8 +6,8 @@
 //    database. It is a label for conversation, never a key: knowing it
 //    opens nothing.
 //  - Manage token: base64url(booking id) + «.» + HMAC-SHA256 of it, keyed by
-//    BOOKING_TOKEN_SECRET (else LINK_SIGNING_SECRET, else JWT_SECRET) and
-//    domain-separated from every other signed value on the site. It is
+//    BOOKING_TOKEN_SECRET only (no fallback to other site secrets: a leak or
+//    rotation elsewhere must not touch booking links) and domain-separated from every other signed value on the site. It is
 //    recomputable, so a retried request and the confirmation email carry
 //    the same link, and nothing secret is stored. Fails closed: no usable
 //    key means signing throws and verifying returns null.
@@ -29,13 +29,13 @@ type Env = Record<string, string | undefined>;
 
 /** Exported for bookingMode: production never takes a booking it cannot give a cancel link for. */
 export function hasSigningKey(env: Env): boolean {
-  const k = env.BOOKING_TOKEN_SECRET || env.LINK_SIGNING_SECRET || env.JWT_SECRET;
+  const k = env.BOOKING_TOKEN_SECRET;
   return Boolean(k && k.length >= 16);
 }
 
 function key(env: Env): string {
-  const k = env.BOOKING_TOKEN_SECRET || env.LINK_SIGNING_SECRET || env.JWT_SECRET;
-  if (!k || k.length < 16) throw new Error('BOOKING_TOKEN_SECRET / LINK_SIGNING_SECRET / JWT_SECRET is not set or too weak (minimum 16 characters).');
+  const k = env.BOOKING_TOKEN_SECRET;
+  if (!k || k.length < 16) throw new Error('BOOKING_TOKEN_SECRET is not set or too weak (minimum 16 characters).');
   return k;
 }
 

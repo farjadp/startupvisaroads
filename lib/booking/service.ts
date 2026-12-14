@@ -101,7 +101,7 @@ export async function availableSlots(deps: Deps, opts: { fresh?: boolean } = {})
 // ─── create ────────────────────────────────────────────────────────────────
 
 export function hashIp(ip: string, env: Env = process.env): string {
-  const salt = env.BOOKING_TOKEN_SECRET || env.LINK_SIGNING_SECRET || env.JWT_SECRET || 'visaroads-booking';
+  const salt = env.BOOKING_TOKEN_SECRET || 'visaroads-booking';
   return createHash('sha256').update(`booking-ip:${salt}:${ip}`).digest('hex').slice(0, 32);
 }
 
