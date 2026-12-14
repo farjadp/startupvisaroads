@@ -50,12 +50,14 @@ const config: Config = {
         "sr-tab": srTokens.radius.tab.$value,
         "sr-panel": srTokens.radius.panel.$value,
         "sr-row": srTokens.radius.row.$value,
+        "sr-board": srTokens.radius.board.$value,
       },
       boxShadow: {
         "sr-paper": srTokens.shadow.paper.$value,
         "sr-card": srTokens.shadow.card.$value,
         "sr-card-hover": srTokens.shadow["card-hover"].$value,
         "sr-panel": srTokens.shadow.panel.$value,
+        "sr-sheet": srTokens.shadow.sheet.$value,
       },
       maxWidth: {
         "sr-programme": srTokens.size["wrap-programme"].$value,
