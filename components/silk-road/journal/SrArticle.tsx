@@ -51,8 +51,8 @@ const TEXT_STEP =
 const PROSE = [
   'leading-[2] text-sr-ink [overflow-wrap:anywhere] sm:[overflow-wrap:normal]',
   '[&>*+*]:mt-[1.1em]',
-  '[&_h2]:mt-[2em] [&_h2]:scroll-mt-[104px] [&_h2]:text-[1.35em] [&_h2]:font-black [&_h2]:leading-[1.5] [&_h2]:text-sr-navy',
-  '[&_h3]:mt-[1.6em] [&_h3]:scroll-mt-[104px] [&_h3]:text-[1.12em] [&_h3]:font-black [&_h3]:leading-[1.6] [&_h3]:text-sr-navy',
+  '[&_h2]:mt-[2em] [&_h2]:text-[1.35em] [&_h2]:font-black [&_h2]:leading-[1.5] [&_h2]:text-sr-navy',
+  '[&_h3]:mt-[1.6em] [&_h3]:text-[1.12em] [&_h3]:font-black [&_h3]:leading-[1.6] [&_h3]:text-sr-navy',
   '[&_strong]:font-extrabold [&_strong]:text-sr-navy [&_em]:not-italic [&_em]:font-bold',
   '[&_a]:font-bold [&_a]:text-sr-gold-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 hover:[&_a]:text-sr-navy [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-sr-navy',
   '[&_sup_a]:no-underline [&_sup]:text-[0.7em]',
@@ -287,7 +287,7 @@ export default function SrArticle({
 
             {a.faqs.length > 0 && (
               <section aria-labelledby="faq-heading" className="mt-12">
-                <h2 id="faq-heading" className="scroll-mt-[104px] text-[1.35em] font-black text-sr-navy">
+                <h2 id="faq-heading" className="text-[1.35em] font-black text-sr-navy">
                   {w.faq}
                 </h2>
                 <div className="mt-4 text-[0.9em]">
@@ -298,13 +298,13 @@ export default function SrArticle({
 
             {body.sources && (
               <section aria-labelledby="sources-heading" className="mt-12 rounded-sr-strip border border-sr-line-light bg-sr-blush-tint p-5">
-                <h2 id="sources-heading" className="scroll-mt-[104px] text-[1.1em] font-black text-sr-navy">
+                <h2 id="sources-heading" className="text-[1.1em] font-black text-sr-navy">
                   {w.sources}
                 </h2>
                 {body.sources.note && <p className="mt-2 text-[0.8em] leading-[1.9] text-sr-ink-muted">{body.sources.note}</p>}
                 <ol className="mt-3 flex list-decimal flex-col gap-2 ps-6 text-[0.8em] leading-[1.9] [overflow-wrap:anywhere] [&_a]:font-bold [&_a]:text-sr-gold-ink [&_a]:underline [&_a]:underline-offset-4 [&_li::marker]:font-bold [&_li::marker]:text-sr-gold-ink [&_[data-sr=where]]:text-sr-ink-muted">
                   {body.sources.items.map((s) => (
-                    <li key={s.id} id={s.id} className="scroll-mt-[104px]" dangerouslySetInnerHTML={{ __html: s.html }} />
+                    <li key={s.id} id={s.id} dangerouslySetInnerHTML={{ __html: s.html }} />
                   ))}
                 </ol>
               </section>
