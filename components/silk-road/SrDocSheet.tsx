@@ -67,7 +67,7 @@ export default function SrDocSheet({ kicker, title, titleAs: Title, titleId, int
           </div>
         )}
 
-        <div className="border-b-[1.5px] border-sr-saffron pb-3 pe-16 md:pe-[72px]">
+        <div className="border-b-[1.5px] border-sr-saffron pb-3 ps-9 pe-16 md:pe-[72px]">
           <p className="text-[11px] font-extrabold text-sr-ink-muted">{kicker}</p>
           <Title id={titleId} className="mt-1 text-lg font-black leading-[1.5] text-sr-mulberry">
             {title}
