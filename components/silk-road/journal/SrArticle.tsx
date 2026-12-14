@@ -139,7 +139,7 @@ export default function SrArticle({
             <nav aria-label="breadcrumb" className="flex flex-wrap items-center justify-between gap-3">
               <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-sr-ink-muted">
                 <li>
-                  <Link href="/" className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline ${focusNavy}`}>
+                  <Link href="/" className={`inline-flex min-h-11 min-w-11 items-center justify-center hover:text-sr-navy hover:underline ${focusNavy}`}>
                     {w.home}
                   </Link>
                 </li>

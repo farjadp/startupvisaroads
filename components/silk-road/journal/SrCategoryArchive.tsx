@@ -90,7 +90,7 @@ export async function renderCategoryV2(
             <nav aria-label="breadcrumb">
               <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-white/80">
                 <li>
-                  <Link href="/" className={`inline-flex min-h-11 items-center hover:text-white hover:underline ${focusGold}`}>
+                  <Link href="/" className={`inline-flex min-h-11 min-w-11 items-center justify-center hover:text-white hover:underline ${focusGold}`}>
                     {w.home}
                   </Link>
                 </li>
