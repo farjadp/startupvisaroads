@@ -26,6 +26,12 @@ export function flagOf(country: string): FlagCode | null {
   return code in FLAG_NAME ? (code as FlagCode) : null;
 }
 
+/** The authority's short name for a row chip: the Latin name in brackets when there is one («Migrationsverket»), else the whole name. */
+export function shortAgency(agency: string): string {
+  const m = /\(([^()]+)\)\s*$/.exec(agency);
+  return m ? m[1] : agency;
+}
+
 const STATE_ICON = { met: Check, close: CircleDot, 'not-yet': X, unscored: Minus } as const;
 const STATE_TONE = {
   met: 'bg-sr-mulberry text-white',
@@ -43,11 +49,18 @@ function Score({ c }: { c: RouteCard }) {
       </div>
     );
   }
+  // Thin routes never show a %: what the reader has, and who decides the rest.
+  return null;
+}
+
+/** The line under a thin route's name (spec: never a % for thin routes). */
+function ThinLine({ c }: { c: RouteCard }) {
+  if (c.display.kind !== 'thin') return null;
+  const text = c.gates.failed === 0 && c.gates.met === c.gates.checked ? F.result.thinAll(c.agency) : F.result.thinSome(c.gates.met, c.gates.checked, c.agency);
   return (
-    <div className="flex flex-col items-start gap-1 sm:items-end">
-      <p className="text-[15px] font-black leading-[1.5] text-sr-mulberry">{F.result.thin(c.display.met, c.display.checkable)}</p>
-      <p className="text-[12.5px] font-bold text-sr-ink-muted">{F.result.unchecked(c.display.unchecked)}</p>
-    </div>
+    <p className="mt-3 rounded-sr-card bg-sr-blush-tint px-3.5 py-2.5 text-[13.5px] font-bold leading-[1.8] text-sr-mulberry">
+      <SrLatin text={text} />
+    </p>
   );
 }
 
@@ -73,14 +86,20 @@ function RouteItem({ c, rank, size }: { c: RouteCard; rank: number; size: number
         <Score c={c} />
       </div>
 
+      <ThinLine c={c} />
+
       <ul className="m-0 mt-4 grid list-none gap-1.5 p-0" aria-label={F.result.rows(c.rows.length)}>
         {c.rows.map((r) => {
           const Icon = STATE_ICON[r.state];
+          // Unscored rows say why: the authority decides it, or the finder did not ask it.
+          const chip = r.state !== 'unscored' ? F.result.states[r.state] : r.judged ? F.result.judged(shortAgency(c.agency)) : F.result.notAsked;
           return (
             <li key={r.key} className="flex items-start gap-2.5 text-[13.5px] leading-[1.75] text-sr-mulberry-ink">
-              <span className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold ${STATE_TONE[r.state]}`}>
-                <Icon aria-hidden="true" className="h-3 w-3" />
-                {F.result.states[r.state]}
+              <span className={`mt-0.5 inline-flex max-w-[45%] shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold ${STATE_TONE[r.state]}`}>
+                <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
+                <span className="truncate">
+                  <SrLatin text={chip} />
+                </span>
               </span>
               <span className="min-w-0">
                 <SrLatin text={r.label} />
@@ -98,6 +117,16 @@ function RouteItem({ c, rank, size }: { c: RouteCard; rank: number; size: number
         </div>
       )}
 
+      {!c.guide && (
+        <p className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-bold text-sr-ink-muted">
+          <span className="rounded-full bg-sr-blush-tint px-2.5 py-0.5">{F.result.noGuide}</span>
+          {c.source && (
+            <a href={c.source} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center rounded-sm text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${ringMul}`}>
+              {F.result.source}
+            </a>
+          )}
+        </p>
+      )}
       {c.guide && (
         <SrTrackedLink
           href={c.guide}
@@ -108,6 +137,46 @@ function RouteItem({ c, rank, size }: { c: RouteCard; rank: number; size: number
           {F.result.guide}
           <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
         </SrTrackedLink>
+      )}
+    </li>
+  );
+}
+
+/** The routes the change opens (or else improves), by name, two at most: ties the advice to the reader's own list. */
+function leverNames(lever: Lever): string {
+  const keys = (lever.opened.length ? lever.opened : lever.improved).slice(0, 2);
+  return keys.map((k) => lever.changes.find((c) => c.key === k)?.name ?? k).join('، ');
+}
+
+function OtherItem({ c }: { c: RouteCard }) {
+  const flag = flagOf(c.country);
+  return (
+    <li className="rounded-sr-card border border-sr-line-light bg-white px-4 py-3">
+      <p className="flex flex-wrap items-center gap-2 text-[14px] font-extrabold text-sr-mulberry">
+        {flag && <Flag code={flag} className="h-3.5 w-auto" />}
+        <span>
+          <SrLatin text={c.name} />
+        </span>
+        {c.display.kind === 'pct' && <span className="text-[12.5px] font-bold text-sr-ink-muted">{`${F.result.pct(c.display.pct)} · ${F.result.coverage(c.display.scored, c.display.of)}`}</span>}
+      </p>
+      {c.display.kind === 'thin' && (
+        <p className="mt-1 text-[12.5px] leading-[1.8] text-sr-ink-muted">
+          <SrLatin text={F.result.thinAll(c.agency)} />
+        </p>
+      )}
+      {c.guide ? (
+        <SrTrackedLink href={c.guide} area="page" label={`${F.result.guide}: ${c.name}`} className={`inline-flex min-h-11 items-center rounded-sm text-[13px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${ringMul}`}>
+          {F.result.guide}
+        </SrTrackedLink>
+      ) : (
+        <p className="flex flex-wrap items-center gap-x-3 text-[12.5px] font-bold text-sr-ink-muted">
+          <span>{F.result.noGuide}</span>
+          {c.source && (
+            <a href={c.source} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center rounded-sm text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${ringMul}`}>
+              {F.result.source}
+            </a>
+          )}
+        </p>
       )}
     </li>
   );
@@ -130,7 +199,10 @@ function LeverBox({ lever }: { lever: Lever | null }) {
               )}
             />
           </p>
-          <p className="mt-1 text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{F.lever.effect(lever.improved.length, lever.opened.length)}</p>
+          <p className="mt-1 text-[13.5px] leading-[1.8] text-sr-mulberry-ink">
+            {F.lever.effect(lever.improved.length, lever.opened.length)}{' '}
+            <SrLatin text={F.lever.among(leverNames(lever))} />
+          </p>
           <p className="mt-1.5 text-[12.5px] leading-[1.8] text-sr-ink-muted">{F.lever.how}</p>
         </>
       ) : (
@@ -212,6 +284,11 @@ export default function SrFinderResult({
         <p className="mt-1.5 text-[13.5px] leading-[1.85] text-sr-ink-muted">{F.result.lead}</p>
       </div>
 
+      {result.signalsClosed.length > 0 && (
+        <p className="rounded-sr-card border border-sr-saffron/55 bg-white px-4 py-3 text-[13.5px] leading-[1.85] text-sr-mulberry-ink">
+          <SrLatin text={F.result.signalsClosed(result.signalsClosed.join('، '))} />
+        </p>
+      )}
       {result.top.length > 0 ? (
         <ol className="m-0 grid list-none gap-3 p-0">
           {result.top.map((c, i) => (
@@ -227,6 +304,20 @@ export default function SrFinderResult({
             {F.result.more(more)}
           </a>
         </p>
+      )}
+
+      {result.others.length > 0 && (
+        <section aria-labelledby="wp-others-heading" className="border-t border-sr-line-light pt-4">
+          <h3 id="wp-others-heading" className="text-[14px] font-black text-sr-mulberry">
+            {F.result.others}
+          </h3>
+          <p className="mb-2.5 mt-1 text-[12.5px] leading-[1.8] text-sr-ink-muted">{F.result.othersLead}</p>
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {result.others.map((c) => (
+              <OtherItem key={c.key} c={c} />
+            ))}
+          </ul>
+        </section>
       )}
 
       <LeverBox lever={lever} />

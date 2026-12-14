@@ -156,7 +156,8 @@ export const finder = {
   // awaiting Farjad's approval
   eyebrow: 'رایگان · سه مرحله · بدون ثبت‌نام',
   sub: 'اول بگویید امروز بیشتر کدامید؛ بعد چند سؤال کوتاه می‌آید که جوابش را می‌دانید. نتیجه، مسیرهایی است که با شرط‌های منتشرشده‌شان بیشترین همخوانی را دارید، به‌همراه مسیرهایی که برایتان بسته است و دلیلش.',
-  stats: (routes: number, open: number) => `${toFa(routes)} ${intro.stats.routes} · ${toFa(open)} ${intro.stats.open}`,
+  // The same set as the h1 (lib/fa/route-finder finderStats): every route the finder knows, and those open now.
+  stats: (routes: number, countries: number, open: number) => `${toFa(routes)} مسیر در ${toFa(countries)} کشور سنجیده می‌شود · ${toFa(open)} ${intro.stats.open}`,
   paneLabel: 'ارزیابی رایگان مسیر', // live (assessmentLabels.paneLabel)
   stageOf: (stage: number) => `مرحله‌ی ${toFa(stage)} از ۳`,
   stepOf: (n: number, total: number) => `سؤال ${toFa(n)} از ${toFa(total)}`,
@@ -327,6 +328,7 @@ export const finder = {
     sentence: (what: string, from: string, to: string) => `${what} را از «${from}» به «${to}» برسانید.`,
     effect: (improved: number, opened: number) =>
       `با همین یک تغییر، ${toFa(improved)} مسیر به شرط‌هایش نزدیک‌تر می‌شود${opened ? `، و در ${toFa(opened)} مسیر دیگر هیچ شرطِ سنجیده‌شده‌ای «هنوز نه» نمی‌ماند` : ''}.`,
+    among: (names: string) => `از جمله: ${names}.`,
     how: 'این را با اجرای دوباره‌ی همان محاسبه برای یک پله بالاتر در هر پاسخ پیدا کرده‌ایم، نه با حدس.',
     none: 'با پاسخ‌های فعلی، یک پله بالاتر در زبان، پول یا کسب‌وکار هیچ مسیری را جابه‌جا نمی‌کند.',
     newRoute: 'تازه سنجیدنی',
@@ -341,6 +343,16 @@ export const finder = {
     thin: (met: number, n: number) => `${toFa(met)} از ${toFa(n)} شرطِ سنجیدنی را دارید`, // live (app: thinMet)
     unchecked: (n: number) => `${toFa(n)} شرط این‌جا سنجیده نمی‌شود`, // live (app: unchecked)
     thinNote: 'شرایط کمی از پیش سنجیدنی است', // live (app: thin)
+    thinAll: (agency: string) => `همه‌ی پیش‌شرط‌هایی را که از این‌جا سنجیده می‌شود دارید · بقیه را ${agency} بررسی می‌کند`,
+    thinSome: (met: number, n: number, agency: string) => `${toFa(met)} از ${toFa(n)} پیش‌شرطِ سنجیدنی را دارید · بقیه را ${agency} بررسی می‌کند`,
+    judged: (agency: string) => `تصمیم با ${agency}`,
+    notAsked: 'این‌جا پرسیده نشد',
+    noGuide: 'راهنمای فارسی ندارد',
+    source: 'منبع رسمی',
+    others: 'مسیرهای دیگری که به شما نزدیک‌اند',
+    othersLead: 'از خانواده‌های دیگر؛ هیچ پیش‌شرطِ سنجیده‌شده‌ای در این‌ها «هنوز نه» نیست.',
+    signalsClosed: (names: string) =>
+      `مسیرهایی که در داده‌های ما به مقاله، استناد، ثبت اختراع و جایزه امتیاز می‌دهند (${names}) همه با پاسپورت شما بسته‌اند. پس پاسخ شما درباره‌ی این نشانه‌ها در این نتیجه اثری نداشت؛ مسیرهای زیر بر پایه‌ی مدرک، زبان و سابقه‌تان سنجیده شده‌اند.`,
     states: { met: 'دارید', close: 'نزدیک', 'not-yet': 'هنوز نه', unscored: 'این‌جا سنجیده نمی‌شود' },
     rows: (n: number) => `همه‌ی شرط‌ها (${toFa(n)})`,
     means: {
