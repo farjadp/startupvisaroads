@@ -104,8 +104,10 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export function parseArchiveState(sp: Params): ArchiveState {
   const rawPage = one(sp.page).trim();
-  const pageValid = rawPage === '' || /^[0-9]+$/.test(rawPage) && Number(rawPage) >= 1;
-  const page = rawPage !== '' && pageValid ? Number(rawPage) : 1;
+  // As production's parseInt: a leading integer counts (?page=2.5 → 2, 3abc → 3).
+  const parsed = Number.parseInt(rawPage, 10);
+  const pageValid = rawPage === '' || (Number.isFinite(parsed) && parsed >= 1);
+  const page = rawPage !== '' && pageValid ? parsed : 1;
   const q = one(sp.q).trim().slice(0, JOURNAL_QUERY_MAX).trim();
   const category = one(sp.category).trim();
   const sort: JournalSort = one(sp.sort) === 'oldest' ? 'oldest' : 'newest';

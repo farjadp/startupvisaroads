@@ -53,7 +53,10 @@ describe('journal: archive URL state (spec 10 §5a)', () => {
   it('reads page, q, category and sort; NaN and ≤0 pages become page 1 and are flagged', () => {
     expect(parseArchiveState({})).toEqual({ page: 1, pageValid: true, q: '', category: '', sort: 'newest' });
     expect(parseArchiveState({ page: '3', q: '  ENISA ', category: 'canada', sort: 'oldest' })).toEqual({ page: 3, pageValid: true, q: 'ENISA', category: 'canada', sort: 'oldest' });
-    for (const bad of ['abc', '0', '-2', '2.5', '1e3']) expect(parseArchiveState({ page: bad })).toMatchObject({ page: 1, pageValid: false });
+    for (const bad of ['abc', '0', '-2']) expect(parseArchiveState({ page: bad })).toMatchObject({ page: 1, pageValid: false });
+    // Production reads the page with parseInt: a leading integer counts.
+    expect(parseArchiveState({ page: '2.5' })).toMatchObject({ page: 2, pageValid: true });
+    expect(parseArchiveState({ page: '1e3' })).toMatchObject({ page: 1, pageValid: true });
     expect(parseArchiveState({ sort: 'weird' }).sort).toBe('newest');
     expect(parseArchiveState({ q: 'x'.repeat(300) }).q).toHaveLength(100);
     expect(parseArchiveState({ page: ['2', '5'] }).page).toBe(2);
