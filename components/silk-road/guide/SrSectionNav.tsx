@@ -16,7 +16,7 @@ import { FaCopy } from '@/components/fa/FaRoute';
 import { TELEGRAM_URL, CONTACT } from '@/content/fa/home';
 import { specialistLabels as L, programmeLabels } from '@/content/fa/silk-road-labels';
 
-const CHIP = 'flex min-h-9 shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sr-mulberry motion-reduce:transition-none';
+const CHIP = 'flex min-h-11 shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sr-mulberry motion-reduce:transition-none';
 
 export default function SrSectionNav() {
   const { stops, done, flag, labels } = useRoute();
