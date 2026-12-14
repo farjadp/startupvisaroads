@@ -49,3 +49,16 @@ describe('/fa/partners (spec 21)', () => {
     expect(out.match(/<h1/g)).toHaveLength(1);
   });
 });
+
+describe('/fa/partners v2 parity (SEO gate 14 Dec)', () => {
+  it('keeps the booking photo with its live alt, and the phone bar label', async () => {
+    const { partnerCopy } = await import('@/content/partners');
+    const c = partnerCopy('fa');
+    process.env.NEXT_PUBLIC_SITE_V2 = '1';
+    const { default: Page } = await import('@/app/[locale]/(public)/partners/page');
+    const out = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: 'fa' }) }));
+    expect(out).toContain('mentorship.webp');
+    expect(out).toContain(`alt="${c.heroImageAlt}"`);
+    expect(out).toContain(c.sticky);
+  });
+});

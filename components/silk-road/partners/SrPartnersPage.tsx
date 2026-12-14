@@ -17,6 +17,7 @@ import { MAIN_CONTACT } from '@/content/contact';
 import { PARTNER_BOOKING_EMBED_URL, PARTNER_BOOKING_URL, type PartnerCopy } from '@/content/partners';
 import { bookingLabels } from '@/content/fa/silk-road-labels';
 import Reveal from '@/components/fa/motion/Reveal';
+import BreathingImage from '@/components/partners/BreathingImage';
 import SrIceHero from '../SrIceHero';
 import SrBoundaryCard from '../SrBoundaryCard';
 import SrLatin from '../guide/SrLatin';
@@ -190,6 +191,12 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
           <h2 id="pt-book" className={`mt-1 ${H2}`}>
             {c.booking.title}
           </h2>
+          <BreathingImage
+            src="/fa/img/mentorship.webp"
+            alt={c.heroImageAlt}
+            sizes="(min-width: 900px) 860px, 100vw"
+            className="mt-5 h-40 rounded-sr-panel bg-sr-blush md:h-52"
+          />
           <div className="mt-5">
             <SrPartnerBooking
               embedUrl={PARTNER_BOOKING_EMBED_URL}
