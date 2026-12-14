@@ -36,11 +36,12 @@ function roadPath(pts: { x: number; y: number }[]): string {
   return d;
 }
 
-/** Tailwind needs whole class names: the flag badge's position per ring count. */
-const FLAG_POS: Record<number, string> = {
-  7: 'left-[8.33%] top-[60.9%]',
-  3: 'left-[8.33%] top-[60.9%]',
-};
+/**
+ * Tailwind needs whole class names: the flag badge sits on the last ring,
+ * always at x 45 of 540; its y is 84 of 138 when the last index is even
+ * (7 rings in v1), 52 when it is odd (the v2 finder's ring count varies).
+ */
+const FLAG_POS = { even: 'left-[8.33%] top-[60.9%]', odd: 'left-[8.33%] top-[37.7%]' } as const;
 
 export default function SrRouteRings({
   count,
@@ -102,7 +103,7 @@ export default function SrRouteRings({
         })}
       </svg>
       {showFlag && last && (
-        <span className={`absolute grid aspect-square w-[6.2%] -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden rounded-full ${FLAG_POS[count] ?? FLAG_POS[7]}`}>
+        <span className={`absolute grid aspect-square w-[6.2%] -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden rounded-full ${(count - 1) % 2 === 0 ? FLAG_POS.even : FLAG_POS.odd}`}>
           <Flag code={flag} className="h-full w-auto max-w-none" />
         </span>
       )}
