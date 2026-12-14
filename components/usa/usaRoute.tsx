@@ -15,6 +15,7 @@ import FaPageLayout from '@/components/fa/FaPageLayout';
 import EnGuideLayout from '@/components/guide/EnGuideLayout';
 import UsaCluster from './UsaCluster';
 import UsaAssessment from './UsaAssessment';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -55,7 +56,7 @@ export function usaRoute(opts: {
     const extra = (
       <>
         {opts.withAssessment && <UsaAssessment locale={lang} />}
-        <UsaCluster locale={lang} current={page.path} />
+        <UsaCluster locale={lang} current={page.path} variant={siteV2For(lang) ? 'silk' : 'ink'} />
       </>
     );
 
