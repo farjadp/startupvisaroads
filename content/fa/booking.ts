@@ -180,6 +180,10 @@ export const flow = {
     when: (date: string, time: string) => `${date}، ساعت ${time}`,
     hello: (name: string) => (name ? `${name}، رزرو شما:` : 'رزرو شما:'),
     close: 'بستن',
+    timeRange: (a: string, b: string) => `${a} تا ${b}`,
+    stateBooked: 'رزرو شده',
+    stateCancelled: 'لغو شده',
+    statePast: 'زمانش گذشته',
   },
 
   closed: {

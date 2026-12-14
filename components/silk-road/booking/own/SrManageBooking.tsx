@@ -4,13 +4,16 @@
 // The manage view, opened from the signed link /fa/book-meeting#manage=…
 // (spec 19-1 §11.4.4). The token lives in the fragment, so it never reaches
 // a server log or a Referer; the page reads it and asks the server action.
-// Shows the booking, offers cancel with an inline confirm (no modal, focus
+// Shows the booking as the confirmation's pass (time with the zone name and
+// offset, the reference on the stub), offers cancel with an inline confirm (no modal, focus
 // moves to the question and back), then «رزرو زمان تازه».
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { flow as C } from '@/content/fa/booking';
 import type { ManageView, CancelOutcome } from '@/lib/booking/service';
-import { faGregorianDate, faJalaliDate, faTime, isValidZone } from '@/lib/booking/time';
+import { faGregorianDate, faJalaliDate, faTime, isValidZone, offsetLabel } from '@/lib/booking/time';
+import SrPerforation from '../../SrPerforation';
+import { RefBars } from './SrBookingConfirmed';
 import { GOLD, PRIMARY, QUIET, STEP_H2 } from './ui';
 
 type Phase = 'loading' | 'ready' | 'asking' | 'cancelling' | 'cancelled' | 'error';
@@ -23,9 +26,12 @@ export default function SrManageBooking({
   telegramUrl,
   onRebook,
   onCancelled,
+  zoneNameOf,
 }: {
   token: string;
   tz: string;
+  /** Persian name of a zone («تهران»), else its IANA id. */
+  zoneNameOf: (tz: string) => string;
   view: (token: string) => Promise<ManageView>;
   cancel: (token: string) => Promise<CancelOutcome>;
   telegramUrl: string;
@@ -89,6 +95,7 @@ export default function SrManageBooking({
   const t = ok ? Date.parse(ok.start) : 0;
   // The zone the visitor booked in; this device's zone if that one is unknown here.
   const tz = ok && isValidZone(ok.tz) ? ok.tz : deviceTz;
+  const zoneName = zoneNameOf(tz);
 
   return (
     <div className="flex flex-col gap-5" aria-busy={phase === 'loading'}>
@@ -120,13 +127,56 @@ export default function SrManageBooking({
 
       {ok && (
         <div className="flex flex-col gap-4">
-          <div className="rounded-sr-ticket border border-sr-line-light bg-sr-paper-warm p-5">
-            <p className="text-[13px] font-bold text-sr-ink-muted">{C.manage.hello(ok.firstName)}</p>
-            <p className="mt-1 text-[18px] font-black leading-[1.6] text-sr-mulberry">{C.manage.when(faJalaliDate(t, tz), faTime(t, tz))}</p>
-            <p className="text-[13px] font-bold text-sr-ink-muted">{faGregorianDate(t, tz)}</p>
-            <p dir="ltr" className="mt-2 text-end font-sr-num text-[15px] font-bold tracking-[0.1em] text-sr-gold-ink">
-              {ok.ref}
-            </p>
+          {/* The same pass as the confirmation (design QA 9): main part, perforation, stub with the reference. */}
+          <div
+            className={`overflow-hidden rounded-sr-ticket bg-white shadow-sr-desk ring-1 ring-sr-line-light motion-safe:animate-sr-card-in lg:grid lg:grid-cols-[minmax(0,1fr)_auto_200px] ${
+              ok.status !== 'CONFIRMED' || phase === 'cancelled' ? 'opacity-80 grayscale-[35%]' : ''
+            }`}
+          >
+            <div className="flex flex-col gap-4 p-5 sm:p-6">
+              <p className="text-[13px] font-bold text-sr-ink-muted">{C.manage.hello(ok.firstName)}</p>
+              <dl className="m-0 grid grid-cols-2 gap-x-5 gap-y-4 rounded-sr-panel bg-sr-blush-tint p-4">
+                <div className="col-span-2 flex flex-col-reverse gap-0.5">
+                  <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.date}</dt>
+                  <dd className="m-0 text-[15.5px] font-black leading-[1.6] text-sr-mulberry">
+                    {faJalaliDate(t, tz)}
+                    <span className="block text-[12.5px] font-bold text-sr-ink-muted">{faGregorianDate(t, tz)}</span>
+                  </dd>
+                </div>
+                <div className="flex flex-col-reverse gap-0.5">
+                  <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.time}</dt>
+                  <dd className="m-0 text-[18px] font-black leading-[1.4] tabular-nums text-sr-mulberry">
+                    {C.manage.timeRange(faTime(t, tz), faTime(Date.parse(ok.end), tz))}
+                  </dd>
+                </div>
+                <div className="flex flex-col-reverse gap-0.5">
+                  <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.zone}</dt>
+                  <dd className="m-0 text-[14px] font-extrabold leading-[1.6] text-sr-mulberry">
+                    {zoneName}
+                    <span className="block text-[12px] font-bold text-sr-ink-muted">
+                      <bdi dir="ltr">{offsetLabel(t, tz)}</bdi>
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <SrPerforation notch="bg-sr-blush" className="lg:hidden" />
+            <div aria-hidden="true" className="relative hidden w-0 border-s-2 border-dashed border-sr-line-light lg:block">
+              <span className="absolute -start-[10px] -top-[10px] size-[18px] rounded-full border-[1.5px] border-sr-saffron bg-sr-blush" />
+              <span className="absolute -bottom-[10px] -start-[10px] size-[18px] rounded-full border-[1.5px] border-sr-saffron bg-sr-blush" />
+            </div>
+
+            <div className="flex flex-col items-center justify-center gap-3 bg-sr-mulberry p-5 text-center">
+              <p className="text-[12px] font-bold text-white/75">{C.done.ref}</p>
+              <p dir="ltr" className="font-sr-num text-[20px] font-bold tracking-[0.12em] text-sr-saffron">
+                {ok.ref}
+              </p>
+              <RefBars value={ok.ref} />
+              <p className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-extrabold text-white">
+                {ok.status === 'CANCELLED' || phase === 'cancelled' ? C.manage.stateCancelled : ok.status === 'PAST' ? C.manage.statePast : C.manage.stateBooked}
+              </p>
+            </div>
           </div>
 
           {ok.status === 'CANCELLED' || phase === 'cancelled' ? (

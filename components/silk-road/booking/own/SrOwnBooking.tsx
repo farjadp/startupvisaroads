@@ -382,7 +382,7 @@ export default function SrOwnBooking({
   return (
     <div ref={panel} className="flex h-full scroll-mt-24 flex-col gap-6 px-[18px] py-6 sm:px-7 lg:px-9 lg:py-8">
       {manage ? (
-        <SrManageBooking token={manage} tz={tz} view={view} cancel={cancel} telegramUrl={telegramUrl} onRebook={restart} onCancelled={() => track('booking_cancelled')} />
+        <SrManageBooking token={manage} tz={tz} zoneNameOf={zoneName} view={view} cancel={cancel} telegramUrl={telegramUrl} onRebook={restart} onCancelled={() => track('booking_cancelled')} />
       ) : (
         <div className="grid gap-6 xl:grid-cols-[230px_minmax(0,1fr)] xl:items-start xl:gap-8">
           <SrStepRail

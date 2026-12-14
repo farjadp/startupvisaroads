@@ -119,15 +119,7 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
             <p dir="ltr" className="font-sr-num text-[24px] font-bold tracking-[0.12em] text-sr-saffron">
               {booking.ref}
             </p>
-            {/* A decorative “barcode” made from the reference: bars only, no data. */}
-            <span aria-hidden="true" className="flex h-9 items-stretch gap-[3px]">
-              {booking.ref
-                .replace(/-/g, '')
-                .split('')
-                .map((ch, i) => (
-                  <span key={i} className={`bg-white/80 ${ch.charCodeAt(0) % 3 === 0 ? 'w-[3px]' : ch.charCodeAt(0) % 3 === 1 ? 'w-[1.5px]' : 'w-[2px]'}`} />
-                ))}
-            </span>
+            <RefBars value={booking.ref} />
             <button type="button" onClick={download} aria-describedby="booking-ics-hint" className={`${GOLD} w-full`}>
               <CalendarPlus aria-hidden="true" className="size-4" />
               {C.done.ics}
@@ -152,3 +144,17 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
 );
 
 export default SrBookingConfirmed;
+
+/** A decorative “barcode” made from the reference: bars only, no data. Shared with the manage view. */
+export function RefBars({ value }: { value: string }) {
+  return (
+    <span aria-hidden="true" className="flex h-9 items-stretch gap-[3px]">
+      {value
+        .replace(/-/g, '')
+        .split('')
+        .map((ch, i) => (
+          <span key={i} className={`bg-white/80 ${ch.charCodeAt(0) % 3 === 0 ? 'w-[3px]' : ch.charCodeAt(0) % 3 === 1 ? 'w-[1.5px]' : 'w-[2px]'}`} />
+        ))}
+    </span>
+  );
+}

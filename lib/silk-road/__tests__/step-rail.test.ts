@@ -24,3 +24,13 @@ describe('SrStepRail (design QA 8)', () => {
     expect(h.match(/aria-disabled="true"/g)).toHaveLength(4);
   });
 });
+
+describe('manage pass (design QA 9)', () => {
+  it('the stub bars come from the reference and carry no text', async () => {
+    const { RefBars } = await import('@/components/silk-road/booking/own/SrBookingConfirmed');
+    const h = renderToStaticMarkup(createElement(RefBars, { value: 'VR-AB12-CD34' }));
+    expect(h.match(/<span class="bg-white\/80/g)).toHaveLength(10);
+    expect(h).toContain('aria-hidden="true"');
+    expect(h).not.toContain('VR');
+  });
+});
