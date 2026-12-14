@@ -60,6 +60,11 @@ export default function SrCaseFeature({ item }: { item: CaseListItem }) {
               </span>
             </Link>
           </h2>
+          {item.lesson && (
+            <p className="mt-2.5 max-w-[60ch] text-[14.5px] font-semibold leading-[1.85] text-sr-mist">
+              <SrLatin text={item.lesson} />
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-3">
           <div className="rounded-sr-strip border border-white/[0.14] bg-sr-mulberry-deep/[0.66] px-4 pb-4 pt-3.5">
