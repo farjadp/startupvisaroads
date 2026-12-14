@@ -10,6 +10,7 @@ import {
   ghostTarget,
   splitHeadline,
   latinRuns,
+  srFlagFor,
   stampLabel,
   domainOf,
   gallerySlot,
@@ -119,5 +120,16 @@ describe('domainOf / gallerySlot', () => {
   });
   it('spreads photographs evenly, as live', () => {
     expect([0, 1].map((k) => gallerySlot(k, 18, 2))).toEqual([6, 12]);
+  });
+});
+
+describe('srFlagFor', () => {
+  it('completes the flags v2 needs without touching flagFor', () => {
+    expect(srFlagFor('/usa/o-1a')).toBe('us');
+    expect(srFlagFor('/usa-eb2-niw')).toBe('us');
+    expect(srFlagFor('/usa')).toBe('us');
+    expect(srFlagFor('/canada-startup-visa/cost')).toBe('ca');
+    expect(srFlagFor('/europe/finland')).toBe('fi');
+    expect(srFlagFor('/about')).toBeUndefined();
   });
 });

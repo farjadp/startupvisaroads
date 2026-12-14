@@ -21,9 +21,8 @@ import Image from 'next/image';
 import JsonLd from '@/components/JsonLd';
 import { SITE_URL } from '@/lib/seo';
 import { faqJsonLd, breadcrumbJsonLd, faWebPageJsonLd, type FaPage } from '@/lib/fa/content';
-import { flagFor, type FlagCode } from '@/lib/fa/flags';
 import { RULES } from '@/lib/fa/programmes';
-import { SR_ROUTE_THEME, gallerySlot, ghostTarget, isClosed, offersSelfCheck, shortLabel, stampLabel } from '@/lib/silk-road/guide';
+import { srFlagFor, SR_ROUTE_THEME, gallerySlot, ghostTarget, isClosed, offersSelfCheck, shortLabel, stampLabel } from '@/lib/silk-road/guide';
 import { programmeLabels } from '@/content/fa/silk-road-labels';
 import { RouteProvider, RouteRail } from '@/components/route/RouteProgress';
 import type { FlagCode as RouteFlag } from '@/components/route/flags';
@@ -53,7 +52,7 @@ export default function SrGuideLayout({
   beforeClosing?: React.ReactNode;
   widgets?: Record<string, React.ReactNode>;
 }) {
-  const flag = (flagFor(page.path) ?? (page.path.startsWith('/canada-startup-visa/') ? 'ca' : undefined)) as FlagCode | undefined;
+  const flag = srFlagFor(page.path);
   const gallery = page.gallery ?? [];
   const rule = RULES.find((r) => r.href === page.path);
   const stopped = isClosed(page.status);

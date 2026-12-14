@@ -11,6 +11,7 @@
 // ============================================================================
 import srTokens from '@/design/silk-road/tokens.json';
 import type { FaPage, FaSection, FaStatus } from '@/lib/fa/content';
+import { flagFor, type FlagCode } from '@/lib/fa/flags';
 
 const color = (k: keyof typeof srTokens.color) => srTokens.color[k].$value;
 
@@ -143,3 +144,16 @@ export function domainOf(url: string): string {
 
 /** Where gallery photograph k falls: after section slotFor(k) (1-based), spread evenly (as live). */
 export const gallerySlot = (k: number, sections: number, photos: number) => Math.floor(((k + 1) * sections) / (photos + 1));
+
+/**
+ * The flag of a v2 page. lib/fa/flags.ts › flagFor is shared with the v2-off
+ * pages and the header, so the routes it leaves out (the Canada SUV
+ * sub-pages, the US cluster) are completed here, for v2 only.
+ */
+export function srFlagFor(path: string): FlagCode | undefined {
+  const own = flagFor(path);
+  if (own) return own;
+  if (path.startsWith('/canada-startup-visa/')) return 'ca';
+  if (path === '/usa' || path.startsWith('/usa/') || path.startsWith('/usa-')) return 'us';
+  return undefined;
+}

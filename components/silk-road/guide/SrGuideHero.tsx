@@ -164,7 +164,7 @@ export default function SrGuideHero({
             <div
               role="note"
               className={`max-w-[62ch] border-s-2 border-sr-saffron ps-3 text-sm leading-[1.9] text-white/80 ${
-                stopped ? 'rounded-sr-card bg-sr-mulberry-deep/80 p-4 backdrop-blur-[2px]' : ''
+                stopped ? 'rounded-e-sr-card bg-sr-mulberry-deep/80 p-4 backdrop-blur-[2px]' : ''
               }`}
             >
               <strong className="text-white">
