@@ -191,3 +191,16 @@ describe('journal: the category shelf filter (spec 11 §5b–5d)', () => {
     expect(shelfView(rows, { ...all, sort: 'shortest' })).toEqual(['b', 'c', 'a', 'd']);
   });
 });
+
+describe('readFraction / readPercentLabel (TOC rail «٪», QA 14 Dec)', () => {
+  it('runs 0 → 1 between the body top at 25 % of the viewport and 55 % before its end', async () => {
+    const { readFraction, readPercentLabel } = await import('@/lib/silk-road/journal');
+    expect(readFraction(500, 3000, 1000)).toBe(0);
+    expect(readFraction(250, 3000, 1000)).toBe(0);
+    expect(readFraction(-2200, 3000, 1000)).toBe(1);
+    expect(readFraction(-1000, 3000, 1000)).toBeCloseTo(1250 / 2450);
+    expect(readFraction(0, 100, 1000)).toBe(1);
+    expect(readPercentLabel(0.426)).toBe('۴۳٪');
+    expect(readPercentLabel(1.2)).toBe('۱۰۰٪');
+  });
+});

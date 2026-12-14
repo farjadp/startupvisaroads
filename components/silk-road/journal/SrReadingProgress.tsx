@@ -7,6 +7,7 @@
 // (scale-x, from the right: the reading start); rAF-throttled; hidden when
 // the body is shorter than 1.5 viewports. Decorative: aria-hidden.
 // ============================================================================
+import { readFraction } from '@/lib/silk-road/journal';
 import React, { useEffect, useRef, useState } from 'react';
 
 export default function SrReadingProgress({ targetId }: { targetId: string }) {
@@ -21,11 +22,9 @@ export default function SrReadingProgress({ targetId }: { targetId: string }) {
       frame = 0;
       const vh = window.innerHeight;
       const rect = body.getBoundingClientRect();
-      const total = Math.max(1, rect.height - 0.55 * vh);
-      const passed = Math.min(total, Math.max(0, -rect.top + 0.25 * vh));
       setShown(rect.height > 1.5 * vh);
       // A DOM transform, not a React style prop: the page carries no inline style in its HTML.
-      bar.current?.animate([{ transform: `scaleX(${(passed / total).toFixed(4)})` }], { duration: 0, fill: 'forwards' });
+      bar.current?.animate([{ transform: `scaleX(${readFraction(rect.top, rect.height, vh).toFixed(4)})` }], { duration: 0, fill: 'forwards' });
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

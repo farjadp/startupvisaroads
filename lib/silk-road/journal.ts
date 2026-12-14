@@ -351,3 +351,17 @@ export const TEXT_STEPS = 8;
 export function nextStep(step: number, delta: 1 | -1): number {
   return Math.min(TEXT_STEPS - 1, Math.max(0, step + delta));
 }
+
+/**
+ * Share of the article body read (spec 12 §5b, Stitch's formula): how far the
+ * viewport's 25 % line has travelled through the body, ending 55 % of a
+ * viewport before its bottom. 0…1.
+ */
+export function readFraction(top: number, height: number, vh: number): number {
+  const total = Math.max(1, height - 0.55 * vh);
+  const passed = Math.min(total, Math.max(0, -top + 0.25 * vh));
+  return passed / total;
+}
+
+/** The TOC rail's «٪» label: whole percent in Persian digits. */
+export const readPercentLabel = (f: number) => `${toPersianDigits(Math.round(Math.min(1, Math.max(0, f)) * 100))}٪`;

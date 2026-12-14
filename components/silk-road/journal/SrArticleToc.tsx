@@ -12,6 +12,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { toPersianDigits } from '@/lib/fa/format';
 import type { TocItem } from '@/lib/silk-road/article-body';
 import { journalWords as w } from './ui';
+import { readFraction, readPercentLabel } from '@/lib/silk-road/journal';
+/** Same id as SrArticle's ARTICLE_BODY_ID (the body the progress measures). */
+const ARTICLE_BODY_ID = 'article-body';
 
 const linkCls = (on: boolean) =>
   `relative block rounded-[10px] py-2 pe-2 ps-4 text-[13.5px] font-bold leading-[1.7] transition-colors duration-150 line-clamp-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-navy ${
@@ -74,6 +77,14 @@ export default function SrArticleToc({ items, mode }: { items: TocItem[]; mode: 
     </ol>
   );
 
+  if (mode === 'rail')
+    return (
+      <div className="relative">
+        <RailProgress />
+        {ol}
+      </div>
+    );
+
   if (mode === 'fold')
     return (
       <details ref={fold} className="group rounded-sr-strip border border-sr-line-light bg-sr-blush-tint px-4">
@@ -90,4 +101,44 @@ export default function SrArticleToc({ items, mode }: { items: TocItem[]; mode: 
     );
 
   return ol;
+}
+
+/** Stitch's gold progress line and «٪» read indicator on the rail: visual only (aria-hidden), never announced. */
+function RailProgress() {
+  const fill = useRef<HTMLSpanElement>(null);
+  const pct = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const body = document.getElementById(ARTICLE_BODY_ID);
+    if (!body) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const r = body.getBoundingClientRect();
+      const f = readFraction(r.top, r.height, window.innerHeight);
+      // DOM writes, not state: no re-render per scroll frame and no inline style in the server HTML.
+      fill.current?.animate([{ transform: `scaleX(${f.toFixed(4)})` }], { duration: 0, fill: 'forwards' });
+      if (pct.current) pct.current.textContent = readPercentLabel(f);
+    };
+    const on = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <div aria-hidden="true" className="mb-2 flex items-center gap-3 px-1">
+      <span className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-sr-line-light">
+        <span ref={fill} className="absolute inset-0 origin-right scale-x-0 rounded-full bg-sr-saffron" />
+      </span>
+      <span ref={pct} className="min-w-[3ch] text-end font-sr-num text-xs font-extrabold tabular-nums text-sr-gold-ink">
+        {readPercentLabel(0)}
+      </span>
+    </div>
+  );
 }
