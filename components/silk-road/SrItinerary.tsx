@@ -133,7 +133,7 @@ export default function SrItinerary({
             type="button"
             aria-disabled={off || undefined}
             onClick={() => step(d)}
-            className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-[1.5px] border-sr-control-edge bg-sr-blush-tint px-5 text-[13px] font-extrabold text-sr-mulberry transition-colors duration-150 md:flex-none ${focusNavy} ${
+            className={`inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-sr-control-edge bg-sr-blush-tint px-5 text-[13px] font-extrabold text-sr-mulberry transition-colors duration-150 md:flex-none ${focusNavy} ${
               off ? 'cursor-not-allowed opacity-45' : 'hover:bg-white'
             }`}
           >
@@ -151,7 +151,7 @@ export default function SrItinerary({
     <section id={id} aria-labelledby={headingId} className="scroll-mt-24 bg-white px-5 pb-14 pt-[46px] md:px-8 lg:px-[5.5%]">
       <div className="mx-auto max-w-sr-programme">
         <div className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-[62ch]">
+          <div className="min-w-0 max-w-[62ch]">
             {eyebrow && <p className="text-xs font-extrabold text-sr-gold-ink">{eyebrow}</p>}
             <h2 id={headingId} className="mt-1 text-[clamp(26px,3vw,36px)] font-black leading-[1.25] text-sr-mulberry">
               {heading}
@@ -162,7 +162,7 @@ export default function SrItinerary({
               </p>
             )}
           </div>
-          {stepper('hidden md:flex')}
+          {stepper('hidden shrink-0 md:flex')}
         </div>
 
         {/* Stops */}
