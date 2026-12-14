@@ -133,7 +133,7 @@ export default async function SrFooter() {
               ))}
             </address>
             <FooterLink
-              href="/contact"
+              href="/book-meeting"
               locale="fa"
               label={t('schedule_audit')}
               className={`mt-6 inline-flex min-h-11 items-center gap-2 border-b border-sr-gold pb-1 text-sm font-bold transition-colors duration-150 hover:text-sr-gold ${focusRing}`}

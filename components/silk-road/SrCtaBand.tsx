@@ -6,8 +6,8 @@
 // which pointed at /contact — the second button keeps that path.
 //
 // With v2 on, the old inner-page contact box (components/ContactCTA.tsx) is
-// not rendered, so its actions live here: the band's /contact button stands
-// for its «رزرو جلسه‌ی رایگان», and the contact row under the title carries
+// not rendered, so its actions live here: the band's second button stands
+// for its «رزرو جلسه‌ی رایگان» and goes to /book-meeting (template 08), and the contact row under the title carries
 // its phone, WhatsApp, Telegram support and both emails, from the same
 // source (content/contact.ts → MAIN_CONTACT). YouTube and the Telegram
 // channel are in SrFooter.
@@ -17,6 +17,7 @@ import { ArrowLeft, Mail, MessageCircle, Phone, Send } from 'lucide-react';
 import { ctaBand, ui } from '@/content/fa/silk-road';
 import { MAIN_CONTACT } from '@/content/contact';
 import SrTrackedLink from './SrTrackedLink';
+import SrUnlessHere from './SrUnlessHere';
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-mulberry-deep';
 
@@ -63,6 +64,7 @@ export default function SrCtaBand() {
           </ul>
         </div>
         <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
+          <SrUnlessHere href={ctaBand.primary.href}>
           <SrTrackedLink
             href={ctaBand.primary.href}
             area="cta"
@@ -72,6 +74,8 @@ export default function SrCtaBand() {
             {ctaBand.primary.label}
             <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
           </SrTrackedLink>
+          </SrUnlessHere>
+          <SrUnlessHere href={ctaBand.secondary.href}>
           <SrTrackedLink
             href={ctaBand.secondary.href}
             area="cta"
@@ -79,6 +83,7 @@ export default function SrCtaBand() {
           >
             {ctaBand.secondary.label}
           </SrTrackedLink>
+          </SrUnlessHere>
         </div>
       </div>
     </section>

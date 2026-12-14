@@ -9,9 +9,14 @@ import FaContactForm from './FaContactForm';
 import { contact, BOOKING_IFRAME_URL } from '@/content/fa/contact';
 import { TEAM_MEMBERS, hasDirectLine } from '@/content/team';
 import TeamContactLinks from '@/components/TeamContactLinks';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import { contactChannelsV2 } from '@/lib/silk-road/booking';
+import { assessmentLabels } from '@/content/fa/silk-road-labels';
 
 export default function FaContact() {
   const c = contact;
+  // Website v2 only: «هفت سؤال» and channel ۰۴ → /book-meeting (spec 08 §8). Off: unchanged.
+  const channels = siteV2For('fa') ? contactChannelsV2(c.channels, assessmentLabels.contactQuizFix) : c.channels;
   return (
     <div className="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto bg-[#F2F0E9] font-vazir">
       <header className="pt-10 pb-16 border-b border-[#1a1a1a]">
@@ -21,7 +26,7 @@ export default function FaContact() {
       </header>
 
       <section className="py-16 grid grid-cols-1 md:grid-cols-2 gap-px bg-[#1a1a1a]/20 border border-[#1a1a1a]/20 my-16">
-        {c.channels.map((ch) => {
+        {channels.map((ch) => {
           const ext = /^(https?|mailto):/.test(ch.cta.href);
           const cls = 'group inline-flex items-center gap-2 font-bold border-b border-[#1a1a1a] pb-0.5 hover:text-[#CCFF00] hover:border-[#CCFF00] transition-colors';
           return (

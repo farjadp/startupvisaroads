@@ -19,7 +19,7 @@ import { page as team } from './team';
 export const ctaBand: { title: string; primary: FaCta; secondary: FaCta } = {
   title: 'آمادگی استارتاپ خود را بسنجید',
   primary: { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
-  secondary: { label: 'رزرو جلسه مشاوره', href: '/contact' },
+  secondary: { label: 'رزرو جلسه مشاوره', href: '/book-meeting' },
 };
 
 /** Hero secondary action: the team decision replaces «گفت‌وگو با فرجاد (تلگرام)». */

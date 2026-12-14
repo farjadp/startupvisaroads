@@ -238,7 +238,8 @@ export const NAV: Record<NavLocale, NavCopy> = {
       links: [{ href: '/app', label: 'اپلیکیشن VisaRoads' }],
     },
     cta: { href: '/which-path', label: 'مسیر من کدام است؟' },
-    // Persian has no booking page; /book-meeting 301s out of /fa.
+    // The label says contact, so it stays /contact. /fa/book-meeting exists only
+    // with website v2 on (template 08); the v2 footer and CTA band link to it.
     secondary: { href: '/contact', label: 'تماس و مشاوره' },
     login: null,
     ui: {
