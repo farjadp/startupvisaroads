@@ -149,6 +149,8 @@ export default function SrSpecialistLayout({
         {cards && (
           <div className="bg-sr-blush px-5 pb-4 pt-12 md:px-8 lg:px-[5.5%]">
             <div className="mx-auto max-w-sr-programme">
+              {/* The simple layout's FactsPanel carried this heading (sr-only); kept for parity. */}
+              {simple && <h2 className="sr-only">اعداد کلیدی این مسیر</h2>}
               <SrComparisonCards cards={cards} />
               <p className="mt-4 text-xs leading-[1.85] text-sr-ink-muted">ارقام به تاریخ بازبینی این صفحه است و مرجع رسمی هر برنامه ممکن است آن‌ها را تغییر دهد.</p>
             </div>

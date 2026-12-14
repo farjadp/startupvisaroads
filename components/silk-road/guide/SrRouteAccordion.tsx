@@ -69,27 +69,31 @@ export default function SrRouteAccordion({ routes, idBase }: { routes: SrRoute[]
             <li key={r.key} id={keys[i]} className={`relative m-0 scroll-mt-40 p-0 transition-colors ${ease} ${on ? 'bg-sr-blush-tint' : ''}`}>
               {/* The open row's saffron rule on the start side. */}
               <span aria-hidden="true" className={`absolute inset-y-0 start-0 w-[3px] bg-sr-saffron transition-transform ${ease} ${on ? 'scale-y-100' : 'scale-y-0'}`} />
-              <h3 className="m-0">
-                <button
-                  id={btn}
-                  type="button"
-                  aria-expanded={on}
-                  aria-controls={panel}
-                  onClick={() => setOpen(on ? -1 : i)}
-                  className="flex min-h-14 w-full items-center gap-3 px-5 py-3 text-start focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sr-mulberry"
-                >
-                  <span aria-hidden="true" className="w-6 shrink-0 text-xs font-black text-sr-gold-dark">
-                    {String(i + 1).padStart(2, '0').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])}
-                  </span>
-                  <span className="min-w-0 flex-1 text-base font-black leading-[1.6] text-sr-mulberry">
+              {/* The h3 names the route only (live heading text); number, badge and the
+                  plus sign sit beside it, outside the heading. */}
+              <div className="relative flex min-h-14 items-center">
+                <span aria-hidden="true" className="pointer-events-none absolute start-5 w-6 text-xs font-black text-sr-gold-dark">
+                  {String(i + 1).padStart(2, '0').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])}
+                </span>
+                <h3 className="m-0 min-w-0 flex-1">
+                  <button
+                    id={btn}
+                    type="button"
+                    aria-expanded={on}
+                    aria-controls={panel}
+                    onClick={() => setOpen(on ? -1 : i)}
+                    className="flex min-h-14 w-full items-center py-3 pe-14 ps-14 text-start text-base font-black leading-[1.6] text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sr-mulberry sm:pe-48"
+                  >
                     <SrLatin text={r.title} />
-                  </span>
-                  {r.badge && <span className="hidden shrink-0 rounded-full bg-sr-mulberry px-2.5 py-0.5 text-[11px] font-bold text-white sm:inline">{r.badge}</span>}
-                  <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sr-mulberry transition-transform ${ease} ${on ? 'rotate-45 border-sr-saffron' : 'border-sr-line-light'}`}>
-                    +
-                  </span>
-                </button>
-              </h3>
+                  </button>
+                </h3>
+                {r.badge && <span className="pointer-events-none absolute end-14 hidden shrink-0 rounded-full bg-sr-mulberry px-2.5 py-0.5 text-[11px] font-bold text-white sm:inline">{r.badge}</span>}
+                <span aria-hidden="true" className={`pointer-events-none absolute end-5 grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sr-mulberry transition-transform ${ease} ${on ? 'rotate-45 border-sr-saffron' : 'border-sr-line-light'}`}>
+                  <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                    <path d="M6 1v10M1 6h10" />
+                  </svg>
+                </span>
+              </div>
               <div id={panel} role="region" aria-labelledby={btn} inert={!on} className={`grid transition-[grid-template-rows] ${ease} ${on ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                 <div className="overflow-hidden">
                   <div className="flex flex-col gap-3 px-5 pb-5 ps-14">
