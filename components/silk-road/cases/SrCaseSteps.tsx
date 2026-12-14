@@ -4,11 +4,11 @@
 // Component: components/silk-road/cases/SrCaseSteps.tsx
 // The feature's three connected steps (spec 13 §5c): ARIA tabs with roving
 // tabindex, automatic activation, RTL arrows through lib/silk-road/keys.
-// Every panel is in the server HTML (closed ones hidden); after hydration the
-// closed ones carry hidden="until-found", so find-in-page opens them
-// (beforematch selects the tab). One feature per page, so the ids are fixed.
+// Every panel is in the server HTML; closed ones are `hidden` (display: none,
+// no space, out of the tab order) and only the open panel takes tabindex 0.
+// One feature per page, so the ids are fixed.
 // ============================================================================
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { nextIndex } from '@/lib/silk-road/keys';
 import { toPersianDigits } from '@/lib/fa/format';
 import { focusGold } from '../journal/ui';
@@ -20,30 +20,6 @@ export default function SrCaseSteps({ steps, label }: { steps: CaseStep[]; label
   const [active, setActive] = useState(0);
   const [moved, setMoved] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const panels = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Find-in-page reveals a hidden="until-found" panel: select its tab.
-  useEffect(() => {
-    const off: (() => void)[] = [];
-    panels.current.forEach((p, i) => {
-      if (!p) return;
-      const on = () => {
-        setActive(i);
-        setMoved(true);
-      };
-      p.addEventListener('beforematch', on);
-      off.push(() => p.removeEventListener('beforematch', on));
-    });
-    return () => off.forEach((f) => f());
-  }, []);
-
-  // React serialises hidden as a boolean, so the server sends hidden=""; after
-  // hydration the closed panels become hidden="until-found" (findable).
-  useEffect(() => {
-    panels.current.forEach((p, i) => {
-      if (p && i !== active) p.setAttribute('hidden', 'until-found');
-    });
-  }, [active]);
 
   if (steps.length === 0) return null;
   if (steps.length === 1)
@@ -100,13 +76,10 @@ export default function SrCaseSteps({ steps, label }: { steps: CaseStep[]; label
       {steps.map((s, i) => (
         <div
           key={s.title}
-          ref={(el) => {
-            panels.current[i] = el;
-          }}
           role="tabpanel"
           id={`cs-feat-panel-${i + 1}`}
           aria-labelledby={`cs-feat-tab-${i + 1}`}
-          tabIndex={0}
+          tabIndex={i === active ? 0 : -1}
           hidden={i !== active}
           className={`min-h-[54px] rounded-sm text-[14.5px] font-medium leading-[1.8] text-white ${focusGold} ${moved && i === active ? 'motion-safe:animate-sr-panel' : ''}`}
         >

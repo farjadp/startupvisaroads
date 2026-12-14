@@ -24,9 +24,9 @@ const item = (over: Partial<CaseListItem>): CaseListItem => ({
 });
 
 const ALL = [
-  item({ slug: 'express-entry-2026-fc-1504', route: 'express-entry', outcome: 'dismissed' }),
-  item({ slug: 'study-permit-2026-fc-1491', route: 'study-permit', outcome: 'allowed' }),
-  item({ slug: 'work-permit-2026-fc-1436', route: 'work-permit', outcome: 'mandamus_granted' }),
+  item({ slug: 'express-entry-2026-fc-1504', lesson: 'درس نخست پرونده', route: 'express-entry', outcome: 'dismissed' }),
+  item({ slug: 'study-permit-2026-fc-1491', lesson: 'درس دوم پرونده', route: 'study-permit', outcome: 'allowed' }),
+  item({ slug: 'work-permit-2026-fc-1436', lesson: 'درس سوم پرونده', route: 'work-permit', outcome: 'mandamus_granted' }),
 ];
 
 vi.mock('@/navigation', () => ({
@@ -92,6 +92,11 @@ describe('SrCaseIndex', () => {
     expect(html).toContain('id="cs-feat-panel-3"');
     expect(html).toMatch(/id="cs-feat-panel-2"[^>]*hidden=""/);
     expect(html).not.toContain('aria-live');
+    // QA 14 Dec: closed panels take no tab stop; only the open one is focusable.
+    expect(html.match(/role="tabpanel"[^>]*tabindex="0"/g)).toHaveLength(1);
+    expect(html).toMatch(/id="cs-feat-panel-2"[^>]*tabindex="-1"/);
+    // SEO gate: every case's one-line lesson is in the HTML, the featured one too.
+    for (const i of ALL) if (i.lesson) expect(html).toContain(i.lesson);
   });
   it('shows the empty state with a link back when a filter matches nothing', async () => {
     const { default: SrCaseIndex } = await import('@/components/silk-road/cases/SrCaseIndex');
