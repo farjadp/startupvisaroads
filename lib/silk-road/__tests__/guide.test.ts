@@ -102,6 +102,16 @@ describe('latinRuns', () => {
     expect(runs.map((r) => r.text).join('')).toBe(t);
     expect(runs.filter((r) => r.latin).map((r) => r.text)).toEqual(['Start-up Entrepreneur Permit']);
   });
+
+  it('leaves a sentence-final full stop outside the Latin run (design QA 14 Dec 2026)', () => {
+    const t = 'درخواست به Start-up Denmark. سپس به SIRI.';
+    const runs = latinRuns(t);
+    expect(runs.map((r) => r.text).join('')).toBe(t);
+    expect(runs.filter((r) => r.latin).map((r) => r.text)).toEqual(['Start-up Denmark', 'SIRI']);
+    expect(runs[runs.length - 1]).toEqual({ text: '.', latin: false });
+    // Inner dots stay: versions, abbreviations mid-run.
+    expect(latinRuns('نسخه‌ی v1.2 و U.S. Department').filter((r) => r.latin).map((r) => r.text)).toEqual(['v1.2', 'U.S. Department']);
+  });
 });
 
 describe('stampLabel', () => {

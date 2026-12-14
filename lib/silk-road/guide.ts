@@ -112,8 +112,12 @@ export function latinRuns(text: string): { text: string; latin: boolean }[] {
   for (const m of text.matchAll(re)) {
     const i = m.index ?? 0;
     if (i > last) out.push({ text: text.slice(last, i), latin: false });
-    out.push({ text: m[0], latin: true });
-    last = i + m[0].length;
+    // A sentence's full stop is Persian punctuation, not part of the Latin run:
+    // inside <bdi dir="ltr"> it would show mid-line («…Start-up Denmark.»).
+    const t = m[0].replace(/\.+$/, '');
+    if (!t) continue;
+    out.push({ text: t, latin: true });
+    last = i + t.length;
   }
   if (last < text.length) out.push({ text: text.slice(last), latin: false });
   return out;
