@@ -28,4 +28,25 @@ describe('/fa/usa/assessment v2 desk sends what v1 sends', () => {
     expect(v1.length).toBeGreaterThan(15);
     expect([...v2].sort()).toEqual([...v1].sort());
   });
+
+  it('is a desk: one form, the fieldsets in the working pane, the verdict in a sticky side pane, a noscript line (design QA 14 Dec 2026)', async () => {
+    const { default: V2 } = await import('@/components/silk-road/assessment/SrUsaDesk');
+    const html = renderToStaticMarkup(React.createElement(V2));
+    expect(html.match(/<form\b/g)).toHaveLength(1);
+    expect(html).toMatch(/<aside aria-label="[^"]+"/);
+    expect(html).toContain('lg:sticky lg:top-[104px]');
+    expect(html).toContain('<noscript>');
+    // The verdict lines live in one polite region, inside the side pane.
+    const aside = html.slice(html.indexOf('<aside'));
+    expect(aside).toContain('aria-live="polite"');
+    expect(html.indexOf('name="passports"')).toBeLessThan(html.indexOf('<aside'));
+  });
+
+  it('usaRoute renders the whole Silk page with v2 on and the live layout with it off', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('components/usa/usaRoute.tsx', 'utf8');
+    expect(src).toContain("if (lang === 'fa' && opts.withAssessment && siteV2For('fa')) return <SrUsaAssessmentPage");
+    expect(src).toContain('<FaPageLayout page={page} trail={trail} extra={extra} overview={overview} />');
+    expect(src).toContain("lang === 'fa' && siteV2For('fa') ? <SrUsaDesk /> : <UsaAssessment locale={lang} />");
+  });
 });

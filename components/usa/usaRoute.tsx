@@ -16,6 +16,7 @@ import EnGuideLayout from '@/components/guide/EnGuideLayout';
 import UsaCluster from './UsaCluster';
 import UsaAssessment from './UsaAssessment';
 import SrUsaDesk from '@/components/silk-road/assessment/SrUsaDesk';
+import SrUsaAssessmentPage from '@/components/silk-road/assessment/SrUsaAssessmentPage';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 import UsaRoutesOverview from '@/components/silk-road/guide/UsaRoutesOverview';
 import { specialistLabels } from '@/content/fa/silk-road-labels';
@@ -66,6 +67,9 @@ export function usaRoute(opts: {
       </>
     );
     const overview = v2Hub ? { id: 'routes', label: specialistLabels.country.seeRoutes, node: <UsaRoutesOverview current={page.path} /> } : undefined;
+
+    // Website v2, template 07 B: the assessment page in the Silk Road look end to end.
+    if (lang === 'fa' && opts.withAssessment && siteV2For('fa')) return <SrUsaAssessmentPage page={page} trail={trail} extra={extra} />;
 
     return lang === 'fa' ? (
       <FaPageLayout page={page} trail={trail} extra={extra} overview={overview} />

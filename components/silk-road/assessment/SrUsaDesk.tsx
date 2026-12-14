@@ -7,6 +7,13 @@
 // same assess() verdict, the same sendUsaAssessment action and the same
 // trackLead('usa_assessment', 'fa', eventId) on success only. Added: the
 // server's own name/email rule said before sending, focus on the first error.
+//
+// Layout (design QA 14 Dec 2026): one <form> holds the desk (SrDesk "quiz":
+// the three fieldsets in the white pane; the live verdict in the navy side
+// pane, sticky under the 80px header from lg and released on short
+// viewports; inline under the fieldsets below lg) and the lead card under
+// it, so the payload is still one submission. The verdict text is a polite
+// live region: nothing is read on load, each change is read once.
 // ============================================================================
 import React, { useMemo, useRef, useState, useTransition } from 'react';
 import { Send } from 'lucide-react';
@@ -18,6 +25,9 @@ import { hasErrors, validateUsaLead, type UsaLeadErrors } from '@/lib/silk-road/
 import { assessmentLabels as L } from '@/content/fa/silk-road-labels';
 import { SrCheckCard } from '../SrChoiceCard';
 import SrField from '../SrField';
+import SrDesk from '../SrDesk';
+import SrRouteRings from './SrRouteRings';
+import { ui as wp } from '@/content/fa/which-path';
 
 const ringMul = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry';
 const legend = 'mb-3 text-[clamp(19px,1.8vw,23px)] font-black leading-[1.4] text-sr-mulberry';
@@ -58,17 +68,64 @@ export default function SrUsaDesk() {
     });
   };
 
+  // Decorative rings (spec 07 §5 B): passports, criteria, NIW.
+  const done = [passports.length > 0, criteria.length > 0, degree !== 'none' || nationalImportance || plan];
+  const progress = done.filter(Boolean).length / 3;
+
   const verdict = (
-    <div className="flex flex-col gap-4 rounded-sr-panel bg-sr-mulberry-deep p-6 text-white lg:p-7">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-[21px] font-black leading-[1.4] text-sr-parchment">{c.resultTitle}</h3>
-        <span className="rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-extrabold text-sr-saffron-soft">{c.count(new Set(criteria).size)}</span>
+    <div className="flex h-full flex-col gap-5 bg-sr-mulberry-deep p-6 text-white sm:p-7 lg:p-8">
+      <div className="flex flex-col gap-5 lg:sticky lg:top-[104px] [@media(max-height:640px)]:lg:static">
+        <div className="relative mx-auto w-full max-w-[260px]">
+          <SrRouteRings count={3} current={done.findIndex((d) => !d)} progress={progress} done={done} />
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-[21px] font-black leading-[1.4] text-sr-parchment">{c.resultTitle}</h3>
+          <span className="rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-extrabold text-sr-saffron-soft">{c.count(new Set(criteria).size)}</span>
+        </div>
+        <div aria-live="polite" className="flex flex-col gap-3 text-[14.5px] leading-[1.9]">
+          {passports.length > 0 && <p className={r.gate === 'blocked' ? 'font-extrabold text-sr-saffron-soft' : 'text-white/90'}>{c.gate[r.gate]}</p>}
+          <p className="text-white/90">{c.o1[r.o1]}</p>
+          <p className="text-white/90">{c.niw[r.niw]}</p>
+        </div>
       </div>
-      <div aria-live="polite" className="flex flex-col gap-3 text-[14.5px] leading-[1.9]">
-        {passports.length > 0 && <p className={r.gate === 'blocked' ? 'font-extrabold text-sr-saffron-soft' : 'text-white/90'}>{c.gate[r.gate]}</p>}
-        <p className="text-white/90">{c.o1[r.o1]}</p>
-        <p className="text-white/90">{c.niw[r.niw]}</p>
-      </div>
+    </div>
+  );
+
+  const fields = (
+    <div className="grid gap-10 p-5 sm:p-7 lg:p-9">
+      <noscript>
+        <p className="rounded-sr-card bg-sr-blush-tint px-4 py-3 text-[14px] leading-[1.8] text-sr-mulberry-ink">
+          {L.noscript}{' '}
+          <a href={wp.lead.telegramUrl} target="_blank" rel="noopener noreferrer" className="font-extrabold text-sr-gold-ink underline underline-offset-4">
+            {wp.lead.telegramCta}
+          </a>
+        </p>
+      </noscript>
+      <fieldset className="grid gap-2.5">
+        <legend className={legend}>{c.passportsTitle}</legend>
+        {ORDER_PASSPORTS.map((p) => (
+          <SrCheckCard key={p} name="passports" value={p} checked={passports.includes(p)} label={c.passports[p]} onChange={(on) => setPassports(toggle(passports, p, on))} />
+        ))}
+      </fieldset>
+      <fieldset className="grid gap-2.5">
+        <legend className={legend}>{c.criteriaTitle}</legend>
+        <p className="-mt-1 mb-1 text-[13.5px] leading-[1.8] text-sr-ink-muted">{c.criteriaHint}</p>
+        {ORDER_CRITERIA.map((k) => (
+          <SrCheckCard key={k} name="criteria" value={k} checked={criteria.includes(k)} label={c.criteria[k]} onChange={(on) => setCriteria(toggle(criteria, k, on))} />
+        ))}
+      </fieldset>
+      <fieldset className="grid gap-2.5">
+        <legend className={legend}>{c.niwTitle}</legend>
+        <SrField as="select" id="usa-degree" name="degree" label={c.degreeLabel} value={degree} onChange={(e) => setDegree(e.target.value as Degree)}>
+          {(Object.keys(c.degrees) as Degree[]).map((d) => (
+            <option key={d} value={d}>
+              {c.degrees[d]}
+            </option>
+          ))}
+        </SrField>
+        <SrCheckCard name="nationalImportance" value="on" checked={nationalImportance} label={c.nationalImportance} onChange={setNi} />
+        <SrCheckCard name="plan" value="on" checked={plan} label={c.plan} onChange={setPlan} />
+      </fieldset>
     </div>
   );
 
@@ -76,36 +133,10 @@ export default function SrUsaDesk() {
     <section id="assessment" aria-label={L.usaStart} className="scroll-mt-28 font-sr text-sr-mulberry-ink">
       <form action={submit} noValidate aria-busy={pending} className="grid gap-6">
         <input type="hidden" name="locale" value="fa" />
-        <div className="grid gap-10 rounded-sr-spread bg-white p-5 shadow-sr-desk sm:p-7 lg:p-9">
-          <fieldset className="grid gap-2.5">
-            <legend className={legend}>{c.passportsTitle}</legend>
-            {ORDER_PASSPORTS.map((p) => (
-              <SrCheckCard key={p} name="passports" value={p} checked={passports.includes(p)} label={c.passports[p]} onChange={(on) => setPassports(toggle(passports, p, on))} />
-            ))}
-          </fieldset>
-          <fieldset className="grid gap-2.5">
-            <legend className={legend}>{c.criteriaTitle}</legend>
-            <p className="-mt-1 mb-1 text-[13.5px] leading-[1.8] text-sr-ink-muted">{c.criteriaHint}</p>
-            {ORDER_CRITERIA.map((k) => (
-              <SrCheckCard key={k} name="criteria" value={k} checked={criteria.includes(k)} label={c.criteria[k]} onChange={(on) => setCriteria(toggle(criteria, k, on))} />
-            ))}
-          </fieldset>
-          <fieldset className="grid gap-2.5">
-            <legend className={legend}>{c.niwTitle}</legend>
-            <SrField as="select" id="usa-degree" name="degree" label={c.degreeLabel} value={degree} onChange={(e) => setDegree(e.target.value as Degree)}>
-              {(Object.keys(c.degrees) as Degree[]).map((d) => (
-                <option key={d} value={d}>
-                  {c.degrees[d]}
-                </option>
-              ))}
-            </SrField>
-            <SrCheckCard name="nationalImportance" value="on" checked={nationalImportance} label={c.nationalImportance} onChange={setNi} />
-            <SrCheckCard name="plan" value="on" checked={plan} label={c.plan} onChange={setPlan} />
-          </fieldset>
-        </div>
+        {/* overflow-clip, not hidden: a hidden overflow box is a scroll container and would stop the verdict sticking. */}
+        <SrDesk ratio="quiz" asideLabel={c.resultTitle} main={fields} aside={verdict} className="!overflow-clip" />
 
-        <div className="grid gap-6">
-          {verdict}
+        <div className="mx-auto w-full max-w-sr-desk">
           <div className="rounded-sr-spread bg-white p-5 shadow-sr-desk sm:p-7">
             {state === 'done' ? (
               <p ref={doneRef} tabIndex={-1} role="status" className="rounded-sr-card bg-sr-blush-tint px-5 py-4 text-[15px] font-bold leading-[1.8] text-sr-mulberry focus:outline-none">
