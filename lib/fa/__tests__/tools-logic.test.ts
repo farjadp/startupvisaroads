@@ -129,9 +129,9 @@ describe('route map', () => {
     for (const x of us) expect(x.closed!.reason.length).toBeGreaterThan(10);
   });
 
-  it('groups come in order: fits, near, not now, unchecked, closed, paused', () => {
+  it('groups come in order: fits, near, partial, not now, unchecked, closed, paused', () => {
     const r = runMap({ persona: 'founder', answers: { citizenship: 'ir', english: 'i6', liquid: 'b2', team: 'two', business: 'mvp' } }, routes, toUsdExact);
-    const order = ['fits', 'near', 'notNow', 'unchecked', 'closed', 'paused'];
+    const order = ['fits', 'near', 'partial', 'notNow', 'unchecked', 'closed', 'paused'];
     const idx = r.rows.map((x) => order.indexOf(x.status));
     expect(idx).toEqual([...idx].sort((a, b) => a - b));
     // A not-now row names its gap.
@@ -329,5 +329,50 @@ describe('Latin runs in checker names', () => {
     const { latinRuns } = await import('@/lib/silk-road/guide');
     expect(latinRuns('ویزای نوآوری ملی استرالیا (National Innovation, subclass 858)').filter((r) => r.latin).map((r) => r.text)).toEqual(['National Innovation, subclass 858']);
     expect(latinRuns('Start-up Denmark، و').filter((r) => r.latin).map((r) => r.text)).toEqual(['Start-up Denmark']);
+  });
+});
+
+describe('route map personas (design QA 14 Dec 2026)', () => {
+  const ENTREPRENEUR = new Set(['startup', 'entrepreneur']);
+  const run = async (f: Parameters<typeof import('@/lib/fa/route-map').runMap>[0]) => {
+    const { runMap } = await import('@/lib/fa/route-map');
+    const { finderRoutes } = await import('@/lib/fa/route-finder-data');
+    const { toUsdExact } = await import('@/lib/fx');
+    return runMap(f, finderRoutes(), toUsdExact);
+  };
+
+  it('a student never «fits» an entrepreneur, startup or investor stream', async () => {
+    const r = await run({ persona: 'student', answers: { english: 'i6', admission: 'yes' } });
+    expect(r.rows.filter((x) => x.status === 'fits' && ENTREPRENEUR.has(x.family)).map((x) => x.key)).toEqual([]);
+    expect(r.rows.find((x) => x.key === 'ca-pnp-alberta')?.status).toBe('partial');
+  });
+
+  it('skip-all: nothing fits, nothing is near', async () => {
+    const r = await run({ answers: {} });
+    expect(r.counts.fits + r.counts.near + r.counts.partial).toBe(0);
+  });
+
+  it('a family of four alone fits nothing: money is not answered', async () => {
+    const r = await run({ persona: 'professional', answers: { household: 'spouse2' } });
+    expect(r.counts.fits).toBe(0);
+    expect(r.rows.find((x) => x.key === 'ca-pnp-alberta')?.status).not.toBe('fits');
+  });
+
+  it('an Iran-only founder with about €60k: US routes closed, every fit has its money answered and met', async () => {
+    const r = await run({ persona: 'founder', answers: { citizenship: 'ir', liquid: 'b2' } });
+    for (const k of ['us-eb2-niw', 'us-eb1a', 'us-o1a']) expect(r.rows.find((x) => x.key === k)?.status, k).toBe('closed');
+    for (const x of r.rows.filter((y) => y.status === 'fits')) {
+      expect(x.tally!.answered * 2, x.key).toBeGreaterThanOrEqual(x.tally!.scoreable);
+      expect(x.gaps, x.key).toEqual([]);
+    }
+  });
+
+  it('the tally counts every scoreable criterion; judged ones are only the unscoreable', async () => {
+    const r = await run({ persona: 'student', answers: { english: 'i6', admission: 'yes' } });
+    for (const x of r.rows.filter((y) => y.tally)) {
+      const c = x.card!;
+      expect(x.tally!.scoreable + x.tally!.judged, x.key).toBe(c.rows.length);
+      expect(x.tally!.judged, x.key).toBe(c.rows.filter((y) => y.judged).length);
+    }
   });
 });

@@ -48,14 +48,23 @@ export type MapFilters = { persona?: Persona; answers: Partial<Record<MapFilter,
 export const ALL_FAMILIES: V2Family[] = ['startup', 'entrepreneur', 'express', 'talent', 'study'];
 
 /**
- * fits: every condition the filters checked is met («شرط‌های قابل‌سنجش را دارید»);
- * near: none failed, at least one close; notNow: at least one failed, or the
- * team rule; unchecked: nothing the filters set can be checked for this route;
- * closed / paused: listed with their reason only.
+ * fits: enough of the route is answered (its money/capital conditions and at
+ * least half its scoreable conditions) and every answered condition is met
+ * («شرط‌های قابل‌سنجش را دارید»); near: the same coverage, none failed, at
+ * least one close; partial: nothing failed, but too little is answered to say
+ * more («نیمه‌سنجیده», design QA 14 Dec 2026: one answer is never «۱ از ۱»);
+ * notNow: at least one failed, or the team rule; unchecked: nothing the
+ * filters set can be checked; closed / paused: listed with their reason only.
  */
-export type MapStatus = 'fits' | 'near' | 'notNow' | 'unchecked' | 'closed' | 'paused';
+export type MapStatus = 'fits' | 'near' | 'partial' | 'notNow' | 'unchecked' | 'closed' | 'paused';
 
-export const MAP_GROUPS: MapStatus[] = ['fits', 'near', 'notNow', 'unchecked', 'closed', 'paused'];
+export const MAP_GROUPS: MapStatus[] = ['fits', 'near', 'partial', 'notNow', 'unchecked', 'closed', 'paused'];
+
+/** Money and capital the reader must hold or invest: a route is never «fits» while one is unanswered. */
+const CAPITAL_FIELDS = new Set(['liquid', 'investment', 'netWorth', 'income']);
+
+/** Of a route's criteria, how many the engine can score, how many the reader answered and met, and how many only the authority judges. */
+export type MapTally = { scoreable: number; answered: number; met: number; unanswered: number; judged: number };
 
 /** Why a closed row is closed: the route's own status, the passport, an EU passport (free movement). */
 export type ClosedWhy = 'paused' | 'closed' | 'blocked' | 'not-needed';
@@ -80,6 +89,7 @@ export type MapRow = {
   closed?: { why: ClosedWhy; reason: string };
   /** The programme's team rule failed (extras.founders). */
   team?: { min?: number; max?: number; founders: number };
+  tally?: MapTally;
 };
 
 export type MapResult = {
@@ -143,8 +153,23 @@ export function runMap(f: MapFilters, routes: FinderRoute[], toUsd: ToUsd): MapR
     const gaps: MapGap[] = c.rows.filter((x) => x.state === 'not-yet' || x.state === 'close').map((x) => ({ key: x.key, label: x.label, state: x.state as MapGap['state'] }));
     // Failed gaps first, then close ones, each in the route's own order.
     gaps.sort((a, b) => (a.state === b.state ? 0 : a.state === 'not-yet' ? -1 : 1));
-    const status: MapStatus = teamFails || gaps.some((g) => g.state === 'not-yet') ? 'notNow' : gaps.length ? 'near' : 'fits';
-    rows.push({ ...base, status, card: c, gaps, ...(teamFails ? { team: { ...r.founders, founders: who.founders } } : {}) });
+    // The denominator is every scoreable criterion, answered or not; only a truly unscoreable one is the authority's.
+    const scoreable = c.rows.filter((x) => !x.judged);
+    const answered = scoreable.filter((x) => x.state !== 'unscored');
+    const tally: MapTally = {
+      scoreable: scoreable.length,
+      answered: answered.length,
+      met: answered.filter((x) => x.state === 'met').length,
+      unanswered: scoreable.length - answered.length,
+      judged: c.rows.length - scoreable.length,
+    };
+    const capitalOpen = criteria.some(
+      (k, i) => k.scoreable && c.rows[i]?.state === 'unscored' && [...(k.anyOf ?? []), ...(k.test ? [k.test] : [])].some((t) => CAPITAL_FIELDS.has(t.field)),
+    );
+    const enough = !capitalOpen && answered.length * 2 >= scoreable.length;
+    const status: MapStatus =
+      teamFails || gaps.some((g) => g.state === 'not-yet') ? 'notNow' : !enough ? 'partial' : gaps.length ? 'near' : 'fits';
+    rows.push({ ...base, status, card: c, gaps, tally, ...(teamFails ? { team: { ...r.founders, founders: who.founders } } : {}) });
   }
 
   const famIdx = (x: MapRow) => {
@@ -170,7 +195,7 @@ export function runMap(f: MapFilters, routes: FinderRoute[], toUsd: ToUsd): MapR
 /** Filters a reader can move by work (not passport, family, degree history or offers). */
 export const MAP_LEVERS: MapFilter[] = ['english', 'liquid', 'business'];
 
-const RANK: Record<MapStatus, number> = { fits: 3, near: 2, notNow: 1, unchecked: 0, closed: -1, paused: -1 };
+const RANK: Record<MapStatus, number> = { fits: 4, near: 3, partial: 2, notNow: 1, unchecked: 0, closed: -1, paused: -1 };
 
 export type MapLever = {
   filter: MapFilter;

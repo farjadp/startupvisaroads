@@ -67,6 +67,7 @@ export function mapLeadText(f: MapFilters, who: { name: string; email: string; t
 ----------------------------
 Fits (all checked criteria met): ${keys('fits')}
 Near: ${keys('near')}
+Partly checked: ${keys('partial')}
 Not now: ${keys('notNow')}
 Closed for them: ${r.rows.filter((x) => x.closed?.why === 'blocked' || x.closed?.why === 'not-needed').map((x) => `${x.key} (${x.closed!.why})`).join(', ') || '-'}
 Lever: ${lever ? `${lever.filter} ${lever.from} → ${lever.to} (${lever.improved.length} improved, ${lever.opened.length} opened)` : '-'}${who.source ? `\n${who.source}` : ''}

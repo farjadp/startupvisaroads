@@ -329,6 +329,7 @@ export const mapCopy = {
   status: {
     fits: 'شرط‌های قابل‌سنجش را دارید',
     near: 'نزدیک',
+    partial: 'نیمه‌سنجیده',
     notNow: 'فعلاً نه',
     unchecked: 'هنوز سنجیده نشده',
     closed: 'بسته',
@@ -337,6 +338,7 @@ export const mapCopy = {
   groups: {
     fits: 'شرط‌های قابل‌سنجش را دارید',
     near: 'نزدیک',
+    partial: 'نیمه‌سنجیده',
     notNow: 'فعلاً نه',
     unchecked: 'هنوز سنجیده نشده',
     closed: 'بسته',
@@ -345,13 +347,17 @@ export const mapCopy = {
   groupNote: {
     fits: 'هر شرطی که فیلترهای شما می‌سنجد برآورده است. بقیه را مرجع رسمی داوری می‌کند.',
     near: 'هیچ شرط سنجیده‌ای «هنوز نه» نیست، ولی دست‌کم یکی نزدیک آستانه است.',
+    partial: 'آنچه جواب داده‌اید با این مسیرها می‌خواند، ولی هنوز شرط پولی یا نیمی از شرط‌ها را جواب نداده‌اید. فیلترهای خالی را پر کنید تا معلوم شود.',
     notNow: 'دست‌کم یک شرط سنجیده با وضعیت امروز شما نمی‌خواند.',
     unchecked: 'فیلترهایی که تنظیم کرده‌اید هیچ شرطی از این مسیرها را نمی‌سنجد.',
     closed: 'بسته برای همه، برای پاسپورت شما، یا با پاسپورت اروپایی لازم ندارید.',
     paused: 'دولت این مسیرها را فعلاً متوقف کرده است.',
   },
-  fitsLine: (met: number, agency: string) => `${fa(met)} شرط سنجیده برآورده است · بقیه با ${agency}`,
-  thinLine: (met: number, checkable: number, agency: string) => `${fa(met)} از ${fa(checkable)} شرط سنجیدنی را دارید · بقیه با ${agency}`,
+  /** Met out of every scoreable condition; unanswered and authority-judged ones are stated apart. */
+  tallyLine: (met: number, scoreable: number) => `${fa(met)} از ${fa(scoreable)} شرط سنجیدنی را دارید`,
+  unansweredLine: (n: number) => `${fa(n)} شرط را جواب نداده‌اید`,
+  judgedLine: (n: number, agency: string) => `${fa(n)} شرط را فقط ${agency} داوری می‌کند`,
+  partialPrompt: 'فیلترهای خالی، به‌ویژه پول، را پر کنید تا این مسیر سنجیده شود.',
   gap: (label: string) => `کم است: ${label}`,
   near: (label: string) => `نزدیک: ${label}`,
   uncheckedLine: 'با فیلترهای فعلی هیچ شرطی از این مسیر سنجیده نمی‌شود.',

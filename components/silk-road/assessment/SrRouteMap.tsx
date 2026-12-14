@@ -34,7 +34,7 @@ import { SrSegment, SrSelect, SrStatusChip, ringMul, type ChipTone } from '../to
 import { flagOf } from './SrFinderResult';
 
 const EMPTY: MapFilters = { answers: {} };
-const TONE: Record<MapStatus, ChipTone> = { fits: 'met', near: 'near', notNow: 'miss', unchecked: 'neutral', closed: 'closed', paused: 'closed' };
+const TONE: Record<MapStatus, ChipTone> = { fits: 'met', near: 'near', partial: 'neutral', notNow: 'miss', unchecked: 'neutral', closed: 'closed', paused: 'closed' };
 
 type Cur = 'USD' | 'EUR';
 
@@ -61,8 +61,7 @@ function Row({ r, size }: { r: MapRow; size: number }) {
   const flag = flagOf(r.country);
   const slug = CHECK_SLUG_FOR[r.key];
   const c = r.card;
-  const met = c ? c.rows.filter((x) => x.state === 'met').length : 0;
-  const checked = c ? c.rows.filter((x) => x.state !== 'unscored').length : 0;
+  const t = r.tally;
   return (
     <li className="rounded-sr-panel border border-sr-line-light bg-white px-4 py-4 sm:px-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -83,11 +82,18 @@ function Row({ r, size }: { r: MapRow; size: number }) {
         <p className="mt-2 text-[13px] leading-[1.8] text-sr-ink-muted">{M.uncheckedLine}</p>
       ) : (
         <div className="mt-2 grid gap-1 text-[13.5px] leading-[1.8]">
-          {c && checked > 0 && (
+          {t && t.scoreable > 0 && (
             <p className="font-bold text-sr-mulberry">
-              <SrLatin text={M.thinLine(met, checked, r.agency)} />
+              {M.tallyLine(t.met, t.scoreable)}
+              {t.unanswered > 0 && <span className="font-medium text-sr-ink-muted"> · {M.unansweredLine(t.unanswered)}</span>}
             </p>
           )}
+          {t && t.judged > 0 && (
+            <p className="text-[12.5px] text-sr-ink-muted">
+              <SrLatin text={M.judgedLine(t.judged, r.agency)} />
+            </p>
+          )}
+          {r.status === 'partial' && <p className="text-[12.5px] font-bold text-sr-gold-ink">{M.partialPrompt}</p>}
           {r.gaps.slice(0, 2).map((g) => (
             <p key={g.key}>
               <SrLatin text={g.state === 'close' ? M.near(g.label) : M.gap(g.label)} />
@@ -338,6 +344,7 @@ export default function SrRouteMap({ routes, fxDate }: { routes: FinderRoute[]; 
           <div className="mt-6">
             <Group status="fits" rows={by('fits')} size={size} />
             <Group status="near" rows={by('near')} size={size} />
+            <Group status="partial" rows={by('partial')} size={size} />
             <Group status="notNow" rows={by('notNow')} size={size} />
             <Group status="unchecked" rows={by('unchecked')} size={size} folded={n ? M.showUnchecked(result.counts.unchecked) : undefined} />
             <Group status="closed" rows={by('closed')} size={size} folded={M.showClosed(result.counts.closed)} />
