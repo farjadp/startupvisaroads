@@ -14,7 +14,7 @@ import SrTrackedLink from '../SrTrackedLink';
 import Flag from '@/components/fa/Flag';
 import AtlasFlag from '@/components/fa/AtlasFlag';
 import Reveal from '@/components/fa/motion/Reveal';
-import { flagFor } from '@/lib/fa/flags';
+import { srFlagFor } from '@/lib/silk-road/guide';
 import { NEARBY, atlasByKey, type AtlasRoute } from '@/lib/fa/route-atlas';
 import type { Recommendation } from '@/lib/fa/path-quiz';
 import { ui } from '@/content/fa/which-path';
@@ -34,7 +34,7 @@ export default function SrQuizResult({
   onRestart: () => void;
 }) {
   const tooEarly = result.path === 'too-early';
-  const code = tooEarly ? null : flagFor(result.href);
+  const code = tooEarly ? null : (srFlagFor(result.href) ?? null);
   const nearby = NEARBY[result.path].map(atlasByKey).filter((r): r is AtlasRoute => Boolean(r));
   return (
     <div className="flex flex-col gap-5">

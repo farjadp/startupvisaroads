@@ -7,7 +7,7 @@
 // ============================================================================
 import React from 'react';
 import AtlasFlag from '@/components/fa/AtlasFlag';
-import { ATLAS, countryCount, openCount, type AtlasRoute } from '@/lib/fa/route-atlas';
+import { ATLAS, atlasFlag, countryCount, openCount, type AtlasRoute } from '@/lib/fa/route-atlas';
 import { toPersianDigits as fa } from '@/lib/fa/format';
 import { intro } from '@/content/fa/which-path';
 import { assessmentLabels as L } from '@/content/fa/silk-road-labels';
@@ -48,11 +48,14 @@ export default function SrQuizIntro() {
           aria-label={L.flagStrip}
           className="flex min-h-11 flex-wrap items-center gap-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
         >
-          {oneFlagPerCountry().map((r) => (
-            <span key={r.key} className={r.status === 'closed' ? 'opacity-50 grayscale' : ''}>
-              <AtlasFlag route={r} className="h-5" />
-            </span>
-          ))}
+          {/* Only countries with a flag: Israel has none on purpose (lib/fa/flags.ts), and its blank tile read as a broken flag here. */}
+          {oneFlagPerCountry()
+            .filter((r) => atlasFlag(r))
+            .map((r) => (
+              <span key={r.key} className={r.status === 'closed' ? 'opacity-50 grayscale' : ''}>
+                <AtlasFlag route={r} className="h-5" />
+              </span>
+            ))}
         </a>
       </div>
     </div>

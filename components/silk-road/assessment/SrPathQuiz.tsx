@@ -15,7 +15,7 @@ import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Send } from 'lucide-react';
 import { remember } from '@/lib/fa/quiz-memory';
-import { flagFor } from '@/lib/fa/flags';
+import { srFlagFor } from '@/lib/silk-road/guide';
 import { toPersianDigits as fa } from '@/lib/fa/format';
 import { nextIndex } from '@/lib/silk-road/keys';
 import type { PathId, QuizAnswers } from '@/lib/fa/path-quiz';
@@ -149,7 +149,7 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
   const canNext = current !== undefined;
 
   const photo = view === 'result' && result ? (photos[result.path] ?? defaultPhoto) : defaultPhoto;
-  const resultFlag = result && result.path !== 'too-early' ? flagFor(result.href) : null;
+  const resultFlag = result && result.path !== 'too-early' ? (srFlagFor(result.href) ?? null) : null;
 
   const submitLead = (form: FormData) => {
     const e = validateWhichPathLead({
@@ -358,7 +358,6 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
                 <Flag code={resultFlag} className="h-6 w-auto" />
               ) : null
             }
-            aside={<p className="text-[12.5px] leading-[1.8] text-sr-ink-muted">{ui.disclaimer}</p>}
           >
             {leadState === 'done' ? (
               <div ref={doneRef} tabIndex={-1} role="status" className="rounded-sr-card bg-sr-blush-tint px-5 py-4 text-[15px] font-bold leading-[1.8] text-sr-mulberry focus:outline-none [&:focus-visible]:!outline-none [&:focus-visible]:!shadow-none">
@@ -386,9 +385,10 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
                     autoComplete="email"
                     dir="ltr"
                     label={ui.lead.email}
+                    hint={L.leadContactHint}
                     error={contactError}
                   />
-                  <SrField id="wp-lead-telegram" name="telegram" dir="ltr" autoCapitalize="off" spellCheck={false} label={ui.lead.telegram} />
+                  <SrField id="wp-lead-telegram" name="telegram" dir="ltr" autoCapitalize="off" spellCheck={false} label={L.leadTelegram} hint={L.leadContactHint} />
                 </div>
                 <p className="text-[12.5px] leading-[1.8] text-sr-ink-muted">{L.privacyLead}</p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

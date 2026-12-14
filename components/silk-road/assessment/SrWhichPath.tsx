@@ -54,6 +54,9 @@ const WIDGET_REMAP = [
   String.raw`[&_.text-\[\#CCFF00\]]:text-sr-saffron`,
   String.raw`[&_.bg-\[\#F2F0E9\]]:bg-sr-blush-tint`,
   String.raw`[&_.text-\[\#F2F0E9\]]:text-sr-parchment`,
+  // Design QA 14 Dec 2026: the compare table's sort buttons were 20px tall; 44px targets in v2.
+  '[&_thead_button]:min-h-11',
+  '[&_thead_button]:focus-visible:outline [&_thead_button]:focus-visible:outline-2 [&_thead_button]:focus-visible:outline-offset-2 [&_thead_button]:focus-visible:outline-sr-saffron',
 ].join(' ');
 
 export default function SrWhichPath({ jsonLd }: { jsonLd: React.ReactNode }) {

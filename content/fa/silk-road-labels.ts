@@ -309,6 +309,13 @@ export const assessmentLabels = {
   ledgerHint: 'برای تغییر هر پاسخ، روی آن بزنید',
   ledgerEmpty: 'پاسخ‌هایتان این‌جا جمع می‌شوند.',
   ledgerChip: (question: string, answer: string) => `${question} ${answer}. تغییر پاسخ`,
+  /**
+   * Lead card, v2 only: the rule is «email or Telegram» (validateWhichPathLead),
+   * so neither field is called optional; both carry the rule as their hint,
+   * in the existing error wording.
+   */
+  leadTelegram: 'آیدی تلگرام',
+  leadContactHint: 'ایمیل یا آیدی تلگرام را وارد کنید',
   /** Lead card: inline errors (the server's own rule, said before sending). */
   errors: {
     name: 'نام را وارد کنید',
