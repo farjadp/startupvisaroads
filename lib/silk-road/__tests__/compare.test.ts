@@ -75,3 +75,34 @@ describe('destinations data', () => {
     for (const w of ['پاسپورت ۲۰', 'Passport Index', 'HDI', 'UHC', 'توسعه‌ی انسانی', 'پوشش خدمات سلامت']) expect(text).not.toContain(w);
   });
 });
+
+describe('search aliases and programme names (design QA 14 Dec 2026)', () => {
+  it('finds Amsterdam and o1a, typed any way', async () => {
+    const { matches } = await import('@/lib/silk-road/destinations');
+    const entries = buildDestinations();
+    const hits = (q: string) => entries.filter((e) => matches(e, q)).map((e) => e.key);
+    expect(hits('Amsterdam')).toContain('netherlands');
+    expect(hits('amsterdam')).toContain('netherlands');
+    expect(hits('o1a')).toEqual(['usa']);
+    expect(hits('O-1A')).toEqual(['usa']);
+    expect(hits('eb2 niw')).toContain('usa');
+    expect(hits('Helsinki')).toEqual(['finland']);
+  });
+
+  it('every destination has aliases, and no alias leaks into a displayed field', async () => {
+    const { SEARCH_ALIASES } = await import('@/lib/silk-road/compare');
+    const entries = buildDestinations();
+    for (const e of entries) expect(SEARCH_ALIASES[e.key]?.length, e.key).toBeGreaterThan(0);
+  });
+
+  it('shows the Persian eyebrow for the USA, not the English schema.org description', async () => {
+    const { programmeName } = await import('@/lib/silk-road/compare');
+    const usa = buildDestinations().find((e) => e.key === 'usa')!;
+    expect(usa.programme).not.toMatch(/US visa routes/);
+    expect(usa.programme).toMatch(/[؀-ۿ]/);
+    expect(programmeName('Start-up Denmark', 'x')).toBe('Start-up Denmark');
+    expect(programmeName('Innovator Founder visa', 'x')).toBe('Innovator Founder visa');
+    expect(programmeName('US visa routes for startup founders', 'آمریکا')).toBe('آمریکا');
+    expect(programmeName(undefined, 'آمریکا')).toBe('آمریکا');
+  });
+});

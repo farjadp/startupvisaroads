@@ -104,6 +104,42 @@ export type DestinationEntry = AtlasEntry & {
   haystack: string;
 };
 
+/**
+ * The programme cell. The guide's entity name when it is a name (Persian, or a
+ * Latin proper name such as «Start-up Denmark», «Innovator Founder visa»); an
+ * English description written for schema.org («US visa routes for startup
+ * founders») falls back to the Persian eyebrow (design QA 14 Dec 2026).
+ */
+export function programmeName(entity: string | undefined, eyebrow: string): string {
+  if (!entity) return eyebrow;
+  if (/[\u0600-\u06FF]/.test(entity)) return entity;
+  const lowerWords = entity.match(/(?:^|\s)[a-z]{2,}(?=\s|$)/g) ?? [];
+  return lowerWords.length >= 2 ? eyebrow : entity;
+}
+
+/**
+ * Latin search aliases per destination: capitals and main cities, and the
+ * programme names and codes readers type (design QA 14 Dec 2026: «Amsterdam»
+ * and «o1a» found nothing). Search only; never displayed.
+ */
+export const SEARCH_ALIASES: Record<string, readonly string[]> = {
+  denmark: ['Copenhagen', 'Aarhus', 'Start-up Denmark', 'SIRI'],
+  netherlands: ['Amsterdam', 'Rotterdam', 'Eindhoven', 'The Hague', 'RVO', 'IND', 'Dutch startup visa'],
+  finland: ['Helsinki', 'Espoo', 'Business Finland', 'Startup Permit', 'Migri'],
+  estonia: ['Tallinn', 'Startup Estonia'],
+  italy: ['Rome', 'Milan', 'Italia Startup Visa', 'MIMIT'],
+  spain: ['Madrid', 'Barcelona', 'Valencia', 'ENISA', 'Ley 14/2013'],
+  belgium: ['Brussels', 'Antwerp', 'Ghent', 'Flanders', 'VLAIO', 'Professional Card'],
+  bulgaria: ['Sofia', 'Plovdiv', 'Startup Visa Bulgaria'],
+  uk: ['London', 'Manchester', 'United Kingdom', 'Britain', 'Innovator Founder', 'Endorsing body'],
+  canada: ['Toronto', 'Vancouver', 'Montreal', 'Halifax', 'Fredericton', 'PNP', 'Start-up Visa', 'SUV', 'Provincial Nominee'],
+  usa: ['United States', 'America', 'New York', 'San Francisco', 'O-1A', 'O1', 'EB-2 NIW', 'NIW', 'EB-1A', 'E-2', 'USCIS'],
+  chile: ['Santiago', 'Start-Up Chile', 'CORFO'],
+  turkey: ['Istanbul', 'Ankara', 'Turkiye', 'Türkiye', 'Tech Visa'],
+  australia: ['Sydney', 'Melbourne', 'National Innovation Visa', 'NIV', 'subclass 858', 'Global Talent'],
+  israel: ['Tel Aviv', 'Jerusalem', 'Innovation Visa', 'Israel Innovation Authority'],
+};
+
 export function buildDestinations(): DestinationEntry[] {
   return buildAtlas().map((a) => {
     const guide = GUIDE_PAGES[a.href];
@@ -111,7 +147,7 @@ export function buildDestinations(): DestinationEntry[] {
     const region = regionOf(a.key);
     const rows = Object.fromEntries(FACT_ROWS.map((r) => [r, resolveRow(guide.facts, r)])) as Record<FactRowKey, CellValue[]>;
     const latin = guide.entity?.country ?? '';
-    const programme = guide.entity?.name ?? a.eyebrow;
+    const programme = programmeName(guide.entity?.name, a.eyebrow);
     // SEO gate 14 Dec 2026: a row's status comes from that row's own guide only.
     // Canada's row is /fa/pnp, which has no status line, so it shows none (the
     // paused federal SUV tag implied the provincial programmes were paused).
@@ -133,6 +169,7 @@ export function buildDestinations(): DestinationEntry[] {
         a.name, a.title, latin, a.eyebrow, programme, a.imageAlt, L.regions[region],
         guide.title, guide.description, guide.hero.eyebrow, guide.hero.sub, guide.imageAlt,
         ...(guide.facts ?? []).flatMap((f) => [f.label, f.value]),
+        ...(SEARCH_ALIASES[a.key] ?? []),
       ]),
     };
   });

@@ -58,6 +58,8 @@ export function normaliseFa(s: string): string {
     .replace(/[۰-۹]/g, (d) => String(DIGITS.indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
     .toLowerCase()
+    // «O-1A», «o1a» and «o 1a»-style typing meet: hyphens and dashes drop out.
+    .replace(/[-‐‑–—]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
