@@ -12,7 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
 import { convert, toUsdExact, type FxCurrency } from '@/lib/fx';
 import { OPTIONS, bookingHrefFromFinder } from '@/lib/fa/route-finder';
-import { UNKNOWN, answeredCount, moneyCurrencies, parseAmount, runCheck, type CheckAnswers, type CheckAsk, type CheckRoute, type CheckRow } from '@/lib/fa/route-check';
+import { UNKNOWN, answeredCount, answersFromHash, checkHash, moneyCurrencies, parseAmount, runCheck, type CheckAnswers, type CheckAsk, type CheckRoute, type CheckRow } from '@/lib/fa/route-check';
 import { finderQuestion } from '@/content/fa/which-path';
 import { checkerCopy as C, toolsCommon as T } from '@/content/fa/tools';
 import { trackToolResult } from '@/lib/analytics';
@@ -193,6 +193,18 @@ function Row({ r, tone, chip, size, answers }: { r: CheckRow; tone: ChipTone; ch
 export default function SrRouteChecker({ route, pageUrl }: { route: CheckRoute; /** The page's absolute URL, for the share link. */ pageUrl: string }) {
   const [answers, setAnswers] = useState<CheckAnswers>({});
   const set = (k: string, v: string) => setAnswers((s) => ({ ...s, [k]: v }));
+  // Answers live in the URL hash, as on the route map: Back and reload keep them; no crawlable URL.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    const fromHash = answersFromHash(route, window.location.hash);
+    if (Object.keys(fromHash).length) setAnswers(fromHash);
+    setRestored(true);
+  }, [route]);
+  useEffect(() => {
+    if (!restored) return;
+    const h = checkHash(route, answers);
+    if (h !== window.location.hash) window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${h}`);
+  }, [route, answers, restored]);
   const labelOf = (key: string) => route.criteria.find((c) => c.key === key)?.label ?? key;
   const answered = answeredCount(route, answers);
   const result = useMemo(() => runCheck(route, answers, toUsdExact), [route, answers]);

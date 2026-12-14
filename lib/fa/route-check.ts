@@ -311,3 +311,24 @@ export function firstSteps(missing: CheckRow[], steps: CheckStep[], n = 3): Chec
   // A route's own «check you qualify» step is what this tool just did.
   return [...gaps, ...steps.filter((s) => s.key !== 'eligibility')].slice(0, n);
 }
+
+// ---------------------------------------------------------------------------
+// Answers in the URL hash (so Back keeps them). Hash only: a crawler never
+// sees a result URL. Only this route's ask ids (and their «:cur») are read.
+// ---------------------------------------------------------------------------
+const answerKeys = (route: Pick<CheckRoute, 'asks'>): Set<string> => new Set(route.asks.flatMap((a) => (a.kind === 'money' ? [a.id, `${a.id}:cur`] : [a.id])));
+
+export function checkHash(route: Pick<CheckRoute, 'asks'>, answers: CheckAnswers): string {
+  const keys = answerKeys(route);
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(answers)) if (keys.has(k) && v && v !== UNKNOWN) q.set(k, v);
+  const s = q.toString();
+  return s ? `#${s}` : '';
+}
+
+export function answersFromHash(route: Pick<CheckRoute, 'asks'>, hash: string): CheckAnswers {
+  const keys = answerKeys(route);
+  const out: CheckAnswers = {};
+  for (const [k, v] of new URLSearchParams(hash.replace(/^#/, ''))) if (keys.has(k) && v) out[k] = v.slice(0, 20);
+  return out;
+}

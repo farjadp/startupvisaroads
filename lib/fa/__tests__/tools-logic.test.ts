@@ -414,3 +414,16 @@ describe('published alternatives are not requirements', () => {
     expect(r.steps.some((s) => s.key.startsWith('gap-'))).toBe(false);
   });
 });
+
+describe('checker answers in the hash', () => {
+  it('round-trips this route’s answers only', async () => {
+    const { checkHash, answersFromHash } = await import('@/lib/fa/route-check');
+    const dk = checkRouteFor('denmark-startup')!;
+    const a = { household: 'spouse2', liquid: '60000', 'liquid:cur': 'EUR', evil: 'x', founders: UNKNOWN };
+    const h = checkHash(dk, a);
+    expect(h.startsWith('#')).toBe(true);
+    expect(h).not.toContain('evil');
+    expect(answersFromHash(dk, h)).toEqual({ household: 'spouse2', liquid: '60000', 'liquid:cur': 'EUR' });
+    expect(checkHash(dk, {})).toBe('');
+  });
+});
