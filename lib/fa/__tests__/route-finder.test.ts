@@ -268,3 +268,14 @@ describe('route finder: booking link and lead form', () => {
     expect(parseFinderForm(() => '').persona).toBeUndefined();
   });
 });
+
+describe('route finder: closed list grouping', () => {
+  it('routes closed for the same reason are one entry', async () => {
+    const { groupClosed } = await import('@/lib/fa/route-finder');
+    const r = run(researcherIR);
+    const groups = groupClosed(r.closed, (c) => c.reason);
+    const blocked = groups.filter((g) => g.why === 'blocked');
+    expect(blocked.length).toBeLessThan(r.closed.filter((c) => c.why === 'blocked').length);
+    expect(groups.flatMap((g) => g.routes)).toHaveLength(r.closed.length);
+  });
+});

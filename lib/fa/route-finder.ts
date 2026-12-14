@@ -711,3 +711,15 @@ export function parseFinderForm(get: (k: string) => string): FinderAnswers {
   const priority = pr === SKIP ? SKIP : PRIORITIES.find((p) => p === pr);
   return { persona, answers, ...(priority ? { priority } : {}) };
 }
+
+/** Closed routes that share a reason become one entry (the US travel-ban reason covers four routes). */
+export function groupClosed(closed: ClosedCard[], reasonOf: (c: ClosedCard) => string): { why: ClosedCard['why']; reason: string; routes: ClosedCard[] }[] {
+  const out: { why: ClosedCard['why']; reason: string; routes: ClosedCard[] }[] = [];
+  for (const c of closed) {
+    const reason = reasonOf(c);
+    const g = out.find((x) => x.why === c.why && x.reason === reason);
+    if (g) g.routes.push(c);
+    else out.push({ why: c.why, reason, routes: [c] });
+  }
+  return out;
+}

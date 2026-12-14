@@ -11,11 +11,10 @@
 import React from 'react';
 import { ArrowLeft, Check, CircleDot, Minus, Pencil, RotateCcw, X } from 'lucide-react';
 import Flag from '@/components/fa/Flag';
-import Reveal from '@/components/fa/motion/Reveal';
 import { FLAG_NAME, type FlagCode } from '@/lib/fa/flags';
 import { finder as F, finderQuestion, ui } from '@/content/fa/which-path';
 import { assessmentLabels as L } from '@/content/fa/silk-road-labels';
-import type { ClosedCard, FinderResult, Lever, RouteCard } from '@/lib/fa/route-finder';
+import { groupClosed, type ClosedCard, type FinderResult, type Lever, type RouteCard } from '@/lib/fa/route-finder';
 import SrLatin from '../guide/SrLatin';
 import SrTrackedLink from '../SrTrackedLink';
 
@@ -155,23 +154,29 @@ function ClosedList({ closed }: { closed: ClosedCard[] }) {
         {F.closed.heading}
       </h3>
       <ul className="m-0 grid list-none gap-2 p-0">
-        {closed.map((c) => {
-          const flag = flagOf(c.country);
-          return (
-            <li key={c.key} className="rounded-sr-card border border-sr-line-light bg-white px-4 py-3">
-              <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-extrabold text-sr-mulberry">
-                {flag && <Flag code={flag} className="h-3.5 w-auto opacity-70 grayscale" />}
-                <span>
-                  <SrLatin text={c.name} />
-                </span>
-                <span className="rounded-full bg-sr-blush-tint px-2 py-0.5 text-[11.5px] font-extrabold text-sr-ink-muted">{F.closed.why[c.why]}</span>
-              </p>
-              <p className="mt-1 text-[12.5px] leading-[1.8] text-sr-ink-muted">
-                <SrLatin text={closedReason(c)} />
-              </p>
-            </li>
-          );
-        })}
+        {groupClosed(closed, closedReason).map((g) => (
+          <li key={g.routes[0].key} className="rounded-sr-card border border-sr-line-light bg-white px-4 py-3">
+            <p className="mb-1.5">
+              <span className="rounded-full bg-sr-blush-tint px-2 py-0.5 text-[11.5px] font-extrabold text-sr-ink-muted">{F.closed.why[g.why]}</span>
+            </p>
+            <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
+              {g.routes.map((c) => {
+                const flag = flagOf(c.country);
+                return (
+                  <li key={c.key} className="flex items-center gap-2 text-[13.5px] font-extrabold text-sr-mulberry">
+                    {flag && <Flag code={flag} className="h-3.5 w-auto opacity-70 grayscale" />}
+                    <span>
+                      <SrLatin text={c.name} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-1.5 text-[12.5px] leading-[1.8] text-sr-ink-muted">
+              <SrLatin text={g.reason} />
+            </p>
+          </li>
+        ))}
       </ul>
     </section>
   );
@@ -218,15 +223,13 @@ export default function SrFinderResult({
       )}
       {more > 0 && (
         <p className="text-[13px] leading-[1.8] text-sr-ink-muted">
-          <a href="#atlas-heading" className={`rounded-sm underline underline-offset-4 hover:text-sr-mulberry ${ringMul}`}>
+          <a href="#atlas-heading" className={`inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 hover:text-sr-mulberry ${ringMul}`}>
             {F.result.more(more)}
           </a>
         </p>
       )}
 
-      <Reveal>
-        <LeverBox lever={lever} />
-      </Reveal>
+      <LeverBox lever={lever} />
 
       <ClosedList closed={result.closed} />
 
