@@ -40,7 +40,12 @@ export const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 /** A heading cut to a rail-sized label: up to the first colon, dash or question mark (as live). */
 export function shortLabel(h: string): string {
   const cut = h.split(/[:—–؟?]/)[0].trim();
-  return cut.length > 28 ? `${cut.slice(0, 26).trim()}…` : cut;
+  // Whole up to 34 characters (the chip wraps); longer, cut at a word
+  // boundary, never inside a word («…می‌…» was the magazine SEO gate's catch).
+  if (cut.length <= 34) return cut;
+  const head = cut.slice(0, 30);
+  const space = head.lastIndexOf(' ');
+  return `${(space > 8 ? head.slice(0, space) : head).trim()}…`;
 }
 
 export type GuideStep = { n: string; title: string; body: string };

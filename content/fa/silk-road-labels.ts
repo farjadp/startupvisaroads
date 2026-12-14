@@ -52,7 +52,7 @@ export const specialistLabels = {
   itinerary: 'مسیر شما در این صفحه',
   /** Section bar: aria-label, and the contact links at its end (live SectionNav wording). */
   sectionNav: 'بخش‌های این صفحه',
-  askTelegram: 'در تلگرام بپرسید',
+  askTelegram: 'سؤال دارید؟ در تلگرام بپرسید', // the live rail link (FaPageLayout)
   whatsapp: 'واتساپ',
 
   /** Fee estimator (spec 04 §9, Stitch interface labels). */

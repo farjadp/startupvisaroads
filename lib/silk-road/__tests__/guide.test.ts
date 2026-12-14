@@ -37,6 +37,11 @@ describe('shortLabel', () => {
     expect(shortLabel('مراحل: از ایده تا کارت اقامت')).toBe('مراحل');
     expect(shortLabel('مجوز استارتاپ فنلاند چیست؟')).toBe('مجوز استارتاپ فنلاند چیست');
     expect(shortLabel('الف'.repeat(20)).endsWith('…')).toBe(true);
+    // Never cut inside a word (/fa/usa/assessment showed «…می‌…»).
+    expect(shortLabel('این ارزیابی چه چیزی را می‌سنجد')).toBe('این ارزیابی چه چیزی را می‌سنجد');
+    const long = shortLabel('چرا بنیان‌گذاران خوب در مصاحبه‌ی سازمان تأییدشده رد می‌شوند و چه باید کرد');
+    expect(long.endsWith('…')).toBe(true);
+    expect('چرا بنیان‌گذاران خوب در مصاحبه‌ی سازمان تأییدشده رد می‌شوند'.split(' ')).toContain(long.slice(0, -1).split(' ').pop());
   });
 });
 
