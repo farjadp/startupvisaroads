@@ -251,30 +251,50 @@ export default function SrHome({ articles, videos }: { articles: SrHomeArticle[]
                 <ArrowLeft aria-hidden="true" className={arrowNudge} />
               </Link>
             </Reveal>
+            {/* Journal cards (light polish, 14 Dec): one hairline frame, a 16:9 mat for the cover,
+                the category chip before the date, the title clamped to three lines, and a hover that
+                warms the frame and underlines the title — no shadow, no lift. */}
             <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {articles.map((post, i) => (
                 <Reveal key={post.id} as="li" delay={i * 0.07}>
-                  <Link href={`/blog/${post.slug}`} className={`group flex h-full flex-col overflow-hidden rounded-sr-card bg-white shadow-sm transition-shadow duration-150 hover:shadow-md ${focusNavy}`}>
-                    <div className={`relative aspect-[16/9] overflow-hidden ${post.coverImage ? 'bg-sr-blush' : 'bg-sr-navy'}`}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-sr-navy/10 bg-white transition-colors duration-200 hover:border-sr-gold/70 ${focusNavy}`}
+                  >
+                    <div className={`relative aspect-[16/9] overflow-hidden border-b border-sr-navy/10 ${post.coverImage ? 'bg-sr-blush' : 'bg-sr-navy'}`}>
                       {post.coverImage ? (
                         // Covers print their own title: shown whole on a tinted mat, never cropped (QA 14 Dec).
-                        <Image src={post.coverImage} alt={post.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-contain" />
+                        <Image
+                          src={post.coverImage}
+                          alt={post.title}
+                          fill
+                          sizes="(min-width: 768px) 33vw, 100vw"
+                          className="object-contain transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:scale-[1.03]"
+                        />
                       ) : (
                         <div aria-hidden="true" className="grid h-full w-full place-items-center font-sr text-4xl font-black text-white/20">
                           {ui.journalCover}
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-1 flex-col p-6">
-                      <div className="mb-3 flex items-center gap-3 text-xs text-sr-navy/70">
+                    <div className="flex flex-1 flex-col gap-3 p-6">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                         {post.category && (
-                          <span className="rounded-full bg-sr-mist px-2.5 py-0.5 text-sr-navy">
+                          <span className="rounded-full border border-sr-navy/15 px-2.5 py-0.5 font-bold text-sr-navy">
                             {post.category.slug ? faCategoryLabel(post.category.slug, post.category.name) : post.category.name}
                           </span>
                         )}
-                        <time dateTime={isoDate(post.createdAt)}>{faDate(post.createdAt)}</time>
+                        <time dateTime={isoDate(post.createdAt)} className="text-sr-ink-muted">
+                          {faDate(post.createdAt)}
+                        </time>
                       </div>
-                      <h3 className="font-sr text-xl font-bold leading-[1.6]">{post.title}</h3>
+                      <h3 className="line-clamp-3 font-sr text-lg font-bold leading-[1.7] text-sr-navy underline decoration-transparent decoration-2 underline-offset-[7px] transition-colors duration-200 group-hover:decoration-sr-gold lg:text-xl">
+                        {post.title}
+                      </h3>
+                      <ArrowLeft
+                        aria-hidden="true"
+                        className="mt-auto h-4 w-4 text-sr-gold-ink transition-transform duration-150 motion-safe:group-hover:-translate-x-1"
+                      />
                     </div>
                   </Link>
                 </Reveal>
