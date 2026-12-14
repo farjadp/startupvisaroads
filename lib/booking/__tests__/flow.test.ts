@@ -145,3 +145,18 @@ describe('step 1 destinations (design QA 6)', () => {
     expect(rest.map((o) => o.value)).toContain('israel');
   });
 });
+
+describe('one week at a time (design QA 7)', () => {
+  it('lays days out Saturday first and finds the week of a day', async () => {
+    const { weekRows, rowOf, addDays } = await import('../time');
+    // 2026-12-14 is a Monday → column 2 (Sat 0, Sun 1, Mon 2).
+    const days = Array.from({ length: 21 }, (_, i) => addDays('2026-12-14', i));
+    const rows = weekRows(days);
+    expect(rows[0].slice(0, 3)).toEqual([null, null, '2026-12-14']);
+    expect(rows.every((r) => r.length === 7)).toBe(true);
+    expect(rows.flat().filter(Boolean)).toEqual(days);
+    expect(rowOf(rows, '2026-12-19')).toBe(1); // Saturday starts week 2
+    expect(rowOf(rows, '2026-12-18')).toBe(0);
+    expect(rowOf(rows, null)).toBe(0);
+  });
+});

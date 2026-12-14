@@ -26,7 +26,6 @@ import SrBookingAside from './SrBookingAside';
 import SrAfterBookingTicket from './SrAfterBookingTicket';
 import SrBookingRules from './SrBookingRules';
 import SrBookingChannels from './SrBookingChannels';
-import SrClockStrip from './SrClockStrip';
 import SrOwnBooking from './own/SrOwnBooking';
 import { bookingMode, readRules, retentionMonths } from '@/lib/booking/config';
 import { HORIZON_OPTIONS, QUIZ_TITLES, ROUTE_OPTIONS, STAGE_OPTIONS } from '@/content/fa/booking-options';
@@ -97,7 +96,6 @@ export default function SrBookMeeting({ title, description, image }: { title: st
         retentionMonths={retentionMonths()}
         privacyHref="/en/privacy"
         telegramUrl={MAIN_CONTACT.telegram}
-        clocks={<SrClockStrip zones={L.zones} label={L.clocksLabel} workingHours={L.workingHours} note={L.clockNote} />}
         fallback={workspace}
         create={createBookingAction}
         view={viewBookingAction}

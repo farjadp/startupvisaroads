@@ -42,6 +42,13 @@ export const flow = {
     title: 'زمان جلسه را انتخاب کنید',
     lead: 'جلسه‌ی آنلاین ۶۰ دقیقه‌ای و رایگان در Google Meet.',
     zoneLabel: 'منطقه‌ی زمانی شما',
+    /** Followed by the zone's name: «زمان‌ها به وقت تهران». */
+    zoneLine: 'زمان‌ها به وقت',
+    nowThere: (t: string) => `اکنون ${t}`,
+    zoneChange: 'تغییر',
+    prevWeek: 'هفته‌ی قبل',
+    nextWeek: 'هفته‌ی بعد',
+    weekRange: (a: string, b: string) => `${a} تا ${b}`,
     zoneHint: 'ساعت‌ها به این منطقه نمایش داده می‌شوند. تغییر آن زمان جلسه را عوض نمی‌کند، فقط نمایش را.',
     zoneCommon: 'پرکاربرد',
     zoneAll: 'همه‌ی منطقه‌ها',

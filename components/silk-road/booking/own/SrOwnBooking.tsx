@@ -61,7 +61,6 @@ export default function SrOwnBooking({
   retentionMonths,
   privacyHref,
   telegramUrl,
-  clocks,
   fallback,
   create,
   view,
@@ -72,7 +71,6 @@ export default function SrOwnBooking({
   retentionMonths: number;
   privacyHref: string;
   telegramUrl: string;
-  clocks: React.ReactNode;
   /** Template 08's workspace with Google's frame: shown when our calendar cannot be used. */
   fallback: React.ReactNode;
   create: (payload: unknown) => Promise<CreateResult>;
@@ -448,7 +446,6 @@ export default function SrOwnBooking({
                   onRetry={() => void loadSlots()}
                   onFallback={openFallback}
                   telegramUrl={telegramUrl}
-                  clocks={clocks}
                   businessZone={businessZone}
                 />
               )}

@@ -2,9 +2,11 @@
 // ============================================================================
 // Component: components/silk-road/booking/own/SrTimeStep.tsx
 // Step 2, our own calendar (spec 19-1 §5.6 row 2):
-//  - zone select: the device zone by default, common zones first, then every
-//    IANA zone; labels carry today's offset from Intl (DST-correct);
-//  - a two/three-week day grid (role="grid", Saturday first, RTL arrows),
+//  - one line «زمان‌ها به وقت ‹zone›» with the time there now (the only
+//    clock) and «تغییر», which reveals the zone select (device zone by
+//    default, common zones first, then every IANA zone, DST-correct offsets);
+//  - the day grid one week at a time (role="grid", Saturday first, RTL
+//    arrows) with previous/next week; the three-week window is unchanged;
 //    Jalali day big with the Gregorian beside it; days with no free time
 //    still open, to say so and point to the next free day;
 //  - the day's slots as a native radio group in the chosen zone (Persian
@@ -13,11 +15,12 @@
 // Nothing is announced on load; the chosen-time line speaks only after a pick.
 // ============================================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarX2, RefreshCw, Send } from 'lucide-react';
+import { CalendarX2, ChevronLeft, ChevronRight, RefreshCw, Send } from 'lucide-react';
 import { flow as C, ZONE_NAMES, COMMON_ZONES } from '@/content/fa/booking';
 import type { Slot } from '@/lib/booking/slots';
 import { groupByDay } from '@/lib/booking/slots';
-import { addDays, dateKeyIn, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, offsetLabel, parseDateKey, weekdayOf } from '@/lib/booking/time';
+import { addDays, dateKeyIn, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, offsetLabel, parseDateKey, rowOf, weekdayOf, weekRows } from '@/lib/booking/time';
+import { msToNextMinute } from '@/lib/silk-road/booking';
 import { GOLD, PRIMARY, QUIET, RING } from './ui';
 
 export type SlotsState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; slots: Slot[] };
@@ -61,7 +64,6 @@ export default function SrTimeStep({
   onRetry,
   onFallback,
   telegramUrl,
-  clocks,
   businessZone,
 }: {
   state: SlotsState;
@@ -77,10 +79,14 @@ export default function SrTimeStep({
   onRetry: () => void;
   onFallback: () => void;
   telegramUrl: string;
-  clocks: React.ReactNode;
   businessZone: string;
 }) {
   const now = useMemo(() => new Date(), []);
+  const dayLabel = (key: string) => {
+    const at = noonOf(key);
+    return `${faJalaliDate(at, 'UTC')}، ${faGregorianDate(at, 'UTC')}`;
+  };
+  const dayShort = (key: string) => faJalaliDate(noonOf(key), 'UTC', false);
   const zones = useMemo(() => {
     const common = COMMON_ZONES.filter((z) => z !== tz).slice(0);
     const rest = allZones().filter((z) => !COMMON_ZONES.includes(z) && z !== tz);
@@ -126,13 +132,29 @@ export default function SrTimeStep({
   }, [days]);
 
   // Grid rows (weeks), Saturday first; null = outside the window.
-  const weeks = useMemo(() => {
-    const cells: (string | null)[] = [...Array(colOf(days[0])).fill(null), ...days];
-    while (cells.length % 7) cells.push(null);
-    const rows: (string | null)[][] = [];
-    for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
-    return rows;
-  }, [days]);
+  const weeks = useMemo(() => weekRows(days), [days]);
+  // One week on screen (design QA 7). It follows the chosen day (keyboard, «next free day», a zone change).
+  const [week, setWeek] = useState(0);
+  useEffect(() => setWeek(rowOf(weeks, day)), [weeks, day]);
+  const shown = weeks[Math.min(week, weeks.length - 1)] ?? [];
+  const weekDays = shown.filter((k): k is string => Boolean(k));
+  const weekCaption = weekDays.length ? C.time.weekRange(dayShort(weekDays[0]), dayShort(weekDays[weekDays.length - 1])) : '';
+  // The only clock: the time now in the visitor's zone, filled on the client and ticking on the minute.
+  const [clock, setClock] = useState<number | null>(null);
+  useEffect(() => {
+    let interval: number | undefined;
+    setClock(Date.now());
+    const first = window.setTimeout(() => {
+      setClock(Date.now());
+      interval = window.setInterval(() => setClock(Date.now()), 60_000);
+    }, msToNextMinute(new Date()));
+    return () => {
+      window.clearTimeout(first);
+      if (interval) window.clearInterval(interval);
+    };
+  }, []);
+  const [zoneOpen, setZoneOpen] = useState(false);
+  const zoneSelect = useRef<HTMLSelectElement>(null);
 
   const cellRefs = useRef(new Map<string, HTMLDivElement>());
   const focusDay = (key: string) => {
@@ -175,11 +197,6 @@ export default function SrTimeStep({
     focusDay(days[j]);
   };
 
-  const dayLabel = (key: string) => {
-    const at = noonOf(key);
-    return `${faJalaliDate(at, 'UTC')}، ${faGregorianDate(at, 'UTC')}`;
-  };
-  const dayShort = (key: string) => faJalaliDate(noonOf(key), 'UTC', false);
 
   const chosen = start ? Date.parse(start) : null;
   const next = () => {
@@ -195,17 +212,36 @@ export default function SrTimeStep({
     <div className="flex flex-col gap-5">
       {takenNotice}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,330px)] xl:items-start">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-bold leading-[1.8] text-sr-mulberry-ink">
+          <span>
+            {C.time.zoneLine} <bdi className="font-black text-sr-mulberry">{ZONE_NAMES[tz] ?? tz.replace(/_/g, ' ')}</bdi>
+            {clock !== null && <span className="ms-2 text-[13px] font-bold text-sr-ink-muted">{C.time.nowThere(faTime(clock, tz))}</span>}
+          </span>
+          <button
+            type="button"
+            aria-expanded={zoneOpen}
+            aria-controls="booking-zone-box"
+            onClick={() => {
+              setZoneOpen((o) => !o);
+              if (!zoneOpen) requestAnimationFrame(() => zoneSelect.current?.focus());
+            }}
+            className={`${QUIET} min-h-11 text-[13.5px]`}
+          >
+            {C.time.zoneChange}
+          </button>
+        </p>
+        <div id="booking-zone-box" hidden={!zoneOpen} className="flex flex-col gap-1.5 motion-safe:animate-sr-fade">
           <label htmlFor="booking-zone" className="text-[13.5px] font-extrabold text-sr-mulberry">
             {C.time.zoneLabel}
           </label>
           <select
+            ref={zoneSelect}
             id="booking-zone"
             value={tz}
             onChange={(e) => onZone(e.target.value)}
             aria-describedby="booking-zone-hint"
-            className={`block min-h-12 w-full rounded-sr-card border-[1.5px] border-sr-control-edge bg-white px-3 text-[14.5px] font-bold text-sr-mulberry-ink hover:border-sr-mulberry ${RING}`}
+            className={`block min-h-12 w-full max-w-xl rounded-sr-card border-[1.5px] border-sr-control-edge bg-white px-3 text-[14.5px] font-bold text-sr-mulberry-ink hover:border-sr-mulberry ${RING}`}
           >
             <option value={tz}>{zoneLabel(tz, now)}</option>
             <optgroup label={C.time.zoneCommon}>
@@ -227,7 +263,6 @@ export default function SrTimeStep({
             {C.time.zoneHint}
           </p>
         </div>
-        {clocks}
       </div>
 
       {state.status === 'error' ? (
@@ -260,10 +295,33 @@ export default function SrTimeStep({
                 <span className="ms-2 text-[13.5px] font-extrabold text-sr-mulberry-ink">{caption.j}</span>
                 <span className="ms-2 text-[12.5px] font-bold text-sr-ink-muted">({caption.g})</span>
               </h3>
-              <p id="booking-days-hint" className="text-[12px] text-sr-ink-muted">
-                {C.time.daysHint}
-              </p>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setWeek((w) => Math.max(0, w - 1))}
+                  disabled={week <= 0}
+                  aria-label={C.time.prevWeek}
+                  className={`grid size-11 place-items-center rounded-full text-sr-mulberry hover:bg-sr-blush disabled:cursor-not-allowed disabled:text-sr-ink-muted/50 disabled:hover:bg-transparent ${RING}`}
+                >
+                  <ChevronRight aria-hidden="true" className="size-5" />
+                </button>
+                <p aria-live="polite" className="min-w-[8.5rem] text-center text-[13px] font-extrabold text-sr-mulberry-ink">
+                  {weekCaption}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setWeek((w) => Math.min(weeks.length - 1, w + 1))}
+                  disabled={week >= weeks.length - 1}
+                  aria-label={C.time.nextWeek}
+                  className={`grid size-11 place-items-center rounded-full text-sr-mulberry hover:bg-sr-blush disabled:cursor-not-allowed disabled:text-sr-ink-muted/50 disabled:hover:bg-transparent ${RING}`}
+                >
+                  <ChevronLeft aria-hidden="true" className="size-5" />
+                </button>
+              </div>
             </div>
+            <p id="booking-days-hint" className="sr-only">
+              {C.time.daysHint}
+            </p>
 
             <div role="grid" aria-labelledby="booking-days" aria-describedby="booking-days-hint" aria-readonly="true" className="flex flex-col gap-1.5">
               <div role="row" className="grid grid-cols-7 gap-1.5">
@@ -273,8 +331,8 @@ export default function SrTimeStep({
                   </div>
                 ))}
               </div>
-              {weeks.map((row, r) => (
-                <div role="row" key={r} className="grid grid-cols-7 gap-1.5">
+              {[shown].map((row) => (
+                <div role="row" key={week} className="grid grid-cols-7 gap-1.5 motion-safe:animate-sr-fade">
                   {row.map((key, c) => {
                     if (!key) return <div role="gridcell" key={`x${c}`} aria-hidden="true" className="min-h-[58px]" />;
                     const free = byDay.get(key)?.length ?? 0;
@@ -290,7 +348,7 @@ export default function SrTimeStep({
                           if (el) cellRefs.current.set(key, el);
                           else cellRefs.current.delete(key);
                         }}
-                        tabIndex={sel || (!day && key === days[0]) ? 0 : -1}
+                        tabIndex={sel || ((!day || !weekDays.includes(day)) && key === weekDays[0]) ? 0 : -1}
                         aria-selected={sel}
                         aria-label={`${dayLabel(key)}، ${loading ? C.time.loading : free ? C.time.dayFree(free) : C.time.dayFull}`}
                         onClick={() => onDay(key)}
@@ -344,7 +402,6 @@ export default function SrTimeStep({
                     return (
                       <label
                         key={s.start}
-                        title={`${businessZone}: ${faTime(t, businessZone)}`}
                         className={`group relative flex min-h-[62px] cursor-pointer flex-col items-center justify-center rounded-sr-card border-[1.5px] px-2 py-2 transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sr-mulberry motion-reduce:transition-none ${
                           on ? 'border-sr-mulberry bg-sr-mulberry shadow-sr-card' : 'border-sr-line-light bg-sr-blush-tint hover:border-sr-saffron hover:bg-white'
                         }`}

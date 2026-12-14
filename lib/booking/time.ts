@@ -168,3 +168,21 @@ export function offsetLabel(at: Date | number, tz: string): string {
   const m = a % 60;
   return `GMT${sign}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
 }
+
+/** Days laid out in Saturday-first weeks; null pads cells outside the window. */
+export function weekRows(days: string[]): (string | null)[][] {
+  if (!days.length) return [];
+  const col = (k: string) => (weekdayOf(k) + 1) % 7;
+  const cells: (string | null)[] = [...Array(col(days[0])).fill(null), ...days];
+  while (cells.length % 7) cells.push(null);
+  const rows: (string | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+  return rows;
+}
+
+/** The week (row index) holding a date key, or 0. */
+export function rowOf(rows: (string | null)[][], key: string | null): number {
+  if (!key) return 0;
+  const i = rows.findIndex((r) => r.includes(key));
+  return i < 0 ? 0 : i;
+}
