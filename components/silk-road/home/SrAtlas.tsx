@@ -38,7 +38,7 @@ import type { AtlasEntry } from '@/lib/silk-road/atlas';
 
 const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-sr-saffron';
 
-export default function SrAtlas({ entries, label, guidePrefix }: { entries: AtlasEntry[]; label: string; guidePrefix: string }) {
+export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; label: string }) {
   const [open, setOpen] = useState<number | null>(0);
   const reduced = useReducedMotion();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -145,7 +145,7 @@ export default function SrAtlas({ entries, label, guidePrefix }: { entries: Atla
                       href={d.href}
                       className={`group inline-flex min-h-11 items-center gap-2 rounded-full bg-sr-saffron px-[18px] py-2 text-[13px] font-black text-sr-mulberry-deep transition-colors duration-200 hover:bg-sr-saffron-soft focus-visible:outline-offset-2 ${focusGold}`}
                     >
-                      {guidePrefix} {d.name}
+                      {d.linkText}
                       <ArrowUpLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
                     </Link>
                   </div>

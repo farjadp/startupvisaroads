@@ -97,7 +97,7 @@ export const atlasDestinations: AtlasDestination[] = [
 /** Interface words for the v2 home that carry no claim (control labels). */
 export const ui = {
   atlasLabel: 'مقصدها',
-  /** Prefix of the guide link in an open atlas strip: «راهنمای دانمارک». */
+  /** Prefix of the guide link in an open atlas strip: «راهنمای ویزای استارتاپ دانمارک» (see lib/silk-road/atlas.ts). */
   guidePrefix: 'راهنمای',
   folderLabel: 'خدمات',
   teamListLabel: 'اعضای تیم',

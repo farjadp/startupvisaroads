@@ -115,7 +115,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
           <p className="max-w-[44ch] text-sm leading-[1.85] text-white/[0.82]">{h.paths.sub}</p>
         </Reveal>
 
-        <SrAtlas entries={atlas} label={ui.atlasLabel} guidePrefix={ui.guidePrefix} />
+        <SrAtlas entries={atlas} label={ui.atlasLabel} />
 
         {/* The quiz card, as a thin band under the atlas (spec §4). */}
         <div className="mx-auto mt-7 max-w-[1180px] px-[5.5%]">

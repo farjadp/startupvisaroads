@@ -9,7 +9,7 @@
 // Kept free of React so it can be tested.
 // ============================================================================
 import { home } from '@/content/fa/home';
-import { atlasDestinations, type AtlasDestination } from '@/content/fa/silk-road';
+import { atlasDestinations, ui, type AtlasDestination } from '@/content/fa/silk-road';
 import { NAV, type NavLink } from '@/lib/nav';
 import { flagFor, type FlagCode } from '@/lib/fa/flags';
 import type { FaPage } from '@/lib/fa/content';
@@ -37,6 +37,13 @@ export type AtlasEntry = AtlasDestination & {
   /** The strip's heading: the home card title, or the country name. */
   title: string;
   body: string;
+  /**
+   * The guide link's text: «راهنمای» + the home card title for the five
+   * destinations the live page linked from a card, so the route keyword stays
+   * in the anchor («راهنمای ویزای استارتاپ دانمارک», «راهنمای کارآفرینی
+   * استانی کانادا»); «راهنمای ‹name›» for the rest, which had no card.
+   */
+  linkText: string;
   /** «‹label› · ‹status›» from lib/nav.ts, or null. */
   status: string | null;
   flag: FlagCode | null;
@@ -71,6 +78,7 @@ export function buildAtlas(destinations: AtlasDestination[] = atlasDestinations)
       eyebrow: card ? card.eyebrow : guide.hero.eyebrow,
       title: card ? card.title : d.name,
       body: card ? card.body : guide.description,
+      linkText: `${ui.guidePrefix} ${card ? card.title : d.name}`,
       status: statusFor(d),
       flag: flagFor(d.href) ?? EXTRA_FLAGS[d.href] ?? null,
       fromHomeCard: Boolean(card),

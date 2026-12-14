@@ -22,7 +22,11 @@ describe('v2 home destinations atlas', () => {
       expect(d!.body).toBe(c.body);
       expect(d!.eyebrow).toBe(c.eyebrow);
       expect(d!.fromHomeCard).toBe(true);
+      // The live card's title stays in the guide link's anchor text.
+      expect(d!.linkText).toBe(`راهنمای ${c.title}`);
     }
+    expect(atlas.find((d) => d.key === 'denmark')!.linkText).toBe('راهنمای ویزای استارتاپ دانمارک');
+    expect(atlas.find((d) => d.key === 'canada')!.linkText).toBe('راهنمای کارآفرینی استانی کانادا');
     expect(atlas.filter((d) => d.fromHomeCard)).toHaveLength(cards.length);
   });
 
@@ -30,6 +34,7 @@ describe('v2 home destinations atlas', () => {
     for (const d of atlas.filter((a) => !a.fromHomeCard)) {
       expect(d.body.length, d.href).toBeGreaterThan(40);
       expect(d.title).toBe(d.name);
+      expect(d.linkText).toBe(`راهنمای ${d.name}`);
     }
   });
 
