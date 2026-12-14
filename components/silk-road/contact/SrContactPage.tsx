@@ -24,7 +24,7 @@ import SrIceHero from '../SrIceHero';
 import SrBoundaryCard from '../SrBoundaryCard';
 import SrFocusedBookingFrame from '../SrFocusedBookingFrame';
 import SrLatin from '../guide/SrLatin';
-import { textLink } from '../buttons';
+import { goldPill, outlinePill, textLink } from '../buttons';
 import SrContactForm from './SrContactForm';
 import { contactWords as cw } from './words';
 import { contactJsonLd } from '@/lib/silk-road/contact-json-ld';
@@ -78,6 +78,18 @@ export default function SrContactPage() {
         titleId="ct-title"
         lead={c.hero.sub}
         wrap="wide"
+        actions={
+          <>
+            <Link href="/book-meeting" className={goldPill}>
+              {c.booking.heading}
+            </Link>
+            <a href={MAIN_CONTACT.telegram} target="_blank" rel="noopener noreferrer" className={outlinePill}>
+              <Send aria-hidden="true" className="h-4 w-4 -scale-x-100" />
+              <bdi dir="ltr">{MAIN_CONTACT.telegramHandle}</bdi>
+              {NEW_TAB}
+            </a>
+          </>
+        }
         aside={<SrBoundaryCard id="ct-boundary" headingLevel="p" kicker={cw.boundaryTag} title={<SrLatin text={c.disclaimer} />} />}
       />
 
