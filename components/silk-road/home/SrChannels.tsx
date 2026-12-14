@@ -1,7 +1,7 @@
 // ============================================================================
 // Component: components/silk-road/home/SrChannels.tsx
 // «پنج راه برای رسیدن به ما» on the v2 home (Farjad's review, 14 Dec 2026):
-// five cards, each with its own mark in an arch tile (the Silk Road arch),
+// five cards, each with its own mark in a plain rounded tile (no arches),
 // a plain line, and a clear action button. Cards come in one after another
 // (Reveal) and lift a little on hover; reduced motion keeps them still.
 // The whole card is the link, so the button is its visible label, not a
@@ -32,8 +32,8 @@ export default function SrChannels({ items }: { items: HomeChannel[] }) {
         const Arrow = c.external ? ArrowUpLeft : ArrowLeft;
         const inner = (
           <>
-            {/* The mark: a navy arch with a saffron rule, the icon in saffron. */}
-            <span aria-hidden="true" className="relative mb-6 grid h-16 w-14 place-items-center rounded-t-full border-2 border-sr-saffron bg-sr-mulberry text-sr-saffron transition-colors duration-200 group-hover:bg-sr-mulberry-deep">
+            {/* The mark: a navy rounded square with a thin gold hairline, the icon in saffron. */}
+            <span aria-hidden="true" className="relative mb-6 grid size-14 place-items-center rounded-2xl border border-sr-saffron/60 bg-sr-mulberry text-sr-saffron transition-colors duration-200 group-hover:bg-sr-mulberry-deep">
               <Icon className="h-6 w-6" strokeWidth={1.75} />
             </span>
             <h3 className="text-lg font-black leading-[1.6] text-sr-mulberry">{c.title}</h3>

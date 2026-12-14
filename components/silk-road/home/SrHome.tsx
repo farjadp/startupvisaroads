@@ -63,19 +63,20 @@ const textCtaLight = `group inline-flex min-h-11 items-center gap-2 border-b bor
 
 /**
  * A team member's mark in the team band: the real photograph when content/team.ts
- * has one, otherwise the first letter of the Persian name, both in the Silk
- * Road arch. Never a stock, generated or borrowed face.
+ * has one, otherwise the first letter of the Persian name, both in a plain
+ * rounded square with a thin gold hairline (no arches: Farjad, 14 Dec 2026).
+ * Never a stock, generated or borrowed face.
  */
 function TeamMark({ m }: { m: TeamMember }) {
-  const arch = 'relative h-16 w-14 shrink-0 overflow-hidden rounded-t-full border-2 border-sr-saffron';
+  const tile = 'relative size-16 shrink-0 overflow-hidden rounded-2xl border border-sr-saffron/60';
   if (m.photo)
     return (
-      <span className={`${arch} bg-sr-mulberry-deep`}>
+      <span className={`${tile} bg-sr-mulberry-deep`}>
         <Image src={m.photo} alt={teamPhotoAlt(m.nameFa)} fill sizes="56px" className="object-cover object-top" />
       </span>
     );
   return (
-    <span aria-hidden="true" className={`${arch} grid place-items-center bg-sr-mulberry-deep font-sr text-2xl font-black text-sr-saffron`}>
+    <span aria-hidden="true" className={`${tile} grid place-items-center bg-sr-mulberry-deep font-sr text-2xl font-black text-sr-saffron`}>
       {m.nameFa.charAt(0)}
     </span>
   );
@@ -153,13 +154,12 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 7. TEAM — decided 13 Dec 2026: the team, not the founder (spec §4‌الف). Stitch .sr-team with the arch frame. */}
+      {/* 7. TEAM — decided 13 Dec 2026: the team, not the founder (spec §4‌الف). */}
       <section aria-labelledby="sr-team-heading" className="bg-sr-mulberry px-[5.5%] py-[92px] text-sr-parchment">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          {/* .sr-arch-frame: the gold outline sits 14px up and to the right of the photo. */}
-          <Reveal className="relative mx-auto w-full max-w-[440px] pr-[14px] pt-[14px]">
-            <span aria-hidden="true" className="pointer-events-none absolute bottom-[14px] left-[14px] right-0 top-0 rounded-sr-arch border-2 border-sr-saffron" />
-            <div className="relative z-[1] h-[440px] w-full overflow-hidden rounded-sr-arch">
+          {/* A plain rounded frame with a thin gold hairline (the arch frame is retired). */}
+          <Reveal className="relative mx-auto w-full max-w-[440px]">
+            <div className="relative h-[440px] w-full overflow-hidden rounded-2xl border border-sr-saffron/50">
               <Image src="/fa/img/about.webp" alt={imageAlt.about} fill sizes="(min-width: 1024px) 440px, 100vw" className="object-cover" />
             </div>
           </Reveal>

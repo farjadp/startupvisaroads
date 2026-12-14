@@ -48,7 +48,6 @@ const config: Config = {
       borderRadius: {
         "sr-card": srTokens.radius.card.$value,
         "sr-strip": srTokens.radius.strip.$value,
-        "sr-arch": srTokens.radius.arch.$value,
         "sr-sheet": srTokens.radius.sheet.$value,
         "sr-tab": srTokens.radius.tab.$value,
         "sr-panel": srTokens.radius.panel.$value,
