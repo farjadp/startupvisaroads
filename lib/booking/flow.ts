@@ -138,8 +138,11 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
       return { ...s, view: 'flow', step: 1, start: null, maxVisited: (Math.max(s.maxVisited, 1) as Step), dir: -1 };
     case 'done':
       return { ...s, view: 'done', dir: 1 };
-    case 'restart':
-      return { ...initialFlow(), tz: s.tz };
+    case 'restart': {
+      // «رزرو دوباره» keeps the three answers (design QA 12): straight to the time step, note cleared.
+      const { route, stage, horizon } = s.answers;
+      return { ...initialFlow({ route, stage, horizon }), prefilled: false, tz: s.tz };
+    }
   }
 }
 

@@ -71,12 +71,21 @@ describe('booking flow reducer', () => {
     expect(s.maxVisited).toBe(3);
   });
 
-  it('restart keeps only the zone', () => {
-    const s = run(initialFlow({ route: 'finland', stage: 'mvp', horizon: 'medium' }), { type: 'zone', tz: 'Asia/Tehran' }, { type: 'done' }, { type: 'restart' });
+  it('restart keeps the zone and the three answers, and opens the time step (design QA 12)', () => {
+    let s = run(initialFlow({ route: 'finland', stage: 'mvp', horizon: 'medium' }), { type: 'zone', tz: 'Asia/Tehran' }, { type: 'note', value: 'x' });
+    s = run(s, { type: 'slot', start: '2027-01-04T14:00:00.000Z' }, { type: 'details', patch: { name: 'سارا' } }, { type: 'done' }, { type: 'restart' });
     expect(s.view).toBe('flow');
-    expect(s.step).toBe(0);
-    expect(s.answers.route).toBeUndefined();
+    expect(s.step).toBe(1);
+    expect(s.answers).toEqual({ route: 'finland', stage: 'mvp', horizon: 'medium', note: '' });
+    expect(s.prefilled).toBe(false);
+    expect(s.start).toBeNull();
+    expect(s.details.name).toBe('');
     expect(s.tz).toBe('Asia/Tehran');
+  });
+
+  it('restart with no answers starts at the questions', () => {
+    const s = run(initialFlow(), { type: 'restart' });
+    expect(s.step).toBe(0);
   });
 });
 

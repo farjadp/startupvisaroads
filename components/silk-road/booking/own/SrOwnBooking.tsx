@@ -55,6 +55,9 @@ function deviceZone(): string {
 
 const zoneName = (tz: string) => ZONE_NAMES[tz] ?? tz.replace(/_/g, ' ');
 
+/** Smooth scrolling only when the reader has not asked for reduced motion. */
+const scrollBehavior = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 export default function SrOwnBooking({
   options,
   businessZone,
@@ -119,7 +122,7 @@ export default function SrOwnBooking({
       const m = /[#&]manage=([A-Za-z0-9_.-]+)/.exec(window.location.hash);
       if (m) {
         setManage(m[1]);
-        requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+        requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }));
       }
     };
     readHash();
@@ -203,7 +206,7 @@ export default function SrOwnBooking({
     requestAnimationFrame(() => {
       // Bring the top of the panel (the rail) back into view when it scrolled away, then focus the heading in place.
       const top = panel.current?.getBoundingClientRect().top ?? 0;
-      if (top < 0) panel.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (top < 0) panel.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
       (s.view === 'done' ? doneHeading.current : heading.current)?.focus({ preventScroll: true });
     });
   }, [s.step, s.view]);
