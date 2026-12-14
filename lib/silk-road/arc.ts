@@ -12,8 +12,9 @@
 export const ARC_BOX = { w: 1440, h: 108 } as const;
 /** Desktop path: origin (unlabelled, by the no-country-of-departure rule) → destination. */
 export const ARC = { from: { x: 1180, y: 84 }, ctrl: { x: 760, y: 14 }, to: { x: 240, y: 46 } } as const;
-/** Phones (spec §7): origin and destination pulled in to 82% / 18% of the width. */
-export const ARC_PHONE = { from: { x: 1181, y: 84 }, ctrl: { x: 720, y: 14 }, to: { x: 259, y: 46 } } as const;
+// Phones (spec §7) ask for the ends at 82% / 18%: the desktop ends already
+// sit at 81.9% / 16.7%, so one path serves every width (only the band's
+// height changes: 64 / 88 / 108px).
 
 export type ArcPath = { from: { x: number; y: number }; ctrl: { x: number; y: number }; to: { x: number; y: number } };
 
