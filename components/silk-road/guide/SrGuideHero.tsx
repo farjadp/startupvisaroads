@@ -59,7 +59,7 @@ export default function SrGuideHero({
     // -mt-20 / pt-20: the fixed header (h-20) sits over the photograph (open question 2); data-sr-overhero tells it so.
     <header
       data-sr-overhero=""
-      className="relative isolate -mt-20 flex min-h-[560px] flex-col justify-between overflow-hidden bg-sr-mulberry-deep pt-20 text-sr-parchment lg:min-h-[580px]"
+      className="relative isolate -mt-20 flex min-h-[520px] flex-col justify-between overflow-hidden bg-sr-mulberry-deep pt-20 text-sr-parchment lg:min-h-[560px]"
     >
       {img && (
         <>
@@ -83,7 +83,7 @@ export default function SrGuideHero({
       <SrArrivalArc destination={flag ? FLAG_NAME[flag] : undefined} />
 
       {/* .fi-hero-inner */}
-      <div className="relative z-[1] mx-auto grid w-full max-w-sr-programme grid-cols-1 gap-8 px-5 pb-24 pt-8 md:px-8 md:pb-28 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:gap-10 lg:px-[5.5%] lg:pb-[132px] lg:pt-12">
+      <div className="relative z-[1] mx-auto grid w-full max-w-sr-programme grid-cols-1 gap-8 px-5 pb-24 pt-6 md:px-8 md:pb-28 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:gap-10 lg:px-[5.5%] lg:pb-[120px] lg:pt-8">
         {/* .fi-hero-content */}
         <div className="flex min-w-0 flex-col items-start gap-4">
           {/* .fi-breadcrumb — the visible trail equals the BreadcrumbList JSON-LD. */}
@@ -129,7 +129,7 @@ export default function SrGuideHero({
           </div>
 
           {/* h1: rises once into its mask (CSS, no JS gate); the part before the first colon is saffron. */}
-          <h1 className="max-w-[19ch] overflow-hidden pb-[0.08em] text-[clamp(34px,4.8vw,58px)] font-black leading-[1.18] text-white [text-wrap:balance] sm:text-[clamp(38px,4.8vw,58px)]">
+          <h1 className="max-w-[19ch] overflow-hidden pb-[0.08em] text-[clamp(32px,4.2vw,52px)] font-black leading-[1.2] text-white [text-wrap:balance]">
             <span className="block animate-sr-rise motion-reduce:animate-none">
               {lead && (
                 <span className="text-sr-saffron">
@@ -145,47 +145,8 @@ export default function SrGuideHero({
             <SrLatin text={page.hero.sub} />
           </p>
 
-          {/* Byline (live, E-E-A-T). */}
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-[1.85] text-white/[0.72]">
-            <span>
-              نوشته‌ی <span className="text-white">فرجاد پ.د</span>
-            </span>
-            <span>
-              آخرین بازبینی{' '}
-              <time dateTime={isoDate(page.updated)} className="text-white">
-                {faDate(page.updated)}
-              </time>
-            </span>
-            {page.sources && page.sources.length > 0 && <span>ارقام با منابع رسمی تطبیق داده شده</span>}
-          </p>
-
-          {/* Status note (live): a stronger frame when the programme is paused or closed. */}
-          {status && (
-            <div
-              role="note"
-              className={`max-w-[62ch] border-s-2 border-sr-saffron ps-3 text-sm leading-[1.9] text-white/80 ${
-                stopped ? 'rounded-e-sr-card bg-sr-mulberry-deep/80 p-4 backdrop-blur-[2px]' : ''
-              }`}
-            >
-              <strong className="text-white">
-                <SrLatin text={status.title} />.
-              </strong>{' '}
-              <SrLatin text={status.body} />
-              {status.cta && (
-                <>
-                  {' '}
-                  <SrGuideCta
-                    cta={status.cta}
-                    icon={false}
-                    className={`inline font-bold text-sr-saffron-soft underline underline-offset-4 transition-colors duration-150 hover:text-white ${focusGold}`}
-                  />
-                </>
-              )}
-            </div>
-          )}
-
           {/* .fi-hero-actions */}
-          <div className="mt-2 flex w-full flex-col gap-[14px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="mt-1 flex w-full flex-col gap-[14px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <SrGuideCta
               cta={page.hero.cta}
               className={`inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-sr-saffron px-[26px] py-2.5 text-[15px] font-black text-sr-mulberry-deep transition-[transform,background-color] duration-200 hover:bg-sr-saffron-soft active:translate-y-0 motion-safe:hover:-translate-y-0.5 ${focusGold}`}
@@ -200,6 +161,52 @@ export default function SrGuideHero({
             )}
           </div>
 
+          {/* Status note (live), under the actions so they stay in the first screen: the title
+              always shows, the body opens (still in the HTML for search and find-in-page). */}
+          {status && (
+            <details
+              className={`group w-full max-w-[62ch] border-s-2 border-sr-saffron ps-3 text-sm leading-[1.9] text-white/80 ${
+                stopped ? 'rounded-e-sr-card bg-sr-mulberry-deep/80 py-2 pe-3 backdrop-blur-[2px]' : ''
+              }`}
+            >
+              <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-sm [&::-webkit-details-marker]:hidden ${focusGold}`}>
+                <strong className="min-w-0 flex-1 text-white">
+                  <SrLatin text={status.title} />
+                </strong>
+                <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-sr-saffron/60 text-sr-saffron transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none">
+                  +
+                </span>
+              </summary>
+              <p className="pb-1 pt-1">
+                <SrLatin text={status.body} />
+                {status.cta && (
+                  <>
+                    {' '}
+                    <SrGuideCta
+                      cta={status.cta}
+                      icon={false}
+                      className={`inline font-bold text-sr-saffron-soft underline underline-offset-4 transition-colors duration-150 hover:text-white ${focusGold}`}
+                    />
+                  </>
+                )}
+              </p>
+            </details>
+          )}
+
+          {/* Byline (live, E-E-A-T). */}
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-[1.85] text-white/[0.72]">
+            <span>
+              نوشته‌ی <span className="text-white">فرجاد پ.د</span>
+            </span>
+            <span>
+              آخرین بازبینی{' '}
+              <time dateTime={isoDate(page.updated)} className="text-white">
+                {faDate(page.updated)}
+              </time>
+            </span>
+            {page.sources && page.sources.length > 0 && <span>ارقام با منابع رسمی تطبیق داده شده</span>}
+          </p>
+
           <div className="w-full empty:hidden">
             <QuizEcho pagePath={page.path} variant="silk" />
           </div>
@@ -209,7 +216,7 @@ export default function SrGuideHero({
         {itinerary.length > 0 && (
           <aside
             aria-labelledby="sr-itinerary-h"
-            className="w-full max-w-[400px] self-start justify-self-start rounded-sr-card border border-white/15 bg-sr-mulberry-deep/60 p-5 backdrop-blur-sm lg:mt-14 lg:justify-self-end"
+            className="w-full max-w-[400px] self-start justify-self-start rounded-sr-card border border-white/15 bg-sr-mulberry-deep/60 p-5 backdrop-blur-sm lg:mt-10 lg:justify-self-end"
           >
             <p id="sr-itinerary-h" className="text-xs font-bold text-sr-saffron-soft">
               مسیر شما در این صفحه
