@@ -96,6 +96,7 @@ export default function SrOwnBooking({
   const doneHeading = useRef<HTMLHeadingElement>(null);
   const takenRef = useRef<HTMLParagraphElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const fallbackRef = useRef<HTMLDivElement>(null);
   const userMoved = useRef(false);
 
   // ── mount: zone, prefill, manage link ─────────────────────────────────────
@@ -155,6 +156,15 @@ export default function SrOwnBooking({
   useEffect(() => {
     void loadSlots();
   }, [loadSlots]);
+
+  // ── focus the fallback when the reader's own action opened it (not on page load) ──
+  const openFallback = () => {
+    userMoved.current = true;
+    setUseFallback(true);
+  };
+  useEffect(() => {
+    if (useFallback && userMoved.current) requestAnimationFrame(() => fallbackRef.current?.focus());
+  }, [useFallback]);
 
   // ── focus after user-driven step changes ──────────────────────────────────
   useEffect(() => {
@@ -280,7 +290,7 @@ export default function SrOwnBooking({
 
   if (useFallback) {
     return (
-      <div className="flex h-full flex-col">
+      <div ref={fallbackRef} tabIndex={-1} aria-label={C.fallback.title} className="flex h-full flex-col focus:outline-none">
         <p role="status" className="mx-[18px] mt-6 rounded-sr-card border-s-[3.5px] border-sr-saffron bg-sr-blush-tint px-4 py-3 text-[13.5px] font-bold leading-[1.8] text-sr-mulberry sm:mx-7 lg:mx-9">
           {C.fallback.lead}
         </p>
@@ -313,7 +323,7 @@ export default function SrOwnBooking({
         <p className="text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{problem.kind === 'exists' ? C.review.exists : problem.kind === 'pending' ? C.review.pending : problem.kind === 'rate' ? C.review.rate : C.review.failed}</p>
         <div className="flex flex-wrap gap-4">
           {problem.kind === 'exists' || problem.kind === 'pending' ? null : (
-            <button type="button" onClick={() => setUseFallback(true)} className={QUIET}>
+            <button type="button" onClick={openFallback} className={QUIET}>
               {C.time.useGoogle}
             </button>
           )}
@@ -397,7 +407,7 @@ export default function SrOwnBooking({
                   }}
                   onNext={next}
                   onRetry={() => void loadSlots()}
-                  onFallback={() => setUseFallback(true)}
+                  onFallback={openFallback}
                   telegramUrl={telegramUrl}
                   clocks={clocks}
                   businessZone={businessZone}
