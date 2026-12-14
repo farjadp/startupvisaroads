@@ -5,17 +5,25 @@
 // from lib/nav.ts, the social icons, both app-store badges, the contact line,
 // both company names, the booking link, the disclaimer, privacy and terms —
 // plus the Telegram support line and the @visaroads channel (from the old
-// inner-page contact box, which v2 does not render) —
-// on navy with gold accents.
+// inner-page contact box, which v2 does not render) — on navy with gold.
 //
-// Heading outline fixed (spec §5): the visible brand is not a heading; an
-// sr-only h2 «Visa Roads» (the old footer's h2 text) opens the footer so the
-// column h3s and the disclaimer h3 (no longer an h5) sit under the footer's
-// own heading, not under the CTA band's h2 outside <main>.
+// Layout (14 Dec 2026, Farjad: «فوتر رو مرتب کن»), four bands instead of one
+// tall brand column beside five short ones:
+//   1. brand + tagline | apps + socials
+//   2. the five sitemap columns, one row at lg
+//   3. contact row: phone/WhatsApp, Telegram, email, office, booking CTA
+//   4. disclaimer, then one legal line: copyright | privacy · terms
+// The copyright is a plain, true sentence: VisaRoads Inc. (one word) is an
+// Ashavid Inc. company, both registered in Ontario (memory: company-entities).
+// Its strings live in content/fa/silk-road.ts, so the old footer and
+// messages/fa.json are untouched (v2-off parity).
+//
+// Heading outline (spec §5): an sr-only h2 «Visa Roads» opens the footer; the
+// column h3s, the contact h3 and the disclaimer h3 sit under it.
 // ============================================================================
 import React from 'react';
 import { getTranslations } from 'next-intl/server';
-import { ArrowUpLeft, Instagram, Linkedin, MessageCircle, Play, Youtube } from 'lucide-react';
+import { ArrowUpLeft, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Play, Send, Youtube } from 'lucide-react';
 import { CONTACT } from '@/content/fa/home';
 import { ui } from '@/content/fa/silk-road';
 import { MAIN_CONTACT } from '@/content/contact';
@@ -23,11 +31,13 @@ import { APP_STORE_LINKS } from '@/lib/app-links';
 import { footerColumns } from '@/lib/nav';
 import { destinationsLabels } from '@/content/fa/silk-road-labels';
 import { SERVICES_LINK, withServicesLink } from '@/lib/silk-road/nav';
+import { toPersianDigits } from '@/lib/fa/format';
 import { Link } from '@/navigation';
 import FooterLink from '@/components/nav/FooterLink';
 import AppleMark from '@/components/AppleMark';
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
+const quietLink = `transition-colors duration-150 hover:text-sr-gold ${focusRing}`;
 
 export default async function SrFooter() {
   const t = await getTranslations({ locale: 'fa', namespace: 'Footer' });
@@ -38,7 +48,7 @@ export default async function SrFooter() {
       ? { ...c, groups: [{ ...c.groups[0], links: [{ href: '/destinations', label: destinationsLabels.footerAll }, ...c.groups[0].links] }, ...c.groups.slice(1)] }
       : c,
   ).map((c) => ({ ...c, groups: c.groups.map((g) => ({ ...g, links: withServicesLink(g.links, SERVICES_LINK) })) }));
-  const year = new Date().getFullYear();
+  const year = toPersianDigits(new Date().getFullYear());
 
   const socials = [
     { Icon: Youtube, href: MAIN_CONTACT.youtube, label: 'YouTube' },
@@ -47,22 +57,25 @@ export default async function SrFooter() {
     { Icon: MessageCircle, href: MAIN_CONTACT.whatsapp, label: 'WhatsApp' },
   ];
   const badge = `inline-flex min-h-12 items-center gap-3 rounded-sr-card border border-white/20 px-5 py-2.5 transition-colors duration-150 hover:border-sr-gold hover:bg-sr-gold hover:text-sr-navy ${focusRing}`;
+  const contactLabel = 'mb-2 flex items-center gap-2 text-xs font-bold text-sr-gold';
 
   return (
     <footer className="relative overflow-hidden border-t border-sr-mulberry-deep/20 bg-sr-mulberry px-[5.5%] font-sr text-[15px] leading-[1.85] text-sr-parchment">
       <h2 className="sr-only">Visa Roads</h2>
-      <div className="relative z-10 mx-auto max-w-[1180px] pb-8 pt-20">
-        <div className="mb-16 grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-3 lg:grid-cols-6">
-          {/* Brand, contact, apps */}
-          <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <Link href="/" className={`group mb-6 inline-block ${focusRing}`}>
+      <div className="relative z-10 mx-auto max-w-[1180px] pb-8 pt-16 md:pt-20">
+        {/* 1. Brand | apps + socials */}
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-12 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-md">
+            <Link href="/" className={`group mb-4 inline-block ${focusRing}`}>
               <span className="block font-sr-num text-[28px] font-extrabold leading-none tracking-[-0.03em] transition-colors duration-200 group-hover:text-sr-saffron">Visa Roads</span>
             </Link>
-            <p className="max-w-sm text-sm leading-7 text-white/75">
+            <p className="text-sm leading-7 text-white/75">
               {t('tagline_1')} {t('tagline_2')}
             </p>
+          </div>
 
-            <ul className="mt-8 flex flex-wrap gap-3" aria-label={ui.socialLabel}>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center lg:gap-8">
+            <ul className="flex flex-wrap gap-3" aria-label={ui.socialLabel}>
               {socials.map(({ Icon, href, label }) => (
                 <li key={label}>
                   <a
@@ -77,8 +90,7 @@ export default async function SrFooter() {
                 </li>
               ))}
             </ul>
-
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3" role="group" aria-label={ui.footerAppsLabel}>
               {APP_STORE_LINKS.appStore ? (
                 <a href={APP_STORE_LINKS.appStore} target="_blank" rel="noopener noreferrer" aria-label="دانلود اپ VisaRoads از اپ استور" className={badge}>
                   <AppleMark className="h-[18px] w-[18px]" />
@@ -98,66 +110,26 @@ export default async function SrFooter() {
                 </a>
               ) : null}
             </div>
-
-            <address className="mt-8 text-sm not-italic leading-7 text-white/75">
-              <strong className="text-white">{t('entity')}</strong>
-              <br />
-              <span className="text-xs">{t('subsidiary')}</span>
-              <br />
-              {t('address_1')}, {t('address_2')}
-              <br />
-              <a href={MAIN_CONTACT.tel} className="transition-colors duration-150 hover:text-sr-gold" dir="ltr">
-                {MAIN_CONTACT.phone}
-              </a>
-              {' · '}
-              <a href={MAIN_CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">
-                واتساپ
-              </a>
-              <br />
-              <a href={MAIN_CONTACT.telegram} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">
-                <span className="sr-only">{ui.telegramSupport}</span>
-                <span aria-hidden="true">{ui.telegram}</span> <bdi dir="ltr">{MAIN_CONTACT.telegramHandle}</bdi>
-              </a>
-              <br />
-              <a href={MAIN_CONTACT.telegramChannel} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">
-                {ui.telegramChannel} <bdi dir="ltr">{MAIN_CONTACT.telegramChannelHandle}</bdi>
-              </a>
-              <br />
-              {MAIN_CONTACT.emails.map((email) => (
-                <React.Fragment key={email}>
-                  <a href={`mailto:${email}`} className="break-all transition-colors duration-150 hover:text-sr-gold" dir="ltr">
-                    {email}
-                  </a>
-                  <br />
-                </React.Fragment>
-              ))}
-            </address>
-            <FooterLink
-              href="/book-meeting"
-              locale="fa"
-              label={t('schedule_audit')}
-              className={`mt-6 inline-flex min-h-11 items-center gap-2 border-b border-sr-gold pb-1 text-sm font-bold transition-colors duration-150 hover:text-sr-gold ${focusRing}`}
-            >
-              {t('schedule_audit')} <ArrowUpLeft size={14} aria-hidden="true" />
-            </FooterLink>
           </div>
+        </div>
 
-          {/* Sitemap columns (lib/nav.ts) */}
+        {/* 2. Sitemap columns (lib/nav.ts) */}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 border-b border-white/10 py-12 md:grid-cols-3 lg:grid-cols-5">
           {columns.map((col, ci) => (
             <nav key={col.title} aria-labelledby={`sr-footer-col-${ci}`} className="min-w-0">
-              <h3 id={`sr-footer-col-${ci}`} className="mb-5 text-sm font-bold text-sr-gold">
+              <h3 id={`sr-footer-col-${ci}`} className="mb-4 text-sm font-bold text-sr-gold">
                 {col.title}
               </h3>
               {col.groups.map((g, gi) => (
                 <div key={gi} className={gi > 0 ? 'mt-6' : ''}>
-                  {g.title && <p className="mb-3 text-xs text-white/65">{g.title}</p>}
+                  {g.title && <p className="mb-2 text-xs text-white/65">{g.title}</p>}
                   <ul className="flex flex-col gap-1">
                     {g.links.map((l) => (
                       <li key={l.href}>
                         <FooterLink
                           href={l.href}
                           locale="fa"
-                          className={`inline-flex min-h-8 items-center text-[15px] leading-snug text-white/80 transition-colors duration-150 hover:text-sr-gold ${focusRing}`}
+                          className={`inline-flex min-h-8 min-w-6 items-center text-[15px] leading-snug text-white/80 ${quietLink}`}
                         >
                           {l.status ? `${l.label} (${l.status})` : l.label}
                         </FooterLink>
@@ -170,34 +142,113 @@ export default async function SrFooter() {
           ))}
         </div>
 
-        {/* Disclaimer */}
-        <div className="border-t border-white/10 pb-16 pt-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <div className="mb-4 flex items-center gap-2">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-sr-gold" />
-                <h3 className="text-xs font-bold text-white">{t('disclaimer_heading')}</h3>
-              </div>
-              <p className="max-w-3xl text-xs leading-6 text-white/60">{t('disclaimer_body')}</p>
+        {/* 3. Contact row */}
+        <section aria-labelledby="sr-footer-contact" className="border-b border-white/10 py-10">
+          <h3 id="sr-footer-contact" className="sr-only">
+            {ui.footerContactLabel}
+          </h3>
+          <div className="grid grid-cols-1 gap-8 text-sm leading-7 text-white/80 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-start">
+            <div>
+              <p className={contactLabel}>
+                <Phone size={14} aria-hidden="true" /> {ui.footerPhoneLabel}
+              </p>
+              <a href={MAIN_CONTACT.tel} className={`inline-flex min-h-8 items-center ${quietLink}`} dir="ltr">
+                {MAIN_CONTACT.phone}
+              </a>
+              <br />
+              <a href={MAIN_CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-8 items-center ${quietLink}`}>
+                {ui.whatsapp}
+              </a>
             </div>
-            <div className="flex flex-col items-start justify-end gap-4 text-xs text-white/60 md:flex-row md:items-end lg:col-span-4 lg:justify-end">
-              <Link href="/privacy" className={`inline-flex min-h-11 items-center whitespace-nowrap transition-colors duration-150 hover:text-white ${focusRing}`}>
+            <div>
+              <p className={contactLabel}>
+                <Send size={14} aria-hidden="true" /> {ui.telegram}
+              </p>
+              <a href={MAIN_CONTACT.telegram} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap ${quietLink}`}>
+                <span className="sr-only">{ui.telegramSupport}</span>
+                <span aria-hidden="true">{ui.footerTelegramSupportShort}</span> <bdi dir="ltr">{MAIN_CONTACT.telegramHandle}</bdi>
+              </a>
+              <br />
+              <a href={MAIN_CONTACT.telegramChannel} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap ${quietLink}`}>
+                <span className="sr-only">{ui.telegramChannel}</span>
+                <span aria-hidden="true">{ui.footerTelegramChannelShort}</span> <bdi dir="ltr">{MAIN_CONTACT.telegramChannelHandle}</bdi>
+              </a>
+            </div>
+            <div className="min-w-0">
+              <p className={contactLabel}>
+                <Mail size={14} aria-hidden="true" /> {ui.footerEmailLabel}
+              </p>
+              {MAIN_CONTACT.emails.map((email) => (
+                <React.Fragment key={email}>
+                  <a href={`mailto:${email}`} className={`inline-flex min-h-8 items-center break-all ${quietLink}`} dir="ltr">
+                    {email}
+                  </a>
+                  <br />
+                </React.Fragment>
+              ))}
+            </div>
+            <address className="not-italic">
+              <p className={contactLabel}>
+                <MapPin size={14} aria-hidden="true" /> {ui.footerOfficeLabel}
+              </p>
+              {ui.footerOffice}
+            </address>
+            <FooterLink
+              href="/book-meeting"
+              locale="fa"
+              label={t('schedule_audit')}
+              className={`inline-flex min-h-12 items-center justify-center gap-2 self-start whitespace-nowrap rounded-full bg-sr-gold px-6 text-sm font-bold text-sr-navy transition-colors duration-150 hover:bg-sr-saffron ${focusRing}`}
+            >
+              {t('schedule_audit')} <ArrowUpLeft size={16} aria-hidden="true" />
+            </FooterLink>
+          </div>
+        </section>
+
+        {/* 4. Disclaimer, then the legal line */}
+        <section aria-labelledby="sr-footer-legal" className="pb-16 pt-10">
+          <div className="mb-3 flex items-center gap-2">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-sr-gold" />
+            <h3 id="sr-footer-legal" className="text-xs font-bold text-white">
+              {t('disclaimer_heading')}
+            </h3>
+          </div>
+          <p className="max-w-4xl text-xs leading-6 text-white/65">{t('disclaimer_body')}</p>
+
+          <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/65 md:flex-row md:items-center md:justify-between">
+            <p className="leading-6">
+              <span className="text-white/85">
+                © {year} <bdi dir="ltr">VisaRoads Inc.</bdi>
+              </span>
+              <span aria-hidden="true" className="mx-2 text-white/35">·</span>
+              {ownership()}
+            </p>
+            <nav aria-label={ui.footerLegalLabel} className="flex items-center gap-6">
+              <Link href="/privacy" className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}>
                 {t('privacy')}
               </Link>
-              <Link href="/terms" className={`inline-flex min-h-11 items-center whitespace-nowrap transition-colors duration-150 hover:text-white ${focusRing}`}>
+              <Link href="/terms" className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}>
                 {t('terms')}
               </Link>
-              <span className="inline-flex min-h-11 items-center">
-                © {year} {t('rights')}
-              </span>
-            </div>
+            </nav>
           </div>
-        </div>
+        </section>
       </div>
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-[5vw] select-none overflow-hidden text-center opacity-[0.04]">
         <span className="whitespace-nowrap font-sr-num text-[25vw] leading-none text-white">BORDERLESS</span>
       </div>
     </footer>
+  );
+}
+
+/** «از شرکت‌های ‹Ashavid Inc.› است و …» with the Latin name isolated. */
+function ownership() {
+  const [before, after] = ui.footerOwnership.split('Ashavid Inc.');
+  return (
+    <>
+      {before}
+      <bdi dir="ltr">Ashavid Inc.</bdi>
+      {after}
+    </>
   );
 }

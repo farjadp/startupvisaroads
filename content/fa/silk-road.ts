@@ -115,4 +115,16 @@ export const ui = {
   telegramSupport: 'پشتیبانی در تلگرام',
   telegram: 'تلگرام',
   telegramChannel: 'کانال تلگرام',
+  /** v2 footer: contact row, address, legal line. The old footer keeps messages/fa.json. */
+  footerContactLabel: 'راه‌های تماس',
+  footerPhoneLabel: 'تلفن و واتساپ',
+  footerEmailLabel: 'ایمیل',
+  footerTelegramSupportShort: 'پشتیبانی',
+  footerTelegramChannelShort: 'کانال',
+  footerOfficeLabel: 'دفتر',
+  footerOffice: 'منطقه‌ی مالی تورنتو، انتاریو، کانادا',
+  footerAppsLabel: 'اپ VisaRoads',
+  footerLegalLabel: 'اطلاعات حقوقی',
+  /** Copyright line: the year is filled in, in Persian digits. VisaRoads Inc. is one word (memory: company-entities). */
+  footerOwnership: 'یکی از شرکت‌های Ashavid Inc.، ثبت‌شده در انتاریوی کانادا',
 } as const;
