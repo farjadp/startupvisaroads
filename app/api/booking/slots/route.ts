@@ -7,16 +7,16 @@
 // read (the page then falls back to Google's frame and Telegram).
 // ============================================================================
 import { NextResponse, type NextRequest } from 'next/server';
-import { rateLimit, getClientIp } from '@/lib/rateLimit';
+import { rateLimit } from '@/lib/rateLimit';
 import { availableSlots } from '@/lib/booking/service';
-import { liveDeps } from '@/lib/booking/server';
+import { clientIp, liveDeps } from '@/lib/booking/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const deps = liveDeps();
   if (!deps) return NextResponse.json({ error: 'off' }, { status: 404 });
-  if (!rateLimit(`booking-slots:${getClientIp(req)}`, 60, 10 * 60_000).ok) {
+  if (!rateLimit(`booking-slots:${clientIp(req.headers)}`, 60, 10 * 60_000).ok) {
     return NextResponse.json({ error: 'rate' }, { status: 429 });
   }
   try {

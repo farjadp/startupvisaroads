@@ -6,6 +6,7 @@
 // ============================================================================
 import prisma from '@/lib/prisma';
 import { SITE_URL } from '@/lib/seo';
+import { clientIpBucket } from '@/lib/client-ip';
 import { adapterFor } from './calendar';
 import { bookingMode, readRules, type Env } from './config';
 import { liveNotifier } from './notify';
@@ -28,7 +29,7 @@ export function liveDeps(env: Env = process.env): Deps | null {
   };
 }
 
-/** The client IP from the proxy header (Cloud Run puts the client first). */
+/** The visitor's rate-limit key: the rightmost untrusted X-Forwarded-For hop (lib/client-ip.ts), never the client's own first value. */
 export function clientIp(h: Headers): string {
-  return (h.get('x-forwarded-for') ?? h.get('x-real-ip') ?? 'unknown').split(',')[0].trim() || 'unknown';
+  return clientIpBucket(h);
 }
