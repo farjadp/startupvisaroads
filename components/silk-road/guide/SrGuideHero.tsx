@@ -83,7 +83,12 @@ export default function SrGuideHero({
         </>
       )}
 
-      <SrArrivalArc destination={flag ? FLAG_NAME[flag] : undefined} />
+      {/* The arc hangs from the foot of the first screen, not of the hero: a long
+          title makes the hero taller than the viewport, and the destination dot
+          must still land where it is seen (QA 03, BC at 1280×800). */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[min(100%,100svh)]">
+        <SrArrivalArc destination={flag ? FLAG_NAME[flag] : undefined} />
+      </div>
 
       {/* .fi-hero-inner */}
       <div className="relative z-[1] mx-auto grid w-full max-w-sr-programme grid-cols-1 gap-8 px-5 pb-24 pt-6 md:px-8 md:pb-28 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:gap-10 lg:px-[5.5%] lg:pb-[120px] lg:pt-8">
