@@ -86,7 +86,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
 
       {/* 3. THE FOLDER — what we do, four sheets (Stitch .sr-journal) */}
       <section aria-labelledby="sr-service-heading" className="overflow-x-clip border-b border-sr-line-light bg-sr-blush px-[5.5%] pb-24 pt-[88px] text-sr-mulberry">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-14 xl:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
           <Reveal className="flex flex-col gap-[18px]">
             <h2 id="sr-service-heading" className="text-[clamp(32px,3.8vw,50px)] font-black leading-[1.28] text-sr-mulberry">
               {h.service.heading}

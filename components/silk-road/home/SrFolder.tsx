@@ -66,12 +66,13 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
   return (
     // .sr-desk
     <div className="relative pe-6 pt-12">
-      {/* .sr-tabs — pt-2 leaves room for the selected tab's 4px lift where the row scrolls (narrow screens). */}
+      {/* .sr-tabs — pt-2 leaves room for the selected tab's 4px lift where the row scrolls (narrow screens).
+          me-16 (not pe-16) ends the scroll viewport before the binder clip, so a scrolled row never runs under it. */}
       <div
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="relative z-[6] -mb-[2px] flex items-end gap-1.5 overflow-x-auto pe-16 ps-3 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative z-[6] -mb-[2px] me-16 flex items-end gap-1.5 overflow-x-auto ps-3 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((it, i) => {
           const selected = i === front;
@@ -88,7 +89,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
               aria-controls={`sr-folder-panel-${i}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => setFront(i)}
-              className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-sr-tab border border-b-0 border-sr-mulberry/[0.22] px-[14px] pb-[11px] pt-[9px] text-[13px] font-extrabold leading-[1.85] transition-[transform,background-color,color] duration-[250ms] ease-[ease] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${
+              className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-sr-tab border border-b-0 border-sr-mulberry/[0.22] px-[13px] pb-[11px] pt-[9px] text-[13px] font-extrabold leading-[1.85] transition-[transform,background-color,color] duration-[250ms] ease-[ease] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${
                 selected
                   ? '-translate-y-1 bg-sr-parchment text-sr-mulberry shadow-[0_-4px_14px_theme(colors.sr.mulberry/8%)]'
                   : 'bg-sr-line-light text-sr-ink-muted hover:text-sr-mulberry'
