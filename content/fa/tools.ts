@@ -139,7 +139,8 @@ export const checkerCopy = {
     heading: 'نتیجه',
     empty: 'هنوز به سؤالی جواب نداده‌اید. با هر پاسخ، نتیجه همین‌جا به‌روز می‌شود.',
     summary: (have: number, of: number, missing: number) =>
-      `${fa(have)} از ${fa(of)} شرط قابل‌سنجش را دارید${missing ? ` · ${fa(missing)} مورد کم است` : ''}`,
+      have + missing === 0 ? 'هنوز سنجیده نشده: پاسخ‌هایتان هنوز هیچ شرطی را نمی‌سنجد.' : `${fa(have)} از ${fa(of)} شرط قابل‌سنجش را دارید${missing ? ` · ${fa(missing)} مورد کم است` : ''}`,
+    shareDisabled: 'اشتراک پس از نخستین پاسخ فعال می‌شود.',
     unanswered: (n: number) => `${fa(n)} شرط بی‌پاسخ ماند و سنجیده نشد.`,
     missingHeading: 'آنچه کم است',
     metHeading: 'آنچه دارید',

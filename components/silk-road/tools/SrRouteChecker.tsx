@@ -350,12 +350,20 @@ export default function SrRouteChecker({ route, pageUrl }: { route: CheckRoute; 
             {T.book}
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           </SrToolLink>
-          <a href={share} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron">
-            <Send aria-hidden="true" className="h-4 w-4" />
-            {T.telegram}
-          </a>
+          {/* Nothing to share before the first answer: a disabled control, not a link. */}
+          {answered > 0 ? (
+            <a href={share} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron">
+              <Send aria-hidden="true" className="h-4 w-4" />
+              {T.telegram}
+            </a>
+          ) : (
+            <button type="button" disabled aria-describedby="chk-share-off" className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-[13.5px] font-extrabold text-white/60">
+              <Send aria-hidden="true" className="h-4 w-4" />
+              {T.telegram}
+            </button>
+          )}
         </div>
-        <p className="mt-2 text-[12px] leading-[1.7] text-white/75">{T.telegramNote}</p>
+        <p id="chk-share-off" className="mt-2 text-[12px] leading-[1.7] text-white/75">{answered > 0 ? T.telegramNote : C.result.shareDisabled}</p>
       </section>
     </div>
   );
