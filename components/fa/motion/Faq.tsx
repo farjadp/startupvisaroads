@@ -10,10 +10,40 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Plus } from 'lucide-react';
 import type { FaFaq } from '@/lib/fa/content';
 
-export default function Faq({ items, idPrefix = 'q', variant = 'ink' }: { items: FaFaq[]; idPrefix?: string; variant?: 'ink' | 'silk' }) {
-  const [open, setOpen] = useState<number | null>(null);
+export default function Faq({
+  items,
+  idPrefix = 'q',
+  variant = 'ink',
+  headingLevel = 'h3',
+  defaultOpen = null,
+  onOpen,
+}: {
+  items: FaFaq[];
+  idPrefix?: string;
+  variant?: 'ink' | 'silk';
+  /** Silk only: grouped questions are h4 under their group's h3 (programme page parity). */
+  headingLevel?: 'h3' | 'h4';
+  /** Silk only: the question open on first paint. Every answer is in the HTML either way. */
+  defaultOpen?: number | null;
+  /** Silk only: called when a question opens (the programme page completes its FAQ stop). */
+  onOpen?: () => void;
+}) {
+  const [open, setOpen] = useState<number | null>(variant === 'silk' ? defaultOpen : null);
   const reduced = useReducedMotion();
-  if (variant === 'silk') return <SilkFaq items={items} idPrefix={idPrefix} open={open} setOpen={setOpen} reduced={reduced === true} />;
+  if (variant === 'silk')
+    return (
+      <SilkFaq
+        items={items}
+        idPrefix={idPrefix}
+        open={open}
+        setOpen={(k) => {
+          setOpen(k);
+          if (k !== null) onOpen?.();
+        }}
+        reduced={reduced === true}
+        Heading={headingLevel}
+      />
+    );
   return (
     <div className="border-t border-[#1a1a1a]/20">
       {items.map((f, k) => {
@@ -72,12 +102,14 @@ function SilkFaq({
   open,
   setOpen,
   reduced,
+  Heading,
 }: {
   items: FaFaq[];
   idPrefix: string;
   open: number | null;
   setOpen: (k: number | null) => void;
   reduced: boolean;
+  Heading: 'h3' | 'h4';
 }) {
   const ease = [0.16, 1, 0.3, 1] as const;
   // Stitch .sr-faq-list: a mulberry rule on top, hairlines between, 17px / 800
@@ -89,7 +121,7 @@ function SilkFaq({
         const id = `${idPrefix}-${k}`;
         return (
           <div key={f.q} className="border-b border-sr-mulberry/25">
-            <h3>
+            <Heading>
               <button
                 type="button"
                 id={`${id}-q`}
@@ -107,7 +139,7 @@ function SilkFaq({
                   transition={reduced ? { duration: 0 } : { duration: 0.25, ease }}
                 />
               </button>
-            </h3>
+            </Heading>
             {/* Height animates with grid-template-rows 0fr → 1fr (250 ms); visibility
                 flips at the end of the close so a closed answer is out of the
                 tab order and the accessibility tree. Instant under reduced motion. */}

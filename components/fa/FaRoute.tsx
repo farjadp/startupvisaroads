@@ -182,7 +182,8 @@ export function FaSteps({ stopId, steps }: { stopId: string; steps: FaStep[] }) 
   );
 }
 
-export function FaCopy({ value }: { value: string }) {
+/** `silk`: the website v2 closing band (44px target, saffron focus ring); default unchanged. */
+export function FaCopy({ value, variant = 'ink' }: { value: string; variant?: 'ink' | 'silk' }) {
   const [label, setLabel] = useState('کپی');
   return (
     <button
@@ -196,7 +197,12 @@ export function FaCopy({ value }: { value: string }) {
         }
         setTimeout(() => setLabel('کپی'), 1800);
       }}
-      className="rounded-full border border-white/30 px-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
+      aria-live={variant === 'silk' ? 'polite' : undefined}
+      className={
+        variant === 'silk'
+          ? 'inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 text-xs font-bold text-white transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron'
+          : 'rounded-full border border-white/30 px-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10'
+      }
     >
       {label}
     </button>

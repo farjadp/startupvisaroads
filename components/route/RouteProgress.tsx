@@ -173,8 +173,9 @@ export function FlagPole({ progress, code, uid, width, light = false }: { progre
 }
 
 /** Sticky rail: the pole, the count, and one chip per stop. */
-export function RouteRail() {
+export function RouteRail({ variant = 'ink' }: { variant?: 'ink' | 'silk' } = {}) {
   const { stops, done, flag, labels } = useRoute();
+  if (variant === 'silk') return <SilkRail />;
   return (
     <nav aria-label={labels.rail} className="sticky top-[4.5rem] z-40 border-b border-[#1a1a1a]/10 bg-[#F2F0E9]/90 backdrop-blur">
       <div className="container mx-auto flex items-center gap-3 px-6 py-1.5">
@@ -196,6 +197,47 @@ export function RouteRail() {
                   }`}
                 >
                   <span className={`h-2 w-2 rounded-full border-[1.5px] ${isDone ? 'border-[var(--ra)] bg-[var(--ra)]' : 'border-[#1a1a1a]/40'}`} />
+                  {s.label}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </nav>
+  );
+}
+
+/**
+ * Website v2 (C04 Silk Road) rail, spec 03 §5.3: under the 80px fixed header,
+ * on translucent white, the 1240 programme width; chips on line-light, done
+ * chips navy-ringed on saffron/16 with a filled navy dot. A chip focused by
+ * keyboard scrolls itself into view inside the rail.
+ */
+function SilkRail() {
+  const { stops, done, flag, labels } = useRoute();
+  return (
+    <nav aria-label={labels.rail} className="sticky top-20 z-40 border-b border-sr-line-light bg-sr-parchment/90 backdrop-blur">
+      <div className="mx-auto flex max-w-sr-programme items-center gap-3 px-5 py-1.5 md:px-8 lg:px-[5.5%]">
+        <div className="flex shrink-0 items-end gap-1.5" title={labels.railTitle}>
+          <FlagPole progress={done.size / stops.length} code={flag} uid="rail" width={26} />
+          <span className="text-xs font-bold tabular-nums text-sr-mulberry">
+            {formatDigits(fillCount(labels.count, done.size, stops.length), labels.digits)}
+          </span>
+        </div>
+        <ol className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {stops.map((s) => {
+            const isDone = done.has(s.id);
+            return (
+              <li key={s.id} className="shrink-0">
+                <a
+                  href={`#${s.id}`}
+                  onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
+                  className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold text-sr-mulberry transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${
+                    isDone ? 'border-sr-mulberry bg-sr-saffron/[0.16]' : 'border-sr-line-light bg-white hover:border-sr-saffron'
+                  }`}
+                >
+                  <span aria-hidden="true" className={`h-2 w-2 rounded-full border-[1.5px] ${isDone ? 'border-sr-mulberry bg-sr-mulberry' : 'border-sr-ink-muted'}`} />
                   {s.label}
                 </a>
               </li>

@@ -15,7 +15,8 @@ import { ArrowLeft, X } from 'lucide-react';
 import { Link } from '@/navigation';
 import { recall, forget, echoFor, type Echo } from '@/lib/fa/quiz-memory';
 
-export default function QuizEcho({ pagePath }: { pagePath: string }) {
+/** `variant="silk"`: the website v2 programme hero (dark ground, saffron rule); default unchanged. */
+export default function QuizEcho({ pagePath, variant = 'ink' }: { pagePath: string; variant?: 'ink' | 'silk' }) {
   const [echo, setEcho] = useState<Echo | null>(null);
 
   useEffect(() => {
@@ -23,6 +24,32 @@ export default function QuizEcho({ pagePath }: { pagePath: string }) {
   }, [pagePath]);
 
   if (!echo) return null;
+
+  if (variant === 'silk') {
+    return (
+      <aside className="flex flex-wrap items-center gap-3 rounded-e-sr-card border-s-2 border-sr-saffron bg-white/[0.06] py-2 pe-2 ps-4 text-sm text-white/[0.85]">
+        {echo.kind === 'match' ? (
+          <span>ارزیابی شما همین مسیر را پیشنهاد داده بود.</span>
+        ) : (
+          <>
+            <span>ارزیابی شما «{echo.title}» را پیشنهاد داده بود.</span>
+            <Link href={echo.href} className="group inline-flex min-h-11 items-center gap-1.5 font-bold text-sr-saffron-soft hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sr-saffron">
+              رفتن به آن راهنما
+              <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 transition-transform motion-safe:group-hover:-translate-x-1" />
+            </Link>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => { forget(); setEcho(null); }}
+          aria-label="حذف نتیجه‌ی ارزیابی ذخیره‌شده"
+          className="ms-auto grid h-11 w-11 place-items-center rounded-full text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sr-saffron"
+        >
+          <X aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </aside>
+    );
+  }
 
   return (
     <aside className="mt-8 flex flex-wrap items-center gap-3 border-s-2 border-[#CCFF00] bg-[#1a1a1a]/[0.04] ps-5 pe-3 py-3 text-sm">
