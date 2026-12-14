@@ -56,7 +56,7 @@ export default function SrArticleToc({ items, mode }: { items: TocItem[]; mode: 
   }, [active, mode]);
 
   const ol = (
-    <ol ref={list} className={`flex flex-col gap-0.5 p-1 ${mode === 'rail' ? 'max-h-[calc(100dvh-440px)] min-h-[120px] overflow-y-auto overscroll-contain [scrollbar-width:thin]' : 'mt-2'}`}>
+    <ol ref={list} className={`relative flex flex-col gap-0.5 p-1 ${mode === 'rail' ? 'max-h-[calc(100dvh-440px)] min-h-[120px] overflow-y-auto overscroll-contain [scrollbar-width:thin]' : 'mt-2'}`}>
       {items.map((i) => (
         <li key={i.id}>
           <a
