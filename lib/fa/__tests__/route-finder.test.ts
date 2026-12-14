@@ -3,7 +3,7 @@ import { ROUTES_V2 } from '@/lib/routes-v2';
 import { rank } from '@/lib/routes-v2/match';
 import { toUsdExact } from '@/lib/fx';
 import { FA_PATHS } from '@/lib/fa/paths';
-import { finderRoutes, finderCountryCount } from '@/lib/fa/route-finder-data';
+import { finderRoutes, finderCountryCount, finderPageStats } from '@/lib/fa/route-finder-data';
 import {
   GUIDE_FOR,
   OPTIONS,
@@ -48,10 +48,10 @@ describe('route finder: data', () => {
     }
   });
 
-  it('counts the countries it can recommend: open or limited routes with a guide', () => {
-    const expected = new Set(ROUTES_V2.filter((r) => (r.status === 'open' || r.status === 'limited') && GUIDE_FOR[r.key]).map((r) => r.country)).size;
-    expect(finderCountryCount()).toBe(expected);
-    expect(finderCountryCount()).toBe(12);
+  it('the h1 count and the stats line come from the same set: open or limited routes', () => {
+    const live = ROUTES_V2.filter((r) => r.status === 'open' || r.status === 'limited');
+    expect(finderCountryCount()).toBe(new Set(live.map((r) => r.country)).size);
+    expect(finderPageStats()).toEqual({ countries: finderCountryCount(), routes: ROUTES_V2.length, open: live.length });
   });
 
   it('every persona asks between five and eight questions, citizenship first', () => {
@@ -65,16 +65,13 @@ describe('route finder: data', () => {
 });
 
 describe('route finder: engine wiring', () => {
-  it('ranks exactly what the app engine ranks for a one-person profile', () => {
+  it('scores each route exactly as the app engine does, and ranks every route the engine can score', () => {
     const a: FinderAnswers = { persona: 'student', answers: { citizenship: 'other', household: 'solo', english: 'i6', admission: 'yes', liquid: 'b2' } };
     const { profile } = toProfile(a);
-    const engine = rank(
-      ROUTES_V2.filter((r) => r.family === 'study'),
-      profile,
-      toUsdExact,
-      'study',
-    ).map((m) => [m.route, m.pct]);
-    expect(run(a).ranked.map((c) => [c.key, c.match.pct])).toEqual(engine);
+    const engine = rank(ROUTES_V2.filter((r) => r.family === 'study'), profile, toUsdExact, 'study');
+    const mine = run(a).ranked;
+    expect(new Set(mine.map((c) => c.key))).toEqual(new Set(engine.map((m) => m.route)));
+    for (const m of engine) expect(mine.find((c) => c.key === m.route)!.match.pct).toBe(m.pct);
   });
 
   it('matches only the families the persona picks', () => {
@@ -277,5 +274,83 @@ describe('route finder: closed list grouping', () => {
     const blocked = groups.filter((g) => g.why === 'blocked');
     expect(blocked.length).toBeLessThan(r.closed.filter((c) => c.why === 'blocked').length);
     expect(groups.flatMap((g) => g.routes)).toHaveLength(r.closed.length);
+  });
+});
+
+describe('route finder: the order (brief of 14 Dec 2026)', () => {
+  it('persona families come first: a founder sees startup routes before self-employed ones', () => {
+    const r = run(soloFounderIR);
+    const fam = r.ranked.map((c) => c.family);
+    const firstEntrepreneur = fam.indexOf('entrepreneur');
+    expect(fam[0]).toBe('startup');
+    expect(fam.slice(0, firstEntrepreneur).every((f) => f === 'startup')).toBe(true);
+    expect(fam.slice(firstEntrepreneur).every((f) => f === 'entrepreneur')).toBe(true);
+    expect(r.top.every((c) => c.family === 'startup')).toBe(true);
+  });
+
+  it('within a family: no failed condition, then more met, then a Persian guide, then coverage', () => {
+    const r = run(soloFounderIR);
+    const startup = r.ranked.filter((c) => c.family === 'startup');
+    for (let i = 1; i < startup.length; i++) {
+      const x = startup[i - 1];
+      const y = startup[i];
+      const fx = x.gates.failed > 0 ? 1 : 0;
+      const fy = y.gates.failed > 0 ? 1 : 0;
+      expect(fx).toBeLessThanOrEqual(fy);
+      if (fx === fy) {
+        expect(x.gates.met).toBeGreaterThanOrEqual(y.gates.met);
+        if (x.gates.met === y.gates.met) expect(x.guide ? 0 : 1).toBeLessThanOrEqual(y.guide ? 0 : 1);
+      }
+    }
+  });
+
+  it('the revenue and solo answers count: Estonia scores the business stage, Denmark the team of up to three', () => {
+    const r = run(soloFounderIR);
+    const ee = r.ranked.find((c) => c.key === 'ee-startup')!;
+    expect(ee.rows.find((x) => x.key === 'stage')!.state).toBe('met');
+    const dk = r.ranked.find((c) => c.key === 'dk-startup')!;
+    expect(dk.rows.find((x) => x.key === 'team-size')!.state).toBe('met');
+    const it = r.ranked.find((c) => c.key === 'it-startup')!;
+    expect(it.rows.find((x) => x.key === 'team-size')!.state).toBe('met');
+    // An idea-stage founder fails Estonia's stage and drops below the routes without a failed condition.
+    const idea = run({ ...soloFounderIR, answers: { ...soloFounderIR.answers, business: 'idea' } });
+    const eeIdea = idea.ranked.find((c) => c.key === 'ee-startup')!;
+    expect(eeIdea.rows.find((x) => x.key === 'stage')!.state).toBe('not-yet');
+    const startup = idea.ranked.filter((c) => c.family === 'startup');
+    expect(startup.indexOf(eeIdea)).toBeGreaterThan(startup.findIndex((c) => c.gates.failed === 0));
+  });
+
+  it('a team of two scores Finland’s two-founder rule as met', () => {
+    const r = run({ ...soloFounderIR, answers: { ...soloFounderIR.answers, team: 'two', business: 'mvp' } });
+    expect(r.ranked.find((c) => c.key === 'fi-startup')!.rows.find((x) => x.key === 'team-size')!.state).toBe('met');
+  });
+
+  it('authority-decided rows are marked judged; skipped ones are not', () => {
+    const dk = run(soloFounderIR).ranked.find((c) => c.key === 'dk-startup')!;
+    expect(dk.rows.find((x) => x.key === 'panel-approval')!.judged).toBe(true);
+    const ee = run(soloFounderIR).ranked.find((c) => c.key === 'ee-startup')!;
+    // Income is scoreable in the data, but the finder does not ask founders for it: unscored, not judged.
+    expect(ee.rows.find((x) => x.key === 'income')).toMatchObject({ state: 'unscored', judged: false });
+  });
+
+  it('other families are listed after, only when nothing failed', () => {
+    const r = run(professionalFamily4);
+    for (const c of r.others) {
+      expect(PERSONA_FAMILIES.professional).not.toContain(c.family);
+      expect(c.gates.failed).toBe(0);
+    }
+  });
+
+  it('thin routes never carry a %', () => {
+    for (const c of run(soloFounderIR).ranked) if (c.match.thin) expect(c.display.kind).toBe('thin');
+  });
+});
+
+describe('route finder: the researcher note', () => {
+  it('says the publication-scoring routes are all closed to an Iranian passport', () => {
+    const r = run(researcherIR);
+    expect(r.signalsClosed.length).toBeGreaterThan(0);
+    for (const name of r.signalsClosed) expect(r.closed.some((c) => c.name === name)).toBe(true);
+    expect(run({ ...researcherIR, answers: { ...researcherIR.answers, citizenship: 'other' } }).signalsClosed).toEqual([]);
   });
 });

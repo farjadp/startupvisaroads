@@ -36,7 +36,7 @@
 //     improvable answer moved one band up; the change that opens or improves
 //     the most routes wins.
 // ============================================================================
-import { match, rank, type MatchResult, type Profile, type ToUsd } from '@/lib/routes-v2/match';
+import { match, type MatchResult, type Profile, type ToUsd } from '@/lib/routes-v2/match';
 import type { Criterion, L10n, RouteV2, Test, V2Country, V2Currency, V2Family } from '@/lib/routes-v2/types';
 import type { FundLine } from '@/lib/routes-v2/extras-types';
 
@@ -180,9 +180,9 @@ export const OPTIONS: Record<QuestionId, Opt[]> = {
     { id: 'r1m', profile: { businessStage: 'established', revenue: [k(1000), Infinity] } },
   ],
   team: [
-    { id: 'solo', who: { founders: 1 } },
-    { id: 'two', who: { founders: 2 } },
-    { id: 'three', who: { founders: 3 } },
+    { id: 'solo', who: { founders: 1 }, profile: { founders: 1 } },
+    { id: 'two', who: { founders: 2 }, profile: { founders: 2 } },
+    { id: 'three', who: { founders: 3 }, profile: { founders: 3 } },
   ],
   liquid: moneyOpts('liquid', MONEY),
   investment: moneyOpts('investment', MONEY),
@@ -240,6 +240,10 @@ export type FinderRoute = {
   citizenshipAfterYears?: number;
   /** Persian guide on this site, locale-agnostic (no /fa). */
   guide?: string;
+  /** The deciding authority, Persian (falls back to English). */
+  agency: string;
+  /** The route's first official source, for routes without a Persian guide. */
+  source?: string;
 };
 
 /** Route key → existing Persian guide (lib/fa/paths.ts FA_PATHS). No entry, no link. */
@@ -282,6 +286,7 @@ export function toFinderRoute(r: RouteV2, extras?: ExtrasLike): FinderRoute {
     status: r.status,
     name: faOf(r.name),
     fact: faOf(r.fact),
+    agency: faOf(r.agency),
     criteria: r.criteria.map((c) => {
       const fc: FinderCriterion = { key: c.key, label: faOf(c.label), weight: c.weight, scoreable: c.scoreable };
       if (c.test) fc.test = c.test;
@@ -306,6 +311,7 @@ export function toFinderRoute(r: RouteV2, extras?: ExtrasLike): FinderRoute {
   if (extras?.timeline?.prAfterYears !== undefined) out.prAfterYears = extras.timeline.prAfterYears;
   if (extras?.timeline?.citizenshipAfterYears !== undefined) out.citizenshipAfterYears = extras.timeline.citizenshipAfterYears;
   if (GUIDE_FOR[r.key]) out.guide = GUIDE_FOR[r.key];
+  if (r.sources[0]) out.source = r.sources[0].url;
   return out;
 }
 
@@ -329,12 +335,17 @@ function engineRoute(f: FinderRoute, criteria: FinderCriterion[] = f.criteria): 
 }
 
 /**
- * Countries the finder can actually recommend for some profile: open or
- * limited routes that have a Persian guide (the h1's number).
+ * The set the finder can rank: open or limited routes (with or without a
+ * Persian guide). The h1's country count and the stats line under it both
+ * come from here, so the page's numbers agree.
  */
-export function recommendableCountries(routes: FinderRoute[]): number {
-  return new Set(routes.filter((r) => (r.status === 'open' || r.status === 'limited') && r.guide).map((r) => r.country)).size;
+export function finderStats(routes: FinderRoute[]): { countries: number; routes: number; open: number } {
+  const live = routes.filter((r) => r.status === 'open' || r.status === 'limited');
+  return { countries: new Set(live.map((r) => r.country)).size, routes: routes.length, open: live.length };
 }
+
+/** @deprecated name kept for callers: the countries the finder can rank (finderStats().countries). */
+export const recommendableCountries = (routes: FinderRoute[]): number => finderStats(routes).countries;
 
 // ---------------------------------------------------------------------------
 // Answers → profile
@@ -429,7 +440,12 @@ export type Means = 'none' | 'single' | 'household' | 'single-only';
 // ---------------------------------------------------------------------------
 // The run
 // ---------------------------------------------------------------------------
-export type CriterionRow = { key: string; label: string; state: MatchResult['results'][number]['state']; weight: number };
+/**
+ * One criterion as the reader sees it. `judged` = the authority decides it
+ * (not checkable from any answer); an unscored row that is not judged is a
+ * question the reader skipped or the finder does not ask.
+ */
+export type CriterionRow = { key: string; label: string; state: MatchResult['results'][number]['state']; weight: number; judged: boolean };
 
 export type RouteCard = {
   key: string;
@@ -437,9 +453,14 @@ export type RouteCard = {
   country: V2Country;
   family: V2Family;
   guide?: string;
+  /** Official source, shown when there is no Persian guide. */
+  source?: string;
+  agency: string;
   match: MatchResult;
-  /** % with coverage, or (thin) met-of-checkable with the unchecked count. */
+  /** % with coverage, or (thin) met-of-checkable with the unchecked count. Thin routes never show a %. */
   display: { kind: 'pct'; pct: number; scored: number; of: number } | { kind: 'thin'; met: number; checkable: number; unchecked: number };
+  /** The checkable conditions ("hard gates"): how many are met, how many are not yet. */
+  gates: { met: number; failed: number; checked: number };
   rows: CriterionRow[];
   means: Means;
   /** The programme's team size against the reader's answer (extras.founders), when both are known. */
@@ -463,24 +484,37 @@ export type ClosedCard = {
 
 export type FinderResult = {
   top: RouteCard[];
-  /** Every runnable route in the persona's families, ranked (top = first three). */
+  /** Every runnable route in the persona's families, ranked (top = the first three). */
   ranked: RouteCard[];
+  /** Routes of other families that fit without a failed condition, best first (at most three): «مسیرهای دیگری که به شما نزدیک‌اند». */
+  others: RouteCard[];
+  /** Closed routes of the persona's families. */
   closed: ClosedCard[];
+  /**
+   * Researcher only: every route in the data that scores publications and
+   * similar signals is closed to this passport (names), so the signals
+   * answer changed nothing. Empty when that is not the case.
+   */
+  signalsClosed: string[];
 };
 
 function card(f: FinderRoute, m: MatchResult, criteria: FinderCriterion[], means: Means, who: Who, teamAsked: boolean): RouteCard {
   const met = m.results.filter((r) => r.state === 'met').length;
+  const failed = m.results.filter((r) => r.state === 'not-yet').length;
   const out: RouteCard = {
     key: f.key,
     name: f.name,
     country: f.country,
     family: f.family,
     guide: f.guide,
+    source: f.source,
+    agency: f.agency,
     match: m,
     display: m.thin
       ? { kind: 'thin', met, checkable: m.coverage.scored, unchecked: m.coverage.of - m.coverage.scored }
       : { kind: 'pct', pct: m.pct ?? 0, scored: m.coverage.scored, of: m.coverage.of },
-    rows: m.results.map((r, i) => ({ key: r.key, label: criteria[i].label, state: r.state, weight: r.weight })),
+    gates: { met, failed, checked: m.coverage.scored },
+    rows: m.results.map((r, i) => ({ key: r.key, label: criteria[i].label, state: r.state, weight: r.weight, judged: !criteria[i].scoreable })),
     means,
   };
   if (teamAsked && f.founders) {
@@ -489,8 +523,6 @@ function card(f: FinderRoute, m: MatchResult, criteria: FinderCriterion[], means
   }
   return out;
 }
-
-const FAMILY_ORDER = (p: Persona) => PERSONA_FAMILIES[p];
 
 /** The priority's sort key for a route (lower first); Infinity = unknown, last. */
 export function priorityKey(f: FinderRoute, p: Priority, toUsd: ToUsd): number {
@@ -505,64 +537,91 @@ export function priorityKey(f: FinderRoute, p: Priority, toUsd: ToUsd): number {
 }
 
 /**
+ * The order (Farjad's brief, 14 Dec 2026), each key only breaking ties of the one before:
+ *   1. the persona's families, in PERSONA_FAMILIES order (founder: startup, then entrepreneur);
+ *   2. no checked condition failed («هنوز نه») before any that has one;
+ *   3. more checked conditions met;
+ *   4. a Persian guide on this site before none;
+ *   5. fuller coverage (weight that could be checked, of the route's whole weight);
+ *   6. the higher % (thin routes count as 0: they never show one);
+ *   7. the reader's priority (stage 3).
+ */
+export function compareCards(families: V2Family[], priority: ((c: RouteCard) => number) | null) {
+  const fam = (c: RouteCard) => {
+    const i = families.indexOf(c.family);
+    return i < 0 ? families.length : i;
+  };
+  const cov = (c: RouteCard) => (c.match.weight.of ? c.match.weight.scored / c.match.weight.of : 0);
+  return (x: RouteCard, y: RouteCard): number =>
+    fam(x) - fam(y) ||
+    (x.gates.failed > 0 ? 1 : 0) - (y.gates.failed > 0 ? 1 : 0) ||
+    y.gates.met - x.gates.met ||
+    (x.guide ? 0 : 1) - (y.guide ? 0 : 1) ||
+    cov(y) - cov(x) ||
+    (y.display.kind === 'pct' ? y.display.pct : 0) - (x.display.kind === 'pct' ? x.display.pct : 0) ||
+    (priority ? priority(x) - priority(y) : 0);
+}
+
+const usesSignals = (f: FinderRoute) => f.criteria.some((c) => c.test?.field === 'talentSignals' || c.anyOf?.some((t) => t.field === 'talentSignals'));
+
+/**
  * The whole result for a set of answers. `toUsd` is the shared FX helper
  * (lib/fx.ts toUsdExact, ECB rates of FX.date) in the page and the action.
  */
 export function runFinder(a: FinderAnswers, routes: FinderRoute[], toUsd: ToUsd): FinderResult {
-  if (!a.persona) return { top: [], ranked: [], closed: [] };
-  const families = FAMILY_ORDER(a.persona);
+  if (!a.persona) return { top: [], ranked: [], others: [], closed: [], signalsClosed: [] };
+  const families = PERSONA_FAMILIES[a.persona];
   const { profile, who } = toProfile(a);
   const teamAsked = QUESTIONS_FOR[a.persona].includes('team') && optionOf('team', a.answers.team) !== undefined;
-  const mine = routes.filter((r) => families.includes(r.family));
   const euCitizen = profile.citizenship === 'EU';
+  const passport = typeof profile.citizenship === 'string' ? profile.citizenship : undefined;
 
   const closed: ClosedCard[] = [];
   const live: { f: FinderRoute; criteria: FinderCriterion[]; means: Means }[] = [];
-  for (const f of mine) {
+  for (const f of routes) {
+    const mine = families.includes(f.family);
+    const shut = (c: ClosedCard) => {
+      if (mine) closed.push(c);
+    };
     if (f.status === 'paused' || f.status === 'closed') {
-      closed.push({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: f.status, reason: f.fact });
+      shut({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: f.status, reason: f.fact });
       continue;
     }
     if (euCitizen && EU_EEA.has(f.country)) {
-      closed.push({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: 'not-needed', reason: '' });
+      shut({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: 'not-needed', reason: '' });
       continue;
     }
-    if (typeof profile.citizenship === 'string' && f.blocked?.codes.includes(profile.citizenship)) {
-      closed.push({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: 'blocked', reason: f.blocked.reason });
+    if (passport && f.blocked?.codes.includes(passport)) {
+      shut({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: 'blocked', reason: f.blocked.reason });
       continue;
     }
     if (teamAsked && f.founders && ((f.founders.min !== undefined && who.founders < f.founders.min) || (f.founders.max !== undefined && who.founders > f.founders.max))) {
-      closed.push({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: 'team', reason: '', team: { ...f.founders, founders: who.founders } });
+      shut({ key: f.key, name: f.name, country: f.country, guide: f.guide, why: 'team', reason: '', team: { ...f.founders, founders: who.founders } });
       continue;
     }
     live.push({ f, ...forHousehold(f, who) });
   }
 
-  const engine = live.map((l) => engineRoute(l.f, l.criteria));
-  const ranked = rank(engine, profile, toUsd, families[0]);
   const byKey = new Map(live.map((l) => [l.f.key, l]));
-  let cards = ranked.map((m) => {
-    const l = byKey.get(m.route)!;
-    return card(l.f, m, l.criteria, l.means, who, teamAsked);
-  });
+  // Only routes with at least one condition the answers could check (the engine gives the others no %).
+  const cards = live
+    .map((l) => ({ l, m: match(engineRoute(l.f, l.criteria), profile, toUsd) }))
+    .filter(({ m }) => m.runnable && m.pct !== null)
+    .map(({ l, m }) => card(l.f, m, l.criteria, l.means, who, teamAsked));
 
-  // Priority: a stable re-sort inside runs the engine ranked equal (same thin, same %).
-  if (a.priority && a.priority !== SKIP) {
-    const p = a.priority;
-    const tieKey = (c: RouteCard) => `${c.match.thin ? 1 : 0}:${c.match.pct}`;
-    const out: RouteCard[] = [];
-    for (let i = 0; i < cards.length; ) {
-      let j = i;
-      while (j < cards.length && tieKey(cards[j]) === tieKey(cards[i])) j++;
-      const run = cards.slice(i, j).map((c, idx) => ({ c, idx, key: priorityKey(byKey.get(c.key)!.f, p, toUsd) }));
-      run.sort((x, y) => x.key - y.key || x.idx - y.idx);
-      out.push(...run.map((r) => r.c));
-      i = j;
-    }
-    cards = out;
+  const p = a.priority && a.priority !== SKIP ? a.priority : null;
+  const prio = p ? (c: RouteCard) => priorityKey(byKey.get(c.key)!.f, p, toUsd) : null;
+  const sorted = cards.slice().sort(compareCards(families, prio));
+  const ranked = sorted.filter((c) => families.includes(c.family));
+  const others = sorted.filter((c) => !families.includes(c.family) && c.family !== 'study' && c.gates.failed === 0 && c.gates.met > 0).slice(0, 3);
+
+  let signalsClosed: string[] = [];
+  if (a.persona === 'researcher' && passport) {
+    const signal = routes.filter(usesSignals);
+    if (signal.length && signal.every((f) => f.blocked?.codes.includes(passport) || f.status === 'paused' || f.status === 'closed')) signalsClosed = signal.map((f) => f.name);
   }
 
-  return { top: cards.slice(0, 3), ranked: cards, closed };
+  return { top: ranked.slice(0, 3), ranked, others, closed, signalsClosed };
 }
 
 /** A route that cannot run at all for this profile (no %), for tests and the action. */

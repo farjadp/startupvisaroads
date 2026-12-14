@@ -8,7 +8,7 @@
 import { ROUTES_V2 } from '@/lib/routes-v2';
 import { extrasOf } from '@/lib/routes-v2/extras';
 import { toUsdExact } from '@/lib/fx';
-import { findLever, runFinder, toFinderRoute, recommendableCountries, type FinderAnswers, type FinderRoute } from './route-finder';
+import { findLever, runFinder, toFinderRoute, finderStats, type FinderAnswers, type FinderRoute } from './route-finder';
 
 let cache: FinderRoute[] | null = null;
 
@@ -17,8 +17,9 @@ export function finderRoutes(): FinderRoute[] {
   return cache;
 }
 
-/** The h1's number: countries with an open or limited route the finder can recommend and a Persian guide. */
-export const finderCountryCount = (): number => recommendableCountries(finderRoutes());
+/** The h1's number and the stats line under it, from the same set the finder ranks. */
+export const finderCountryCount = (): number => finderStats(finderRoutes()).countries;
+export const finderPageStats = () => finderStats(finderRoutes());
 
 /** The Telegram text for a v2 finder lead: answers as sent, the result recomputed on the server. */
 export function finderLeadText(a: FinderAnswers, who: { name: string; email: string; telegram: string; source: string }): string {
