@@ -11,6 +11,7 @@ import { faCategoryLabel } from '@/lib/fa/categories';
 import { normaliseFa } from '@/lib/silk-road/destinations';
 import { atlasDestinations } from '@/content/fa/silk-road';
 import { FLAG_NAME, type FlagCode } from '@/lib/fa/flags';
+import type { AtlasEntry } from '@/lib/silk-road/atlas';
 
 /** Live page size (blog/page.tsx `pageSize`): six cards; page 1 adds the featured article. */
 export const JOURNAL_PAGE_SIZE = 6;
@@ -316,4 +317,35 @@ export function shelfView(rows: ShelfRow[], s: { country: string; q: string; sor
     s.sort === 'oldest' ? b.order - a.order : s.sort === 'shortest' ? a.minutes - b.minutes || a.order - b.order : a.order - b.order,
   );
   return sorted.map((r) => r.slug);
+}
+
+// --- 12: the article page (spec 12 §5d, §5i) -----------------------------------
+
+/** The first atlas guide among the article's own internal links (spec 12 §5i). */
+export function guideFromLinks(internalLinks: string | null | undefined, atlas: AtlasEntry[]): AtlasEntry | null {
+  let links: unknown = [];
+  try {
+    links = JSON.parse(internalLinks || '[]');
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(links)) return null;
+  for (const raw of links) {
+    if (typeof raw !== 'string') continue;
+    const path = raw.replace(/^https?:\/\/[^/]+/, '').replace(/^\/fa(?=\/|$)/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
+    const hit = atlas.find((e) => e.href === path);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** Two more articles from the same shelf, newest first, never this one or the in-body related box's. */
+export function pickRelated(rows: JournalArticle[], exclude: string[], take = 2): JournalArticle[] {
+  return rows.filter((r) => !exclude.includes(r.slug)).slice(0, take);
+}
+
+/** Text size: eight rem steps; the controls stop at both ends (aria-disabled there). */
+export const TEXT_STEPS = 8;
+export function nextStep(step: number, delta: 1 | -1): number {
+  return Math.min(TEXT_STEPS - 1, Math.max(0, step + delta));
 }

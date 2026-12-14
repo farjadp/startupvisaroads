@@ -31,6 +31,8 @@ import { ROUTES_V2 } from '@/lib/routes-v2';
 import { faDate, isoDate } from '@/lib/fa/format';
 import { faCategoryLabel } from '@/lib/fa/categories';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import { renderArticleV2 } from '@/components/silk-road/journal/articleRoute';
 
 const ARTICLE_BODY_ID = 'article-body';
 
@@ -268,6 +270,23 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
     faqJsonLd(faqs, articleLocale),
     ...(reviewed ? [reviewedPageJsonLd(articleUrl, articleLocale)] : []),
   ];
+
+  // Website v2 (Silk Road, template 12): the same data, body and JSON-LD array; off = the live page below.
+  if (siteV2For(locale) && articleLocale === 'fa') {
+    return renderArticleV2({
+      article,
+      safeContent,
+      structuredData,
+      reviewed,
+      quickFacts: safeQuickFacts,
+      readingTime,
+      keyTakeaway,
+      faqs,
+      suv: isCanadaSuvTopic(article.title, article.tags.map((tg) => tg.name)),
+      service: recommendedService,
+      relatedBoxSlug: relatedArticle?.slug ?? null,
+    });
+  }
 
   return (
     <div className="container mx-auto px-6 py-12 md:py-20 max-w-3xl" dir={isRtl ? 'rtl' : 'ltr'}>

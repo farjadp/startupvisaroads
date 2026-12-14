@@ -289,6 +289,12 @@ html:has([data-sr-destinations]) { scroll-padding-top: 104px; }
 }
 @media (min-height: 601px) and (min-width: 720px) { html:has([data-sr-destinations]) { scroll-padding-top: 248px; } }
 @media (min-width: 1024px) { html:has([data-sr-destinations]) { scroll-padding-top: 104px; } }
+/* The v2 magazine (09–12): header 80 + the 3px reading line + air. Contents,
+   citation and sidebar jumps land clear of them; smooth only when allowed. */
+html:has([data-sr-journal]) { scroll-padding-top: 104px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-sr-journal]) { scroll-behavior: smooth; }
+}
 
 /* ---------------------------------------------------------------------------
    Persian article bodies.

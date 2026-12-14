@@ -1,0 +1,404 @@
+// ============================================================================
+// Component: components/silk-road/journal/SrArticle.tsx
+// Template 12, the article (spec design/silk-road/specs/12-article.md) with
+// website v2 on. Server component; the page passes the live data, the live
+// JSON-LD array (unchanged) and the body after the live extraction,
+// related-box injection and sanitizeHtml; normaliseBody restyles it without
+// changing a word. Every live block survives: breadcrumb, h1, byline with
+// reviewer and both dates, cover, short answer, quick facts, SUV notice,
+// body with the related box, the app card, FAQ, recommended service, the
+// contact card, tags and sharing. Added: reading line, contents, text size,
+// a Telegram share link, the sources after the FAQ, two related cards.
+// ============================================================================
+import React from 'react';
+import Image from 'next/image';
+import { Link } from '@/navigation';
+import JsonLd from '@/components/JsonLd';
+import Faq from '@/components/fa/motion/Faq';
+import ArticleAppCard from '@/components/blog/ArticleAppCard';
+import SrLatin from '@/components/silk-road/guide/SrLatin';
+import type { AppCardCopy } from '@/content/app-card';
+import { suvPillarStatus } from '@/content/fa/suv-status';
+import { isDataImageUrl } from '@/lib/seo';
+import type { AtlasEntry } from '@/lib/silk-road/atlas';
+import type { JournalArticle } from '@/lib/silk-road/journal';
+import type { NormalisedBody } from '@/lib/silk-road/article-body';
+import SrArticleCard from './SrArticleCard';
+import SrArticleToc from './SrArticleToc';
+import SrReadingProgress from './SrReadingProgress';
+import SrReadingTools, { type ShareLink } from './SrReadingTools';
+import SrRouteMark from './SrRouteMark';
+import { journalWords as w, focusNavy, focusGold } from './ui';
+
+export const ARTICLE_BODY_ID = 'article-body';
+const READING_ID = 'sr-reading';
+
+/** The live page's strings (blog/[slug]/page.tsx `t`, fa). */
+const LIVE = {
+  back: 'بازگشت به مجله',
+  byline: 'نویسنده',
+  publishedOn: 'تاریخ انتشار',
+  updatedOn: 'آخرین به‌روزرسانی',
+  readingTime: 'زمان مطالعه',
+  cardTitle: 'شناسنامه و اطلاعات سریع مقاله',
+};
+
+/** Text size: eight rem steps on the reading column (spec 12 §5d); default 3 from sm, 2 below. */
+const TEXT_STEP =
+  'text-[1.125rem] sm:text-[1.1875rem] data-[text-step="0"]:!text-[1rem] data-[text-step="1"]:!text-[1.0625rem] data-[text-step="2"]:!text-[1.125rem] data-[text-step="3"]:!text-[1.1875rem] data-[text-step="4"]:!text-[1.25rem] data-[text-step="5"]:!text-[1.3125rem] data-[text-step="6"]:!text-[1.375rem] data-[text-step="7"]:!text-[1.4375rem]';
+
+/** The body's look (spec 12 §5h): one class string, descendant variants, sizes in em so the text step scales them. */
+const PROSE = [
+  'leading-[2] text-sr-ink [overflow-wrap:anywhere] sm:[overflow-wrap:normal]',
+  '[&>*+*]:mt-[1.1em]',
+  '[&_h2]:mt-[2em] [&_h2]:scroll-mt-[104px] [&_h2]:text-[1.35em] [&_h2]:font-black [&_h2]:leading-[1.5] [&_h2]:text-sr-navy',
+  '[&_h3]:mt-[1.6em] [&_h3]:scroll-mt-[104px] [&_h3]:text-[1.12em] [&_h3]:font-black [&_h3]:leading-[1.6] [&_h3]:text-sr-navy',
+  '[&_strong]:font-extrabold [&_strong]:text-sr-navy [&_em]:not-italic [&_em]:font-bold',
+  '[&_a]:font-bold [&_a]:text-sr-gold-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 hover:[&_a]:text-sr-navy [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-sr-navy',
+  '[&_sup_a]:no-underline [&_sup]:text-[0.7em]',
+  '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-6 [&_ol]:ps-6 [&_li]:mt-[0.5em] [&_li::marker]:text-sr-gold-ink',
+  '[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-sr-strip',
+  '[&_[data-sr=note]]:rounded-sr-strip [&_[data-sr=note]]:border-s-4 [&_[data-sr=note]]:border-sr-saffron [&_[data-sr=note]]:bg-sr-blush-tint [&_[data-sr=note]]:p-5',
+  '[&_[data-sr=table]]:overflow-x-auto [&_[data-sr=table]]:rounded-sr-strip [&_[data-sr=table]]:border [&_[data-sr=table]]:border-sr-line-light [&_[data-sr=table]:focus-visible]:outline [&_[data-sr=table]:focus-visible]:outline-2 [&_[data-sr=table]:focus-visible]:outline-sr-navy',
+  '[&_table]:w-full [&_table]:border-collapse [&_table]:text-[0.88em] [&_th]:bg-sr-blush-tint [&_th]:p-3 [&_th]:text-start [&_th]:font-black [&_th]:text-sr-navy [&_td]:border-t [&_td]:border-sr-line-light [&_td]:p-3 [&_td]:align-top [&_td:first-child]:font-bold [&_td:first-child]:text-sr-navy',
+  '[&_[data-sr=figure]]:my-[1.6em] [&_[data-sr=figure]]:overflow-hidden [&_[data-sr=figure]]:rounded-sr-strip [&_[data-sr=figure]]:border [&_[data-sr=figure]]:border-sr-line-light [&_[data-sr=figure]]:bg-white',
+  '[&_[data-sr=figure-scroll]]:flex [&_[data-sr=figure-scroll]]:justify-center [&_[data-sr=figure-scroll]]:overflow-x-auto [&_[data-sr=figure-scroll]]:p-5',
+  '[&_figcaption]:px-5 [&_figcaption]:py-3 [&_figcaption]:text-center [&_figcaption]:text-[0.78em] [&_figcaption]:leading-[1.8] [&_figcaption]:text-sr-ink-muted',
+  '[&_[data-number-figure]]:my-[1.6em] [&_[data-number-figure]]:overflow-hidden [&_[data-number-figure]]:rounded-sr-strip',
+  '[&_[data-sr=related]]:rounded-sr-strip [&_[data-sr=related]]:border-s-4 [&_[data-sr=related]]:border-sr-saffron [&_[data-sr=related]]:bg-sr-blush-tint [&_[data-sr=related]]:p-5',
+  '[&_[data-sr=related-label]]:mb-1.5 [&_[data-sr=related-label]]:block [&_[data-sr=related-label]]:text-[12px] [&_[data-sr=related-label]]:font-extrabold [&_[data-sr=related-label]]:text-sr-gold-ink',
+  '[&_[data-sr=related]_a]:block [&_[data-sr=related]_a]:text-[1.0em] [&_[data-sr=related]_a]:font-black [&_[data-sr=related]_a]:text-sr-navy [&_[data-sr=related]_a]:no-underline hover:[&_[data-sr=related]_a]:text-sr-gold-ink',
+  '[&_[data-sr=related]_p]:mt-1.5 [&_[data-sr=related]_p]:line-clamp-2 [&_[data-sr=related]_p]:text-[0.8em] [&_[data-sr=related]_p]:text-sr-ink-muted',
+].join(' ');
+
+export type ArticleView = {
+  slug: string;
+  title: string;
+  coverImage: string | null;
+  category: { slug: string; label: string } | null;
+  createdAt: Date;
+  updatedAt: Date;
+  date: string;
+  iso: string;
+  updatedDate: string;
+  updatedIso: string;
+  readingTime: string;
+  keyTakeaway: string | null;
+  tags: { id: string; name: string }[];
+  faqs: { q: string; a: string }[];
+};
+
+export default function SrArticle({
+  article: a,
+  body,
+  structuredData,
+  reviewer,
+  facts,
+  suv,
+  service,
+  related,
+  guide,
+  canonicalUrl,
+  appCard,
+}: {
+  article: ArticleView;
+  body: NormalisedBody;
+  structuredData: unknown[];
+  reviewer: { name: string; role: string; bio: string } | null;
+  facts: { label: string; value: string }[];
+  suv: boolean;
+  service: { path: string; title: string; desc: string };
+  related: JournalArticle[];
+  guide: AtlasEntry | null;
+  canonicalUrl: string;
+  appCard: AppCardCopy;
+}) {
+  const toc = [
+    ...body.toc,
+    ...(a.faqs.length ? [{ id: 'faq-heading', text: w.faq }] : []),
+    ...(body.sources ? [{ id: 'sources-heading', text: w.sources }] : []),
+  ];
+  const showToc = toc.length >= 3;
+  const enc = encodeURIComponent;
+  const share: ShareLink[] = [
+    { name: 'X', label: w.shareX, href: `https://twitter.com/intent/tweet?url=${enc(canonicalUrl)}&text=${enc(a.title)}` },
+    { name: 'LinkedIn', label: w.shareLinkedin, href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(canonicalUrl)}` },
+    { name: 'Telegram', label: w.shareTelegram, href: `https://t.me/share/url?url=${enc(canonicalUrl)}&text=${enc(a.title)}` },
+  ];
+  const categoryHref = a.category ? `/blog/category/${a.category.slug}` : null;
+
+  return (
+    <article data-sr-journal="" className="w-full bg-white font-sr text-sr-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)]">
+      <JsonLd data={structuredData as object[]} />
+      <SrReadingProgress targetId={ARTICLE_BODY_ID} />
+
+      {/* 1. Masthead */}
+      <header className="border-b border-sr-line-light">
+        <div className={`mx-auto grid w-full max-w-sr-article gap-7 px-5 pb-8 pt-7 md:px-8 lg:items-end lg:gap-12 ${a.coverImage ? 'lg:grid-cols-[minmax(0,1fr)_360px]' : ''} min-[1264px]:px-0`}>
+          <div className="min-w-0">
+            <nav aria-label="breadcrumb" className="flex flex-wrap items-center justify-between gap-3">
+              <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-sr-ink-muted">
+                <li>
+                  <Link href="/" className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline md:min-h-6 ${focusNavy}`}>
+                    {w.home}
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link href="/blog" className={`inline-flex min-h-11 items-center hover:text-sr-navy hover:underline md:min-h-6 ${focusNavy}`}>
+                    {w.journalCrumb}
+                  </Link>
+                </li>
+                {a.category && categoryHref && (
+                  <>
+                    <li aria-hidden="true">/</li>
+                    <li>
+                      <Link href={categoryHref} className={`inline-flex min-h-11 items-center font-extrabold text-sr-navy hover:underline md:min-h-6 ${focusNavy}`}>
+                        {a.category.label}
+                      </Link>
+                    </li>
+                  </>
+                )}
+              </ol>
+              <Link href="/blog" className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sr-line-light px-4 text-[13px] font-extrabold text-sr-navy hover:border-sr-saffron ${focusNavy}`}>
+                <span aria-hidden="true">→</span> {LIVE.back}
+              </Link>
+            </nav>
+            <h1 className="mt-4 text-[27px] font-black leading-[1.45] text-sr-navy [text-wrap:balance] md:text-[30px] lg:text-[clamp(32px,3vw,42px)]">
+              <SrLatin text={a.title} />
+            </h1>
+            <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px] leading-[1.8] text-sr-ink-muted">
+              <span>
+                {LIVE.byline} <strong className="font-extrabold text-sr-navy">{w.author}</strong>
+              </span>
+              {reviewer && (
+                <span title={reviewer.bio}>
+                  {w.reviewed} <strong className="font-extrabold text-sr-navy">{reviewer.name}</strong>، {reviewer.role}
+                </span>
+              )}
+              <span>
+                {LIVE.publishedOn}: <time dateTime={a.iso}>{a.date}</time>
+              </span>
+              <span>
+                {LIVE.updatedOn}: <time dateTime={a.updatedIso}>{a.updatedDate}</time>
+              </span>
+              <span>
+                {LIVE.readingTime}: {a.readingTime}
+              </span>
+            </p>
+          </div>
+          {a.coverImage && (
+            <figure className="relative overflow-hidden rounded-sr-strip border border-sr-line-light bg-sr-blush">
+              <Image
+                src={a.coverImage}
+                alt={a.title}
+                width={1200}
+                height={750}
+                priority
+                sizes="(min-width:1024px) 360px, 100vw"
+                unoptimized={isDataImageUrl(a.coverImage)}
+                className="block aspect-[16/10] h-auto w-full object-cover"
+              />
+              <SrRouteMark className="absolute bottom-3 start-3 h-[22px] w-[132px] drop-shadow" />
+            </figure>
+          )}
+        </div>
+      </header>
+
+      {/* 2–4. Short answer, quick facts, SUV notice */}
+      {(a.keyTakeaway || facts.length > 0 || suv) && (
+        <div className="mx-auto flex w-full max-w-sr-article flex-col gap-4 px-5 pt-8 md:px-8 min-[1264px]:px-0">
+          {a.keyTakeaway && (
+            <aside aria-labelledby="short-answer-label" className="rounded-sr-strip border-s-4 border-sr-saffron bg-sr-navy p-5 text-white md:p-6">
+              <p id="short-answer-label" className="text-[12.5px] font-extrabold text-sr-saffron-soft">
+                {w.shortAnswer}
+              </p>
+              <p className="mt-2 text-[17px] font-bold leading-[1.95] md:text-lg">
+                <SrLatin text={a.keyTakeaway} />
+              </p>
+            </aside>
+          )}
+          {facts.length > 0 && (
+            <section aria-labelledby="ledger-label" className="rounded-sr-strip border border-sr-line-light bg-sr-blush-tint p-4 md:p-5">
+              <p id="ledger-label" className="text-[12.5px] font-extrabold text-sr-navy">
+                {LIVE.cardTitle}
+              </p>
+              <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3 md:grid-cols-3 lg:grid-cols-6">
+                {facts.map((f) => (
+                  <div key={f.label} className="min-w-0">
+                    <dt className="text-[12.5px] font-bold text-sr-ink-muted">{f.label}</dt>
+                    <dd className="mt-0.5 text-sm font-extrabold leading-[1.7] text-sr-navy">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {suv && (
+            <aside className="rounded-sr-strip border-s-4 border-sr-navy bg-sr-blush-tint p-5 text-sm leading-[1.9]">
+              <p className="flex items-center gap-2 font-black text-sr-navy">
+                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-sr-navy" />
+                {suvPillarStatus.title}
+              </p>
+              <p className="mt-2 text-sr-ink">{suvPillarStatus.body}</p>
+              <Link href="/canada-startup-visa" className={`mt-2 inline-flex min-h-11 items-center font-extrabold text-sr-navy underline underline-offset-4 ${focusNavy}`}>
+                {w.suvLink}
+              </Link>
+            </aside>
+          )}
+        </div>
+      )}
+
+      {/* 5. Body band: rail (contents + tools) and the reading column */}
+      <div className={`mx-auto grid w-full max-w-sr-article gap-8 px-5 pb-14 pt-8 md:px-8 min-[1264px]:px-0 ${showToc ? 'lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-12' : ''}`}>
+        {showToc && (
+          <aside className="hidden lg:block">
+            <div className="flex flex-col gap-4 [@media(min-height:700px)]:sticky [@media(min-height:700px)]:top-[104px]">
+              <nav aria-labelledby="toc-heading" className="rounded-sr-strip border border-sr-line-light bg-sr-blush-tint p-3">
+                <h2 id="toc-heading" className="px-2 pb-1 pt-1 text-[14.5px] font-black text-sr-navy">
+                  {w.toc}
+                </h2>
+                <SrArticleToc items={toc} mode="rail" />
+              </nav>
+              <SrReadingTools variant="card" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+            </div>
+          </aside>
+        )}
+
+        <div className="min-w-0">
+          <div className="flex flex-col gap-4 lg:hidden">
+            {showToc && (
+              <nav aria-label={w.toc}>
+                <SrArticleToc items={toc} mode="fold" />
+              </nav>
+            )}
+            <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+          </div>
+          {!showToc && (
+            <div className="mb-6 hidden lg:block">
+              <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+            </div>
+          )}
+
+          <div id={READING_ID} className={`mx-auto max-w-sr-measure ${TEXT_STEP}`}>
+            <div id={ARTICLE_BODY_ID} className={`mt-6 lg:mt-0 ${PROSE}`} dangerouslySetInnerHTML={{ __html: body.html }} />
+
+            {/* Phones only, added after load below the reader's position; absent from the server HTML (live). */}
+            <ArticleAppCard key={a.slug} articleId={ARTICLE_BODY_ID} locale="fa" copy={appCard} />
+
+            {a.faqs.length > 0 && (
+              <section aria-labelledby="faq-heading" className="mt-12">
+                <h2 id="faq-heading" className="scroll-mt-[104px] text-[1.35em] font-black text-sr-navy">
+                  {w.faq}
+                </h2>
+                <div className="mt-4 text-[0.9em]">
+                  <Faq items={a.faqs} variant="silk" idPrefix="faq" headingLevel="h3" />
+                </div>
+              </section>
+            )}
+
+            {body.sources && (
+              <section aria-labelledby="sources-heading" className="mt-12 rounded-sr-strip border border-sr-line-light bg-sr-blush-tint p-5">
+                <h2 id="sources-heading" className="scroll-mt-[104px] text-[1.1em] font-black text-sr-navy">
+                  {w.sources}
+                </h2>
+                {body.sources.note && <p className="mt-2 text-[0.8em] leading-[1.9] text-sr-ink-muted">{body.sources.note}</p>}
+                <ol className="mt-3 flex list-decimal flex-col gap-2 ps-6 text-[0.8em] leading-[1.9] [overflow-wrap:anywhere] [&_a]:font-bold [&_a]:text-sr-gold-ink [&_a]:underline [&_a]:underline-offset-4 [&_li::marker]:font-bold [&_li::marker]:text-sr-gold-ink [&_[data-sr=where]]:text-sr-ink-muted">
+                  {body.sources.items.map((s) => (
+                    <li key={s.id} id={s.id} className="scroll-mt-[104px]" dangerouslySetInnerHTML={{ __html: s.html }} />
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {/* Tags and sharing (live position). */}
+            <div className="mt-12 flex flex-col gap-5 border-t border-sr-line-light pt-6">
+              {a.tags.length > 0 && (
+                <div>
+                  <p className="text-[12.5px] font-extrabold text-sr-ink-muted">{w.tags}</p>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {a.tags.map((t) => (
+                      <li key={t.id} className="rounded-full bg-sr-blush-tint px-3 py-1 text-[12.5px] font-bold text-sr-navy">
+                        <SrLatin text={t.name} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <SrReadingTools variant="row" textSize={false} targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 6. After the article: the recommended service and the contact card (live h3s, live order), then related reading */}
+      <div className="border-t border-sr-line-light bg-sr-blush">
+        <div className="mx-auto flex w-full max-w-sr-article flex-col gap-10 px-5 py-12 md:px-8 min-[1264px]:px-0">
+          {/* The route this article belongs to (its own internal link to an atlas guide), and the free assessment. */}
+          {guide && (
+            <div className="flex flex-col gap-4 rounded-sr-panel border border-sr-line-light bg-white p-6 md:flex-row md:items-center md:justify-between md:p-7">
+              <p className="min-w-0 text-[17px] font-extrabold leading-[1.8] text-sr-navy">{w.guideCtaLine(guide.name)}</p>
+              <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+                <Link href={guide.href} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sr-navy px-6 text-sm font-extrabold text-white hover:bg-sr-deep ${focusNavy}`}>
+                  {w.guideCta(guide.name)} <span aria-hidden="true">←</span>
+                </Link>
+                <Link href="/which-path" className={`inline-flex min-h-11 items-center justify-center rounded-full bg-sr-saffron px-6 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusNavy}`}>
+                  {w.assessment}
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* The live recommended service card. */}
+          <div className="flex flex-col gap-5 rounded-sr-panel border border-sr-line-light bg-white p-6 md:flex-row md:items-center md:justify-between md:p-8">
+            <div className="min-w-0">
+              <p className="text-[12.5px] font-extrabold text-sr-gold-ink">{w.serviceBadge}</p>
+              <h3 className="mt-1 text-xl font-black text-sr-navy">{service.title}</h3>
+              <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.9] text-sr-ink-muted">{service.desc}</p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+              <Link href={service.path} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sr-navy px-6 text-sm font-extrabold text-white hover:bg-sr-deep ${focusNavy}`}>
+                {w.serviceButton} <span aria-hidden="true">←</span>
+              </Link>
+              {!guide && (
+                <Link href="/which-path" className={`inline-flex min-h-11 items-center justify-center rounded-full bg-sr-saffron px-6 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusNavy}`}>
+                  {w.assessment}
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* The live contact card (caller's decision: it stays in articles). */}
+          <div className="flex flex-col gap-5 rounded-sr-panel bg-sr-navy p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
+            <div className="min-w-0">
+              <h3 className="text-[22px] font-black leading-[1.5]">{w.contactTitle}</h3>
+              <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.9] text-white/85">{w.contactBody}</p>
+            </div>
+            <Link href="/contact" className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-sr-saffron px-7 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusGold}`}>
+              {w.contactButton} <span aria-hidden="true">←</span>
+            </Link>
+          </div>
+          {related.length > 0 && a.category && (
+            <section aria-labelledby="related-heading">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 id="related-heading" className="text-[22px] font-black text-sr-navy">
+                  {w.moreIn(a.category.label)}
+                </h2>
+                <Link href={`/blog/category/${a.category.slug}`} className={`inline-flex min-h-11 items-center gap-1.5 text-[13.5px] font-extrabold text-sr-navy hover:underline ${focusNavy}`}>
+                  {w.allIn(a.category.label)} <span aria-hidden="true">←</span>
+                </Link>
+              </div>
+              <ul className="mt-5 grid gap-6 min-[680px]:grid-cols-2">
+                {related.map((r) => (
+                  <li key={r.id}>
+                    <SrArticleCard article={r} variant="grid" headingLevel={3} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+        </div>
+      </div>
+    </article>
+  );
+}

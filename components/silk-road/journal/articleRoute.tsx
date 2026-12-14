@@ -1,0 +1,106 @@
+// ============================================================================
+// components/silk-road/journal/articleRoute.tsx
+// /fa/blog/[slug] with website v2 on (template 12). Called from
+// app/[locale]/(public)/blog/[slug]/page.tsx after the live data work: the
+// body there is already extracted, related-boxed and sanitised, and the
+// JSON-LD array is built; both are passed through unchanged. Adds only
+// read-only lookups: two related cards from the category's live archive
+// query (getCategoryArchiveData) and the atlas guide the article itself
+// links to (internalLinks). Nothing here reads cookies or headers (ISR).
+// ============================================================================
+import React from 'react';
+import { getCategoryArchiveData } from '@/lib/blog';
+import { faCategoryLabel } from '@/lib/fa/categories';
+import { faDate, isoDate } from '@/lib/fa/format';
+import { REVIEWER } from '@/content/contact';
+import { appCardCopy } from '@/content/app-card';
+import { ROUTES_V2 } from '@/lib/routes-v2';
+import { SITE_URL } from '@/lib/seo';
+import { buildAtlas } from '@/lib/silk-road/atlas';
+import { normaliseBody } from '@/lib/silk-road/article-body';
+import { guideFromLinks, pickRelated, toJournalArticle, type JournalArticle } from '@/lib/silk-road/journal';
+import SrArticle from './SrArticle';
+import { journalWords as w } from './ui';
+
+type LiveArticle = {
+  id: string;
+  slug: string;
+  title: string;
+  coverImage: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  category: { slug: string; name: string } | null;
+  tags: { id: string; name: string }[];
+  internalLinks?: string | null;
+};
+
+export async function renderArticleV2({
+  article,
+  safeContent,
+  structuredData,
+  reviewed,
+  quickFacts,
+  readingTime,
+  keyTakeaway,
+  faqs,
+  suv,
+  service,
+  relatedBoxSlug,
+}: {
+  article: LiveArticle;
+  safeContent: string;
+  structuredData: unknown[];
+  reviewed: boolean;
+  quickFacts: Record<string, string>;
+  readingTime: string;
+  keyTakeaway: string | null;
+  faqs: { question: string; answer: string }[];
+  suv: boolean;
+  service: { path: string; title: string; desc: string };
+  relatedBoxSlug: string | null;
+}): Promise<React.ReactElement> {
+  const body = normaliseBody(safeContent);
+  const category = article.category ? { slug: article.category.slug, label: faCategoryLabel(article.category.slug, article.category.name) } : null;
+
+  let related: JournalArticle[] = [];
+  if (article.category) {
+    const shelf = await getCategoryArchiveData('fa', article.category.slug);
+    related = pickRelated((shelf?.articles ?? []).map(toJournalArticle), [article.slug, ...(relatedBoxSlug ? [relatedBoxSlug] : [])]);
+  }
+
+  // The ledger: the safe quick facts only (reading time is in the byline; spec 12 §5g).
+  const facts = ['level', 'suitableFor', 'actionability', 'keyBenefit', 'requirements']
+    .filter((k) => quickFacts[k])
+    .map((k) => ({ label: w.facts[k], value: quickFacts[k] }));
+
+  return (
+    <SrArticle
+      article={{
+        slug: article.slug,
+        title: article.title,
+        coverImage: article.coverImage,
+        category,
+        createdAt: article.createdAt,
+        updatedAt: article.updatedAt,
+        date: faDate(article.createdAt),
+        iso: isoDate(article.createdAt),
+        updatedDate: faDate(article.updatedAt),
+        updatedIso: isoDate(article.updatedAt),
+        readingTime,
+        keyTakeaway,
+        tags: article.tags,
+        faqs: faqs.map((f) => ({ q: f.question, a: f.answer })),
+      }}
+      body={body}
+      structuredData={structuredData}
+      reviewer={reviewed ? { name: REVIEWER.nameFa, role: REVIEWER.roleFa, bio: REVIEWER.bioFa } : null}
+      facts={facts}
+      suv={suv}
+      service={service}
+      related={related}
+      guide={guideFromLinks(article.internalLinks, buildAtlas())}
+      canonicalUrl={`${SITE_URL}/fa/blog/${article.slug}`}
+      appCard={appCardCopy('fa', ROUTES_V2.length, new Set(ROUTES_V2.map((r) => r.country)).size)}
+    />
+  );
+}
