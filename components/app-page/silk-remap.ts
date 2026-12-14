@@ -67,4 +67,14 @@ export const APP_SILK_REMAP = [
   String.raw`[&_[data-sr-dot]]:box-content`,
   String.raw`[&_[data-sr-dot]]:bg-clip-content`,
   String.raw`[&_[data-sr-dot]]:p-[19px]`,
+  // Design QA 14 Dec 2026: Phone.tsx's faint lines on the saffron cards (opacity
+  // 70/75: 3.47 and 3.83:1) are raised to 90 % (mulberry on saffron 5.07:1).
+  String.raw`[&_.bg-\[\#CCFF00\]_.opacity-70]:opacity-90`,
+  String.raw`[&_.bg-\[\#CCFF00\]_.opacity-75]:opacity-90`,
+  // With no scripting (or under reduced motion) motion's server render leaves
+  // its entrances at their inline initial state (opacity 0, offset); inside
+  // the v2 page, show their final state, as the shell's sr-reveal rule does.
+  String.raw`[@media(scripting:none)]:[&_[style*=opacity]]:!opacity-100`,
+  String.raw`[@media(scripting:none)]:[&_[style*=transform]]:!transform-none`,
+  String.raw`motion-reduce:[&_[style*=opacity]]:!opacity-100`,
 ].join(' ');
