@@ -48,10 +48,19 @@ const config: Config = {
         "sr-arch": srTokens.radius.arch.$value,
         "sr-sheet": srTokens.radius.sheet.$value,
         "sr-tab": srTokens.radius.tab.$value,
+        "sr-panel": srTokens.radius.panel.$value,
+        "sr-row": srTokens.radius.row.$value,
+      },
+      boxShadow: {
+        "sr-paper": srTokens.shadow.paper.$value,
+      },
+      maxWidth: {
+        "sr-programme": srTokens.size["wrap-programme"].$value,
       },
       backgroundImage: {
         "sr-hero-scrim": srTokens.gradient["hero-scrim"].$value,
         "sr-strip-scrim": srTokens.gradient["strip-scrim"].$value,
+        "sr-programme-scrim": srTokens.gradient["programme-hero-scrim"].$value,
       },
       animation: {
         marquee: "marquee 30s linear infinite",
@@ -68,6 +77,15 @@ const config: Config = {
         // Hero roadmap line (HTML, dashed border): grows from station 1 once.
         "sr-route-x": "pricingGrow 1.4s cubic-bezier(0.16,1,0.3,1) 0.2s both",
         "sr-travel": "srTravel 9s cubic-bezier(0.65,0,0.35,1) 1.6s infinite",
+        // Programme page (03): the status stamp presses onto the hero once, 400ms after the h1.
+        "sr-stamp": "srStamp 0.25s cubic-bezier(0.16,1,0.3,1) 0.4s both",
+        // Programme page arc: the destination halo opens and fades once on landing.
+        "sr-halo": "srHalo 0.6s cubic-bezier(0.16,1,0.3,1) both",
+        // Programme page: a drawn tick (stroke-dashoffset) and a short panel rise.
+        "sr-tick": "srRoute 0.15s ease-out both",
+        "sr-panel": "fadeUp 0.25s cubic-bezier(0.16,1,0.3,1) both",
+        // Journey rule (vertical on phones): grows down from step 1 once.
+        "sr-route-y": "srGrowY 1.4s cubic-bezier(0.16,1,0.3,1) 0.2s both",
         // Route guides (components/route): step cards, approval dots, the raised flag.
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
@@ -78,6 +96,18 @@ const config: Config = {
         pricingGrow: {
           "0%": { transform: "scaleX(0)" },
           "100%": { transform: "scaleX(1)" },
+        },
+        srStamp: {
+          "0%": { opacity: "0", transform: "scale(1.15) rotate(-8deg)" },
+          "100%": { opacity: "1", transform: "scale(1) rotate(-3deg)" },
+        },
+        srHalo: {
+          "0%": { opacity: "0.35", transform: "translate(-50%, -50%) scale(1)" },
+          "100%": { opacity: "0", transform: "translate(-50%, -50%) scale(1.6)" },
+        },
+        srGrowY: {
+          "0%": { transform: "scaleY(0)" },
+          "100%": { transform: "scaleY(1)" },
         },
         srRise: {
           "0%": { transform: "translateY(105%)" },
