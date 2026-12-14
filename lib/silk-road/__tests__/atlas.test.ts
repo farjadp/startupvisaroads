@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAtlas, assessmentCard, statusFor } from '../atlas';
+import { buildAtlas, assessmentCard, statusFor, guideHead } from '../atlas';
 import { atlasDestinations } from '@/content/fa/silk-road';
 import { home } from '@/content/fa/home';
 import { isFaPath } from '@/lib/fa/paths';
@@ -34,8 +34,20 @@ describe('v2 home destinations atlas', () => {
     for (const d of atlas.filter((a) => !a.fromHomeCard)) {
       expect(d.body.length, d.href).toBeGreaterThan(40);
       expect(d.title).toBe(d.name);
-      expect(d.linkText).toBe(`راهنمای ${d.name}`);
+      // Audit 14 Dec (template 01 #3): the guide's own title head, never the bare country.
+      expect(d.linkText, d.href).not.toBe(`راهنمای ${d.name}`);
+      expect(d.linkText.length, d.href).toBeGreaterThan(`راهنمای ${d.name}`.length);
     }
+    expect(atlas.find((d) => d.key === 'italy')!.linkText).toBe('راهنمای ویزای استارتاپ ایتالیا');
+    expect(atlas.find((d) => d.key === 'uk')!.linkText).toBe('راهنمای ویزای استارتاپ انگلیس (Innovator Founder)');
+    expect(atlas.find((d) => d.key === 'usa')!.linkText).toBe('راهنمای مسیرهای ویزای آمریکا برای فاندرها');
+    expect(atlas.find((d) => d.key === 'chile')!.linkText).toBe('راهنمای استارتاپ شیلی');
+  });
+
+  it('cuts a guide title to its head without a trailing year', () => {
+    expect(guideHead('ویزای استارتاپ فنلاند ۲۰۲۶ — راهنمای کامل بنیان‌گذار ایرانی')).toBe('ویزای استارتاپ فنلاند');
+    expect(guideHead('استارتاپ شیلی ۲۰۲۶: کمک بلاعوض BIG 13، ویزا و شرایط')).toBe('استارتاپ شیلی');
+    expect(guideHead('بدون جداکننده')).toBe('بدون جداکننده');
   });
 
   it('takes status tags from lib/nav.ts', () => {

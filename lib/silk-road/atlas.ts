@@ -41,7 +41,8 @@ export type AtlasEntry = AtlasDestination & {
    * The guide link's text: «راهنمای» + the home card title for the five
    * destinations the live page linked from a card, so the route keyword stays
    * in the anchor («راهنمای ویزای استارتاپ دانمارک», «راهنمای کارآفرینی
-   * استانی کانادا»); «راهنمای ‹name›» for the rest, which had no card.
+   * استانی کانادا»); for the other ten, «راهنمای» + the head of the guide's
+   * own <title> (guideHead), e.g. «راهنمای ویزای استارتاپ ایتالیا».
    */
   linkText: string;
   /** «‹label› · ‹status›» from lib/nav.ts, or null. */
@@ -50,6 +51,18 @@ export type AtlasEntry = AtlasDestination & {
   /** True for the five destinations that had a home page card. */
   fromHomeCard: boolean;
 };
+
+/**
+ * The head of a guide's <title>: the part before « — » or «: », without a
+ * trailing year. Existing wording only («ویزای استارتاپ ایتالیا — سی روز تا
+ * تصمیم…» → «ویزای استارتاپ ایتالیا»; «استارتاپ شیلی ۲۰۲۶: …» → «استارتاپ شیلی»).
+ */
+export function guideHead(title: string): string {
+  return title
+    .split(/ — |: /)[0]
+    .replace(/\s+[۰-۹]{4}$/, '')
+    .trim();
+}
 
 function navLinks(): NavLink[] {
   return NAV.fa.regions.flatMap((r) => r.links);
@@ -78,7 +91,7 @@ export function buildAtlas(destinations: AtlasDestination[] = atlasDestinations)
       eyebrow: card ? card.eyebrow : guide.hero.eyebrow,
       title: card ? card.title : d.name,
       body: card ? card.body : guide.description,
-      linkText: `${ui.guidePrefix} ${card ? card.title : d.name}`,
+      linkText: `${ui.guidePrefix} ${card ? card.title : guideHead(guide.title)}`,
       status: statusFor(d),
       flag: flagFor(d.href) ?? EXTRA_FLAGS[d.href] ?? null,
       fromHomeCard: Boolean(card),
