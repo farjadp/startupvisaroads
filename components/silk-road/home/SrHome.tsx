@@ -103,32 +103,32 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 4. DESTINATIONS ATLAS */}
-      <section aria-labelledby="sr-paths-heading" className="bg-sr-deep py-20 text-white lg:py-28">
-        <div className={wrap}>
-          <Reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <h2 id="sr-paths-heading" className={h2Dark}>
-              {h.paths.heading_1}
-              <br />
-              <span className="text-white/60">{h.paths.heading_2}</span>
-            </h2>
-            <p className="max-w-[46ch] leading-[1.95] text-white/75">{h.paths.sub}</p>
-          </Reveal>
+      {/* 4. DESTINATIONS ATLAS (Stitch .sr-atlas) — the strips run edge to edge, outside the 1180 column */}
+      <section aria-labelledby="sr-paths-heading" className="bg-sr-mulberry-deep pb-[72px] pt-[84px] text-sr-parchment">
+        <Reveal className="mx-auto mb-9 flex max-w-[1180px] flex-wrap items-end justify-between gap-5 px-[5.5%]">
+          <h2 id="sr-paths-heading" className="text-[clamp(32px,4vw,52px)] font-black leading-[1.3] text-sr-parchment">
+            {h.paths.heading_1}
+            <br />
+            <span className="text-white/60">{h.paths.heading_2}</span>
+          </h2>
+          <p className="max-w-[44ch] text-sm leading-[1.85] text-white/[0.82]">{h.paths.sub}</p>
+        </Reveal>
 
-          <SrAtlas entries={atlas} label={ui.atlasLabel} guidePrefix={ui.guidePrefix} />
+        <SrAtlas entries={atlas} label={ui.atlasLabel} guidePrefix={ui.guidePrefix} />
 
-          {/* The quiz card, as a thin band under the atlas (spec §4). */}
-          <Reveal className="mt-6">
+        {/* The quiz card, as a thin band under the atlas (spec §4). */}
+        <div className="mx-auto mt-7 max-w-[1180px] px-[5.5%]">
+          <Reveal>
             <Link
               href={quiz.href}
-              className={`group flex flex-col gap-3 rounded-sr-card border border-sr-gold/40 bg-white/[0.04] p-6 transition-colors duration-150 hover:border-sr-gold hover:bg-white/[0.08] md:flex-row md:items-center md:justify-between md:gap-8 ${focusGold}`}
+              className={`group flex flex-col gap-3 rounded-sr-strip border border-sr-saffron/45 bg-sr-night/[0.65] p-6 transition-colors duration-200 hover:border-sr-saffron md:flex-row md:items-center md:justify-between md:gap-8 ${focusGold}`}
             >
               <div className="min-w-0">
-                <p className="text-xs font-bold text-sr-gold">{quiz.eyebrow}</p>
-                <h3 className="mt-1 font-sr text-xl font-black leading-[1.6]">{quiz.title}</h3>
-                <p className="mt-1 max-w-[70ch] text-sm leading-7 text-white/75">{quiz.body}</p>
+                <p className="text-xs font-bold text-sr-saffron">{quiz.eyebrow}</p>
+                <h3 className="mt-1 text-xl font-black leading-[1.6]">{quiz.title}</h3>
+                <p className="mt-1 max-w-[70ch] text-sm leading-[1.85] text-white/[0.82]">{quiz.body}</p>
               </div>
-              <span className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-sr-gold px-5 text-sm font-bold text-sr-navy md:self-auto">
+              <span className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-sr-saffron px-[18px] text-[13px] font-black text-sr-mulberry-deep transition-colors duration-200 group-hover:bg-sr-saffron-soft md:self-auto">
                 {h.hero.primary.label}
                 <ArrowLeft aria-hidden="true" className={arrowNudge} />
               </span>
