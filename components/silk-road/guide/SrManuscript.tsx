@@ -93,7 +93,7 @@ export default function SrManuscript({ items, cta }: { items: Item[]; cta: { lab
             {/* A manuscript leaf: the item's own title on a heading rule, then its text written on ruled lines (28px). */}
             <div className="border-s-[3px] border-sr-saffron bg-sr-blush-tint motion-safe:animate-sr-panel">
               <p className="flex items-baseline gap-3 border-b border-sr-mulberry/20 px-4 pb-2 pt-3">
-                <span aria-hidden="true" className="shrink-0 text-sm font-black text-sr-gold-dark">
+                <span aria-hidden="true" className="shrink-0 text-sm font-black text-sr-mulberry">
                   {fa(String(i + 1).padStart(2, '0'))}
                 </span>
                 <span className="text-[15px] font-black text-sr-mulberry">{it.title}</span>
