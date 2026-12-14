@@ -50,6 +50,7 @@ describe('destinations data', () => {
     expect(resolveRow([{ label: 'حداقل بنیان‌گذاران', value: '۲ نفر' }], 'team')).toEqual([{ value: '۲ نفر', label: 'حداقل بنیان‌گذاران' }]);
     expect(resolveRow([{ label: 'زبان', value: 'B2' }], 'language')).toEqual([{ value: 'B2', label: null }]);
     expect(resolveRow(undefined, 'language')).toEqual([]);
+    expect(resolveRow([{ label: 'سرمایه‌گذاری الزامی', value: 'ندارد' }], 'capital')).toEqual([{ value: 'ندارد', label: null }]);
   });
 
   it('carries the review date, English name and a search text', () => {
@@ -57,6 +58,10 @@ describe('destinations data', () => {
     expect(byKey.denmark.latin).toBe('Denmark');
     expect(byKey.netherlands.haystack).toContain('netherlands');
     expect(byKey.canada.status).toContain('متوقف');
+    expect(byKey.canada.statusTone).toBe('paused');
+    expect(byKey.israel.statusTone).toBe('closed');
+    expect(entries.filter((e) => e.status).map((e) => e.key).sort()).toEqual(['canada', 'israel']);
+    expect(byKey.denmark.statusTone).toBeNull();
   });
 
   it('shows no passport rank, HDI or health index anywhere', () => {

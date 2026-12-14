@@ -263,6 +263,12 @@ html[dir="rtl"]:has([data-sr-shell]) { accent-color: #C9A15B; }
 /* v2 guides: the fixed header (80px) plus the sticky rail or section bar sit
    over anchored and focused content; keep both clear of them. */
 html:has([data-sr-overhero]), html:has([data-sr-guide]) { scroll-padding-top: 152px; }
+/* /fa/destinations: below lg the search and region bar sticks under the
+   header (≈ 80 + 170 px on phones, 80 + 120 from 720 px); from lg only the
+   header (80 px) is fixed. The compare heading and focused cards stay clear. */
+html:has([data-sr-destinations]) { scroll-padding-top: 264px; }
+@media (min-width: 720px) { html:has([data-sr-destinations]) { scroll-padding-top: 220px; } }
+@media (min-width: 1024px) { html:has([data-sr-destinations]) { scroll-padding-top: 104px; } }
 
 /* ---------------------------------------------------------------------------
    Persian article bodies.

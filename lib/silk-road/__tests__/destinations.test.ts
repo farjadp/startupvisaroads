@@ -93,3 +93,19 @@ describe('compare pair', () => {
     expect(slotOf(null, 'a')).toBeNull();
   });
 });
+
+import { compareKeyFor, compareHref } from '@/lib/silk-road/destinations';
+
+describe('compareKeyFor', () => {
+  it('maps guides to their destination, Canada and US sub-pages to their country', () => {
+    expect(compareKeyFor('/europe/denmark', atlasDestinations)).toBe('denmark');
+    expect(compareKeyFor('/pnp', atlasDestinations)).toBe('canada');
+    expect(compareKeyFor('/pnp/bc', atlasDestinations)).toBe('canada');
+    expect(compareKeyFor('/high-impact-startup-pilot', atlasDestinations)).toBe('canada');
+    expect(compareKeyFor('/canada-startup-visa/cost', atlasDestinations)).toBe('canada');
+    expect(compareKeyFor('/usa', atlasDestinations)).toBe('usa');
+    expect(compareKeyFor('/usa/o-1a', atlasDestinations)).toBe('usa');
+    expect(compareKeyFor('/pricing', atlasDestinations)).toBeNull();
+    expect(compareHref('chile')).toBe('/destinations?compare=chile#compare');
+  });
+});

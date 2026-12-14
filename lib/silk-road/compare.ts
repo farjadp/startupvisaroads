@@ -30,11 +30,16 @@ import { page as chile } from '@/content/fa/start-up-chile';
 import { page as turkey } from '@/content/fa/turkey-tech-visa';
 import { page as australia } from '@/content/fa/australia';
 import { page as israel } from '@/content/fa/israel';
+import { page as canadaSuv } from '@/content/fa/canada-startup-visa';
+import type { StampTone } from '@/components/silk-road/SrStamp';
 
 /** The guide behind each atlas destination, by its path. */
 export const GUIDE_PAGES: Record<string, FaPage> = Object.fromEntries(
   [denmark, netherlands, finland, estonia, italy, spain, belgium, bulgaria, uk, pnp, usa, chile, turkey, australia, israel].map((p) => [p.path, p]),
 );
+
+/** Pages a status tag comes from that are not atlas guides. */
+const STATUS_PAGES: Record<string, FaPage> = { [canadaSuv.path]: canadaSuv };
 
 export type FactRowKey = 'evaluator' | 'capital' | 'funds' | 'team' | 'permit' | 'pr' | 'language' | 'family';
 export type RowKey = 'programme' | 'status' | FactRowKey;
@@ -53,6 +58,18 @@ export const ROW_LABELS: Record<FactRowKey, { labels: string[]; prefix?: string 
   family: { labels: ['خانواده', 'اجازه‌ی کار همسر'] },
 };
 
+/** Fact labels that say no more than the row's own label: shown without a sub-label. */
+const SAME_AS_ROW: Record<FactRowKey, string[]> = {
+  evaluator: ['نهاد ارزیاب'],
+  capital: ['سرمایه‌گذاری الزامی'],
+  funds: ['تمکن مالی'],
+  team: ['اندازه‌ی تیم'],
+  permit: ['مدت مجوز'],
+  pr: ['اقامت دائم'],
+  language: ['زبان'],
+  family: ['خانواده'],
+};
+
 export const FACT_ROWS: readonly FactRowKey[] = ['evaluator', 'capital', 'funds', 'team', 'permit', 'pr', 'language', 'family'];
 export const ROW_ORDER: readonly RowKey[] = ['programme', 'status', ...FACT_ROWS];
 
@@ -64,7 +81,7 @@ export function resolveRow(facts: FaFact[] | undefined, row: FactRowKey): CellVa
   const { labels, prefix } = ROW_LABELS[row];
   return (facts ?? [])
     .filter((f) => labels.includes(f.label) || (prefix ? f.label.startsWith(prefix) : false))
-    .map((f) => ({ value: f.value, label: f.label === L.rows[row] ? null : f.label }));
+    .map((f) => ({ value: f.value, label: f.label === L.rows[row] || SAME_AS_ROW[row].includes(f.label) ? null : f.label }));
 }
 
 export type DestinationEntry = AtlasEntry & {
@@ -76,6 +93,8 @@ export type DestinationEntry = AtlasEntry & {
   /** ISO date of the guide's last review. */
   updated: string;
   rows: Record<FactRowKey, CellValue[]>;
+  /** The status stamp's tone, from the page the status comes from (Canada: the paused SUV). */
+  statusTone: StampTone | null;
   /** Normalised search text: name, English name, eyebrow, programme, place, region. */
   haystack: string;
 };
@@ -88,8 +107,10 @@ export function buildDestinations(): DestinationEntry[] {
     const rows = Object.fromEntries(FACT_ROWS.map((r) => [r, resolveRow(guide.facts, r)])) as Record<FactRowKey, CellValue[]>;
     const latin = guide.entity?.country ?? '';
     const programme = guide.entity?.name ?? a.eyebrow;
+    const from = a.statusFrom ? (GUIDE_PAGES[a.statusFrom] ?? STATUS_PAGES[a.statusFrom]) : undefined;
     return {
       ...a,
+      statusTone: a.status ? (from?.status?.tone ?? 'plain') : null,
       region,
       latin,
       programme,

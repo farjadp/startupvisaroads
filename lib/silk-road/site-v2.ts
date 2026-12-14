@@ -16,3 +16,8 @@ export function isSiteV2(env: Env = process.env): boolean {
 export function siteV2For(locale: string, env: Env = process.env): boolean {
   return locale === 'fa' && isSiteV2(env);
 }
+
+/** /destinations (template 01) exists only in Persian, only with the switch on; otherwise 404. */
+export function destinationsAvailable(locale: string, env: Env = process.env): boolean {
+  return siteV2For(locale, env);
+}

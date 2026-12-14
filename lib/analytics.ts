@@ -89,7 +89,7 @@ export function trackPricing(
  */
 export function trackNav(params: {
   locale: string;
-  area: 'header' | 'mega' | 'drawer' | 'footer' | 'cta';
+  area: 'header' | 'mega' | 'drawer' | 'footer' | 'cta' | 'page';
   label: string;
   href: string;
 }): void {
@@ -100,4 +100,13 @@ export function trackNav(params: {
     link_text: params.label,
     link_url: params.href,
   });
+}
+
+/**
+ * /fa/destinations: two destinations put side by side. Only the two atlas
+ * keys (e.g. 'denmark', 'finland') are sent — never the search text.
+ */
+export function trackDestinationsCompare(first: string, second: string): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  window.gtag('event', 'destinations_compare', { locale: 'fa', first, second });
 }

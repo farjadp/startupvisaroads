@@ -75,7 +75,7 @@ export default function SrMasthead({
         </div>
       )}
 
-      <div className="relative mx-auto flex max-w-sr-wide flex-col items-start gap-[14px] px-[5.5%] pb-9 pt-7 md:pb-12 md:pt-9">
+      <div className="relative mx-auto flex max-w-sr-wide flex-col items-start gap-[14px] px-[5.5%] pb-20 pt-7 md:pb-24 md:pt-9 lg:pb-28">
         <nav aria-label="breadcrumb" className="text-[13px] font-bold text-sr-saffron-soft">
           <ol className="flex flex-wrap items-center gap-2">
             {crumbs.map((c, i) => (

@@ -139,3 +139,20 @@ export function slotOf(pair: Pair | null, k: string): 1 | 2 | null {
   if (pair[1] === k) return 2;
   return null;
 }
+
+/**
+ * The destination a guide path compares from (spec 01 §8‌ج): the atlas entry
+ * whose guide it is, the provinces, the pilot and the federal SUV → canada,
+ * every /usa page → usa. Null for pages that are not a destination guide.
+ */
+export function compareKeyFor(path: string, atlas: readonly { key: string; href: string }[]): string | null {
+  const p = path.replace(/\/+$/, '') || '/';
+  const own = atlas.find((d) => d.href === p);
+  if (own) return own.key;
+  if (p.startsWith('/pnp/') || p === '/high-impact-startup-pilot' || p === '/canada-startup-visa' || p.startsWith('/canada-startup-visa/')) return 'canada';
+  if (p.startsWith('/usa/')) return 'usa';
+  return null;
+}
+
+/** /destinations?compare=key#compare */
+export const compareHref = (key: string) => `/destinations?compare=${key}#compare`;

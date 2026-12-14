@@ -17,7 +17,7 @@ export default function SrTrackedLink({
   children,
 }: {
   href: string;
-  area: 'header' | 'footer' | 'cta';
+  area: 'header' | 'footer' | 'cta' | 'page';
   /** Analytics label when the children are not plain text. */
   label?: string;
   className?: string;
