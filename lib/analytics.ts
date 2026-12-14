@@ -110,3 +110,16 @@ export function trackDestinationsCompare(first: string, second: string): void {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
   window.gtag('event', 'destinations_compare', { locale: 'fa', first, second });
 }
+
+/**
+ * /fa/book-meeting (spec 08 §8). Booking intent only: the booking itself
+ * happens inside Google's frame and is never seen here, so no lead event.
+ * No personal data: event name, locale, placement, channel.
+ */
+export type BookingEvent = 'booking_calendar_open' | 'booking_calendar_new_tab' | 'booking_contact_click';
+export type BookingChannel = 'telegram' | 'whatsapp' | 'phone' | 'email' | 'youtube';
+
+export function trackBooking(event: BookingEvent, params: { locale: string; placement: string; channel?: BookingChannel }): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  window.gtag('event', event, { ...params, page_type: 'book_meeting' });
+}

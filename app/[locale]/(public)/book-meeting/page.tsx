@@ -3,14 +3,40 @@ import type { Metadata } from 'next';
 import { Clock, Video, ShieldCheck, BadgeCheck, Handshake, Info, Mail, Phone, MessageSquare, Send, Youtube, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { MAIN_CONTACT } from '@/content/contact';
 import { Link } from '@/navigation';
-import { metaFor } from '@/lib/pageMeta';
+import { metaFor, pageCopy } from '@/lib/pageMeta';
+import { notFound } from 'next/navigation';
+import { setRequestLocale } from 'next-intl/server';
+import { buildMetadata } from '@/lib/seo';
+import { faImageUrl } from '@/lib/fa/content';
+import { bookMeetingAvailable } from '@/lib/silk-road/site-v2';
+import SrBookMeeting from '@/components/silk-road/booking/SrBookMeeting';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
    const { locale } = await params;
+   // /fa/book-meeting is website v2 only (template 08): no metadata, a 404, while the switch is off.
+   if (locale === 'fa') {
+     const copy = pageCopy('/book-meeting', 'fa');
+     return bookMeetingAvailable(locale) && copy
+       ? buildMetadata({ locale, path: '/book-meeting', title: copy.title, description: copy.description, image: faImageUrl('contact') })
+       : {};
+   }
    return metaFor('/book-meeting', locale);
 }
 
-export default function BookMeetingPage() {
+export default async function BookMeetingPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (locale === 'fa') {
+    if (!bookMeetingAvailable(locale)) notFound();
+    setRequestLocale(locale);
+    const copy = pageCopy('/book-meeting', 'fa');
+    if (!copy) notFound();
+    return <SrBookMeeting title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} />;
+  }
+  return <BookMeetingEn />;
+}
+
+/** The English page, unchanged. */
+function BookMeetingEn() {
    return (
       <div className="w-full bg-[#F2F0E9] text-[#1a1a1a] min-h-screen pt-32 pb-32 px-4 md:px-8 max-w-[1600px] mx-auto">
          

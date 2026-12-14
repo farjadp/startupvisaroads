@@ -26,3 +26,8 @@ export function destinationsAvailable(locale: string, env: Env = process.env): b
 export function faServicesAvailable(locale: string, env: Env = process.env): boolean {
   return siteV2For(locale, env);
 }
+
+/** /fa/book-meeting (template 08) exists only with the switch on; off, it 404s (decision 14 Dec 2026). /en/book-meeting is unchanged. */
+export function bookMeetingAvailable(locale: string, env: Env = process.env): boolean {
+  return siteV2For(locale, env);
+}
