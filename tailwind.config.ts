@@ -69,6 +69,8 @@ const config: Config = {
         "sr-desk": srTokens.size["wrap-desk"].$value,
         "sr-article": srTokens.size["wrap-article"].$value,
         "sr-measure": srTokens.size.measure.$value,
+        "sr-page": srTokens.size["wrap-page"].$value,
+        "sr-case": srTokens.size["column-case"].$value,
       },
       backgroundImage: {
         "sr-hero-scrim": srTokens.gradient["hero-scrim"].$value,
