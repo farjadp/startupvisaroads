@@ -60,11 +60,23 @@ export default function SrBookingFrame({
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
 
+  const region = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
   const open = () => {
     if (opened.current) return;
     opened.current = true;
     setPhase('opening');
     onOpenRef.current?.();
+  };
+
+  // QA 08 (blocker): the open button must never vanish under the keyboard.
+  // It stays mounted (aria-disabled) while the calendar opens; when the frame
+  // has loaded and the cover goes inert, focus moves to the calendar region
+  // if it was still on the button — never dropped to <body>.
+  const onFrameLoad = () => {
+    setPhase('loaded');
+    if (document.activeElement === button.current) region.current?.focus({ preventScroll: true });
   };
   const openRef = useRef(open);
   openRef.current = open;
@@ -86,7 +98,14 @@ export default function SrBookingFrame({
 
   return (
     <div className="flex flex-col gap-3">
-      <div id={SR_BOOKING_ANCHOR} className="relative h-[760px] scroll-mt-28 overflow-hidden rounded-sr-panel border border-sr-line-light bg-sr-blush-tint md:h-[640px] lg:h-[680px] xl:h-[720px]">
+      <div
+        id={SR_BOOKING_ANCHOR}
+        ref={region}
+        role="region"
+        aria-label={copy.frameTitle}
+        tabIndex={-1}
+        className="relative h-[760px] scroll-mt-28 overflow-hidden rounded-sr-panel border border-sr-line-light bg-sr-blush-tint md:h-[640px] lg:h-[680px] xl:h-[720px] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
+      >
         {live && (
           <>
             <a
@@ -101,21 +120,27 @@ export default function SrBookingFrame({
                 src={embedUrl}
                 title={copy.frameTitle}
                 loading="lazy"
-                onLoad={() => setPhase('loaded')}
+                onLoad={onFrameLoad}
                 className="h-full w-full border-0 bg-white"
               />
             </div>
           </>
         )}
 
-        {phase !== 'loaded' && (
-          <div className={`absolute inset-0 z-10 flex flex-col items-center justify-start gap-4 bg-sr-blush-tint px-5 pt-8 text-center md:pt-10 transition-opacity duration-250 motion-reduce:transition-none`}>
-            {phase === 'idle' && (
+        {/* The cover stays mounted after load so its 250ms fade actually runs; then it is inert and click-through. */}
+        <div
+          inert={phase === 'loaded'}
+          aria-hidden={phase === 'loaded' ? true : undefined}
+          className={`absolute inset-0 z-10 flex flex-col items-center justify-start gap-4 bg-sr-blush-tint px-5 pt-8 text-center transition-opacity duration-250 motion-reduce:transition-none md:pt-10 ${phase === 'loaded' ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+        >
+            {(
               <button
+                ref={button}
                 type="button"
                 onClick={open}
                 aria-controls="booking-frame"
-                className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-sr-saffron px-7 py-3 text-[14.5px] font-black text-sr-mulberry-deep transition-colors duration-150 hover:bg-sr-saffron-soft active:translate-y-px ${ringMul}`}
+                aria-disabled={phase !== 'idle' ? true : undefined}
+                className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-sr-saffron px-7 py-3 text-[14.5px] font-black text-sr-mulberry-deep transition-colors duration-150 hover:bg-sr-saffron-soft active:translate-y-px aria-disabled:cursor-progress aria-disabled:opacity-60 ${ringMul}`}
               >
                 {copy.open}
               </button>
@@ -150,8 +175,7 @@ export default function SrBookingFrame({
               </div>
             </div>
 
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

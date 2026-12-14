@@ -9,6 +9,19 @@ import { CalendarDays, Video } from 'lucide-react';
 import Reveal from '@/components/fa/motion/Reveal';
 import SrPerforation from '../SrPerforation';
 
+/** Keep Latin product names («Google Meet», «Google Calendar») on one line inside the Persian text. */
+function withLatinRuns(text: string): React.ReactNode {
+  return text.split(/([A-Za-z][A-Za-z ]*[A-Za-z])/).map((part, i) =>
+    /^[A-Za-z]/.test(part) ? (
+      <bdi key={i} dir="ltr" className="whitespace-nowrap">
+        {part}
+      </bdi>
+    ) : (
+      part
+    ),
+  );
+}
+
 export default function SrAfterBookingTicket({
   sub,
   title,
@@ -44,7 +57,7 @@ export default function SrAfterBookingTicket({
               {meta.map((m) => (
                 <div key={m.k} className="flex flex-col-reverse">
                   <dt className="text-[12.5px] font-bold text-sr-ink-muted">{m.k}</dt>
-                  <dd className="m-0 text-[14.5px] font-black leading-[1.6] text-sr-mulberry">{m.v}</dd>
+                  <dd className="m-0 text-balance text-[14.5px] font-black leading-[1.6] text-sr-mulberry">{withLatinRuns(m.v)}</dd>
                 </div>
               ))}
             </dl>
