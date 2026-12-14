@@ -16,6 +16,9 @@
 // content/fa/silk-road.ts → atlasDestinations[].image (the guides' licensed
 // photos); a strip without one stays a navy gradient with the country name.
 //
+// Closed strips (lg) carry the flag at the top and the name at the foot;
+// the open strip has a gold frame.
+//
 // Motion: the strips re-flow with a layout (FLIP, transform-based) animation
 // of 350 ms and the opened panel fades in; reduced motion swaps instantly.
 // ============================================================================
@@ -66,6 +69,9 @@ export default function SrAtlas({ entries, label, guidePrefix }: { entries: Atla
               className={`absolute inset-0 -z-10 bg-gradient-to-t from-sr-deep ${isOpen && d.image ? 'via-sr-deep/85 to-sr-deep/25' : 'via-sr-deep/40 to-transparent'}`}
             />
 
+            {/* Gold frame on the open strip (an overlay, so it sits above the photo and does not shift layout). */}
+            {isOpen && <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-sr-strip border-2 border-sr-gold" />}
+
             <motion.button
               layout="position"
               transition={t}
@@ -78,7 +84,7 @@ export default function SrAtlas({ entries, label, guidePrefix }: { entries: Atla
               onClick={() => setOpen(isOpen ? null : i)}
               onKeyDown={onKeyDown(i)}
               className={`flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start transition-colors duration-150 hover:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-gold ${
-                isOpen ? 'lg:min-h-0' : 'lg:h-full lg:flex-col lg:justify-end lg:px-0 lg:pb-6'
+                isOpen ? 'lg:min-h-0' : 'lg:h-full lg:flex-col lg:justify-between lg:px-0 lg:pb-6 lg:pt-6'
               }`}
             >
               {d.flag && <Flag code={d.flag} className="h-4 w-auto shrink-0" />}
