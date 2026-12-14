@@ -70,6 +70,9 @@ const TEAM_COUNT_NEXT = 'پنج سؤال جواب بدهید تا اگر تیم 
 const TEAM_FALLBACK = 'تیم‌هایی که با ما کار می‌کنند گاهی دنبال هم‌بنیان‌گذار سرمایه‌دارند. پنج سؤال جواب بدهید تا اگر تیم مناسبی بود معرفی‌تان کنیم.';
 
 // در انتظار تأیید فرشاد
+/** The privacy page linked after the consent sentence. /fa/privacy 301s to English, so the link says so. // در انتظار تأیید فرشاد */
+export const TEAM_MATCH_PRIVACY = { label: 'سیاست حریم خصوصی (انگلیسی)', href: '/en/privacy' } as const;
+
 export const teamMatch = {
   heading: 'می‌خواهید به یک تیم استارتاپی بپیوندید؟',
   /** Admin setting set: the count, then the countries when any are set. */

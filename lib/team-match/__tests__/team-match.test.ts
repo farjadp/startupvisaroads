@@ -9,7 +9,9 @@ import { PERSONAS } from '@/lib/fa/route-finder';
 import { EMPTY_DRAFT, showTeamMatch, stepErrors, toggleCountry } from '@/lib/team-match/options';
 import { openStartupCountries, parseSettings, settingsToRows, SETTING_KEYS } from '@/lib/team-match/settings';
 import { teamMatchSchema } from '@/lib/team-match/schema';
-import { DAILY_LIMIT, handleTeamMatch, MAX_BODY, telegramSummary, type TeamMatchDeps } from '@/lib/team-match/service';
+import { ALERTS_PER_HOUR, CONSENT_TEXT_HASH, DAILY_LIMIT, GLOBAL_DAILY_CAP, handleTeamMatch, MAX_BODY, safeFirstName, telegramSummary, THROTTLED_ALERT, type SaveRow, type TeamMatchDeps } from '@/lib/team-match/service';
+import { clientIpBucket } from '@/lib/client-ip';
+import { readCapped } from '@/lib/read-capped';
 import { TEAM_MATCH_HONESTY, teamMatch as C } from '@/content/fa/team-match';
 import { ROUTES_V2 } from '@/lib/routes-v2';
 
@@ -38,8 +40,21 @@ const VALID = {
   persona: 'investor',
 };
 
-function deps(over: Partial<TeamMatchDeps> = {}) {
-  return { save: vi.fn(async () => {}), notify: vi.fn(async () => ({ status: 'sent' })), limit: vi.fn(() => true), now: () => new Date('2026-12-14T12:00:00Z'), ...over };
+const NOW = new Date('2026-12-14T12:00:00Z');
+
+/** An in-memory table: save stores { ipHash, createdAt }, countSince counts it, as the route's Prisma calls do. */
+function deps(over: Partial<TeamMatchDeps> = {}, rows: { ipHash: string; createdAt: Date }[] = []) {
+  const d = {
+    save: vi.fn(async (row: SaveRow) => {
+      rows.push({ ipHash: row.ipHash, createdAt: NOW });
+    }),
+    notify: vi.fn(async () => ({ status: 'sent' })),
+    countSince: vi.fn(async (since: Date, ipHash?: string) => rows.filter((r) => r.createdAt >= since && (!ipHash || r.ipHash === ipHash)).length),
+    now: () => NOW,
+    env: { BOOKING_TOKEN_SECRET: 'test-salt' },
+    ...over,
+  };
+  return d satisfies TeamMatchDeps;
 }
 
 describe('who sees the card', () => {
@@ -198,12 +213,66 @@ describe('submission: size cap, rate limit, honeypot, save, notify', () => {
     expect(d.notify).not.toHaveBeenCalled();
   });
 
-  it('rate limit: the real limiter allows DAILY_LIMIT a day per IP', async () => {
-    const d = deps({ limit: undefined });
-    const ip = `9.9.9.${Math.floor(Math.random() * 200)}`;
+  it('rate limit: DAILY_LIMIT a day per IP, counted in the database; the row stores a hash, never the IP', async () => {
+    const d = deps();
+    const ip = '203.0.113.7';
     for (let i = 0; i < DAILY_LIMIT; i++) expect((await handleTeamMatch({ ip, raw: JSON.stringify(VALID) }, d)).status).toBe(200);
     expect(await handleTeamMatch({ ip, raw: JSON.stringify(VALID) }, d)).toEqual({ status: 429, body: { error: 'rate_limited' } });
-    expect((await handleTeamMatch({ ip: `${ip}0`, raw: JSON.stringify(VALID) }, d)).status).toBe(200);
+    expect((await handleTeamMatch({ ip: '203.0.113.8', raw: JSON.stringify(VALID) }, d)).status).toBe(200);
+    const row = vi.mocked(d.save).mock.calls[0][0] as SaveRow;
+    expect(row.ipHash).toMatch(/^[0-9a-f]{32}$/);
+    expect(JSON.stringify(row)).not.toContain(ip);
+  });
+
+  it('a spoofed X-Forwarded-For prefix does not buy more requests', async () => {
+    const d = deps();
+    const cf = '172.70.1.1'; // a Cloudflare edge, trusted
+    let last = 0;
+    for (let i = 0; i < DAILY_LIMIT + 2; i++) {
+      // Each request claims a new first hop; the visitor's real address, appended by Cloudflare, stays the same.
+      const h = new Headers({ 'x-forwarded-for': `10.0.0.${i}, 198.51.100.9, ${cf}` });
+      expect(clientIpBucket(h, {})).toBe('198.51.100.9');
+      last = (await handleTeamMatch({ ip: clientIpBucket(h, {}), raw: JSON.stringify(VALID) }, d)).status;
+    }
+    expect(last).toBe(429);
+    expect(d.save).toHaveBeenCalledTimes(DAILY_LIMIT);
+  });
+
+  it('site-wide cap: past GLOBAL_DAILY_CAP a day every IP gets the generic error', async () => {
+    const rows = Array.from({ length: GLOBAL_DAILY_CAP }, (_, i) => ({ ipHash: `h${i}`, createdAt: NOW }));
+    const d = deps({}, rows);
+    expect(await handleTeamMatch({ ip: '192.0.2.1', raw: JSON.stringify(VALID) }, d)).toEqual({ status: 503, body: { error: 'server' } });
+    expect(d.save).not.toHaveBeenCalled();
+    const older = Array.from({ length: GLOBAL_DAILY_CAP }, (_, i) => ({ ipHash: `h${i}`, createdAt: new Date(NOW.getTime() - 25 * 3600_000) }));
+    expect((await handleTeamMatch({ ip: '192.0.2.1', raw: JSON.stringify(VALID) }, deps({}, older))).status).toBe(200);
+  });
+
+  it('Telegram: ALERTS_PER_HOUR full alerts an hour, then one summary line, then silence', async () => {
+    const rows = Array.from({ length: ALERTS_PER_HOUR - 1 }, (_, i) => ({ ipHash: `h${i}`, createdAt: NOW }));
+    const d = deps({}, rows);
+    await handleTeamMatch({ ip: '192.0.2.10', raw: JSON.stringify(VALID) }, d);
+    await handleTeamMatch({ ip: '192.0.2.11', raw: JSON.stringify(VALID) }, d);
+    await handleTeamMatch({ ip: '192.0.2.12', raw: JSON.stringify(VALID) }, d);
+    const sent = vi.mocked(d.notify).mock.calls.map((c) => c[0] as string);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).toContain('Team-match request');
+    expect(sent[1]).toBe(THROTTLED_ALERT);
+    expect(d.save).toHaveBeenCalledTimes(3);
+  });
+
+  it('the consent scope stores the version and a short hash of the exact text', async () => {
+    const d = deps();
+    await handleTeamMatch({ ip: '192.0.2.20', raw: JSON.stringify(VALID) }, d);
+    const scope = JSON.parse((vi.mocked(d.save).mock.calls[0][0] as SaveRow).consentScope);
+    expect(scope.textHash).toBe(CONSENT_TEXT_HASH);
+    expect(CONSENT_TEXT_HASH).toMatch(/^[0-9a-f]{12}$/);
+  });
+
+  it('readCapped stops a body without Content-Length at the cap', async () => {
+    const stream = (s: string) => new Response(s).body;
+    expect(await readCapped(stream('{"a":1}'), MAX_BODY)).toBe('{"a":1}');
+    expect(await readCapped(stream('x'.repeat(MAX_BODY + 1)), MAX_BODY)).toBe('too_large');
+    expect(await readCapped(null, MAX_BODY)).toBe('');
   });
 
   it('body cap, bad JSON and invalid answers get generic errors', async () => {
@@ -231,6 +300,17 @@ describe('submission: size cap, rate limit, honeypot, save, notify', () => {
     expect(d.save).toHaveBeenCalledOnce();
   });
 
+  it('the name Telegram gets: letters and spaces only, 30 characters, no bidi controls', () => {
+    expect(safeFirstName('  Sara Ahmadi')).toBe('Sara');
+    expect(safeFirstName('\u202Eniamod\u202C Ali')).toBe('niamod');
+    expect(safeFirstName('<b>Ali</b>')).toBe('b');
+    expect(safeFirstName('http://evil.example')).toBe('http');
+    expect(safeFirstName('سارا احمدی')).toBe('سارا');
+    expect(safeFirstName('A'.repeat(50))).toHaveLength(30);
+    expect(safeFirstName('1234 @@')).toBe('(no name)');
+    expect(telegramSummary({ name: '\u2066Ali\u2069', budget: 'gt500k', role: 'capital', countries: ['any'], timeline: 'unsure', passport: undefined })).not.toMatch(/[\u2066\u2069]/);
+  });
+
   it('the summary is one line after the name', () => {
     const t = telegramSummary({ name: 'Ali', budget: 'gt500k', role: 'capital', countries: ['any'], timeline: 'unsure', passport: undefined });
     expect(t.split('\n')).toHaveLength(3);
@@ -249,7 +329,7 @@ describe('/api/team-match', () => {
 
   const load = async (rows: { key: string; value: string }[]) => {
     const tx = { consentRecord: { create: vi.fn() }, teamMatchRequest: { create: vi.fn() } };
-    const prisma = { setting: { findMany: vi.fn(async () => rows) }, $transaction: vi.fn(async (fn: (t: typeof tx) => Promise<void>) => fn(tx)) };
+    const prisma = { setting: { findMany: vi.fn(async () => rows) }, teamMatchRequest: { count: vi.fn(async () => 0) }, $transaction: vi.fn(async (fn: (t: typeof tx) => Promise<void>) => fn(tx)) };
     const send = vi.fn(async () => ({ status: 'skipped' }));
     vi.doMock('@/lib/prisma', () => ({ default: prisma }));
     vi.doMock('@/lib/agent-reports/telegram', () => ({ sendAdminTelegram: send }));
@@ -292,6 +372,7 @@ describe('/api/team-match', () => {
     expect(request.consentId).toBe(consent.id);
     expect(consent.clientRef).toBe(`team-match:${request.id}`);
     expect(consent.clientRef).not.toContain('Sara');
+    expect(request.ipHash).toMatch(/^[0-9a-f]{32}$/);
     expect(send).toHaveBeenCalledOnce();
   });
 });

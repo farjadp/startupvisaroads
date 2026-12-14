@@ -691,8 +691,13 @@ model TeamMatchRequest {
   /// Lead source line (utm / referrer), when the page had one.
   source         String?
   consentId      String?
-  consent        ConsentRecord? @relation(fields: [consentId], references: [id], onDelete: SetNull)
+  /// Restrict: a consent record cannot be deleted while a request still points at it (the purge deletes the request first).
+  consent        ConsentRecord? @relation(fields: [consentId], references: [id], onDelete: Restrict)
   adminNotes     String?
+  /// Salted hash of the visitor's IP (lib/booking/service hashIp), for the per-IP daily limit. Never the IP itself.
+  ipHash         String?
 
   @@index([status, createdAt])
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
 }
