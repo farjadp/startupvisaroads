@@ -316,7 +316,7 @@ export function toFinderRoute(r: RouteV2, extras?: ExtrasLike): FinderRoute {
 }
 
 /** The finder route back in the engine's shape (fields the engine never reads are empty). */
-function engineRoute(f: FinderRoute, criteria: FinderCriterion[] = f.criteria): RouteV2 {
+export function engineRoute(f: FinderRoute, criteria: FinderCriterion[] = f.criteria): RouteV2 {
   return {
     key: f.key,
     country: f.country,
@@ -414,7 +414,7 @@ export function householdFactor(funds: Fund[], who: Who): number | null {
 const scaleTest = (t: Test, factor: number): Test => (t.field === 'liquid' && (t.op === 'gte' || t.op === 'lte') ? { ...t, value: t.value * factor } : t);
 
 /** Liquid-money tests scaled for the household; `means` says how the figure was read. */
-function forHousehold(f: FinderRoute, who: Who): { criteria: FinderCriterion[]; means: Means } {
+export function forHousehold(f: FinderRoute, who: Who): { criteria: FinderCriterion[]; means: Means } {
   const hasLiquid = f.criteria.some((c) => c.test?.field === 'liquid' || c.anyOf?.some((t) => t.field === 'liquid'));
   const size = 1 + (who.spouse ? 1 : 0) + who.children;
   if (!hasLiquid || size === 1) return { criteria: f.criteria, means: hasLiquid ? 'single' : 'none' };
@@ -498,7 +498,7 @@ export type FinderResult = {
   signalsClosed: string[];
 };
 
-function card(f: FinderRoute, m: MatchResult, criteria: FinderCriterion[], means: Means, who: Who, teamAsked: boolean): RouteCard {
+export function card(f: FinderRoute, m: MatchResult, criteria: FinderCriterion[], means: Means, who: Who, teamAsked: boolean): RouteCard {
   const met = m.results.filter((r) => r.state === 'met').length;
   const failed = m.results.filter((r) => r.state === 'not-yet').length;
   const out: RouteCard = {

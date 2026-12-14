@@ -11,6 +11,8 @@
 //     whole checker page would have nothing to check.
 //   - il-innovation-visa: Israel's data and content wait for Farjad's
 //     approval (14 Dec 2026); no new Israel page until then.
+//   - us-international-entrepreneur-rule: no criterion the engine can
+//     score, so a checker would have nothing to check.
 // ============================================================================
 
 export const TOOLS_HUB_PATH = '/tools';
@@ -29,7 +31,6 @@ export const TOOL_CHECKS = {
   'usa-eb2-niw': 'us-eb2-niw',
   'usa-eb1a': 'us-eb1a',
   'usa-o1a': 'us-o1a',
-  'usa-international-entrepreneur': 'us-international-entrepreneur-rule',
   'denmark-startup': 'dk-startup',
   'finland-startup': 'fi-startup',
   'estonia-startup': 'ee-startup',
@@ -45,9 +46,11 @@ export type ToolCheckSlug = keyof typeof TOOL_CHECKS;
 export type ToolCheckPath = `/tools/check/${ToolCheckSlug}`;
 
 /** Route keys with a Persian guide that deliberately get no checker yet (see the header). */
-export const CHECKS_HELD: Readonly<Record<string, 'paused' | 'awaiting-approval'>> = {
+export const CHECKS_HELD: Readonly<Record<string, 'paused' | 'awaiting-approval' | 'nothing-checkable'>> = {
   'ca-start-up-visa': 'paused',
   'il-innovation-visa': 'awaiting-approval',
+  // Every criterion of the US entrepreneur parole is the authority's to judge: nothing to check.
+  'us-international-entrepreneur-rule': 'nothing-checkable',
 };
 
 export const TOOL_CHECK_SLUGS = Object.keys(TOOL_CHECKS) as ToolCheckSlug[];
