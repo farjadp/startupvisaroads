@@ -90,6 +90,11 @@ describe('splitHeadline', () => {
 });
 
 describe('latinRuns', () => {
+  it('keeps accented Latin words whole (ü, é, ñ)', () => {
+    expect(latinRuns('ترکیه · Türkiye Tech Visa').filter((r) => r.latin).map((r) => r.text)).toEqual(['Türkiye Tech Visa']);
+    expect(latinRuns('فرم Déclaration و España').filter((r) => r.latin).map((r) => r.text)).toEqual(['Déclaration', 'España']);
+  });
+
   it('separates Latin programme names from Persian and loses nothing', () => {
     const t = 'فنلاند · Start-up Entrepreneur Permit';
     const runs = latinRuns(t);

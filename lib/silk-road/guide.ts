@@ -105,7 +105,8 @@ export function splitHeadline(h: string): { lead: string; rest: string } {
 /** Latin runs (programme codes, agency names) inside Persian text, for <bdi dir="ltr">. */
 export function latinRuns(text: string): { text: string; latin: boolean }[] {
   const out: { text: string; latin: boolean }[] = [];
-  const re = /[A-Za-z][A-Za-z0-9.\-–+&'’/]*(?:\s+[A-Za-z0-9][A-Za-z0-9.\-–+&'’/]*)*/g;
+  // Unicode script, not A–Z: «Türkiye», «Déclaration», «España» stay one run.
+  const re = /\p{Script=Latin}[\p{Script=Latin}0-9.\-–+&'’/]*(?:\s+[\p{Script=Latin}0-9][\p{Script=Latin}0-9.\-–+&'’/]*)*/gu;
   let last = 0;
   for (const m of text.matchAll(re)) {
     const i = m.index ?? 0;
