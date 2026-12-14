@@ -24,10 +24,10 @@ const rowLink = `inline-flex min-h-11 items-center gap-2 rounded-sm font-bold un
 
 export default function SrCtaBand() {
   return (
-    <section aria-labelledby="sr-cta-band-title" className="bg-sr-gold font-vazir text-sr-navy">
+    <section aria-labelledby="sr-cta-band-title" className="bg-sr-gold font-sr text-sr-navy">
       <div className="mx-auto flex max-w-[1320px] flex-col items-start gap-8 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between md:py-16">
         <div className="min-w-0">
-          <h2 id="sr-cta-band-title" className="font-estedad text-[clamp(1.75rem,3.4vw,2.5rem)] font-black leading-[1.4]">
+          <h2 id="sr-cta-band-title" className="font-sr text-[clamp(1.75rem,3.4vw,2.5rem)] font-black leading-[1.4]">
             {ctaBand.title}
           </h2>
           <ul aria-label={ui.contactRowLabel} className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">

@@ -11,6 +11,7 @@ import { siteV2For } from "@/lib/silk-road/site-v2";
 import SrHeader from "@/components/silk-road/SrHeader";
 import SrCtaBand from "@/components/silk-road/SrCtaBand";
 import SrFooter from "@/components/silk-road/SrFooter";
+import { srShellFontClass } from "@/lib/silk-road/fonts";
 
 export default async function PublicLayout({
   children,
@@ -26,9 +27,11 @@ export default async function PublicLayout({
   // old inner-page contact box (ContactCTA) is not rendered: its booking
   // link, phone, WhatsApp, Telegram and emails are in the gold band, and its
   // YouTube link and the Telegram channel in the footer — no action is lost.
+  // data-sr-shell marks the v2 shell (globals.css: focus ring, selection) and
+  // carries its two fonts (lib/silk-road/fonts.ts) and the 15px / 1.85 body.
   if (siteV2For(locale)) {
     return (
-      <>
+      <div data-sr-shell="" className={`flex min-h-screen flex-grow flex-col bg-sr-parchment text-sr-mulberry ${srShellFontClass}`}>
         <PageTracker />
         <SrHeader />
         <main id="main-content" tabIndex={-1} className="flex-grow pt-20 focus:outline-none">
@@ -37,7 +40,7 @@ export default async function PublicLayout({
         <SrCtaBand />
         <SrFooter />
         <AppBar locale="fa" copy={appBarCopy('fa', ROUTES_V2.length)} />
-      </>
+      </div>
     );
   }
 

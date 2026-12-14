@@ -30,6 +30,11 @@ const config: Config = {
         vazir: ["var(--font-vazir)", "sans-serif"],
         estedad: ["var(--font-estedad)", "var(--font-vazir)", "sans-serif"],
         iransans: ["IRANSansX", "sans-serif"], // <--- Added this line
+        // Website v2 (C04 Silk Road) only: the variables are set on the v2
+        // shell wrapper (lib/silk-road/fonts.ts), so these resolve to the
+        // fallbacks anywhere else.
+        sr: ["var(--font-sr-text)", "Tahoma", "sans-serif"],
+        "sr-num": ["var(--font-sr-num)", "Georgia", "serif"],
       },
       colors: {
         paper: "#F2F0E9", // رنگ کاغذ کاهی/استخوانی
@@ -41,6 +46,12 @@ const config: Config = {
         "sr-card": srTokens.radius.card.$value,
         "sr-strip": srTokens.radius.strip.$value,
         "sr-arch": srTokens.radius.arch.$value,
+        "sr-sheet": srTokens.radius.sheet.$value,
+        "sr-tab": srTokens.radius.tab.$value,
+      },
+      backgroundImage: {
+        "sr-hero-scrim": srTokens.gradient["hero-scrim"].$value,
+        "sr-strip-scrim": srTokens.gradient["strip-scrim"].$value,
       },
       animation: {
         marquee: "marquee 30s linear infinite",

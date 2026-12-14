@@ -40,13 +40,13 @@ export default async function SrFooter() {
   const badge = `inline-flex min-h-12 items-center gap-3 rounded-sr-card border border-white/20 px-5 py-2.5 transition-colors duration-150 hover:border-sr-gold hover:bg-sr-gold hover:text-sr-navy ${focusRing}`;
 
   return (
-    <footer className="relative overflow-hidden border-t-2 border-sr-gold bg-sr-navy font-vazir text-white">
+    <footer className="relative overflow-hidden border-t-2 border-sr-gold bg-sr-navy font-sr text-white">
       <div className="relative z-10 mx-auto max-w-[1320px] px-5 pb-8 pt-20 sm:px-8">
         <div className="mb-16 grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-3 lg:grid-cols-6">
           {/* Brand, contact, apps */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link href="/" className={`group mb-6 inline-block ${focusRing}`}>
-              <span className="block font-estedad text-4xl font-black leading-none transition-colors duration-150 group-hover:text-sr-gold">Visa Roads</span>
+              <span className="block font-sr text-4xl font-black leading-none transition-colors duration-150 group-hover:text-sr-gold">Visa Roads</span>
             </Link>
             <p className="max-w-sm text-sm leading-7 text-white/75">
               {t('tagline_1')} {t('tagline_2')}
@@ -186,7 +186,7 @@ export default async function SrFooter() {
       </div>
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-[5vw] select-none overflow-hidden text-center opacity-[0.04]">
-        <span className="whitespace-nowrap font-serif text-[25vw] leading-none text-white">BORDERLESS</span>
+        <span className="whitespace-nowrap font-sr-num text-[25vw] leading-none text-white">BORDERLESS</span>
       </div>
     </footer>
   );

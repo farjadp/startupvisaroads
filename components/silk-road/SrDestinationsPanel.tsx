@@ -84,7 +84,7 @@ export default function SrDestinationsPanel({ id, nav, pathname, onNavigate }: P
         <div className="flex min-w-0 flex-col gap-4">
           <p className="border-b border-white/10 pb-2 text-xs font-bold text-sr-gold">{nav.start.title}</p>
           <div className="flex flex-col gap-3 rounded-sr-card bg-white/[0.06] p-5">
-            <p className="font-estedad text-lg font-bold leading-snug">{nav.start.quiz.title}</p>
+            <p className="font-sr text-lg font-bold leading-snug">{nav.start.quiz.title}</p>
             <p className="text-sm leading-relaxed text-white/75">{nav.start.quiz.body}</p>
             <Link
               href={nav.start.quiz.href}

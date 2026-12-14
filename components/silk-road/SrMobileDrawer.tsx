@@ -37,9 +37,9 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
   const [section, setSection] = useState<string | null>(null);
   const [region, setRegion] = useState<string | null>(null);
 
-  const display = 'font-estedad font-bold text-2xl';
-  const subLink = 'font-vazir text-base';
-  const action = 'font-vazir text-sm font-bold';
+  const display = 'font-sr font-bold text-2xl';
+  const subLink = 'font-sr text-base';
+  const action = 'font-sr text-sm font-bold';
 
   // Reset the accordions each time the drawer opens.
   useEffect(() => {
@@ -122,7 +122,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
       className={`fixed inset-0 z-[60] flex-col bg-sr-navy text-white lg:hidden ${open ? 'flex' : 'hidden'}`}
     >
       <div className="flex items-center justify-between px-6 py-5">
-        <Link href="/" onClick={() => go('VisaRoads', '/')} className="font-serif text-2xl font-bold tracking-tight text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold">
+        <Link href="/" onClick={() => go('VisaRoads', '/')} className="font-sr-num text-2xl font-extrabold tracking-[-0.03em] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold">
           VisaRoads<span className="text-sr-gold">.</span>
         </Link>
         <button
@@ -266,7 +266,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
         >
           {nav.cta.label}
         </Link>
-        <div className="flex items-center justify-between gap-4 font-vazir text-sm">
+        <div className="flex items-center justify-between gap-4 font-sr text-sm">
           {nav.secondary && (
             <Link
               href={nav.secondary.href}
