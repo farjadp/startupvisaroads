@@ -50,7 +50,7 @@ export default async function SrFooter() {
               {t('tagline_1')} {t('tagline_2')}
             </p>
 
-            <ul className="mt-8 flex gap-3" aria-label={ui.socialLabel}>
+            <ul className="mt-8 flex flex-wrap gap-3" aria-label={ui.socialLabel}>
               {socials.map(({ Icon, href, label }) => (
                 <li key={label}>
                   <a
@@ -160,10 +160,10 @@ export default async function SrFooter() {
               <p className="max-w-3xl text-xs leading-6 text-white/60">{t('disclaimer_body')}</p>
             </div>
             <div className="flex flex-col items-start justify-end gap-4 text-xs text-white/60 md:flex-row md:items-end lg:col-span-4 lg:justify-end">
-              <Link href="/privacy" className={`inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white ${focusRing}`}>
+              <Link href="/privacy" className={`inline-flex min-h-11 items-center whitespace-nowrap transition-colors duration-150 hover:text-white ${focusRing}`}>
                 {t('privacy')}
               </Link>
-              <Link href="/terms" className={`inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white ${focusRing}`}>
+              <Link href="/terms" className={`inline-flex min-h-11 items-center whitespace-nowrap transition-colors duration-150 hover:text-white ${focusRing}`}>
                 {t('terms')}
               </Link>
               <span className="inline-flex min-h-11 items-center">
