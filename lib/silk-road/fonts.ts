@@ -2,22 +2,20 @@
 // lib/silk-road/fonts.ts
 // The two faces of the website v2 (C04 Silk Road) shell, as the Stitch home
 // frame's code loads them (design/silk-road/stitch/home/code.html):
-//   · Vazirmatn 400/500/700/800/900 — all text and headings (font-sr)
+//   · Vazirmatn 100–900 — all text and headings (font-sr)
 //   · Fraunces 600/800 — the wordmark, the large numerals, the + mark (font-sr-num)
-// next/font self-hosts both. Their CSS variables are set only on the v2 shell
-// wrapper (app/[locale]/(public)/layout.tsx), so the current site's fonts are
-// untouched. `preload: false` keeps the switch-off <head> byte-identical: the
-// layout imports this module whether or not v2 is on.
+//
+// Vazirmatn for v2 is not a next/font instance: it is a copy of the Google
+// Fonts subsets in public/fonts/silk-road, declared in app/globals.css
+// (SrVazirmatn, font-display: optional, behind size-matched local fallbacks)
+// and preloaded by preloadSrFonts() from the v2 layout only. next/font cannot
+// preload for v2 alone: its preloads follow the module graph, and the layout
+// imports this module whether or not v2 is on, so the switch-off <head> would
+// change. A path we own can be preloaded at render time instead.
+// Fraunces keeps `preload: false` for the same reason.
 // ============================================================================
-import { Fraunces, Vazirmatn } from 'next/font/google';
-
-export const srText = Vazirmatn({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '700', '800', '900'],
-  display: 'swap',
-  preload: false,
-  variable: '--font-sr-text',
-});
+import { preload } from 'react-dom';
+import { Fraunces } from 'next/font/google';
 
 export const srNum = Fraunces({
   subsets: ['latin'],
@@ -27,8 +25,26 @@ export const srNum = Fraunces({
   variable: '--font-sr-num',
 });
 
-/** Classes for the v2 shell wrapper: both variables and the body face. */
-export const srShellFontClass = `${srText.variable} ${srNum.variable} font-sr`;
+/** The v2 Vazirmatn files (app/globals.css, SrVazirmatn). */
+export const SR_TEXT_FONT_FILES = [
+  '/fonts/silk-road/vazirmatn-arabic.woff2',
+  '/fonts/silk-road/vazirmatn-latin.woff2',
+] as const;
+
+/**
+ * Preload the v2 Vazirmatn files. Call it from the v2 branch of a server
+ * layout only: React hoists the links into <head>. With font-display:
+ * optional, a preloaded font that is there at first render is used; one that
+ * is not leaves the page in its local fallback, without a swap.
+ */
+export function preloadSrFonts(): void {
+  for (const href of SR_TEXT_FONT_FILES) {
+    preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  }
+}
+
+/** Classes for the v2 shell wrapper: the numeral variable and the body face. */
+export const srShellFontClass = `${srNum.variable} font-sr`;
 
 /**
  * The Stitch body size (15px / 1.85). Set by each v2 template (the home, the

@@ -33,10 +33,10 @@ const config: Config = {
         // Website v2 (C04 Silk Road) only: the variables are set on the v2
         // shell wrapper (lib/silk-road/fonts.ts), so these resolve to the
         // fallbacks anywhere else.
-        // "Vazirmatn" first, then SrFallback (Tahoma sized to Vazirmatn's
-        // Persian advances, app/globals.css): the variable's own Arial-based
-        // fallback also draws Persian, 13% narrow, and moved lines on swap.
-        sr: ["Vazirmatn", "SrFallback", "var(--font-sr-text)", "Tahoma", "sans-serif"],
+        // The stack lives in --font-sr-text (app/globals.css): Vazirmatn,
+        // then local faces size-adjusted to its Persian widths per platform,
+        // so the swap does not move lines (CLS).
+        sr: ["var(--font-sr-text)", "Tahoma", "sans-serif"],
         "sr-num": ["var(--font-sr-num)", "Georgia", "serif"],
       },
       colors: {

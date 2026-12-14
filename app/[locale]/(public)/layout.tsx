@@ -11,7 +11,7 @@ import { siteV2For } from "@/lib/silk-road/site-v2";
 import SrHeader from "@/components/silk-road/SrHeader";
 import SrCtaBand from "@/components/silk-road/SrCtaBand";
 import SrFooter from "@/components/silk-road/SrFooter";
-import { srShellFontClass } from "@/lib/silk-road/fonts";
+import { preloadSrFonts, srShellFontClass } from "@/lib/silk-road/fonts";
 
 export default async function PublicLayout({
   children,
@@ -30,6 +30,7 @@ export default async function PublicLayout({
   // data-sr-shell marks the v2 shell (globals.css: focus ring, selection) and
   // carries its two fonts (lib/silk-road/fonts.ts) and the 15px / 1.85 body.
   if (siteV2For(locale)) {
+    preloadSrFonts();
     return (
       <div data-sr-shell="" className={`flex min-h-screen flex-grow flex-col bg-sr-parchment text-sr-mulberry ${srShellFontClass}`}>
         <PageTracker />
