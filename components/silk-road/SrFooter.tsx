@@ -8,9 +8,10 @@
 // inner-page contact box, which v2 does not render) —
 // on navy with gold accents.
 //
-// Heading outline fixed (spec §5): the brand is not a heading (the old
-// footer's stray h2), column titles are h3 under the CTA band's h2, and the
-// disclaimer heading is h3 instead of jumping to h5.
+// Heading outline fixed (spec §5): the visible brand is not a heading; an
+// sr-only h2 «Visa Roads» (the old footer's h2 text) opens the footer so the
+// column h3s and the disclaimer h3 (no longer an h5) sit under the footer's
+// own heading, not under the CTA band's h2 outside <main>.
 // ============================================================================
 import React from 'react';
 import { getTranslations } from 'next-intl/server';
@@ -41,6 +42,7 @@ export default async function SrFooter() {
 
   return (
     <footer className="relative overflow-hidden border-t border-sr-mulberry-deep/20 bg-sr-mulberry px-[5.5%] font-sr text-[15px] leading-[1.85] text-sr-parchment">
+      <h2 className="sr-only">Visa Roads</h2>
       <div className="relative z-10 mx-auto max-w-[1180px] pb-8 pt-20">
         <div className="mb-16 grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-3 lg:grid-cols-6">
           {/* Brand, contact, apps */}
