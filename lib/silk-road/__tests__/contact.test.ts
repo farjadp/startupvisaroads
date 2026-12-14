@@ -66,4 +66,16 @@ describe('/fa/contact route', () => {
     expect(out).toMatch(/<form[^>]*method="post"/);
     expect(out).toMatch(/<button type="submit" disabled=""/);
   });
+
+  it('v2 on: the free session opens with our step 1, never Google Calendar (spec 19-1)', async () => {
+    process.env.NEXT_PUBLIC_SITE_V2 = '1';
+    const out = await render();
+    expect(out).not.toContain('calendar.google');
+    expect(out).not.toContain(contact.booking.body);
+    const { flow } = await import('@/content/fa/booking');
+    expect(out).toContain(flow.intake.route);
+    expect(out).toContain('href="/book-meeting?route=canada"');
+    expect(out).toContain('href="/book-meeting?route=unsure"');
+    expect(out).toMatch(/aria-current="step"/);
+  });
 });

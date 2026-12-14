@@ -3,26 +3,30 @@
 // Template 22, /fa/contact in v2 (spec 22). Pale hero with the live
 // disclaimer in the boundary card; the six live channels as cards (channel
 // ۰۴ goes to /book-meeting, as 08 set); the live form beside its live intro;
-// the team's direct lines; the free-session calendar behind a click (it no
-// longer loads Google on page load) with a link to /book-meeting. All copy is
-// content/fa/contact.ts except ./words.ts. Not built until Farjad approves
+// the team's direct lines; the free session opens with our own booking's
+// step 1 (its first question; each answer continues on /book-meeting with
+// that answer filled in). No Google calendar on this page: the visitor
+// answers our questions first, then sees our calendar (spec 19-1). Copy is
+// content/fa/contact.ts, content/fa/booking.ts and ./words.ts. Not built until Farjad approves
 // the copy (spec 22 §6 Missing content): the expect card, context list,
 // aside FAQ, follow-up strip, privacy notice and message hint.
 // ============================================================================
 import React from 'react';
 import { ArrowLeft, Mail, MapPin, MessageCircle, Send } from 'lucide-react';
 import { Link } from '@/navigation';
-import { contact, BOOKING_IFRAME_URL } from '@/content/fa/contact';
+import { contact } from '@/content/fa/contact';
 import { MAIN_CONTACT } from '@/content/contact';
 import { TEAM_MEMBERS, hasDirectLine } from '@/content/team';
-import { assessmentLabels, bookingLabels } from '@/content/fa/silk-road-labels';
-import { bookingPageUrl, contactChannelsV2 } from '@/lib/silk-road/booking';
+import { assessmentLabels } from '@/content/fa/silk-road-labels';
+import { contactChannelsV2 } from '@/lib/silk-road/booking';
+import { flow } from '@/content/fa/booking';
+import { ROUTE_OPTIONS, splitRoutes } from '@/content/fa/booking-options';
 import TeamContactLinks from '@/components/TeamContactLinks';
 import JsonLd from '@/components/JsonLd';
 import Reveal from '@/components/fa/motion/Reveal';
 import SrIceHero from '../SrIceHero';
 import SrBoundaryCard from '../SrBoundaryCard';
-import SrFocusedBookingFrame from '../SrFocusedBookingFrame';
+import { CARD, OFF } from '../SrChoiceCard';
 import SrLatin from '../guide/SrLatin';
 import { goldPill, outlinePill, textLink } from '../buttons';
 import SrContactForm from './SrContactForm';
@@ -31,6 +35,7 @@ import { contactJsonLd } from '@/lib/silk-road/contact-json-ld';
 
 const H2 = 'text-[26px] font-black leading-[1.45] text-sr-mulberry md:text-[30px]';
 const BAND = 'px-4 md:px-[5.5%]';
+const FA_DIGITS = ['۱', '۲', '۳', '۴'];
 const NEW_TAB = <span className="sr-only"> (در پنجره‌ی تازه)</span>;
 
 function ChannelLink({ href, label, primary }: { href: string; label: string; primary: boolean }) {
@@ -68,6 +73,7 @@ function ChannelLink({ href, label, primary }: { href: string; label: string; pr
 export default function SrContactPage() {
   const c = contact;
   const channels = contactChannelsV2(c.channels, assessmentLabels.contactQuizFix);
+  const routes = splitRoutes(ROUTE_OPTIONS);
   return (
     <article className="font-sr">
       <JsonLd data={contactJsonLd()} />
@@ -176,36 +182,49 @@ export default function SrContactPage() {
         </div>
       </section>
 
-      {/* Free session: Google's calendar behind a click; the full page is /book-meeting. */}
+      {/* Free session: our booking's step 1 here; every answer continues on /book-meeting (spec 19-1). */}
       <section id="booking" aria-labelledby="ct-booking" className={`scroll-mt-28 bg-white py-12 lg:py-16 ${BAND}`}>
         <div className="mx-auto max-w-[960px]">
           <h2 id="ct-booking" className={H2}>
             {c.booking.heading}
           </h2>
-          <p className="mb-6 mt-3 max-w-[62ch] text-base leading-[1.95] text-sr-ink">{c.booking.body}</p>
-          <SrFocusedBookingFrame
-            embedUrl={BOOKING_IFRAME_URL}
-            pageUrl={bookingPageUrl(BOOKING_IFRAME_URL)}
-            telegramUrl={MAIN_CONTACT.telegram}
-            alternativesId="ct-booking-more"
-            copy={{
-              frameTitle: c.booking.heading,
-              open: bookingLabels.open,
-              opening: bookingLabels.opening,
-              tag: bookingLabels.tag,
-              thirdParty: bookingLabels.thirdParty,
-              slow: bookingLabels.slow,
-              newTab: bookingLabels.newTab,
-              newWindow: bookingLabels.newWindow,
-              skipFrame: bookingLabels.skipFrame,
-              telegram: bookingLabels.telegram,
-            }}
-          />
-          <p id="ct-booking-more" tabIndex={-1} className="mt-4 outline-none">
-            <Link href="/book-meeting" className={textLink}>
-              {cw.fullBooking}
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            </Link>
+          <p className="mt-3 max-w-[62ch] text-base leading-[1.95] text-sr-ink">{flow.intake.lead}</p>
+          <ol aria-label={flow.railLabel} className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-bold text-sr-ink-muted">
+            {flow.steps.map((label, i) => (
+              <li key={label} aria-current={i === 0 ? 'step' : undefined} className={`flex items-center gap-2 ${i === 0 ? 'text-sr-mulberry' : ''}`}>
+                <span aria-hidden="true" className={`grid size-6 place-items-center rounded-full text-xs font-black ${i === 0 ? 'bg-sr-mulberry text-sr-saffron' : 'border border-sr-line-light'}`}>
+                  {FA_DIGITS[i]}
+                </span>
+                <span className="sr-only">{flow.stepN(i + 1)}: </span>
+                {label}
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 rounded-sr-ticket border border-sr-line-light bg-white p-5 shadow-sr-card md:p-8">
+            <p className="text-[13px] font-extrabold text-sr-gold-ink">{flow.intake.counter(1, 3)}</p>
+            <h3 id="ct-booking-q" className="mt-1 text-lg font-black text-sr-mulberry">
+              {flow.intake.route}
+            </h3>
+            <ul aria-labelledby="ct-booking-q" className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {[...routes.top, ...routes.unsure].map((o) => (
+                <li key={o.value}>
+                  <Link href={`/book-meeting?route=${o.value}`} className={`${CARD} ${OFF} items-center justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry`}>
+                    <span className="text-[15px] font-bold leading-[1.7] text-sr-mulberry-ink">{o.label}</span>
+                    <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0 text-sr-ink-muted" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4">
+              <Link href="/book-meeting" className={textLink}>
+                {flow.intake.moreRoutes} ({flow.intake.moreRoutesCount(routes.rest.length)})
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </p>
+          </div>
+          <p className="mt-4 flex items-start gap-2 text-[13px] font-bold leading-[1.8] text-sr-mulberry-ink">
+            <span aria-hidden="true" className="mt-[7px] size-2 shrink-0 rounded-full bg-sr-gold-dark" />
+            {flow.notice}
           </p>
         </div>
       </section>
