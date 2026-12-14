@@ -171,14 +171,16 @@ function Group({ status, rows, size, folded }: { status: MapStatus; rows: MapRow
 export default function SrRouteMap({ routes, fxDate }: { routes: FinderRoute[]; fxDate: string }) {
   const [f, setF] = useState<MapFilters>(EMPTY);
   const [cur, setCur] = useState<Cur>('USD');
-  const [panelOpen, setPanelOpen] = useState(true);
+  // Closed from the server HTML on: below lg the filters sit behind «show filters», and
+  // from lg the panel shows regardless (lg:block). Opening it after hydration on
+  // tablets and phones moved the results by up to 0.41 CLS at 768px.
+  const [panelOpen, setPanelOpen] = useState(false);
   const hydrated = useRef(false);
 
   // The hash is the shareable state: read once, then kept in step (replaceState: no history spam).
   useEffect(() => {
     const fromHash = filtersFromHash(window.location.hash);
     if (setCount(fromHash)) setF(fromHash);
-    if (window.matchMedia('(max-width: 1023px)').matches) setPanelOpen(false);
     hydrated.current = true;
   }, []);
   useEffect(() => {
