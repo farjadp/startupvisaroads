@@ -111,10 +111,16 @@ export default function SrBookMeeting({ title, description, image }: { title: st
   return (
     <div className="w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink">
       <JsonLd data={ld} />
-      <SrBookingBar title={L.h1} steps={L.steps} stepsLabel={L.stepsLabel} crumbs={[{ label: L.crumbHome, href: '/' }, { label: L.crumb }]} />
+      <SrBookingBar title={L.h1} steps={own ? [] : L.steps} stepsLabel={L.stepsLabel} crumbs={[{ label: L.crumbHome, href: '/' }, { label: L.crumb }]} />
 
       <div className="px-4 pb-[38px] pt-7 md:px-[5.5%]">
         <div className="mx-auto max-w-sr-desk">
+          {own && (
+            <p className="mb-4 flex items-start gap-2 text-[13px] font-bold leading-[1.8] text-sr-mulberry-ink">
+              <span aria-hidden="true" className="mt-[7px] size-2 shrink-0 rounded-full bg-sr-gold-dark" />
+              {flow.notice}
+            </p>
+          )}
           <SrDesk
             ratio="booking"
             asideLabel={L.asideTitle}

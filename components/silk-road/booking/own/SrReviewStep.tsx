@@ -48,9 +48,7 @@ export default function SrReviewStep({
   const Row = ({ k, v, ltr = false }: { k: string; v: string; ltr?: boolean }) => (
     <div className="flex min-w-0 flex-col-reverse gap-0.5">
       <dt className="text-[12px] font-bold text-sr-ink-muted">{k}</dt>
-      <dd className={`m-0 min-w-0 break-words text-[14.5px] font-extrabold leading-[1.7] text-sr-mulberry-ink ${ltr ? 'text-start [unicode-bidi:plaintext]' : ''}`} dir={ltr ? 'ltr' : undefined}>
-        {v}
-      </dd>
+      <dd className="m-0 min-w-0 break-words text-[14.5px] font-extrabold leading-[1.7] text-sr-mulberry-ink">{ltr ? <bdi dir="ltr">{v}</bdi> : v}</dd>
     </div>
   );
 

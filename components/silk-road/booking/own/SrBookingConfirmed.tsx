@@ -69,7 +69,7 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
             </div>
             <p className="text-[14.5px] leading-[1.9] text-sr-mulberry-ink">{C.done.lead}</p>
 
-            <dl className="m-0 grid grid-cols-2 gap-x-5 gap-y-4 rounded-sr-panel bg-sr-blush-tint p-4 sm:grid-cols-4">
+            <dl className="m-0 grid grid-cols-2 gap-x-5 gap-y-4 rounded-sr-panel bg-sr-blush-tint p-4">
               <div className="col-span-2 flex flex-col-reverse gap-0.5">
                 <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.date}</dt>
                 <dd className="m-0 text-[15.5px] font-black leading-[1.6] text-sr-mulberry">
@@ -88,12 +88,12 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
                 <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.zone}</dt>
                 <dd className="m-0 text-[14px] font-extrabold leading-[1.6] text-sr-mulberry">
                   {zoneName}
-                  <span dir="ltr" className="block text-[12px] font-bold text-sr-ink-muted">
-                    {offsetLabel(t, tz)}
+                  <span className="block text-[12px] font-bold text-sr-ink-muted">
+                    <bdi dir="ltr">{offsetLabel(t, tz)}</bdi>
                   </span>
                 </dd>
               </div>
-              <div className="col-span-2 flex flex-col-reverse gap-0.5 sm:col-span-4">
+              <div className="col-span-2 flex flex-col-reverse gap-0.5">
                 <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.length}</dt>
                 <dd className="m-0 text-[14.5px] font-extrabold text-sr-mulberry">{withLatinRuns(C.done.lengthValue)}</dd>
               </div>
@@ -142,7 +142,7 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
         <div className="rounded-sr-panel border border-sr-line-light bg-white p-4">
           <p className="text-[14px] font-black text-sr-mulberry">{C.done.manage}</p>
           <p className="mt-1 text-[13px] leading-[1.9] text-sr-mulberry-ink">{C.done.manageHint}</p>
-          <a href={booking.manageUrl} className={`mt-2 inline-flex min-h-11 items-center break-all rounded-sm text-[13px] font-bold text-sr-mulberry underline underline-offset-4 ${RING}`}>
+          <a href={booking.manageUrl.slice(booking.manageUrl.indexOf('#'))} className={`mt-2 inline-flex min-h-11 items-center break-all rounded-sm text-[13px] font-bold text-sr-mulberry underline underline-offset-4 ${RING}`}>
             {C.done.manage}
           </a>
         </div>

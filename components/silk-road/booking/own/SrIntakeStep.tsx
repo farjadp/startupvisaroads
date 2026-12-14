@@ -49,8 +49,11 @@ export default function SrIntakeStep({
   focusQuestion: number;
 }) {
   const qHeading = useRef<HTMLHeadingElement>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (focusQuestion > 0) qHeading.current?.focus({ preventScroll: false });
+    if (focusQuestion === 0) return;
+    // The note is a field: focus it so the reader can type; a question focuses its heading.
+    (noteRef.current ?? qHeading.current)?.focus({ preventScroll: false });
   }, [focusQuestion]);
 
   const titles = [C.intake.route, C.intake.stage, options.horizonTitle];
@@ -98,17 +101,17 @@ export default function SrIntakeStep({
                 {titles[question]}
               </h3>
             </legend>
-            <ul className={`m-0 grid list-none gap-2.5 p-0 ${question === 0 ? 'grid-cols-2 sm:grid-cols-4' : 'sm:grid-cols-2'}`}>
+            <ul className={`m-0 grid list-none p-0 ${question === 0 ? 'grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-2.5' : 'gap-2.5 sm:grid-cols-2'}`}>
               {lists[question].map((o) => {
                 const key = KEYS[question as 0 | 1 | 2];
                 const on = answers[key] === o.value;
                 return (
-                  <li key={o.value} className={question === 0 && o.value === 'unsure' ? 'col-span-2 sm:col-span-2' : ''}>
+                  <li key={o.value} className={question === 0 && o.value === 'unsure' ? 'col-span-3 sm:col-span-1' : undefined}>
                     <button
                       type="button"
                       aria-pressed={on}
                       onClick={() => onAnswer(key, o.value)}
-                      className={`${CARD} ${on ? ON : OFF} ${question === 0 ? 'min-h-12 items-center justify-center !px-3 !py-2 text-center' : ''} ${RING}`}
+                      className={`${CARD} ${on ? ON : OFF} ${question === 0 ? 'min-h-12 items-center justify-center !px-3 !py-2 text-center' : ''} ${o.value === 'unsure' && !on ? 'border-dashed' : ''} ${RING}`}
                     >
                       {question !== 0 && (
                         <span aria-hidden="true" className={`mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2 ${on ? 'border-sr-mulberry' : 'border-sr-ink-muted'}`}>
@@ -128,13 +131,14 @@ export default function SrIntakeStep({
         ) : (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <h3 ref={qHeading} tabIndex={-1} className="focus:outline-none">
+              <h3>
                 <label htmlFor="booking-note" className="text-[17px] font-black leading-[1.6] text-sr-mulberry">
                   {C.intake.noteLabel}
                   <span className="ms-2 text-[12.5px] font-bold text-sr-ink-muted">({C.intake.optional})</span>
                 </label>
               </h3>
               <textarea
+                ref={noteRef}
                 id="booking-note"
                 rows={3}
                 maxLength={1000}

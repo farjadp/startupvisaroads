@@ -70,16 +70,18 @@ export default function SrBookingBar({
                 {bookingLabels.remembered(rec.title)}
               </SrTrackedLink>
             )}
-            <ol aria-label={stepsLabel} className="flex flex-wrap items-center gap-2">
-              {steps.map((s, i) => (
+            {steps.length > 0 && (
+              <ol aria-label={stepsLabel} className="flex flex-wrap items-center gap-2">
+                {steps.map((s, i) => (
                 <li key={s} className="inline-flex items-center gap-2 rounded-full bg-sr-mulberry-deep px-3 py-1.5 text-[13px] font-extrabold text-white ring-1 ring-white/20">
                   <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-sr-saffron text-[11.5px] font-black text-sr-mulberry-deep">
                     {fa(i + 1)}
                   </span>
                   {s}
                 </li>
-              ))}
-            </ol>
+                ))}
+              </ol>
+            )}
           </div>
         </div>
       </div>

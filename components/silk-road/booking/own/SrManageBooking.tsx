@@ -10,14 +10,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flow as C } from '@/content/fa/booking';
 import type { ManageView, CancelOutcome } from '@/lib/booking/service';
-import { faGregorianDate, faJalaliDate, faTime } from '@/lib/booking/time';
+import { faGregorianDate, faJalaliDate, faTime, isValidZone } from '@/lib/booking/time';
 import { GOLD, PRIMARY, QUIET, STEP_H2 } from './ui';
 
 type Phase = 'loading' | 'ready' | 'asking' | 'cancelling' | 'cancelled' | 'error';
 
 export default function SrManageBooking({
   token,
-  tz,
+  tz: deviceTz,
   view: viewAction,
   cancel: cancelAction,
   telegramUrl,
@@ -87,6 +87,8 @@ export default function SrManageBooking({
 
   const ok = view && view.ok ? view : null;
   const t = ok ? Date.parse(ok.start) : 0;
+  // The zone the visitor booked in; this device's zone if that one is unknown here.
+  const tz = ok && isValidZone(ok.tz) ? ok.tz : deviceTz;
 
   return (
     <div className="flex flex-col gap-5" aria-busy={phase === 'loading'}>

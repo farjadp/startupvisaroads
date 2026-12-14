@@ -11,5 +11,5 @@ export const GOLD = `inline-flex min-h-12 items-center justify-center gap-2 roun
 
 export const QUIET = `inline-flex min-h-11 items-center gap-1.5 rounded-sm px-1 text-[14px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${RING}`;
 
-export const STEP_H2 = 'text-[clamp(21px,2vw,25px)] font-black leading-[1.4] text-sr-mulberry focus:outline-none';
+export const STEP_H2 = 'scroll-mt-32 text-[clamp(21px,2vw,25px)] font-black leading-[1.4] text-sr-mulberry focus:outline-none';
 export const STEP_LEAD = 'mt-1.5 text-[14.5px] leading-[1.9] text-sr-ink-muted';

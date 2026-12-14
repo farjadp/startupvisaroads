@@ -153,8 +153,12 @@ export default function SrOwnBooking({
   // ── focus after user-driven step changes ──────────────────────────────────
   useEffect(() => {
     if (!userMoved.current) return;
-    if (s.view === 'done') requestAnimationFrame(() => doneHeading.current?.focus());
-    else requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() => {
+      // Bring the top of the panel (the rail) back into view when it scrolled away, then focus the heading in place.
+      const top = panel.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0) panel.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      (s.view === 'done' ? doneHeading.current : heading.current)?.focus({ preventScroll: true });
+    });
   }, [s.step, s.view]);
 
   const go = (step: Step) => {
