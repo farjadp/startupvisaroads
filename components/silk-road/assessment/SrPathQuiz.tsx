@@ -62,6 +62,11 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
   const [errors, setErrors] = useState<WhichPathLeadErrors>({});
   const [pending, startTransition] = useTransition();
   const reduced = useHydratedReducedMotion();
+  /** The first question is painted in its final state (server HTML and no-JS readers see it); only later swaps slide. */
+  const firstPaint = useRef(true);
+  useEffect(() => {
+    firstPaint.current = false;
+  }, []);
 
   const deskRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -172,9 +177,9 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
 
   // ------------------------------------------------------------------ panes
   const main = (
-    <div className="flex h-full flex-col gap-[18px] px-[18px] pb-6 pt-6 sm:px-7 lg:px-10 lg:pb-[26px] lg:pt-6">
+    <div className="flex h-full flex-col gap-3 px-[18px] pb-6 pt-4 sm:gap-[18px] sm:pt-6 sm:px-7 lg:px-10 lg:pb-[26px] lg:pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sr-line-light pb-3.5">
-        <p className="text-[22px] font-black leading-[1.3] text-sr-mulberry">{L.paneLabel}</p>
+        <p className="text-[18px] font-black leading-[1.3] text-sr-mulberry sm:text-[22px]">{L.paneLabel}</p>
         <p className="rounded-full bg-sr-blush px-3 py-1 text-[12.5px] font-extrabold text-sr-mulberry">{intro.eyebrow}</p>
       </div>
 
@@ -194,10 +199,10 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
         {view === 'question' ? (
             <motion.div
               key={`q-${step}`}
-              initial={reduced ? false : { opacity: 0, x: state.dir === 1 ? -24 : 24 }}
+              initial={reduced || firstPaint.current ? false : { opacity: 0, x: state.dir === 1 ? -24 : 24 }}
               animate={{ opacity: 1, x: 0 }}
               transition={reduced ? { duration: 0 } : { duration: 0.25, ease: EASE }}
-              className="flex flex-col gap-[18px]"
+              className="flex flex-col gap-3.5 sm:gap-[18px]"
             >
               <div>
                 <p className="text-[12.5px] font-extrabold text-sr-gold-ink">{ui.stepOf(step + 1, QUIZ_TOTAL)}</p>
@@ -210,7 +215,7 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
                   </p>
                 )}
               </div>
-              <div role="radiogroup" aria-labelledby={`wp-q-${q.id}`} aria-describedby={q.hint ? `wp-q-${q.id}-hint` : undefined} className="flex flex-col gap-2.5">
+              <div role="radiogroup" aria-labelledby={`wp-q-${q.id}`} aria-describedby={q.hint ? `wp-q-${q.id}-hint` : undefined} className="flex flex-col gap-2 sm:gap-2.5">
                 {q.options.map((o, i) => (
                   <SrRadioCard
                     key={String(o.value)}
@@ -281,7 +286,7 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
   );
 
   const aside = (
-    <div className="relative flex h-[132px] flex-col justify-between overflow-hidden bg-sr-mulberry-deep px-4 py-3 sm:h-[168px] md:h-[200px] md:px-6 md:py-4 lg:h-full lg:min-h-[580px] lg:px-8 lg:py-7">
+    <div className="relative flex h-[96px] flex-col justify-between overflow-hidden bg-sr-mulberry-deep px-4 py-3 sm:h-[168px] md:h-[200px] md:px-6 md:py-4 lg:h-full lg:min-h-[580px] lg:px-8 lg:py-7">
       <AnimatePresence initial={false}>
         <motion.div
           key={photo.src}
@@ -323,7 +328,7 @@ export default function SrPathQuiz({ photos, defaultPhoto }: { photos: Partial<R
           {view === 'result' && result ? result.title : L.caption}
         </p>
       </div>
-      <div className="relative mx-auto w-full max-w-[540px]">
+      <div className="relative mx-auto w-full max-w-[280px] sm:max-w-[540px]">
         <SrRouteRings count={QUIZ_TOTAL} current={view === 'question' ? step : -1} progress={progress} done={done} flag={resultFlag} final={view === 'result'} />
       </div>
       <div className="relative hidden lg:block">

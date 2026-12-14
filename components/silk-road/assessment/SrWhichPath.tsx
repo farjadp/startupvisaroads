@@ -60,7 +60,7 @@ export default function SrWhichPath({ jsonLd }: { jsonLd: React.ReactNode }) {
   return (
     <div className="w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink">
       {jsonLd}
-      <div className="px-4 pb-5 pt-6 md:px-[5.5%] lg:pt-7">
+      <div className="px-4 pb-4 pt-5 md:px-[5.5%] lg:pt-7">
         <SrQuizIntro />
       </div>
       <div className="px-4 pb-[42px] md:px-[5.5%]">

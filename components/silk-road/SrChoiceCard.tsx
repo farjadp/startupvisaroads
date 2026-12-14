@@ -10,7 +10,7 @@
 import React from 'react';
 
 const CARD =
-  'group flex w-full min-h-[52px] cursor-pointer items-start gap-3.5 rounded-sr-strip border-[1.5px] px-[18px] py-3.5 text-start transition-colors duration-150 motion-reduce:transition-none';
+  'group flex w-full min-h-[52px] cursor-pointer items-start gap-3.5 rounded-sr-strip border-[1.5px] px-4 py-2.5 text-start sm:px-[18px] sm:py-3.5 transition-colors duration-150 motion-reduce:transition-none';
 const ON = 'border-sr-mulberry bg-sr-blush shadow-[inset_0_0_0_1px_theme(colors.sr.mulberry)]';
 const OFF = 'border-sr-line-light bg-white hover:border-sr-saffron hover:bg-sr-blush-tint';
 

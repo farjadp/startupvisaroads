@@ -31,10 +31,10 @@ export default function SrQuizIntro() {
   return (
     <div className="mx-auto grid max-w-sr-desk gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-10">
       <div>
-        <h1 className="text-[clamp(28px,2.9vw,40px)] font-black leading-[1.2] text-sr-mulberry [text-wrap:balance]">{intro.headline(fa(countryCount))}</h1>
-        <p className="mt-2 max-w-[60ch] text-[15px] leading-[1.85] text-sr-ink-muted">{intro.sub}</p>
+        <h1 className="text-[clamp(24px,2.9vw,40px)] font-black leading-[1.2] text-sr-mulberry [text-wrap:balance]">{intro.headline(fa(countryCount))}</h1>
+        <p className="mt-2 max-w-[60ch] text-[14px] sm:text-[15px] leading-[1.85] text-sr-ink-muted">{intro.sub}</p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="hidden flex-col gap-3 sm:flex">
         <dl className="m-0 grid grid-cols-3 gap-3">
           {stats.map((s) => (
             <div key={s.label} className="flex flex-col-reverse">
