@@ -278,3 +278,47 @@ describe('route map lead text', () => {
     expect(t).toMatch(/Not now: .*fi-startup/);
   });
 });
+
+describe('guide cards', () => {
+  it('route guides carry their checker or the map; Israel and non-route pages carry none', async () => {
+    const { guideCard } = await import('@/lib/silk-road/tool-map');
+    expect(guideCard('/europe/denmark')?.href).toBe('/tools/check/denmark-startup');
+    expect(guideCard('/canada-startup-visa')?.href).toBe('/which-path');
+    expect(guideCard('/usa')?.href).toBe('/which-path');
+    expect(guideCard('/israel')).toBeNull();
+    expect(guideCard('/about')).toBeNull();
+  });
+
+  it('every checker has its Persian guide page for the guide FAQ and link', async () => {
+    const { guidePage } = await import('@/lib/fa/tool-guides');
+    for (const c of allCheckRoutes()) expect(guidePage(c.guide), c.slug).toBeDefined();
+  });
+});
+
+describe('article card HTML', () => {
+  it('escapes its text, links the Persian tool, and goes in as one block', async () => {
+    const { toolCardHtml, withToolCard, CRS_TOOL } = await import('@/lib/silk-road/tool-map');
+    const card = toolCardHtml(CRS_TOOL, { eyebrow: 'a', title: '<b>x</b>', body: 'b', cta: 'c' });
+    expect(card).toContain('&lt;b&gt;');
+    expect(card).toContain('href="/fa/tools/express-entry"');
+    expect(card).toContain('data-tool-link="crs"');
+    const body = '<p>1</p><h2>a</h2><p>2</p><h2>b</h2><p>3</p><h2>c</h2><p>4</p>';
+    const out = withToolCard(body, card);
+    expect(out.indexOf(card)).toBe(body.indexOf('<h2>c</h2>'));
+    expect(withToolCard('<p>x</p>', card)).toBe('<p>x</p>');
+  });
+});
+
+describe('v2 nav', () => {
+  it('«ابزارها» follows the destinations menu in the header and /which-path in the footer, once', async () => {
+    const { NAV } = await import('@/lib/nav');
+    const { v2Top, withToolsLink, TOOLS_LINK } = await import('@/lib/silk-road/nav');
+    const top = v2Top(NAV.fa.top);
+    const i = top.findIndex((t) => t.kind === 'destinations');
+    expect(top[i + 1]).toMatchObject({ kind: 'link', href: '/tools' });
+    expect(v2Top(top).filter((t) => 'href' in t && t.href === '/tools')).toHaveLength(1);
+    expect(NAV.fa.top.some((t) => 'href' in t && t.href === '/tools')).toBe(false);
+    const links = withToolsLink([{ href: '/which-path', label: 'a' }, { href: '/x', label: 'b' }], TOOLS_LINK);
+    expect(links.map((l) => l.href)).toEqual(['/which-path', '/tools', '/x']);
+  });
+});

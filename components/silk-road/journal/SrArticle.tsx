@@ -17,6 +17,7 @@ import JsonLd from '@/components/JsonLd';
 import Faq from '@/components/fa/motion/Faq';
 import ArticleAppCard from '@/components/blog/ArticleAppCard';
 import SrLatin from '@/components/silk-road/guide/SrLatin';
+import SrToolClicks from '@/components/silk-road/tools/SrToolClicks';
 import type { AppCardCopy } from '@/content/app-card';
 import { suvPillarStatus } from '@/content/fa/suv-status';
 import { isDataImageUrl } from '@/lib/seo';
@@ -68,6 +69,11 @@ const PROSE = [
   '[&_[data-sr=related]]:rounded-sr-strip [&_[data-sr=related]]:border-s-4 [&_[data-sr=related]]:border-sr-saffron [&_[data-sr=related]]:bg-sr-blush-tint [&_[data-sr=related]]:p-5',
   '[&_[data-sr=related-label]]:mb-1.5 [&_[data-sr=related-label]]:block [&_[data-sr=related-label]]:text-[12px] [&_[data-sr=related-label]]:font-extrabold [&_[data-sr=related-label]]:text-sr-gold-ink',
   '[&_[data-sr=related]_a]:block [&_[data-sr=related]_a]:text-[1.0em] [&_[data-sr=related]_a]:font-black [&_[data-sr=related]_a]:text-sr-navy [&_[data-sr=related]_a]:no-underline hover:[&_[data-sr=related]_a]:text-sr-gold-ink',
+  // The inline tool card (spec tools.md §6; HTML from lib/silk-road/tool-map toolCardHtml).
+  '[&_[data-sr=tool]]:my-[1.8em] [&_[data-sr=tool]]:block [&_[data-sr=tool]]:rounded-sr-panel [&_[data-sr=tool]]:border-[1.5px] [&_[data-sr=tool]]:border-sr-saffron/60 [&_[data-sr=tool]]:bg-sr-blush-tint [&_[data-sr=tool]]:p-5',
+  '[&_[data-sr=tool-label]]:block [&_[data-sr=tool-label]]:text-[12px] [&_[data-sr=tool-label]]:font-extrabold [&_[data-sr=tool-label]]:text-sr-gold-ink',
+  '[&_[data-sr=tool-title]]:mt-1 [&_[data-sr=tool-title]]:text-[1.12em] [&_[data-sr=tool-title]]:font-black [&_[data-sr=tool-title]]:leading-[1.6] [&_[data-sr=tool-title]]:text-sr-navy [&_[data-sr=tool]_p]:mt-1',
+  '[&_[data-sr=tool]_a]:mt-3 [&_[data-sr=tool]_a]:inline-flex [&_[data-sr=tool]_a]:min-h-11 [&_[data-sr=tool]_a]:items-center [&_[data-sr=tool]_a]:gap-2 [&_[data-sr=tool]_a]:rounded-full [&_[data-sr=tool]_a]:bg-sr-navy [&_[data-sr=tool]_a]:px-5 [&_[data-sr=tool]_a]:text-[0.9em] [&_[data-sr=tool]_a]:font-black [&_[data-sr=tool]_a]:text-white [&_[data-sr=tool]_a]:no-underline hover:[&_[data-sr=tool]_a]:bg-sr-mulberry-deep hover:[&_[data-sr=tool]_a]:text-white',
   '[&_[data-sr=related]_p]:mt-1.5 [&_[data-sr=related]_p]:line-clamp-2 [&_[data-sr=related]_p]:text-[0.8em] [&_[data-sr=related]_p]:text-sr-ink-muted',
 ].join(' ');
 
@@ -282,6 +288,8 @@ export default function SrArticle({
 
           <div id={READING_ID} className={`mx-auto max-w-sr-measure ${TEXT_STEP}`}>
             <div id={ARTICLE_BODY_ID} className={`mt-6 lg:mt-0 ${PROSE}`} dangerouslySetInnerHTML={{ __html: body.html }} />
+
+            <SrToolClicks bodyId={ARTICLE_BODY_ID} />
 
             {/* Phones only, added after load below the reader's position; absent from the server HTML (live). */}
             <ArticleAppCard key={a.slug} articleId={ARTICLE_BODY_ID} locale="fa" copy={appCard} look="silk" />

@@ -58,6 +58,19 @@ const CATEGORY_TOOL: Readonly<Record<string, () => ToolTarget | null>> = {
   australia: () => checkerFor('au-niv'),
 };
 
+/**
+ * The card a Persian guide carries: its route's checker, or the route map
+ * for a route guide without one. Israel's page waits for Farjad's approval
+ * of its data (14 Dec 2026) and gets no card; pages that are not route
+ * guides get none.
+ */
+export function guideCard(path: string): ToolTarget | null {
+  const clean = path.replace(/^\/fa(?=\/|$)/, '').replace(/\/$/, '');
+  const key = ROUTE_OF_GUIDE.get(clean);
+  if (!key || key === 'il-innovation-visa') return null;
+  return checkerFor(key) ?? MAP_TOOL;
+}
+
 /** An article's tool: the guide it links to, then its category, then the route map. */
 export function toolForArticle(a: { guideHref?: string | null; categorySlug?: string | null }): ToolTarget {
   if (a.guideHref) {
@@ -121,4 +134,30 @@ export function topLevelStarts(html: string): number[] {
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// The article card, as HTML inside the sanitised body (one block, so the
+// body stays one element for the app card's placement). Styled by the
+// article prose's [data-sr=tool] rules; clicks are reported by a delegated
+// listener on the body (data-tool-link).
+// ---------------------------------------------------------------------------
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function toolCardHtml(target: ToolTarget, text: { eyebrow: string; title: string; body: string; cta: string }): string {
+  const tool = target.slug ? `check:${target.slug}` : target.kind;
+  return (
+    `<aside data-sr="tool" aria-label="${esc(text.eyebrow)}">` +
+    `<span data-sr="tool-label">${esc(text.eyebrow)}</span>` +
+    `<p data-sr="tool-title">${esc(text.title)}</p>` +
+    `<p>${esc(text.body)}</p>` +
+    `<a href="/fa${esc(target.href)}" data-tool-link="${esc(tool)}">${esc(text.cta)} <span aria-hidden="true">←</span></a>` +
+    `</aside>`
+  );
+}
+
+/** The body with the card in its place; unchanged when the body is too short for one. */
+export function withToolCard(html: string, card: string): string {
+  const at = articleInsertAt(html);
+  return at < 0 ? html : html.slice(0, at) + card + html.slice(at);
 }
