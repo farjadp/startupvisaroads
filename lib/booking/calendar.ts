@@ -12,8 +12,12 @@
 //  - mock: an in-memory calendar for dev and tests. It never touches Google
 //    and never sends anything.
 //
-// Nothing free-text reaches Google: the event carries the reference, the
-// manage link, the visitor's name and email (as guest) and nothing else.
+// What reaches Google: a fixed title with the reference, a fixed
+// description with the reference and the manage link, and one guest — the
+// visitor's email with a display name cut to the first and last word of a
+// validated name (lib/booking/schema.ts isPersonName / calendarName). The
+// intake answers, the note, phone, WhatsApp and Telegram never leave our
+// database.
 // ============================================================================
 import type { Interval } from './slots';
 import type { BookingMode, Env } from './config';

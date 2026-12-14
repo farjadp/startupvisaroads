@@ -76,6 +76,38 @@ export function normaliseTelegram(raw: string): string {
     .replace(/^@/, '');
 }
 
+/**
+ * A person's name, nothing else (security review H1e): Persian/Arabic-script
+ * or Latin letters, combining marks, the zero-width non-joiner, spaces and
+ * . ' - only; no digits, no @, nothing that reads as a web address
+ * («example.com», «www»). 2–80 characters after spaces are collapsed.
+ */
+export const NAME_MAX = 80;
+
+const NAME_CHAR = /^(?:[\p{Script=Latin}\p{Script=Arabic}]|\p{M}|[\u200c .'\-’])$/u;
+
+export function normaliseName(raw: string): string {
+  return raw.replace(/\s+/g, ' ').trim();
+}
+
+export function isPersonName(name: string): boolean {
+  if (name.length < 2 || name.length > NAME_MAX) return false;
+  if (/\p{N}/u.test(name) || /www|https?|\.(?:\p{L}){2,}/iu.test(name)) return false;
+  if (!/\p{L}.*\p{L}/u.test(name)) return false;
+  for (const ch of name) {
+    if (!NAME_CHAR.test(ch)) return false;
+    // Script=Arabic also holds punctuation and symbols (، ؟ ٪): letters and marks only.
+    if (!/[\p{L}\p{M}\u200c .'\-’]/u.test(ch)) return false;
+  }
+  return true;
+}
+
+/** What Google may see of the name: the first and last word only. */
+export function calendarName(name: string): string {
+  const words = normaliseName(name).split(' ').filter(Boolean);
+  return (words.length > 1 ? `${words[0]} ${words[words.length - 1]}` : (words[0] ?? '')).slice(0, NAME_MAX);
+}
+
 const phone = (code: ErrorCode) => z.string().transform(normalisePhone).pipe(z.string().regex(PHONE_RE, code));
 
 export const intakeSchema = z.object({
@@ -87,7 +119,7 @@ export const intakeSchema = z.object({
 
 export const detailsSchema = z
   .object({
-    name: z.string().trim().min(2, 'name').max(120, 'name'),
+    name: z.string().transform(normaliseName).refine(isPersonName, 'name'),
     email: z.string().trim().toLowerCase().max(200, 'email').pipe(z.email('email')),
     phone: phone('phone'),
     whatsappSame: z.boolean(),

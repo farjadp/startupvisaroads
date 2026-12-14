@@ -297,3 +297,30 @@ describe('site-wide daily cap (security review H1d)', () => {
     expect(await createBooking(at(18, 3), { ip: ip() }, deps)).toEqual({ ok: false, code: 'closed' });
   });
 });
+
+describe('names (security review H1e)', () => {
+  it('accepts Persian and Latin names', async () => {
+    const { isPersonName } = await import('../schema');
+    for (const ok of ['سارا احمدی', 'محمدرضا میر‌حسینی', 'Sara O’Neil', "Anne-Marie d'Arc", 'J. R. Smith', 'Élodie Brontë', 'زهرا'])
+      expect([ok, isPersonName(ok)]).toEqual([ok, true]);
+  });
+
+  it('rejects addresses, @, digits, links, symbols and long input', async () => {
+    const { isPersonName } = await import('../schema');
+    for (const bad of ['a', 'sara@example.com', 'visit evil.com now', 'www sara', 'https sara', 'سارا ۱۲۳', 'Sara 2', 'Sara <b>', 'Click: here', 'سارا، احمدی', 'Сергей', 'x'.repeat(81)])
+      expect([bad, isPersonName(bad)]).toEqual([bad, false]);
+  });
+
+  it('refuses a URL-like name at booking; Google gets the first and last word only', async () => {
+    const { deps, calendar } = setup();
+    const bad = request({ details: { ...request().details, name: 'Free money at evil.com' } });
+    const r = await createBooking(bad, { ip: ip() }, deps);
+    expect(r).toMatchObject({ ok: false, code: 'invalid', fields: { name: 'name' } });
+    const ok = await createBooking(request({ details: { ...request().details, name: '  سارا   بانو   احمدی ' } }), { ip: ip() }, deps);
+    expect(ok.ok).toBe(true);
+    const [event] = [...calendar.events.values()];
+    expect(event.guestName).toBe('سارا احمدی');
+    expect(event.title).not.toContain('سارا');
+    expect(event.description).not.toContain('سارا');
+  });
+});

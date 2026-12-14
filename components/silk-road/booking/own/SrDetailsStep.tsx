@@ -11,7 +11,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { flow as C } from '@/content/fa/booking';
-import { detailsSchema, fieldErrors, type ErrorCode } from '@/lib/booking/schema';
+import { NAME_MAX, detailsSchema, fieldErrors, type ErrorCode } from '@/lib/booking/schema';
 import type { DetailsDraft } from '@/lib/booking/flow';
 import SrField from '../../SrField';
 import { PRIMARY, RING } from './ui';
@@ -89,7 +89,7 @@ export default function SrDetailsStep({
       )}
 
       <div className="grid gap-x-5 gap-y-4 md:grid-cols-2">
-        <SrField id="booking-name" label={C.details.name} autoComplete="name" value={details.name} onChange={(e) => set({ name: e.target.value })} error={err('name')} maxLength={120} {...req} />
+        <SrField id="booking-name" label={C.details.name} autoComplete="name" value={details.name} onChange={(e) => set({ name: e.target.value })} error={err('name')} maxLength={NAME_MAX} {...req} />
         <SrField
           id="booking-email"
           label={C.details.email}

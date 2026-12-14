@@ -110,7 +110,7 @@ function create_(b) {
         description: String(b.description || '').slice(0, 2000),
         start: { dateTime: start.toISOString() },
         end: { dateTime: end.toISOString() },
-        attendees: [{ email: email, displayName: String(b.name || '').slice(0, 120) || undefined }],
+        attendees: [{ email: email, displayName: cleanName_(b.name) || undefined }],
         guestsCanSeeOtherGuests: false,
         guestsCanInviteOthers: false,
         guestsCanModify: false,
@@ -125,6 +125,18 @@ function create_(b) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Letters, marks, spaces and . ' - only, first and last word, 80 characters: the site already checks; this is the second lock. */
+function cleanName_(raw) {
+  var words = String(raw || '')
+    .replace(/[^\p{L}\p{M}\u200c .'\-]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(function (w) { return w; });
+  var name = words.length > 1 ? words[0] + ' ' + words[words.length - 1] : words[0] || '';
+  return name.slice(0, 80);
 }
 
 function cancel_(eventId) {

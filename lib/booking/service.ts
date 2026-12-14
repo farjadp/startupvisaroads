@@ -20,7 +20,7 @@ import type { Env, Rules } from './config';
 import { CONSENT_VERSION, readLimits, retentionMonths } from './config';
 import type { CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
-import { fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
+import { calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
 import { DuplicateRefError, SlotTakenError, type BookingRow, type BookingStore } from './store';
 import { manageToken, manageUrl, newReference, verifyManageToken } from './token';
 import { rateLimit } from '@/lib/rateLimit';
@@ -232,7 +232,8 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
       `Cancel or rebook: ${link}`,
     ].join('\n'),
     guestEmail: row.email,
-    guestName: row.name,
+    // Google sees the reference, the manage link, the email and a first + last name: no other visitor text.
+    guestName: calendarName(row.name),
     requestId: row.idempotencyKey,
   });
 
