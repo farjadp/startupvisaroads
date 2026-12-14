@@ -12,7 +12,7 @@
 // shown. The featured thumbnail is the 1280px one (checked to exist for the
 // three home videos); the small ones use the 480px one.
 // ============================================================================
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowUpLeft, Play } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
@@ -25,6 +25,11 @@ const focusNavy = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 function Facade({ video, size, playLabel }: { video: Video; size: 'large' | 'small'; playLabel: string }) {
   const [playing, setPlaying] = useState(false);
+  // The play button unmounts on click; hand focus to the player so it never falls back to <body>.
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (playing) frame.current?.focus();
+  }, [playing]);
   const large = size === 'large';
   const views = viewsLabel(video);
   return (
@@ -32,6 +37,7 @@ function Facade({ video, size, playLabel }: { video: Video; size: 'large' | 'sma
       <div className={`relative aspect-video overflow-hidden bg-sr-mulberry-deep ${large ? 'rounded-sr-panel' : 'rounded-sr-card'}`}>
         {playing ? (
           <iframe
+            ref={frame}
             src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&hl=fa`}
             title={video.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
