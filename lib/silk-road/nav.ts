@@ -17,6 +17,18 @@ export function withServicesLink<T extends { href: string }>(links: T[], link: T
   return [...links.slice(0, i + 1), link, ...links.slice(i + 1)];
 }
 
+/**
+ * Links the v2 footer leaves out. «اسرائیل (باز نیست)»: a closed route has no
+ * place in a sitemap column; the guide stays reachable from /fa/destinations.
+ * lib/nav.ts keeps it for the live footer.
+ */
+export const V2_FOOTER_HIDDEN: readonly string[] = ['/israel'];
+
+/** The list without the links the v2 footer leaves out. */
+export function withoutFooterHidden<T extends { href: string }>(links: T[]): T[] {
+  return links.filter((l) => !V2_FOOTER_HIDDEN.includes(l.href));
+}
+
 /** «ابزارها» → /tools (spec tools.md §1): v2 only, so added here and not in lib/nav.ts. */
 export const TOOLS_LINK: NavLink = { href: '/tools', label: 'ابزارها' };
 
