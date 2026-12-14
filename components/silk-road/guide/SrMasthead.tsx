@@ -33,7 +33,19 @@ const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 function Picture({ img, alt, className }: { img: string | null; alt: string; className: string }) {
   return (
     <div className={`relative overflow-hidden border border-sr-saffron/60 bg-sr-mulberry ${className}`}>
-      {img && <Image src={img} alt={alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover opacity-[0.62]" />}
+      {img ? (
+        <Image src={img} alt={alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover opacity-[0.62]" />
+      ) : (
+        // No photograph (the three US pages): a drawn ground instead of an empty
+        // box (QA 04) — a warm glow where the route lands, a faint dotted chart
+        // lattice, and two survey rings round the destination. Decorative.
+        <div aria-hidden="true" className="absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_43%,theme(colors.sr.saffron/0.28)_0%,transparent_55%),linear-gradient(160deg,theme(colors.sr.mulberry)_0%,theme(colors.sr.mulberry-deep)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle,theme(colors.sr.saffron-soft/0.34)_1px,transparent_1.5px)] bg-[length:18px_18px] [mask-image:linear-gradient(90deg,black,transparent_85%)]" />
+          <span className="absolute left-[14.78%] top-[42.67%] h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-sr-saffron/30" />
+          <span className="absolute left-[14.78%] top-[42.67%] h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border border-sr-saffron/15" />
+        </div>
+      )}
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-sr-mulberry-deep/70 to-transparent" />
       <SrMiniArc />
     </div>
