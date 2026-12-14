@@ -23,6 +23,8 @@ export const flow = {
     lead: 'سه پرسش، هر کدام با یک انتخاب. کمک می‌کند جلسه از دقیقه‌ی اول درباره‌ی وضعیت شما باشد.',
     counter: (i: number, n: number) => `پرسش ${fa(i)} از ${fa(n)}`,
     route: 'کدام مقصد برایتان جالب‌تر است؟',
+    moreRoutes: 'سایر مقصدها',
+    moreRoutesCount: (n: number) => `${fa(n)} مقصد دیگر`,
     /** which-path business question, reworded for the added investor answer. */
     stage: 'وضعیت شما امروز کدام است؟',
     answersLabel: 'پاسخ‌های شما',

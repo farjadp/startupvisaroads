@@ -134,3 +134,14 @@ describe('step in the URL (design QA 5)', () => {
     expect(reachableStep(initialFlow(), null)).toBe(0);
   });
 });
+
+describe('step 1 destinations (design QA 6)', () => {
+  it('six first, the rest folded, «not yet» apart; nothing dropped', async () => {
+    const { ROUTE_OPTIONS, splitRoutes } = await import('@/content/fa/booking-options');
+    const { top, rest, unsure } = splitRoutes(ROUTE_OPTIONS);
+    expect(top).toHaveLength(6);
+    expect(unsure.map((o) => o.value)).toEqual(['unsure']);
+    expect([...top, ...rest, ...unsure].map((o) => o.value).sort()).toEqual(ROUTE_OPTIONS.map((o) => o.value).sort());
+    expect(rest.map((o) => o.value)).toContain('israel');
+  });
+});

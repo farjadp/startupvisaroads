@@ -27,6 +27,23 @@ export const ROUTE_OPTIONS: Option<RouteKey>[] = [
   { value: 'unsure', label: 'هنوز نمی‌دانم' },
 ];
 
+/**
+ * The six destinations shown first on step 1 (design QA 6: «not crowded»);
+ * the rest sit under «سایر مقصدها», still in the page HTML. There is no
+ * booking data yet, so this is an editorial choice for the owner to change:
+ * the site's main business routes. Order here is display order.
+ */
+export const POPULAR_ROUTES: RouteKey[] = ['canada', 'finland', 'netherlands', 'denmark', 'estonia', 'uk'];
+
+/** Step 1's destination groups: six first, the rest folded, «not yet» last. Every live route stays. */
+export function splitRoutes<T extends { value: string }>(options: T[], popular: readonly string[] = POPULAR_ROUTES) {
+  const unsure = options.filter((o) => o.value === 'unsure');
+  const real = options.filter((o) => o.value !== 'unsure');
+  const top = popular.map((k) => real.find((o) => o.value === k)).filter((o): o is T => Boolean(o));
+  const rest = real.filter((o) => !top.includes(o));
+  return { top, rest, unsure };
+}
+
 /** (b) Situation: which-path's four «business» answers (same words), plus investor (new). */
 export const STAGE_OPTIONS: Option<StageKey>[] = [
   ...(['revenue', 'mvp', 'idea', 'none'] as const).map((v) => {

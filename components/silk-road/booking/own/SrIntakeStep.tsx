@@ -7,10 +7,10 @@
 // Answers collect above as small stamps with «تغییر». Focus moves to the
 // next question's heading after a tap, never on load.
 // ============================================================================
-import React, { useEffect, useRef } from 'react';
-import { Check } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
 import { flow as C } from '@/content/fa/booking';
-import type { Option } from '@/content/fa/booking-options';
+import { splitRoutes, type Option } from '@/content/fa/booking-options';
 import type { Answers, Question } from '@/lib/booking/flow';
 import { CARD, ON, OFF } from '../../SrChoiceCard';
 import { RING, PRIMARY } from './ui';
@@ -101,32 +101,29 @@ export default function SrIntakeStep({
                 {titles[question]}
               </h3>
             </legend>
-            <ul className={`m-0 grid list-none p-0 ${question === 0 ? 'grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-2.5' : 'gap-2.5 sm:grid-cols-2'}`}>
-              {lists[question].map((o) => {
-                const key = KEYS[question as 0 | 1 | 2];
-                const on = answers[key] === o.value;
-                return (
-                  <li key={o.value} className={question === 0 && o.value === 'unsure' ? 'col-span-3 sm:col-span-1' : undefined}>
-                    <button
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => onAnswer(key, o.value)}
-                      className={`${CARD} ${on ? ON : OFF} ${question === 0 ? 'min-h-12 items-center justify-center !px-3 !py-2 text-center' : ''} ${o.value === 'unsure' && !on ? 'border-dashed' : ''} ${RING}`}
-                    >
-                      {question !== 0 && (
+            {question === 0 ? (
+              <RouteChoices options={lists[0]} value={answers.route} more={C.intake.moreRoutes} moreCount={C.intake.moreRoutesCount} onAnswer={(v) => onAnswer('route', v)} />
+            ) : (
+              <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+                {lists[question].map((o) => {
+                  const key = KEYS[question as 1 | 2];
+                  const on = answers[key] === o.value;
+                  return (
+                    <li key={o.value}>
+                      <button type="button" aria-pressed={on} onClick={() => onAnswer(key, o.value)} className={`${CARD} ${on ? ON : OFF} ${RING}`}>
                         <span aria-hidden="true" className={`mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2 ${on ? 'border-sr-mulberry' : 'border-sr-ink-muted'}`}>
                           <span className={`size-2.5 rounded-full bg-sr-mulberry transition-transform duration-150 motion-reduce:transition-none ${on ? 'scale-100' : 'scale-0'}`} />
                         </span>
-                      )}
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className={`font-bold leading-[1.7] text-sr-mulberry-ink ${question === 0 ? 'text-[14.5px]' : 'text-[15px]'}`}>{o.label}</span>
-                        {o.detail && <span className="text-[13px] font-medium leading-[1.7] text-sr-ink-muted">{o.detail}</span>}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                        <span className="flex min-w-0 flex-col gap-0.5">
+                          <span className="text-[15px] font-bold leading-[1.7] text-sr-mulberry-ink">{o.label}</span>
+                          {o.detail && <span className="text-[13px] font-medium leading-[1.7] text-sr-ink-muted">{o.detail}</span>}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </fieldset>
         ) : (
           <div className="flex flex-col gap-4">
@@ -165,6 +162,62 @@ export default function SrIntakeStep({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Destinations (design QA 6): the six most used as cards, the rest folded
+ * under «سایر مقصدها» (a native <details>: in the server HTML, keyboard and
+ * screen-reader ready), «هنوز نمی‌دانم» as its own dashed card. The fold
+ * opens by itself when the chosen route is inside it.
+ */
+function RouteChoices({
+  options,
+  value,
+  more,
+  moreCount,
+  onAnswer,
+}: {
+  options: Option<string>[];
+  value: string | undefined;
+  more: string;
+  moreCount: (n: number) => string;
+  onAnswer: (v: string) => void;
+}) {
+  const { top, rest, unsure } = splitRoutes(options);
+  const [open, setOpen] = useState(() => rest.some((o) => o.value === value));
+  const card = (o: Option<string>) => {
+    const on = value === o.value;
+    return (
+      <li key={o.value}>
+        <button
+          type="button"
+          aria-pressed={on}
+          onClick={() => onAnswer(o.value)}
+          className={`${CARD} ${on ? ON : OFF} min-h-12 items-center justify-center !px-3 !py-2 text-center ${o.value === 'unsure' && !on ? 'border-dashed' : ''} ${RING}`}
+        >
+          <span className="text-[14.5px] font-bold leading-[1.7] text-sr-mulberry-ink">{o.label}</span>
+        </button>
+      </li>
+    );
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 sm:gap-2.5">{top.map(card)}</ul>
+      {rest.length > 0 && (
+        <details open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)} className="group">
+          <summary
+            className={`flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sr-card px-1 text-[14px] font-extrabold text-sr-gold-ink hover:text-sr-mulberry [&::-webkit-details-marker]:hidden ${RING}`}
+          >
+            <ChevronDown aria-hidden="true" className="size-4 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+            {more}
+            <span className="text-[12.5px] font-bold text-sr-ink-muted">({moreCount(rest.length)})</span>
+          </summary>
+          <ul className="m-0 mt-2 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 sm:gap-2.5">{rest.map(card)}</ul>
+        </details>
+      )}
+      <ul className="m-0 grid list-none grid-cols-1 p-0 sm:grid-cols-3">{unsure.map(card)}</ul>
     </div>
   );
 }
