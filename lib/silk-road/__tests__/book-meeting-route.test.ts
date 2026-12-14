@@ -10,20 +10,21 @@ describe('/fa/book-meeting behind the v2 switch (template 08)', () => {
     expect(bookMeetingAvailable('fa', {})).toBe(false);
   });
 
-  it('is a known, paired, indexable Persian path that is unlisted while off and never redirected', () => {
+  it('is a known, paired, indexable Persian path, unlisted while off and 301ed to English as production does', () => {
     expect(isFaPath('/book-meeting')).toBe(true);
     expect((FA_PATHS as readonly string[]).includes('/book-meeting')).toBe(true);
     expect(FA_PAIRED['/book-meeting' as (typeof FA_PATHS)[number]]).toBe('/book-meeting');
     expect(FA_V2_ONLY.has('/book-meeting')).toBe(true);
-    expect(FA_V2_OFF_TO_EN.has('/book-meeting')).toBe(false);
+    expect(FA_V2_OFF_TO_EN.has('/book-meeting')).toBe(true);
     expect(FA_NOINDEX.has('/book-meeting')).toBe(false);
     expect(isFaListed('/book-meeting', false)).toBe(false);
     expect(isFaListed('/book-meeting', true)).toBe(true);
-    expect(faRedirectTarget('/fa/book-meeting', false)).toBeNull();
+    expect(faRedirectTarget('/fa/book-meeting', false)).toBe('/en/book-meeting');
+    expect(faRedirectTarget('/fa/book-meeting/', false)).toBe('/en/book-meeting/');
     expect(faRedirectTarget('/fa/book-meeting', true)).toBeNull();
   });
 
-  it('the Persian page 404s with the switch off and renders with it on; /en always renders', async () => {
+  it('the Persian page (if the middleware is bypassed) 404s with the switch off and renders with it on; /en always renders', async () => {
     vi.resetModules();
     const notFound = vi.fn(() => {
       throw new Error('NEXT_NOT_FOUND');

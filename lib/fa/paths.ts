@@ -82,9 +82,10 @@ export function isFaListed(path: string, v2: boolean): boolean {
 /**
  * v2-only pages that, while the switch is off, keep production's behaviour:
  * a 301 to their English page (lib/fa/redirects.ts), not a 404. /services
- * did this before it joined FA_PATHS (SEO gate, 14 Dec 2026).
+ * and /book-meeting did this before they joined FA_PATHS (production answers
+ * 301 → /en/<path> for both).
  */
-export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/services']);
+export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/services', '/book-meeting']);
 
 /**
  * Persian pages served with robots noindex,follow and left out of the

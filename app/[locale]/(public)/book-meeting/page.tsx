@@ -13,7 +13,8 @@ import SrBookMeeting from '@/components/silk-road/booking/SrBookMeeting';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
    const { locale } = await params;
-   // /fa/book-meeting is website v2 only (template 08): no metadata, a 404, while the switch is off.
+   // /fa/book-meeting is website v2 only (template 08). With the switch off the middleware 301s it to
+   // /en/book-meeting (FA_V2_OFF_TO_EN, production's response); reaching the page anyway gives no metadata and a 404.
    if (locale === 'fa') {
      const copy = pageCopy('/book-meeting', 'fa');
      return bookMeetingAvailable(locale) && copy
