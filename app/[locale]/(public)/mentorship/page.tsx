@@ -20,6 +20,10 @@ import { metaFor } from '@/lib/pageMeta';
 import { buildMetadata } from '@/lib/seo';
 import { setRequestLocale } from 'next-intl/server';
 import FaPageLayout from '@/components/fa/FaPageLayout';
+import SrPageLayout from '@/components/silk-road/SrPageLayout';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import { mentorshipStops } from '@/lib/silk-road/itinerary';
+import { suvPillarStatus } from '@/content/fa/suv-status';
 import { page as faPage } from '@/content/fa/mentorship';
 import { faMeta } from '@/lib/fa/content';
 import BookingCTA from '@/components/BookingCTA';
@@ -39,7 +43,20 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
 
   // /fa/mentorship is Persian-first copy, not a translation of the English page.
   if (locale === 'fa') {
-    return <FaPageLayout page={faPage} trail={[{ name: 'منتورشیپ', path: faPage.path }]} />;
+    const trail = [{ name: 'منتورشیپ', path: faPage.path }];
+    // Website v2 (template 05, variant B): behind the switch; off = the live page.
+    if (siteV2For('fa')) {
+      return (
+        <SrPageLayout
+          page={faPage}
+          trail={trail}
+          status={suvPillarStatus}
+          itinerary={{ section: 1, sheet: 2, kind: 'mentorship', stops: mentorshipStops(faPage.sections[1].bullets ?? [], faPage.sections[2].bullets?.length ?? 0) }}
+          split={4}
+        />
+      );
+    }
+    return <FaPageLayout page={faPage} trail={trail} />;
   }
 
   
