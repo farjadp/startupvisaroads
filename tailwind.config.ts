@@ -53,14 +53,20 @@ const config: Config = {
       },
       boxShadow: {
         "sr-paper": srTokens.shadow.paper.$value,
+        "sr-card": srTokens.shadow.card.$value,
+        "sr-card-hover": srTokens.shadow["card-hover"].$value,
+        "sr-panel": srTokens.shadow.panel.$value,
       },
       maxWidth: {
         "sr-programme": srTokens.size["wrap-programme"].$value,
+        "sr-wide": srTokens.size["content-wide"].$value,
       },
       backgroundImage: {
         "sr-hero-scrim": srTokens.gradient["hero-scrim"].$value,
         "sr-strip-scrim": srTokens.gradient["strip-scrim"].$value,
         "sr-programme-scrim": srTokens.gradient["programme-hero-scrim"].$value,
+        "sr-masthead-scrim": srTokens.gradient["masthead-scrim"].$value,
+        "sr-card-media": srTokens.gradient["card-media"].$value,
       },
       animation: {
         marquee: "marquee 30s linear infinite",
@@ -86,6 +92,11 @@ const config: Config = {
         "sr-panel": "fadeUp 0.25s cubic-bezier(0.16,1,0.3,1) both",
         // Journey rule (vertical on phones): grows down from step 1 once.
         "sr-route-y": "srGrowY 1.4s cubic-bezier(0.16,1,0.3,1) 0.2s both",
+        // Destinations (01): cards arrive once, staggered by class; a card that
+        // returns after a filter replays the same keyframe at 150 ms, opacity only
+        // (--sr-rise: 0px). The masthead photo settles 1 → 1.04 once.
+        "sr-card-in": "srCardIn 0.5s cubic-bezier(0.22,1,0.36,1) both",
+        "sr-push": "srPush 0.9s cubic-bezier(0.22,1,0.36,1) both",
         // Route guides (components/route): step cards, approval dots, the raised flag.
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
@@ -96,6 +107,14 @@ const config: Config = {
         pricingGrow: {
           "0%": { transform: "scaleX(0)" },
           "100%": { transform: "scaleX(1)" },
+        },
+        srCardIn: {
+          "0%": { opacity: "0", transform: "translateY(var(--sr-rise, 8px))" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+        srPush: {
+          "0%": { transform: "scale(1)" },
+          "100%": { transform: "scale(1.04)" },
         },
         srStamp: {
           "0%": { opacity: "0", transform: "scale(1.15) rotate(-8deg)" },
