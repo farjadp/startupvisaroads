@@ -20,9 +20,9 @@ import { ringMul } from './SrToolParts';
 
 const flagOf = (country: string): FlagCode | null => (country.toLowerCase() in FLAG_NAME ? (country.toLowerCase() as FlagCode) : null);
 
-function Card({ href, tool, title, question, cta, time, primary, free }: { href: string; tool: string; title: string; question: string; cta: string; time: string; primary?: boolean; free?: boolean }) {
-  return (
-    <li className={`flex flex-col rounded-sr-panel border px-5 py-5 sm:px-6 ${primary ? 'border-sr-mulberry bg-sr-mulberry-deep text-white' : 'border-sr-line-light bg-white'}`}>
+function Card({ href, tool, title, question, cta, time, primary, free, wide }: { href: string; tool: string; title: string; question: string; cta: string; time: string; primary?: boolean; free?: boolean; wide?: boolean }) {
+  const body = (
+    <>
       <h3 className={`text-[19px] font-black leading-[1.45] ${primary ? 'text-white' : 'text-sr-mulberry'}`}>
         <SrLatin text={title} />
       </h3>
@@ -33,17 +33,33 @@ function Card({ href, tool, title, question, cta, time, primary, free }: { href:
         {time}
         {free !== false && ` · ${T.free}`}
       </p>
-      <SrToolLink
-        href={href}
-        tool={tool}
-        placement="hub"
-        className={`mt-3 inline-flex min-h-11 w-fit items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-black transition-colors duration-150 ${
-          primary ? 'bg-sr-saffron text-sr-mulberry-deep hover:bg-sr-saffron-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron' : `bg-sr-mulberry text-white hover:bg-sr-mulberry-deep ${ringMul}`
-        }`}
-      >
-        {cta}
-        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-      </SrToolLink>
+    </>
+  );
+  const link = (
+    <SrToolLink
+      href={href}
+      tool={tool}
+      placement="hub"
+      className={`mt-3 inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-black transition-colors duration-150 ${
+        primary ? 'bg-sr-saffron text-sr-mulberry-deep hover:bg-sr-saffron-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron' : `bg-sr-mulberry text-white hover:bg-sr-mulberry-deep ${ringMul}`
+      }`}
+    >
+      {cta}
+      <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+    </SrToolLink>
+  );
+  // A group's only card runs the full row: text at the start, the link at the end (md and up).
+  if (wide)
+    return (
+      <li className="flex flex-col gap-1 rounded-sr-panel border border-sr-line-light bg-white px-5 py-5 sm:px-6 md:flex-row md:items-center md:justify-between md:gap-8">
+        <div className="flex min-w-0 flex-col">{body}</div>
+        {link}
+      </li>
+    );
+  return (
+    <li className={`flex flex-col rounded-sr-panel border px-5 py-5 sm:px-6 ${primary ? 'border-sr-mulberry bg-sr-mulberry-deep text-white' : 'border-sr-line-light bg-white'}`}>
+      {body}
+      {link}
     </li>
   );
 }
@@ -87,8 +103,8 @@ export default function SrToolsHub({ jsonLd, checks }: { jsonLd: React.ReactNode
           </Group>
 
           <Group id="hub-eligible" heading={H.groups.eligible.heading} note={H.groups.eligible.note}>
-            <ul className="m-0 mt-4 grid list-none gap-4 p-0 md:grid-cols-2">
-              <Card href={CRS_TOOL_PATH} tool="crs" title={H.cards.crs.title} question={H.cards.crs.question} cta={H.cards.crs.cta} time={T.minutes(3)} />
+            <ul className="m-0 mt-4 grid list-none gap-4 p-0">
+              <Card wide href={CRS_TOOL_PATH} tool="crs" title={H.cards.crs.title} question={H.cards.crs.question} cta={H.cards.crs.cta} time={T.minutes(3)} />
             </ul>
             <h3 className="mt-7 text-[17px] font-black text-sr-mulberry">{H.checksBy}</h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -104,8 +120,12 @@ export default function SrToolsHub({ jsonLd, checks }: { jsonLd: React.ReactNode
                       {list.map((c) => (
                         <li key={c.slug}>
                           <SrToolLink href={checkPath(c.slug as never)} tool={`check:${c.slug}`} placement="hub" className={`inline-flex min-h-11 items-center rounded-sm text-[14px] font-bold text-sr-mulberry-ink underline decoration-sr-saffron decoration-2 underline-offset-4 hover:decoration-sr-mulberry ${ringMul}`}>
-                            <SrLatin text={H.cards.check.question(c.name)} />
+                            {/* One run inside the flex link, so the spaces and the parenthesis stay in place. */}
+                            <span>
+                              <SrLatin text={H.cards.check.question(c.name)} />
+                            </span>
                           </SrToolLink>
+                          {c.finder.blocked?.codes.includes('IR') && <p className="-mt-1 mb-1 text-[12px] font-extrabold text-sr-mulberry">{H.blockedIr}</p>}
                         </li>
                       ))}
                     </ul>
@@ -116,8 +136,8 @@ export default function SrToolsHub({ jsonLd, checks }: { jsonLd: React.ReactNode
           </Group>
 
           <Group id="hub-money" heading={H.groups.money.heading} note={H.groups.money.note}>
-            <ul className="m-0 mt-4 grid list-none gap-4 p-0 md:grid-cols-2">
-              <Card href={FUNDS_TOOL_PATH} tool="funds" title={H.cards.funds.title} question={H.cards.funds.question} cta={H.cards.funds.cta} time={T.minutes(1)} />
+            <ul className="m-0 mt-4 grid list-none gap-4 p-0">
+              <Card wide href={FUNDS_TOOL_PATH} tool="funds" title={H.cards.funds.title} question={H.cards.funds.question} cta={H.cards.funds.cta} time={T.minutes(1)} />
             </ul>
           </Group>
 
