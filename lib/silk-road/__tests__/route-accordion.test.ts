@@ -32,5 +32,8 @@ describe('SrRouteAccordion server HTML', () => {
     }
     // Lazy and sized, so the closed rows cost nothing up front.
     expect(html.match(/loading="lazy"/g)?.length).toBe(6);
+    // Exactly one row is open, and its number is navy (no gold-dark small text, AA).
+    expect(html.match(/aria-expanded="true"/g)?.length).toBe(1);
+    expect(html).not.toContain('text-sr-gold-dark');
   });
 });

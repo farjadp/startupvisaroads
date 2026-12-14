@@ -2,7 +2,8 @@
 // ============================================================================
 // Component: components/silk-road/guide/SrRouteAccordion.tsx
 // The country overview's route accordion (spec 02 §5.3, Stitch 02 «routes»):
-// one row per route, one open at a time. The open row shows its live note,
+// one row per route, exactly one open at a time (pressing the open row keeps
+// it open; spec 02 QA). The open row shows its live note,
 // its figures (when the page has them) and the link to its own guide; at lg
 // a preview card beside the list cross-fades to the open route (paper tab
 // with the route's code, the picture when there is one).
@@ -74,7 +75,7 @@ export default function SrRouteAccordion({ routes, idBase }: { routes: SrRoute[]
               {/* The h3 names the route only (live heading text); number, badge and the
                   plus sign sit beside it, outside the heading. */}
               <div className="relative flex min-h-14 items-center">
-                <span aria-hidden="true" className="pointer-events-none absolute start-5 w-6 text-xs font-black text-sr-gold-dark">
+                <span aria-hidden="true" className={`pointer-events-none absolute start-5 w-6 text-xs font-black ${on ? 'text-sr-mulberry' : 'text-sr-ink-muted'}`}>
                   {String(i + 1).padStart(2, '0').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])}
                 </span>
                 <h3 className="m-0 min-w-0 flex-1">
@@ -83,7 +84,7 @@ export default function SrRouteAccordion({ routes, idBase }: { routes: SrRoute[]
                     type="button"
                     aria-expanded={on}
                     aria-controls={panel}
-                    onClick={() => setOpen(on ? -1 : i)}
+                    onClick={() => setOpen(i)}
                     className="flex min-h-14 w-full items-center py-3 pe-14 ps-14 text-start text-base font-black leading-[1.6] text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sr-mulberry sm:pe-48"
                   >
                     <SrLatin text={r.title} />
