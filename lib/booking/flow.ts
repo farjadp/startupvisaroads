@@ -12,6 +12,7 @@
 // Also: prefill from /fa/which-path (query string or the remembered result).
 // ============================================================================
 import { dateKeyIn } from './time';
+import type { PathId } from '@/lib/fa/path-quiz';
 import { HORIZON_KEYS, ROUTE_KEYS, STAGE_KEYS, type HorizonKey, type RouteKey, type StageKey } from './schema';
 
 export type Step = 0 | 1 | 2 | 3;
@@ -187,8 +188,11 @@ export function keepKeyAfter(outcome: 'threw' | 'pending' | 'failed' | 'rate' | 
 
 // ─── prefill from /fa/which-path ───────────────────────────────────────────
 
-/** The route quiz's result ids (lib/fa/path-quiz.ts PathId) → our destination keys. */
-const PATH_TO_ROUTE: Record<string, RouteKey> = {
+/**
+ * The route quiz's result ids → our destination keys. Typed against the
+ * quiz's PathId, so a new quiz result fails the build until it is mapped.
+ */
+const PATH_TO_ROUTE: Record<PathId, RouteKey> = {
   finland: 'finland',
   denmark: 'denmark',
   netherlands: 'netherlands',
@@ -220,7 +224,7 @@ export function routeFromHref(href: string): RouteKey | undefined {
 /** `?route=finland&stage=mvp&horizon=medium` (or `path=` with a quiz result id). Unknown values are ignored. */
 export function prefillFromQuery(q: URLSearchParams): Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> {
   const out: Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> = {};
-  const route = asKey(ROUTE_KEYS, q.get('route') ?? '') ?? PATH_TO_ROUTE[q.get('path') ?? ''];
+  const route = asKey(ROUTE_KEYS, q.get('route') ?? '') ?? (PATH_TO_ROUTE as Record<string, RouteKey | undefined>)[q.get('path') ?? ''];
   const stage = asKey(STAGE_KEYS, q.get('stage') ?? '');
   const horizon = asKey(HORIZON_KEYS, q.get('horizon') ?? '');
   if (route) out.route = route;
@@ -230,12 +234,20 @@ export function prefillFromQuery(q: URLSearchParams): Partial<Pick<Answers, 'rou
 }
 
 /**
- * The link /fa/which-path's result can use to send a reader here with the
- * answers they already gave (business → stage, horizon → horizon).
+ * The link /fa/which-path's result uses to send a reader here with the
+ * answers they already gave (for the quiz builder):
+ *   bookingHrefFromQuiz(recommendation.path, { business: answers.business, horizon: answers.horizon })
+ *   → '/book-meeting?path=finland&stage=mvp&horizon=medium'
+ * A Persian-site path (no /fa: pass it through the same link helper as the
+ * quiz's other result links). `path` is the result's PathId; `business` and
+ * `horizon` are the quiz's own answer values. Unknown values are dropped, so
+ * the worst case is '/book-meeting' with step 1 open. With all three the
+ * page opens on the time step, with a note that the answers came from the
+ * quiz; the reader can change them.
  */
-export function bookingHrefFromQuiz(path: string, answers: { business?: string; horizon?: string }): string {
+export function bookingHrefFromQuiz(path: PathId | string, answers: { business?: string; horizon?: string }): string {
   const q = new URLSearchParams();
-  if (PATH_TO_ROUTE[path]) q.set('path', path);
+  if (path in PATH_TO_ROUTE) q.set('path', path);
   if (answers.business && asKey(STAGE_KEYS, answers.business)) q.set('stage', answers.business);
   if (answers.horizon && asKey(HORIZON_KEYS, answers.horizon)) q.set('horizon', answers.horizon);
   const s = q.toString();

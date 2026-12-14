@@ -169,3 +169,15 @@ describe('one week at a time (design QA 7)', () => {
     expect(rowOf(rows, null)).toBe(0);
   });
 });
+
+describe('quiz hand-off (design QA 14)', () => {
+  it('every quiz result maps to a destination and survives the round trip', () => {
+    const ids = ['finland', 'denmark', 'netherlands', 'estonia', 'italy', 'turkey', 'atlantic', 'eb2niw', 'too-early'] as const;
+    for (const id of ids) {
+      const href = bookingHrefFromQuiz(id, { business: 'revenue', horizon: 'urgent' });
+      const got = prefillFromQuery(new URLSearchParams(href.split('?')[1]));
+      expect(got.route, id).toBeDefined();
+      expect(got).toMatchObject({ stage: 'revenue', horizon: 'urgent' });
+    }
+  });
+});
