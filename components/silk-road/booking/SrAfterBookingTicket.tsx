@@ -10,7 +10,7 @@ import Reveal from '@/components/fa/motion/Reveal';
 import SrPerforation from '../SrPerforation';
 
 /** Keep Latin product names («Google Meet», «Google Calendar») on one line inside the Persian text. */
-function withLatinRuns(text: string): React.ReactNode {
+export function withLatinRuns(text: string): React.ReactNode {
   return text.split(/([A-Za-z][A-Za-z ]*[A-Za-z])/).map((part, i) =>
     /^[A-Za-z]/.test(part) ? (
       <bdi key={i} dir="ltr" className="whitespace-nowrap">
