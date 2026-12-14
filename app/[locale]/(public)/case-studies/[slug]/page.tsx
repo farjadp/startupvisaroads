@@ -10,8 +10,10 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import JsonLd from '@/components/JsonLd';
 import CaseView from '@/components/case-studies/CaseView';
+import SrCaseView from '@/components/silk-road/cases/SrCaseView';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 import { buildMetadata, clampDescription, faqJsonLd } from '@/lib/seo';
-import { findRedirectTarget, getPair, getPublished, type CaseLocale } from '@/lib/case-studies/public';
+import { findRedirectTarget, getPair, getPublished, listPublished, type CaseLocale } from '@/lib/case-studies/public';
 import { caseAlternates, caseArticleJsonLd, caseBreadcrumbJsonLd, caseReviewedPageJsonLd } from '@/lib/case-studies/seo';
 
 // Publishing and withdrawing do not call revalidatePath; render per request so
@@ -54,6 +56,10 @@ export default async function CaseStudyPage({ params }: Args) {
     notFound();
   }
 
+  // v2 only: other cases on the same route (one indexed read, fails soft to []).
+  const v2 = siteV2For(locale);
+  const related = v2 ? (await listPublished({ locale, route: c.route })).filter((r) => r.slug !== c.slug).slice(0, 3) : [];
+
   return (
     <>
       <JsonLd
@@ -75,7 +81,7 @@ export default async function CaseStudyPage({ params }: Args) {
           faqJsonLd(c.faq, locale),
         ]}
       />
-      <CaseView c={c} />
+      {v2 ? <SrCaseView c={c} related={related} /> : <CaseView c={c} />}
     </>
   );
 }

@@ -19,30 +19,7 @@ import { toPersianDigits } from '@/lib/fa/format';
 import { COPY, DISCLAIMER_A, DISCLAIMER_B, courtDate, routeGuide, routeLabel, type Lang } from './copy';
 import { Label, Ltr, OutcomeMark, SampleBanner, TypeBadge } from './Marks';
 import ParaChip from './ParaChip';
-
-type Section = { key: string; title: string; claims: PublicClaim[] };
-
-function sectionsFor(c: PublicCase, lang: Lang): Section[] {
-  const s = COPY[lang].sections;
-  const of = (...kinds: string[]) => c.claims.filter((x) => kinds.includes(x.kind));
-  if (c.type === 'CLIENT_CASE') {
-    return [
-      { key: 'facts', title: s.facts, claims: of('fact') },
-      { key: 'problem', title: s.problem, claims: of('problem') },
-      { key: 'action', title: s.action, claims: of('action') },
-      { key: 'result', title: s.result, claims: of('outcome') },
-    ];
-  }
-  const erred = of('error_found');
-  return [
-    { key: 'facts', title: s.facts, claims: of('fact') },
-    { key: 'issue', title: s.issue, claims: of('issue', 'standard') },
-    { key: 'held', title: s.held, claims: of('holding') },
-    erred.length
-      ? { key: 'erred', title: s.erred, claims: [...erred, ...of('no_error')] }
-      : { key: 'erred', title: s.noError, claims: of('no_error') },
-  ];
-}
+import { sectionsFor } from '@/lib/case-studies/sections';
 
 function num(n: number, lang: Lang): string {
   const two = String(n).padStart(2, '0');
