@@ -6,18 +6,26 @@ import { purgeCutoff, purgeTeamMatches, retentionMonths, type PurgeStore } from 
 
 type Req = { id: string; consentId: string | null; createdAt: Date };
 
-function memoryStore(reqs: Req[], caseStudyConsents: string[], consents: string[]) {
-  const state = { reqs: [...reqs], consents: new Set(consents) };
+function memoryStore(reqs: Req[], caseStudyConsents: string[], consents: string[], clientRefs: Record<string, string> = {}) {
+  const state = { reqs: [...reqs], consents: new Set(consents), order: [] as string[] };
+  // By default each consent belongs to the request that first names it.
+  const ref = (c: string) => clientRefs[c] ?? `team-match:${reqs.find((r) => r.consentId === c)?.id}`;
   const linked = (c: string) => state.reqs.some((r) => r.consentId === c) || caseStudyConsents.includes(c);
   const store: PurgeStore = {
     expired: async (before) => state.reqs.filter((r) => r.createdAt < before).map(({ id, consentId }) => ({ id, consentId })),
     deleteRequests: async (ids) => {
+      state.order.push('requests');
       const n = state.reqs.length;
       state.reqs = state.reqs.filter((r) => !ids.includes(r.id));
       return n - state.reqs.length;
     },
-    orphanConsents: async (ids) => ids.filter((c) => state.consents.has(c) && !linked(c)),
-    deleteConsents: async (ids) => ids.filter((c) => !linked(c) && state.consents.delete(c)).length,
+    orphanConsents: async (ids, requestIds) => ids.filter((c) => state.consents.has(c) && !linked(c) && requestIds.map((r) => `team-match:${r}`).includes(ref(c))),
+    deleteConsents: async (ids) => {
+      state.order.push('consents');
+      // ON DELETE RESTRICT: a record a request still points at cannot go.
+      if (ids.some((c) => state.reqs.some((r) => r.consentId === c))) throw new Error('restrict');
+      return ids.filter((c) => !linked(c) && state.consents.delete(c)).length;
+    },
   };
   return { store, state };
 }
@@ -67,6 +75,19 @@ describe('team-match retention', () => {
     expect(res).toEqual({ deleted: 3, consentsDeleted: 0, consentsKept: 2 });
     expect(state.reqs.map((r) => r.id)).toEqual(['b']);
     expect([...state.consents].sort()).toEqual(['case', 'shared']);
+  });
+
+  it('deletes the requests before their consent records', async () => {
+    const { store, state } = memoryStore([{ id: 'old', consentId: 'c', createdAt: new Date('2025-01-01T00:00:00Z') }], [], ['c']);
+    await purgeTeamMatches({ store, now: () => NOW, months: 12 });
+    expect(state.order).toEqual(['requests', 'consents']);
+  });
+
+  it('never deletes a consent record that is not this request\'s own team-match record', async () => {
+    const { store, state } = memoryStore([{ id: 'old', consentId: 'c', createdAt: new Date('2025-01-01T00:00:00Z') }], [], ['c'], { c: 'client-42' });
+    const res = await purgeTeamMatches({ store, now: () => NOW, months: 12 });
+    expect(res).toEqual({ deleted: 1, consentsDeleted: 0, consentsKept: 1 });
+    expect(state.consents.has('c')).toBe(true);
   });
 
   it('does nothing when nothing has expired', async () => {

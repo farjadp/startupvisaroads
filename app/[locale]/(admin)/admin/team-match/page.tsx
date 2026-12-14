@@ -2,11 +2,14 @@
 // Admin: /[locale]/admin/team-match
 // Investor team-matching requests from /fa/which-path (website v2): the list
 // by status, one request in full (?id=), status changes and notes, and the
-// settings the public card shows. Middleware guards /admin; actions re-check
-// the session. No deletes here or anywhere public.
+// settings the public card shows. Middleware guards /admin; this page and
+// every action re-check the session. Nothing is deleted by hand: requests are
+// deleted automatically 12 months after they arrive (lib/team-match/purge.ts).
 // ============================================================================
 import React from 'react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/lib/admin-guard';
 import prisma from '@/lib/prisma';
 import { STATUSES, type TeamMatchStatus } from '@/lib/team-match/options';
 import { loadTeamMatchSettings, openStartupCountries } from '@/lib/team-match/settings';
@@ -28,6 +31,10 @@ const list = (raw: string): string[] => {
 const countryLabel = (c: string) => (c === 'any' ? C.language.any : (COUNTRY_FA as Record<string, string>)[c] ?? c);
 const STATUS_OPTIONS = STATUSES.map((s) => ({ id: s, label: TEAM_MATCH_STATUS_LABEL[s] }));
 
+/** One request with its consent record's dates (signed, revoked). */
+const findOne = (id: string) =>
+  prisma.teamMatchRequest.findUnique({ where: { id }, include: { consent: { select: { signedAt: true, revokedAt: true, revokedReason: true } } } });
+
 function href(status: string | null, id?: string) {
   const p = new URLSearchParams();
   if (status) p.set('status', status);
@@ -47,7 +54,20 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default async function AdminTeamMatchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function AdminTeamMatchPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { locale } = await params;
+  // Middleware already guards /admin; the page checks again before reading any request.
+  try {
+    await requireAdmin();
+  } catch {
+    redirect(`/${locale}/admin/login`);
+  }
   const sp = await searchParams;
   const status = typeof sp.status === 'string' && (STATUSES as readonly string[]).includes(sp.status) ? (sp.status as TeamMatchStatus) : null;
   const id = typeof sp.id === 'string' ? sp.id.slice(0, 64) : null;
@@ -57,12 +77,12 @@ export default async function AdminTeamMatchPage({ searchParams }: { searchParam
 
   let rows: Awaited<ReturnType<typeof prisma.teamMatchRequest.findMany>> | null = null;
   let counts: Record<string, number> = {};
-  let one: Awaited<ReturnType<typeof prisma.teamMatchRequest.findUnique>> = null;
+  let one: Awaited<ReturnType<typeof findOne>> = null;
   try {
     const [r, grouped, single] = await Promise.all([
       prisma.teamMatchRequest.findMany({ where: status ? { status } : {}, orderBy: { createdAt: 'desc' }, take: PAGE }),
       prisma.teamMatchRequest.groupBy({ by: ['status'], _count: { _all: true } }),
-      id ? prisma.teamMatchRequest.findUnique({ where: { id } }) : Promise.resolve(null),
+      id ? findOne(id) : Promise.resolve(null),
     ]);
     rows = r;
     counts = Object.fromEntries(grouped.map((g) => [g.status, g._count._all]));
@@ -125,7 +145,19 @@ export default async function AdminTeamMatchPage({ searchParams }: { searchParam
                 <Row label="WhatsApp">{one.whatsapp ?? '—'}</Row>
                 {one.notes && <Row label="Reader's notes">{one.notes}</Row>}
                 {one.source && <Row label="Came from">{one.source}</Row>}
-                <Row label="Consent record">{one.consentId ?? '—'}</Row>
+                <Row label="Consent record">
+                  {one.consentId ?? '—'}
+                  {one.consent && ` · signed ${fmt(one.consent.signedAt)} UTC`}
+                </Row>
+                <Row label="Consent revoked">
+                  {one.consent?.revokedAt ? (
+                    <span className="font-semibold text-red-700">
+                      {fmt(one.consent.revokedAt)} UTC{one.consent.revokedReason ? ` · ${one.consent.revokedReason}` : ''}. Do not contact or introduce.
+                    </span>
+                  ) : (
+                    'No'
+                  )}
+                </Row>
               </dl>
               <div className="mt-5">
                 <NotesEditor id={one.id} initial={one.adminNotes ?? ''} />
@@ -188,8 +220,8 @@ export default async function AdminTeamMatchPage({ searchParams }: { searchParam
           What the card says
         </h2>
         <p className="mb-4 text-sm text-[#1a1a1a]/60">
-          The card on /fa/which-path (website v2, investor persona) shows these. Nothing is invented: with no number set it uses the general line. Retention: requests are kept until
-          deleted by hand; no automatic purge exists yet.
+          The card on /fa/which-path (website v2, investor persona) shows these. Nothing is invented: with no number set it uses the general line. Retention: requests are deleted
+          automatically 12 months after they arrive, with their consent record (the daily team-match-purge job).
         </p>
         <SettingsForm teams={settings.teams} countries={settings.countries} replyTime={settings.replyTime} options={options} />
       </section>

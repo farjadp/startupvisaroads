@@ -5,9 +5,13 @@
 // TEAM_MATCH_RETENTION_MONTHS overrides it (1–60). Run daily by
 // GET /api/cron/team-match-purge.
 //
-// Each expired request goes with its ConsentRecord, unless that record is
-// also linked to something else (a case study, another request): then the
-// record stays and only the request is deleted. Dependencies are passed in so
+// Each expired request is deleted first; then its own ConsentRecord (clientRef
+// `team-match:<request id>`) goes too, unless something else still links to
+// it (a case study, another request): then the record stays. The relation is
+// ON DELETE RESTRICT, so a record still in use cannot go by accident. Own
+// booking keeps no ConsentRecord (its consent version and time are columns on
+// the Booking row and are purged with it), so both purges leave no consent
+// evidence behind for a deleted request. Dependencies are passed in so
 // tests never touch a real database.
 // ============================================================================
 
@@ -33,8 +37,8 @@ export type PurgeStore = {
   expired: (before: Date) => Promise<{ id: string; consentId: string | null }[]>;
   /** Deletes these requests; returns how many went. */
   deleteRequests: (ids: string[]) => Promise<number>;
-  /** Of these consent records, the ones nothing references any more (no request, no case study). */
-  orphanConsents: (ids: string[]) => Promise<string[]>;
+  /** Of these consent records, the team-match ones (clientRef team-match:<one of requestIds>) nothing references any more. */
+  orphanConsents: (ids: string[], requestIds: string[]) => Promise<string[]>;
   /** Deletes these consent records; returns how many went. */
   deleteConsents: (ids: string[]) => Promise<number>;
 };
@@ -49,7 +53,7 @@ export async function purgeTeamMatches(deps: { store: PurgeStore; now?: () => Da
   const consentIds = [...new Set(rows.map((r) => r.consentId).filter((c): c is string => !!c))];
   // Requests first: the consent check below then sees only what still links to each record.
   const deleted = await deps.store.deleteRequests(rows.map((r) => r.id));
-  const orphans = consentIds.length ? await deps.store.orphanConsents(consentIds) : [];
+  const orphans = consentIds.length ? await deps.store.orphanConsents(consentIds, rows.map((r) => r.id)) : [];
   const consentsDeleted = orphans.length ? await deps.store.deleteConsents(orphans) : 0;
   return { deleted, consentsDeleted, consentsKept: consentIds.length - consentsDeleted };
 }
@@ -61,7 +65,7 @@ type PrismaLike = {
   };
   consentRecord: {
     findMany: (args: {
-      where: { id: { in: string[] }; teamMatches: { none: object }; caseStudies: { none: object } };
+      where: { id: { in: string[] }; clientRef: { in: string[] }; teamMatches: { none: object }; caseStudies: { none: object } };
       select: { id: true };
     }) => Promise<{ id: string }[]>;
     deleteMany: (args: { where: { id: { in: string[] }; teamMatches: { none: object }; caseStudies: { none: object } } }) => Promise<{ count: number }>;
@@ -74,7 +78,8 @@ export function prismaPurgeStore(db: PrismaLike): PurgeStore {
   return {
     expired: (before) => db.teamMatchRequest.findMany({ where: { createdAt: { lt: before } }, select: { id: true, consentId: true } }),
     deleteRequests: async (ids) => (await db.teamMatchRequest.deleteMany({ where: { id: { in: ids } } })).count,
-    orphanConsents: async (ids) => (await db.consentRecord.findMany({ where: { id: { in: ids }, ...unlinked }, select: { id: true } })).map((r) => r.id),
+    orphanConsents: async (ids, requestIds) =>
+      (await db.consentRecord.findMany({ where: { id: { in: ids }, clientRef: { in: requestIds.map((r) => `team-match:${r}`) }, ...unlinked }, select: { id: true } })).map((r) => r.id),
     deleteConsents: async (ids) => (await db.consentRecord.deleteMany({ where: { id: { in: ids }, ...unlinked } })).count,
   };
 }

@@ -3,7 +3,8 @@
 // Admin actions for /admin/team-match: move a request through its statuses,
 // keep admin notes on it, and save the settings the public card shows
 // (teams count, target countries, reply time). Each checks the session first.
-// No delete: requests are closed, not removed (retention decision owed).
+// No delete action: requests are deleted automatically 12 months after they
+// arrive (GET /api/cron/team-match-purge, lib/team-match/purge.ts).
 // ============================================================================
 import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
