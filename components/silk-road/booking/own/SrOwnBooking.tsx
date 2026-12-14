@@ -35,7 +35,7 @@ import { QUIET, STEP_H2, STEP_LEAD } from './ui';
 const TITLES = [C.intake.title, C.time.title, C.details.title, C.review.title] as const;
 const LEADS = [C.intake.lead, C.time.lead, C.details.lead, C.review.lead] as const;
 
-const track = (event: Parameters<typeof trackBooking>[0], extra: { step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' } = {}) =>
+const track = (event: Parameters<typeof trackBooking>[0], extra: { step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' | 'exists' | 'closed' | 'pending' } = {}) =>
   trackBooking(event, { locale: 'fa', placement: 'own', ...extra });
 
 function newKey(): string {
@@ -84,7 +84,7 @@ export default function SrOwnBooking({
   const [useFallback, setUseFallback] = useState(false);
   const [remembered, setRemembered] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [problem, setProblem] = useState<null | { kind: 'taken' | 'failed' | 'rate' | 'invalid' }>(null);
+  const [problem, setProblem] = useState<null | { kind: 'taken' | 'failed' | 'rate' | 'invalid' | 'exists' }>(null);
   const [serverErrors, setServerErrors] = useState<Partial<Record<string, ErrorCode>> | null>(null);
   const [booked, setBooked] = useState<Confirmed | null>(null);
   const [manage, setManage] = useState<string | null>(null);
@@ -234,6 +234,12 @@ export default function SrOwnBooking({
       dispatch({ type: 'go', step });
       return;
     }
+    if (r.code === 'exists') {
+      idem.current = '';
+      setProblem({ kind: 'exists' });
+      track('booking_failed', { reason: 'exists' });
+      return;
+    }
     // failed / rate: stay on review, keep the key (a retry is the same booking).
     setProblem({ kind: r.code === 'rate' ? 'rate' : 'failed' });
     track('booking_failed', { reason: r.code === 'rate' ? 'rate' : 'failed' });
@@ -269,12 +275,14 @@ export default function SrOwnBooking({
   const problemBox =
     problem && problem.kind !== 'taken' && problem.kind !== 'invalid' ? (
       <div role="alert" className="flex flex-col items-start gap-2 rounded-sr-card border-s-[3.5px] border-sr-danger bg-sr-danger/[0.05] px-4 py-3">
-        <p className="text-[14.5px] font-black text-sr-danger">{C.review.failedTitle}</p>
-        <p className="text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{problem.kind === 'rate' ? C.review.rate : C.review.failed}</p>
+        <p className="text-[14.5px] font-black text-sr-danger">{problem.kind === 'exists' ? C.review.existsTitle : C.review.failedTitle}</p>
+        <p className="text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{problem.kind === 'exists' ? C.review.exists : problem.kind === 'rate' ? C.review.rate : C.review.failed}</p>
         <div className="flex flex-wrap gap-4">
-          <button type="button" onClick={() => setUseFallback(true)} className={QUIET}>
-            {C.time.useGoogle}
-          </button>
+          {problem.kind === 'exists' ? null : (
+            <button type="button" onClick={() => setUseFallback(true)} className={QUIET}>
+              {C.time.useGoogle}
+            </button>
+          )}
           <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={QUIET}>
             تلگرام
           </a>

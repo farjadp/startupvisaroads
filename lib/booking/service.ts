@@ -56,7 +56,7 @@ export type Confirmation = {
 export type CreateResult =
   | { ok: true; booking: Confirmation }
   | { ok: false; code: 'invalid'; fields: Partial<Record<string, ErrorCode>> }
-  | { ok: false; code: 'rate' | 'taken' | 'failed' | 'off' };
+  | { ok: false; code: 'rate' | 'taken' | 'failed' | 'off' | 'exists' };
 
 // ─── slots ─────────────────────────────────────────────────────────────────
 
@@ -156,7 +156,10 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   const start = new Date(slot.start);
   const end = new Date(slot.end);
 
-  if ((await deps.store.liveOverlapping(start, end, new Date(now.getTime() - PENDING_TTL_MS))).length) return { ok: false, code: 'taken' };
+  const pendingSince = new Date(now.getTime() - PENDING_TTL_MS);
+  if ((await deps.store.liveOverlapping(start, end, pendingSince)).length) return { ok: false, code: 'taken' };
+  // One upcoming meeting per email (normalised to lower case by the schema): rebooking goes through the manage link.
+  if ((await deps.store.liveForEmail(req.details.email, now, pendingSince)).length) return { ok: false, code: 'exists' };
   await deps.store.releaseStale(new Date(now.getTime() - PENDING_TTL_MS));
 
   const purgeAfter = new Date(end);
@@ -198,6 +201,13 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
     }
   }
   if (!row) return { ok: false, code: 'failed' };
+
+  // Two requests for one email racing past the check above: the older row keeps its booking.
+  const sameEmail = await deps.store.liveForEmail(row.email, now, pendingSince);
+  if (sameEmail.length && sameEmail[0].id !== row.id) {
+    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'email-exists' });
+    return { ok: false, code: 'exists' };
+  }
 
   const link = manageUrl(deps.siteUrl, manageToken(row.id, env));
   const made = await deps.calendar.createEvent({

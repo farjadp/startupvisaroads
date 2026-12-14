@@ -130,7 +130,7 @@ export type BookingChannel = 'telegram' | 'whatsapp' | 'phone' | 'email' | 'yout
 
 export function trackBooking(
   event: BookingEvent,
-  params: { locale: string; placement: string; channel?: BookingChannel; step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' },
+  params: { locale: string; placement: string; channel?: BookingChannel; step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' | 'exists' | 'closed' | 'pending' },
 ): void {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
   window.gtag('event', event, { ...params, page_type: 'book_meeting' });

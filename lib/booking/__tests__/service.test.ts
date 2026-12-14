@@ -256,3 +256,31 @@ describe('abuse limits (security review H1)', () => {
     expect([...store.rows.values()].filter((r) => r.status === 'CONFIRMED')).toHaveLength(3);
   });
 });
+
+describe('one upcoming booking per email (security review H1c)', () => {
+  it('a second booking for the same email (any case) is refused while the first is upcoming', async () => {
+    const { deps } = setup();
+    expect((await createBooking(request(), { ip: ip() }, deps)).ok).toBe(true);
+    const again = request({ start: '2026-12-16T16:00:00.000Z', details: { ...request().details, email: 'SARA@example.COM ' } });
+    expect(await createBooking(again, { ip: ip() }, deps)).toEqual({ ok: false, code: 'exists' });
+  });
+
+  it('after a cancel the email can book again', async () => {
+    const { deps } = setup();
+    const first = await createBooking(request(), { ip: ip() }, deps);
+    if (!first.ok) throw new Error('first booking failed');
+    const token = first.booking.manageUrl.split('#manage=')[1];
+    expect(await cancelBooking(token, { ip: ip() }, deps)).toBe('cancelled');
+    expect((await createBooking(request({ start: '2026-12-16T16:00:00.000Z' }), { ip: ip() }, deps)).ok).toBe(true);
+  });
+
+  it('two at once for one email on different slots: one booking', async () => {
+    const { deps, calendar } = setup();
+    const [a, b] = await Promise.all([
+      createBooking(request(), { ip: ip() }, deps),
+      createBooking(request({ start: '2026-12-16T16:00:00.000Z' }), { ip: ip() }, deps),
+    ]);
+    expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+    expect([...calendar.events.values()].filter((e) => !e.cancelled)).toHaveLength(1);
+  });
+});

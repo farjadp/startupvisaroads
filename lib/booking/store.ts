@@ -53,6 +53,8 @@ export interface BookingStore {
   /** Throws SlotTakenError when slotLock is already held, DuplicateRefError on a ref collision. */
   createPending(b: NewBooking): Promise<BookingRow>;
   update(id: string, patch: Partial<Pick<BookingRow, 'status' | 'slotLock' | 'googleEventId' | 'error' | 'cancelledAt'>>): Promise<BookingRow>;
+  /** Upcoming live bookings (CONFIRMED, or PENDING newer than `pendingSince`) for one email, oldest first. */
+  liveForEmail(email: string, now: Date, pendingSince: Date): Promise<BookingRow[]>;
   /** Bookings (PENDING, CONFIRMED or CANCELLED) created at or after `since`, optionally from one hashed IP. */
   countSince(since: Date, ipHash?: string): Promise<number>;
   /** Free slot locks held by PENDING rows older than `before` (a crashed request). */
@@ -90,6 +92,11 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
         throw e;
       }
     },
+    liveForEmail: async (email, now, pendingSince) =>
+      (await prisma.booking.findMany({
+        where: { AND: [live(pendingSince), { email: email.trim().toLowerCase() }, { startsAt: { gt: now } }] },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      })) as BookingRow[],
     countSince: (since, ipHash) =>
       prisma.booking.count({ where: { createdAt: { gte: since }, status: { in: ['PENDING', 'CONFIRMED', 'CANCELLED'] }, ...(ipHash ? { ipHash } : {}) } }),
     update: async (id, patch) => (await prisma.booking.update({ where: { id }, data: patch })) as BookingRow,
@@ -119,6 +126,10 @@ export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } 
       rows.set(row.id, row);
       return row;
     },
+    liveForEmail: async (email, now, since) =>
+      [...rows.values()]
+        .filter((r) => isLive(r, since) && r.email === email.trim().toLowerCase() && r.startsAt > now)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id)),
     countSince: async (since, ipHash) =>
       [...rows.values()].filter((r) => r.createdAt >= since && r.status !== 'FAILED' && (!ipHash || r.ipHash === ipHash)).length,
     async update(id, patch) {
