@@ -4,6 +4,7 @@
 // Titles are brandless — buildMetadata appends "| VisaRoads".
 // ============================================================================
 
+import { servicesLabels } from '@/content/fa/silk-road-labels';
 import type { Metadata } from 'next';
 import { buildMetadata } from '@/lib/seo';
 import { SUV_STATE } from '@/lib/canada-suv';
@@ -94,7 +95,8 @@ const META: Record<string, Entry> = {
   },
   '/services': {
     en: { title: 'Services — Business Plans, Financial Models & Pitch Decks', description: 'Investor-grade business plans, financial projections, and pitch decks engineered to pass immigration scrutiny for startup and entrepreneur visas.' },
-    fa: { title: 'خدمات — بیزینس پلن، مدل مالی و پیچ‌دک', description: 'بیزینس پلن، مدل مالی پروفرما و پیچ‌دک در سطح سرمایه‌گذار، مهندسی‌شده برای قبولی در ارزیابی پرونده‌های ویزای استارتاپ و کارآفرینی.' },
+    // Spec 05 §1.2 (awaiting approval): the old line («مهندسی‌شده برای قبولی») read as a promise of approval.
+    fa: { title: servicesLabels.title, description: servicesLabels.description },
   },
   '/mentorship': {
     en: { title: 'Mentorship & Startup Readiness', description: 'One-on-one mentorship to validate your concept, sharpen your business model, and prepare a fundable, immigration-ready startup.' },

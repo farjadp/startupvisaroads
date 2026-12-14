@@ -187,3 +187,80 @@ export const destinationsLabels = {
   otherDestinations: 'مقصدهای دیگر را ببینید',
 } as const;
 
+/**
+ * Template 05, /fa/services and the /fa/mentorship itinerary (spec 05 §1.2,
+ * §9). New page, so title, description and h1 are new. AWAITING APPROVAL,
+ * every one: labels and headings, no figure, date, status or promise. All
+ * sentences on the page are live copy from content/fa/home.ts and
+ * content/fa/mentorship.ts (content/fa/services.ts assembles them).
+ */
+export const servicesLabels = {
+  title: 'خدمات و نحوه‌ی همکاری — انتخاب مسیر، بیزینس‌پلن، مدل مالی و تمرین مصاحبه',
+  description:
+    'سه مرحله‌ی کار با Startup Visa Roads برای تیم‌های استارتاپی: انتخاب مسیر، ساخت بیزینس‌پلن و مدل مالی، و آمادگی برای ارائه و مصاحبه. هر مرحله چه خروجی‌ای دارد و چه کاری با وکیل یا مشاور دارای مجوز است.',
+  /** h1; the brand word is drawn in saffron. Stitch. */
+  h1: { before: 'چطور با ', brand: 'ویزارودز', after: ' کار می‌کنید؟' },
+  /** Breadcrumb, footer and «درباره‌ی ما» menu entry. */
+  crumb: 'خدمات و نحوه‌ی همکاری',
+  /** Masthead ghost button → #stages. Stitch «دیدن نمونهٔ خروجی‌ها», without «نمونه» (no samples ship). */
+  seeStages: 'دیدن خروجی هر مرحله',
+
+  /** Itinerary (SrItinerary). */
+  tablist: 'مراحل همکاری با ویزارودز',
+  tablistWeeks: 'هفته‌های برنامه',
+  prev: 'مرحله‌ی قبل',
+  next: 'مرحله‌ی بعد',
+  prevWeek: 'هفته‌ی قبل',
+  nextWeek: 'هفته‌ی بعد',
+  stepper: 'جابه‌جایی بین مراحل',
+  announce: (n: string, total: string, label: string) => `مرحله‌ی ${n} از ${total}: ${label}`,
+  announceWeek: (n: string, total: string, label: string) => `هفته‌ی ${n} از ${total}: ${label}`,
+  rowTeam: 'کار تیم ویزارودز',
+  rowOutput: 'خروجی',
+  /** The sheet (SrDocSheet): the live phrase of mentorship.hero.sub («یک بسته‌ی پذیرش کامل»). */
+  sheetTitle: 'بسته‌ی پذیرش',
+  sheetKicker: (n: string, total: string) => `مرحله‌ی ${n} از ${total}`,
+  sheetKickerWeek: (n: string, total: string) => `هفته‌ی ${n} از ${total}`,
+  sheetBrand: 'Startup Visa Roads',
+  /** Stamp on the mentorship sheet (spec 05 §12.4). */
+  weekStamp: (n: string) => `هفته‌ی ${n}`,
+
+  /** Responsibility split (SrSplitBand). Stitch heading, column B title edited (spec 05 §9). */
+  splitHeading: 'چه کسی مسئول کدام بخش است؟',
+  splitTeam: 'تیم ویزارودز',
+  splitLicensed: 'وکیل یا مشاور دارای مجوز',
+
+  /** Next band. Stitch. */
+  nextLead: 'مسیرها و تیم ویزارودز را بشناسید یا ارزیابی را شروع کنید:',
+  nextNav: 'گام بعدی',
+} as const;
+
+/**
+ * Template 06, /fa/pricing (spec 06 §9): interface labels for the instalment
+ * board and the refund slips. AWAITING APPROVAL; none of them carries an
+ * amount. Every price, heading and sentence of the page still comes from the
+ * admin document (lib/pricing/*), and the board's phase, instalment and
+ * refund text from the route guides, word for word.
+ */
+export const pricingLabels = {
+  /** Board eyebrow (Stitch «ساختار مرحله‌ای پرداخت»; the h2 stays admin copy). */
+  boardEyebrow: 'ساختار مرحله‌ای پرداخت',
+  both: 'هر دو مسیر',
+  /** Segmented control name and its live announcement. */
+  viewGroup: 'نمایش مسیر',
+  viewing: (option: string) => `نمایش: ${option}`,
+  /** Phase 3 has no instalment. */
+  noPayment: 'پرداختی در این فاز نیست',
+  phase: (n: string) => `فاز ${n}`,
+  instalment: (n: string) => `قسط ${n}`,
+  guideOf: (route: string) => `راهنمای مسیر ${route}`,
+  fullText: (route: string) => `متن کامل در راهنمای ${route}`,
+  sameStructure: (route: string) => `همین ساختار در راهنمای ${route}`,
+  sameStructureLead: 'همین چهار فاز و سه قسط در راهنمای مسیرهای دیگر:',
+  deliverables: (route: string) => `خروجی‌های فاز اول در مسیر ${route}`,
+  /** Board foot (Stitch) and its link to the contact page. */
+  otherDestinations: 'برای مقصدهای دیگر، شرایط پرداخت را از تیم بپرسید.',
+  askTeam: 'تماس با ویزارودز',
+  /** Masthead ghost → /fa/services (Stitch «خدمات و نحوهٔ همکاری»), v2 only. */
+  services: 'خدمات و نحوه‌ی همکاری',
+} as const;

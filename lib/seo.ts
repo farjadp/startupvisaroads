@@ -5,7 +5,7 @@
 // ============================================================================
 
 import type { Metadata } from 'next';
-import { FA_PAIRED, EN_TO_FA, isFaPath, type FaPath } from '@/lib/fa/paths';
+import { FA_PAIRED, faTwinOf, isFaPath, type FaPath } from '@/lib/fa/paths';
 import { FOUNDER, MAIN_CONTACT, REVIEWER, REVIEW_LAG_DAYS } from '@/content/contact';
 
 // Resolution order:
@@ -154,7 +154,8 @@ export function buildAlternates(path: string, locale: string): Metadata['alterna
   const clean = normalizePath(path);
   const isFa = locale === 'fa';
 
-  const faPath = isFa ? (isFaPath(clean) ? clean : null) : (EN_TO_FA.get(clean) ?? null);
+  // faTwinOf leaves out a v2-only Persian twin while the v2 switch is off.
+  const faPath = isFa ? (isFaPath(clean) ? clean : null) : faTwinOf(clean);
   const enPath = isFa ? (FA_PAIRED[clean as FaPath] ?? null) : clean;
 
   const canonical = `${SITE_URL}/${locale}${clean}`;

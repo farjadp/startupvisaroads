@@ -21,3 +21,8 @@ export function siteV2For(locale: string, env: Env = process.env): boolean {
 export function destinationsAvailable(locale: string, env: Env = process.env): boolean {
   return siteV2For(locale, env);
 }
+
+/** /fa/services (template 05) exists only in Persian, only with the switch on; /en/services is the English page. */
+export function faServicesAvailable(locale: string, env: Env = process.env): boolean {
+  return siteV2For(locale, env);
+}

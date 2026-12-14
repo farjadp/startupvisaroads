@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import prisma from '@/lib/prisma';
 import { SITE_URL } from '@/lib/seo';
-import { FA_PATHS, FA_PAIRED, EN_TO_FA, isFaListed, type FaPath } from '@/lib/fa/paths';
+import { FA_PATHS, FA_PAIRED, faTwinOf, isFaListed, type FaPath } from '@/lib/fa/paths';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
 import { EN_INDEXABLE_PATHS } from '@/lib/pageMeta';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
  * a language is listed only when that page genuinely exists in it.
  */
 function pairFor(locale: 'en' | 'fa', path: string) {
-  const fa = locale === 'fa' ? path : EN_TO_FA.get(path);
+  const fa = locale === 'fa' ? path : faTwinOf(path, isSiteV2());
   const en = locale === 'fa' ? FA_PAIRED[path as FaPath] : path;
   const languages: Record<string, string> = {};
   if (en != null) languages.en = `${SITE_URL}/en${en}`;

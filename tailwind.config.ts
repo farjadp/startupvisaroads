@@ -104,6 +104,8 @@ const config: Config = {
         "sr-push": "srPush 0.9s cubic-bezier(0.22,1,0.36,1) both",
         // Compare panel swap: each column slides in from the other's place (--sr-from).
         "sr-from-x": "srFromX 0.25s cubic-bezier(0.22,1,0.36,1) both",
+        // Document sheet (05): the back sheets shuffle half a degree and settle (--sr-r → --sr-r2 → --sr-r).
+        "sr-nudge": "srNudge 0.5s cubic-bezier(0.16,1,0.3,1) both",
         // Route guides (components/route): step cards, approval dots, the raised flag.
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
@@ -118,6 +120,10 @@ const config: Config = {
         srCardIn: {
           "0%": { opacity: "0", transform: "translateY(var(--sr-rise, 8px))" },
           "100%": { opacity: "1", transform: "none" },
+        },
+        srNudge: {
+          "0%, 100%": { transform: "rotate(var(--sr-r, 0deg))" },
+          "50%": { transform: "rotate(var(--sr-r2, 0deg))" },
         },
         srFromX: {
           "0%": { opacity: "0.6", transform: "translateX(var(--sr-from, 0))" },

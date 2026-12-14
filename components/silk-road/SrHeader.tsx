@@ -13,7 +13,7 @@
 // ============================================================================
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, Menu } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, usePathname } from '@/navigation';
@@ -23,12 +23,17 @@ import { trackNav } from '@/lib/analytics';
 import { ui } from '@/content/fa/silk-road';
 import SrDestinationsPanel from './SrDestinationsPanel';
 import SrMobileDrawer from './SrMobileDrawer';
+import { SERVICES_LINK, withServicesLink } from '@/lib/silk-road/nav';
 
 const HOVER_CLOSE_MS = 160;
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 
 export default function SrHeader() {
-  const nav = NAV.fa;
+  // v2 adds /services to the about menu (lib/silk-road/nav.ts); NAV.fa stays as the old header reads it.
+  const nav = useMemo(
+    () => ({ ...NAV.fa, top: NAV.fa.top.map((t) => (t.kind === 'menu' ? { ...t, links: withServicesLink(t.links, SERVICES_LINK) } : t)) }),
+    [],
+  );
   const pathname = usePathname();
   const reduced = useReducedMotion();
 

@@ -48,6 +48,7 @@ export const FA_PATHS = [
   '/usa/founder-readiness',
   '/which-path',
   '/mentorship',
+  '/services',
   '/partners',
   '/pricing',
   '/app',
@@ -70,11 +71,28 @@ const FA_SET: ReadonlySet<string> = new Set(FA_PATHS);
  * switch is off the page itself 404s, and the sitemap, nav and autopilot
  * link inventory leave them out.
  */
-export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations']);
+export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations', '/services']);
 
 /** Should this Persian path be advertised (sitemap, links) given the v2 switch? */
 export function isFaListed(path: string, v2: boolean): boolean {
   return v2 || !FA_V2_ONLY.has(normalise(path));
+}
+
+/**
+ * The v2 switch, read here directly (not through lib/silk-road/site-v2) so
+ * the client bundle inlines it: the English header calls localeSwitchTarget.
+ */
+function v2On(): boolean {
+  return process.env.NEXT_PUBLIC_SITE_V2 === '1';
+}
+
+/**
+ * English path -> its Persian twin, only while that twin is listed: with the
+ * v2 switch off, /en/services must not advertise /fa/services (it 404s).
+ */
+export function faTwinOf(enPath: string, v2: boolean = v2On()): string | null {
+  const fa = EN_TO_FA.get(normalise(enPath));
+  return fa !== undefined && isFaListed(fa, v2) ? fa : null;
 }
 
 /** Strip one trailing slash so `/faq/` and `/faq` are the same path. */
@@ -132,6 +150,8 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   '/usa/founder-readiness': '/usa/founder-readiness',
   '/which-path': '/which-path',
   '/mentorship': '/mentorship',
+  // v2 only (spec 05 §1.2): same purpose as /en/services, so an honest pair.
+  '/services': '/services',
   '/partners': '/partners',
   '/pricing': '/pricing',
   '/app': '/app',
@@ -166,6 +186,6 @@ export function localeSwitchTarget(path: string, to: 'en' | 'fa'): string {
   if (clean.startsWith('/blog/')) return '/blog';
   // Data reports routes have their own sitemap entries and share paths across locales.
   if (clean === '/data-reports' || clean === '/data-reports/rcip-employers') return clean;
-  if (to === 'fa') return EN_TO_FA.get(clean) ?? (isFaPath(clean) ? clean : '');
+  if (to === 'fa') return faTwinOf(clean) ?? (isFaPath(clean) && isFaListed(clean, v2On()) ? clean : '');
   return FA_PAIRED[clean as FaPath] ?? '';
 }

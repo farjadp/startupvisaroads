@@ -22,6 +22,7 @@ import { MAIN_CONTACT } from '@/content/contact';
 import { APP_STORE_LINKS } from '@/lib/app-links';
 import { footerColumns } from '@/lib/nav';
 import { destinationsLabels } from '@/content/fa/silk-road-labels';
+import { SERVICES_LINK, withServicesLink } from '@/lib/silk-road/nav';
 import { Link } from '@/navigation';
 import FooterLink from '@/components/nav/FooterLink';
 import AppleMark from '@/components/AppleMark';
@@ -36,7 +37,7 @@ export default async function SrFooter() {
     c.groups[0]?.links.some((l) => l.href === '/which-path')
       ? { ...c, groups: [{ ...c.groups[0], links: [{ href: '/destinations', label: destinationsLabels.footerAll }, ...c.groups[0].links] }, ...c.groups.slice(1)] }
       : c,
-  );
+  ).map((c) => ({ ...c, groups: c.groups.map((g) => ({ ...g, links: withServicesLink(g.links, SERVICES_LINK) })) }));
   const year = new Date().getFullYear();
 
   const socials = [

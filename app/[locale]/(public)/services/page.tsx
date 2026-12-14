@@ -20,12 +20,20 @@ import {
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
+import { notFound } from 'next/navigation';
 import { metaFor } from '@/lib/pageMeta';
+import { buildMetadata } from '@/lib/seo';
+import { faMeta } from '@/lib/fa/content';
+import { faServicesAvailable } from '@/lib/silk-road/site-v2';
+import { page as faPage } from '@/content/fa/services';
+import SrServicesPage from '@/components/silk-road/SrServicesPage';
 import BookingCTA from '@/components/BookingCTA';
 import PartnerBand from '@/components/partners/PartnerBand';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
+  // /fa/services is website v2 only (template 05): no metadata, a 404, while the switch is off.
+  if (locale === 'fa') return faServicesAvailable(locale) ? buildMetadata(faMeta(faPage, locale)) : {};
   return metaFor('/services', locale);
 }
 
@@ -34,6 +42,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 // the meta tags into <body> instead of <head>.
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (locale === 'fa') {
+    if (!faServicesAvailable(locale)) notFound();
+    setRequestLocale(locale);
+    return <SrServicesPage />;
+  }
   setRequestLocale(locale);
   return (
     <div className="w-full bg-[#F2F0E9] text-[#1a1a1a]">

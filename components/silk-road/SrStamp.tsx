@@ -9,6 +9,7 @@
 // headline); static at −3° under reduced motion. The words always repeat
 // text that is visible elsewhere, so the stamp is aria-hidden by default.
 // `tone="closed"` and `"paused"` add an inner dashed rule, like a cancel mark.
+// `look="ink"` is the document sheet's stamp (spec 05): gold-ink on white.
 // ============================================================================
 import React from 'react';
 
@@ -19,15 +20,27 @@ export default function SrStamp({
   tone = 'plain',
   press = false,
   small = false,
+  look = 'saffron',
   className = '',
 }: {
   children: React.ReactNode;
   tone?: StampTone;
   press?: boolean;
   small?: boolean;
+  /** `ink` (spec 05 §4): gold-ink on white, −7°, the document sheet's stamp. */
+  look?: 'saffron' | 'ink';
   className?: string;
 }) {
   const motion = press ? 'motion-safe:animate-sr-stamp' : '';
+  if (look === 'ink')
+    return (
+      // The press keyframes end at −3°; the outer −4° makes the −7° of the ink stamp.
+      <span aria-hidden="true" className={`inline-block -rotate-[4deg] ${className}`}>
+        <span className={`inline-block -rotate-3 rounded-[6px] border-2 border-sr-gold-ink bg-white px-3 py-[3px] text-[12px] font-black leading-[1.7] text-sr-gold-ink ${motion}`}>
+          {children}
+        </span>
+      </span>
+    );
   const cancel = tone === 'paused' || tone === 'closed';
   return (
     <span
