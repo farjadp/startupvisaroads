@@ -193,12 +193,15 @@ describe('tokens and references', () => {
 
 describe('mode and rules', () => {
   it('never uses the real bridge outside production unless asked; off in production without it', () => {
-    const bridge = { BOOKING_CALENDAR_URL: 'https://script.google.com/x/exec', BOOKING_CALENDAR_SECRET: 's', JWT_SECRET: 'jwt-secret-0123456789' };
+    const bridge = { BOOKING_CALENDAR_URL: 'https://script.google.com/x/exec', BOOKING_CALENDAR_SECRET: 's', JWT_SECRET: 'jwt-secret-0123456789', NEXT_PUBLIC_SITE_V2: '1' };
     expect(bookingMode({ ...bridge, NODE_ENV: 'production' })).toBe('bridge');
     expect(bookingMode({ ...bridge, NODE_ENV: 'development' })).toBe('mock');
     expect(bookingMode({ ...bridge, NODE_ENV: 'test' })).toBe('mock');
     expect(bookingMode({ ...bridge, NODE_ENV: 'development', BOOKING_ALLOW_BRIDGE_IN_DEV: '1' })).toBe('bridge');
     expect(bookingMode({ NODE_ENV: 'production' })).toBe('off');
+    // v2 off: no own booking anywhere, dev included.
+    expect(bookingMode({ ...bridge, NEXT_PUBLIC_SITE_V2: undefined, NODE_ENV: 'development' })).toBe('off');
+    expect(bookingMode({ ...bridge, NEXT_PUBLIC_SITE_V2: '0', NODE_ENV: 'production' })).toBe('off');
     expect(bookingMode({ ...bridge, NODE_ENV: 'production', BOOKING_DISABLED: '1' })).toBe('off');
     // No key to sign cancel links: never take a booking (Google's frame instead).
     expect(bookingMode({ ...bridge, JWT_SECRET: '', NODE_ENV: 'production' })).toBe('off');

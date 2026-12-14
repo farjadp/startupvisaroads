@@ -16,6 +16,7 @@
 // Server only (reads env; the signing-key check uses node:crypto via ./token).
 // ============================================================================
 import { hasSigningKey } from './token';
+import { isSiteV2 } from '@/lib/silk-road/site-v2';
 
 export type Env = Record<string, string | undefined>;
 export type BookingMode = 'bridge' | 'mock' | 'off';
@@ -103,6 +104,8 @@ export function readRules(env: Env = process.env): Rules {
 /** Which calendar answers: the real bridge, the in-memory mock, or none (Google's frame). */
 export function bookingMode(env: Env = process.env): BookingMode {
   if (env.BOOKING_DISABLED === '1') return 'off';
+  // Own booking is part of v2: with the switch off, the API and actions answer 404 too.
+  if (!isSiteV2(env)) return 'off';
   const bridge = Boolean(env.BOOKING_CALENDAR_URL && env.BOOKING_CALENDAR_SECRET);
   const prod = env.NODE_ENV === 'production';
   // No signing key → no cancel link → Google's frame instead (checked here so it never fails mid-booking).
