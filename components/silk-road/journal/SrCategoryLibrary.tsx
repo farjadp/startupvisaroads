@@ -195,7 +195,8 @@ export default function SrCategoryLibrary({
                   </button>
                 </noscript>
               </div>
-              <p className="text-[13px] font-bold text-sr-ink-muted sm:ms-auto">{`${toPersianDigits(visible.length)} مقاله`}</p>
+              {/* The masthead already states the total (live count line); only a narrowed shelf shows its own count. */}
+              {visible.length !== rows.length && <p className="text-[13px] font-bold text-sr-ink-muted sm:ms-auto">{`${toPersianDigits(visible.length)} مقاله`}</p>}
             </form>
             <p role="status" className="sr-only">
               {status}
