@@ -42,6 +42,7 @@ export default function MaskText({
         // being clipped by their own overflow:hidden.
         <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.12em] -mb-[0.12em]">
           <motion.span
+            data-sr-reveal=""
             className="inline-block"
             initial={{ y: '110%' }}
             whileInView={{ y: '0%' }}

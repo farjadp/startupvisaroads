@@ -16,6 +16,7 @@ export default function SlowZoom({ src, alt, className }: { src: string; alt: st
   return (
     <div className={`relative overflow-hidden ${className ?? ''}`}>
       <motion.div
+        data-sr-reveal=""
         className="absolute inset-0"
         initial={{ scale: 1.12, opacity: 0 }}
         animate={reduced ? { scale: 1, opacity: 1 } : { scale: [1.12, 1, 1.05], opacity: 1 }}

@@ -28,6 +28,7 @@ export default function PaymentTimeline({ steps, numbers, locale, skin = 'paper'
     <div className="relative">
       {/* the line: vertical on phones, horizontal from md */}
       <motion.span
+        data-sr-reveal=""
         aria-hidden
         className={`absolute top-0 h-full w-[3px] ${lineCls} ltr:left-[22px] rtl:right-[22px] md:hidden`}
         style={{ originY: 0 }}
@@ -37,6 +38,7 @@ export default function PaymentTimeline({ steps, numbers, locale, skin = 'paper'
         transition={reduced ? instant : { duration: 1.2, ease: EASE }}
       />
       <motion.span
+        data-sr-reveal=""
         aria-hidden
         className={`absolute top-[22px] hidden h-[3px] ${lineCls} md:block`}
         // from the first node's centre to the last one's (columns are 1fr with a 24px gap)
@@ -49,6 +51,7 @@ export default function PaymentTimeline({ steps, numbers, locale, skin = 'paper'
       <ol className="relative grid gap-10 md:auto-cols-fr md:grid-flow-col md:gap-6">
         {steps.map((s, i) => (
           <motion.li
+            data-sr-reveal=""
             key={i}
             className="relative flex gap-5 md:flex-col md:gap-4"
             initial={{ opacity: 0, y: 14 }}
