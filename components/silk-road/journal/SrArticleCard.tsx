@@ -59,6 +59,7 @@ export default function SrArticleCard({
   priority = false,
   eager = false,
   size = 'md',
+  thumb,
   countries,
 }: {
   article: JournalArticle;
@@ -68,6 +69,8 @@ export default function SrArticleCard({
   eager?: boolean;
   /** row only: lg = the category page's larger row (thumb 204×126, title 20px; spec 11 §4). */
   size?: 'md' | 'lg';
+  /** Grid only: `related` fixes the thumbnail at 136px (spec 12 related reading). */
+  thumb?: 'related';
   /** row only: countries in place of the category label (spec 11 §5e). */
   countries?: CardCountry[];
 }) {
@@ -175,7 +178,7 @@ export default function SrArticleCard({
       data-card=""
       className={`group relative grid h-full grid-cols-[104px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light pb-5 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2.5 ${asList}`}
     >
-      <div className="h-[78px] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:h-auto min-[480px]:aspect-[16/9] min-[480px]:rounded-sr-strip group-data-[view=list]/view:aspect-auto group-data-[view=list]/view:h-24 lg:group-data-[view=list]/view:h-[120px]">
+      <div className={thumb === 'related' ? 'h-[78px] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:h-[136px] min-[480px]:rounded-sr-strip' : `h-[78px] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:h-auto min-[480px]:aspect-[16/9] min-[480px]:rounded-sr-strip group-data-[view=list]/view:aspect-auto group-data-[view=list]/view:h-24 lg:group-data-[view=list]/view:h-[120px]`}>
         {cover('(min-width:1280px) 310px, (min-width:1024px) 30vw, (min-width:768px) 50vw, (min-width:480px) 50vw, 104px')}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">

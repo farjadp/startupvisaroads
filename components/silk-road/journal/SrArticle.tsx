@@ -334,50 +334,38 @@ export default function SrArticle({
       {/* 6. After the article: the recommended service and the contact card (live h3s, live order), then related reading */}
       <div className="border-t border-sr-line-light bg-sr-blush">
         <div className="mx-auto flex w-full max-w-sr-article flex-col gap-10 px-5 py-12 md:px-8 min-[1264px]:px-0">
-          {/* The route this article belongs to (its own internal link to an atlas guide), and the free assessment. */}
-          {guide && (
-            <div className="flex flex-col gap-4 rounded-sr-panel border border-sr-line-light bg-white p-6 md:flex-row md:items-center md:justify-between md:p-7">
-              <p className="min-w-0 text-[17px] font-extrabold leading-[1.8] text-sr-navy">{w.guideCtaLine(guide.name)}</p>
-              <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-                <Link href={guide.href} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sr-navy px-6 text-sm font-extrabold text-white hover:bg-sr-deep ${focusNavy}`}>
-                  {w.guideCta(guide.name)} <span aria-hidden="true">←</span>
-                </Link>
-                <Link href="/which-path" className={`inline-flex min-h-11 items-center justify-center rounded-full bg-sr-saffron px-6 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusNavy}`}>
-                  {w.assessment}
-                </Link>
+          {/* One in-article CTA (QA 14 Dec): the live contact card. The live recommended
+              service (its h3 and link) and the route guide link ride inside it as a quiet
+              second row, so no heading or internal link is lost; the free assessment is
+              in the shell's closing band. */}
+          <div className="flex flex-col gap-5 rounded-sr-panel bg-sr-navy p-6 text-white md:p-8">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+              <div className="min-w-0">
+                <h3 className="text-[22px] font-black leading-[1.5]">{w.contactTitle}</h3>
+                <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.9] text-white/85">{w.contactBody}</p>
               </div>
-            </div>
-          )}
-
-          {/* The live recommended service card. */}
-          <div className="flex flex-col gap-5 rounded-sr-panel border border-sr-line-light bg-white p-6 md:flex-row md:items-center md:justify-between md:p-8">
-            <div className="min-w-0">
-              <p className="text-[12.5px] font-extrabold text-sr-gold-ink">{w.serviceBadge}</p>
-              <h3 className="mt-1 text-xl font-black text-sr-navy">{service.title}</h3>
-              <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.9] text-sr-ink-muted">{service.desc}</p>
-            </div>
-            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-              <Link href={service.path} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sr-navy px-6 text-sm font-extrabold text-white hover:bg-sr-deep ${focusNavy}`}>
-                {w.serviceButton} <span aria-hidden="true">←</span>
+              <Link href="/contact" className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-sr-saffron px-7 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusGold}`}>
+                {w.contactButton} <span aria-hidden="true">←</span>
               </Link>
-              {!guide && (
-                <Link href="/which-path" className={`inline-flex min-h-11 items-center justify-center rounded-full bg-sr-saffron px-6 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusNavy}`}>
-                  {w.assessment}
+            </div>
+            <div className="flex flex-col gap-3 border-t border-white/15 pt-4 text-sm md:flex-row md:items-start md:justify-between">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-extrabold text-sr-saffron-soft">{w.serviceBadge}</p>
+                <h3 className="mt-0.5 text-base font-black">
+                  <Link href={service.path} className={`inline-flex min-h-11 items-center gap-2 rounded-sm underline decoration-sr-saffron underline-offset-4 hover:text-sr-saffron-soft ${focusGold}`}>
+                    {service.title} <span aria-hidden="true">←</span>
+                  </Link>
+                </h3>
+                <p className="max-w-[60ch] leading-[1.9] text-white/75">{service.desc}</p>
+              </div>
+              {guide && (
+                <Link href={guide.href} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm font-extrabold text-sr-saffron-soft underline underline-offset-4 hover:text-white ${focusGold}`}>
+                  {w.guideCta(guide.name)} <span aria-hidden="true">←</span>
                 </Link>
               )}
             </div>
           </div>
 
-          {/* The live contact card (caller's decision: it stays in articles). */}
-          <div className="flex flex-col gap-5 rounded-sr-panel bg-sr-navy p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
-            <div className="min-w-0">
-              <h3 className="text-[22px] font-black leading-[1.5]">{w.contactTitle}</h3>
-              <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.9] text-white/85">{w.contactBody}</p>
-            </div>
-            <Link href="/contact" className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-sr-saffron px-7 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusGold}`}>
-              {w.contactButton} <span aria-hidden="true">←</span>
-            </Link>
-          </div>
           {related.length > 0 && a.category && (
             <section aria-labelledby="related-heading">
               <div className="flex flex-wrap items-end justify-between gap-3">
@@ -391,7 +379,7 @@ export default function SrArticle({
               <ul className="mt-5 grid gap-6 min-[680px]:grid-cols-2">
                 {related.map((r) => (
                   <li key={r.id}>
-                    <SrArticleCard article={r} variant="grid" headingLevel={3} />
+                    <SrArticleCard article={r} variant="grid" headingLevel={3} thumb="related" />
                   </li>
                 ))}
               </ul>
