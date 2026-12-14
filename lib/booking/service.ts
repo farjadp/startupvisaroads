@@ -276,7 +276,19 @@ async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> 
     return { ok: false, code: 'pending' };
   }
 
-  const confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId, error: null });
+  let confirmed: BookingRow;
+  try {
+    confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId, error: null });
+  } catch (e) {
+    // Google already sent the invitation but we could not record it: cancel the event (Google tells the guest)
+    // so the visitor's «not booked» is true, and free the slot if the database answers.
+    console.error('[booking] could not confirm row, cancelling the event:', errorCode(e));
+    const undone = await deps.calendar.cancelEvent(made.eventId);
+    if (undone === 'failed') console.error('[booking] event cancel after store failure failed');
+    await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'store-failed' }).catch(() => {});
+    busyCache.clear();
+    return { ok: false, code: 'failed' };
+  }
   busyCache.clear();
   // The booking exists; a notice that fails must not undo it.
   await deps.notify?.booked(confirmed, link).catch((e) => console.error('[booking] notify failed:', errorCode(e)));

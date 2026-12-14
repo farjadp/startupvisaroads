@@ -19,6 +19,7 @@
 // intake answers, the note, phone, WhatsApp and Telegram never leave our
 // database.
 // ============================================================================
+import { randomUUID } from 'crypto';
 import type { Interval } from './slots';
 import type { BookingMode, Env } from './config';
 
@@ -180,7 +181,6 @@ export type MockCalendar = CalendarAdapter & {
 
 export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
   const events = new Map<string, CreateInput & { id: string; cancelled: boolean }>();
-  let n = 0;
   const live = () => [...events.values()].filter((e) => !e.cancelled).map((e) => ({ start: e.start.getTime(), end: e.end.getTime() }));
   const self: MockCalendar = {
     kind: 'mock',
@@ -204,7 +204,8 @@ export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
       if (existing) return { status: 'created', eventId: existing.id };
       const span = { start: input.start.getTime(), end: input.end.getTime() };
       if ([...self.busy, ...live()].some((b) => b.start < span.end && span.start < b.end)) return { status: 'taken' };
-      const id = `mock${++n}`;
+      // Random, so ids never repeat across dev-server restarts (the dev database outlives the in-memory mock).
+      const id = `mock${randomUUID().replace(/-/g, '')}`;
       events.set(id, { ...input, id, cancelled: false });
       if (self.loseNextAnswer) {
         self.loseNextAnswer = false;

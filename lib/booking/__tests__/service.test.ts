@@ -449,3 +449,28 @@ describe('retry after a failure (design QA blocker 1)', () => {
     expect((await createBooking({ ...req, idempotencyKey: `${req.idempotencyKey}-2` }, { ip: ip() }, deps)).ok).toBe(true);
   });
 });
+
+describe('store failure after the event exists (design QA blocker 2)', () => {
+  it('cancels the event, marks the row failed, answers failed', async () => {
+    const { deps, calendar, store } = setup();
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const realUpdate = store.update.bind(store);
+    store.update = async (id, patch) => {
+      if (patch.status === 'CONFIRMED') throw Object.assign(new Error('db down'), { code: 'P1001' });
+      return realUpdate(id, patch);
+    };
+    expect(await createBooking(request(), { ip: ip() }, deps)).toEqual({ ok: false, code: 'failed' });
+    expect([...calendar.events.values()].every((e) => e.cancelled)).toBe(true);
+    const [row] = [...store.rows.values()];
+    expect(row.status).toBe('FAILED');
+    expect(row.slotLock).toBeNull();
+    spy.mockRestore();
+  });
+
+  it('mock event ids are unique random ids', () => {
+    const a = mockAdapter();
+    return Promise.all([0, 1].map((i) => a.createEvent({ start: new Date(Date.UTC(2027, 0, 4, 14 + 2 * i)), end: new Date(Date.UTC(2027, 0, 4, 15 + 2 * i)), title: '', description: '', guestEmail: 'a@b.co', guestName: '', requestId: `req-${i}-0123456789abcdef` }))).then(([x, y]) => {
+      expect(x.status === 'created' && y.status === 'created' && x.eventId !== y.eventId && /^mock[0-9a-f]{32}$/.test(x.eventId)).toBe(true);
+    });
+  });
+});
