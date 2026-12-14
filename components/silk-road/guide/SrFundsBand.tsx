@@ -55,11 +55,15 @@ export default function SrFundsBand({
         </div>
         <div>
           <p className="text-xs font-bold text-white/[0.78]">{L.funds.result}</p>
-          <output htmlFor={`${id}-size`} aria-live="polite" className="mt-1 block text-[clamp(30px,4vw,42px)] font-black tabular-nums leading-none text-sr-saffron">
+          {/* The counting figure is hidden from assistive tech; the output holds only the final value (QA 04). */}
+          <p aria-hidden="true" className="mt-1 text-[clamp(30px,4vw,42px)] font-black tabular-nums leading-none text-sr-saffron">
             {faMoney(shown)}
             <bdi dir="ltr" className="ms-2 text-base font-bold text-white/[0.78]">
               CAD
             </bdi>
+          </p>
+          <output htmlFor={`${id}-size`} aria-live="polite" aria-atomic="true" className="sr-only">
+            {faMoney(r.amount)} CAD
           </output>
           <p className="mt-4 text-xs leading-[1.9] text-white/[0.78]">
             {L.funds.updated} {updated} ·{' '}
