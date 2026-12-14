@@ -50,10 +50,10 @@ export default function SrHero() {
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-sr-navy/75" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-sr-deep via-sr-deep/30 to-sr-navy/40" />
 
-      <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-[1320px] flex-col px-5 pb-8 pt-14 sm:px-8 lg:pt-20">
+      <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-[1320px] flex-col px-5 pb-8 pt-12 sm:px-8 lg:pt-16">
         {/* Headline block, centred */}
         <div className="mx-auto flex max-w-3xl flex-1 flex-col items-center justify-center text-center">
-          <h1 id="fa-home-heading" className="font-estedad text-[clamp(2.5rem,7vw,4.5rem)] font-black leading-[1.3] text-white">
+          <h1 id="fa-home-heading" className="font-estedad text-[clamp(2.5rem,6.4vw,4rem)] font-black leading-[1.28] text-white">
             <span className="block overflow-hidden pb-[0.08em]">
               <span className={rise}>{h.headline_1}</span>
             </span>
@@ -88,7 +88,7 @@ export default function SrHero() {
         </div>
 
         {/* Roadmap: three stations on a dashed gold route, right to left */}
-        <div className="mt-14 lg:mt-16">
+        <div className="mt-12">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-estedad text-lg font-black leading-8 text-white">{r.heading}</h2>
