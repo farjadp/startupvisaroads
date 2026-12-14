@@ -104,8 +104,9 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
         })}
       </div>
 
-      {/* .sr-stack — one grid cell holds all four sheets, so the stack is as tall as the tallest (min 410px). */}
-      <div className="relative grid min-h-[410px]">
+      {/* .sr-stack — one grid cell holds all four sheets, so the stack is as tall as the tallest. No min-height (QA O1):
+          the outputs list and note have no approved copy, so the paper hugs the live title + body; pb clears the 76px pocket by 36px. */}
+      <div className="relative grid">
         {/* Folder back panel: the papers sit inside it; its top edge meets the tab row. */}
         <div
           aria-hidden="true"
@@ -127,7 +128,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
               className={`relative origin-[center_80%] rounded-sr-sheet border border-sr-mulberry/20 shadow-[0_22px_46px_theme(colors.sr.mulberry/14%)] transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${POS[pos]}`}
             >
               {/* Behind the front sheet every child is hidden (.sr-sheet:not([data-pos="0"]) > *) and inert. */}
-              <div inert={!isFront} className={`flex h-full flex-col gap-[18px] px-6 pb-[104px] pt-[34px] sm:px-9 ${isFront ? '' : 'pointer-events-none opacity-0'}`}>
+              <div inert={!isFront} className={`flex h-full flex-col gap-[18px] px-6 pb-[112px] pt-[30px] sm:px-9 ${isFront ? '' : 'pointer-events-none opacity-0'}`}>
                 <div className="flex items-start justify-between gap-4 border-b border-sr-line-light pb-[14px]">
                   <span aria-hidden="true" className="font-sr text-[46px] font-extrabold leading-[0.9] text-sr-mulberry">
                     {toPersianDigits(twoDigits(i))}
