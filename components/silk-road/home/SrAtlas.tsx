@@ -4,9 +4,11 @@
 // Component: components/silk-road/home/SrAtlas.tsx
 // The destinations atlas, from the Stitch home frame's code
 // (design/silk-road/stitch/home/code.html → .sr-accordion / .sr-strip): from
-// lg up, fifteen photographic strips 520px tall with 8px between them,
-// 76px wide closed and 430px open, in a row that scrolls sideways when it is
-// wider than the screen (as the design). Closed: the flag at the top and the
+// lg up, fifteen photographic strips 520px tall with 6px between them, inside
+// the page column (Farjad's review, 14 Dec 2026: the row ran off the left
+// edge). Closed strips share the width (44px at least), the open one is
+// 380px; when the row is still wider than the column (1024–1180) it scrolls
+// inside it, with fades on the side that has more and two arrow buttons. Closed: the flag at the top and the
 // name written vertically. Open: a saffron border, the flag-and-name badge
 // at the top, and at the foot the place line, the name in 38px, the service
 // line, and the guide button. The open strip's width eases over 450 ms
@@ -28,9 +30,9 @@
 // Photos: content/fa/silk-road.ts → atlasDestinations[].image (13 licensed
 // guide photos); a strip without one keeps a mulberry gradient.
 // ============================================================================
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ArrowUpLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpLeft } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { Link } from '@/navigation';
 import { compareHref } from '@/lib/silk-road/destinations';
@@ -41,11 +43,43 @@ import type { AtlasEntry } from '@/lib/silk-road/atlas';
 
 const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-sr-saffron';
 
-export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; label: string }) {
+/** Fades on the scroller's edges: start = the right in RTL. */
+const FADE = {
+  none: '',
+  start: '[mask-image:linear-gradient(to_left,transparent,black_56px)]',
+  end: '[mask-image:linear-gradient(to_right,transparent,black_56px)]',
+  both: '[mask-image:linear-gradient(to_right,transparent,black_56px,black_calc(100%-56px),transparent)]',
+} as const;
+
+export default function SrAtlas({ entries, label, scrollLabels }: { entries: AtlasEntry[]; label: string; scrollLabels: { back: string; more: string } }) {
   const [open, setOpen] = useState<number | null>(0);
   const reduced = useReducedMotion();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const items = useRef<(HTMLLIElement | null)[]>([]);
+  const scroller = useRef<HTMLDivElement>(null);
+  // Which way there is more of the row to see (RTL: scrollLeft runs from 0 to negative).
+  const [more, setMore] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+
+  const measure = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const x = Math.abs(el.scrollLeft);
+    const max = el.scrollWidth - el.clientWidth;
+    setMore({ start: x > 2, end: max - x > 2 });
+  }, []);
+  useEffect(() => {
+    measure();
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  /** One step towards the end (left in RTL) or back towards the start. */
+  const nudge = (dir: 1 | -1) => scroller.current?.scrollBy({ left: -dir * 320, behavior: reduced ? 'auto' : 'smooth' });
+  const fade = more.start && more.end ? FADE.both : more.start ? FADE.start : more.end ? FADE.end : FADE.none;
 
   const onKeyDown = (i: number) => (e: React.KeyboardEvent) => {
     const next = nextIndex(i, e.key, entries.length, 'rtl');
@@ -62,10 +96,34 @@ export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; lab
   };
 
   return (
-    // .sr-atlas-scroll
-    <div className="w-full px-[5.5%] pb-[18px] [scrollbar-color:theme(colors.sr.saffron)_theme(colors.sr.mulberry)] lg:overflow-x-auto">
+    <div className="relative">
+      {/* Arrow buttons, only when the row is wider than the column (lg, 1024–1180 px). */}
+      {(more.start || more.end) && (
+        <div className="mb-3 hidden justify-end gap-2 lg:flex">
+          <button
+            type="button"
+            onClick={() => nudge(-1)}
+            disabled={!more.start}
+            aria-label={scrollLabels.back}
+            className={`grid size-11 place-items-center rounded-full border border-white/30 text-sr-parchment transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron disabled:opacity-35 disabled:hover:border-white/30 disabled:hover:text-sr-parchment ${focusGold} focus-visible:outline-offset-2`}
+          >
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => nudge(1)}
+            disabled={!more.end}
+            aria-label={scrollLabels.more}
+            className={`grid size-11 place-items-center rounded-full border border-white/30 text-sr-parchment transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron disabled:opacity-35 disabled:hover:border-white/30 disabled:hover:text-sr-parchment ${focusGold} focus-visible:outline-offset-2`}
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      {/* .sr-atlas-scroll — inside the page column; scrolls only when the row does not fit. */}
+      <div ref={scroller} onScroll={measure} className={`w-full [scrollbar-width:none] lg:overflow-x-auto lg:pb-1 ${fade} [&::-webkit-scrollbar]:hidden`}>
       {/* .sr-accordion */}
-      <ul aria-label={label} className="flex flex-col gap-2 lg:h-[520px] lg:w-max lg:min-w-full lg:flex-row lg:items-stretch">
+      <ul aria-label={label} className="flex flex-col gap-2 lg:h-[520px] lg:min-w-full lg:flex-row lg:items-stretch lg:gap-1.5">
         {entries.map((d, i) => {
           const isOpen = open === i;
           const panelId = `sr-atlas-panel-${d.key}`;
@@ -76,7 +134,7 @@ export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; lab
                 items.current[i] = el;
               }}
               className={`relative isolate overflow-hidden rounded-sr-strip border bg-sr-mulberry text-sr-parchment transition-[flex-basis,border-color] duration-[450ms,250ms] ease-[cubic-bezier(0.22,1,0.36,1),ease] motion-reduce:transition-none lg:h-full ${
-                isOpen ? 'border-sr-saffron lg:flex-[0_0_430px]' : 'border-white/[0.18] lg:flex-[0_0_76px]'
+                isOpen ? 'border-sr-saffron lg:flex-[0_0_380px]' : 'border-white/[0.18] lg:min-w-[44px] lg:flex-[1_1_0]'
               }`}
             >
               {d.image ? (
@@ -84,7 +142,7 @@ export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; lab
                   src={`/fa/img/${d.image}.webp`}
                   alt={d.imageAlt ?? ''}
                   fill
-                  sizes="(min-width: 1024px) 430px, 100vw"
+                  sizes="(min-width: 1024px) 380px, 100vw"
                   className={`-z-10 object-cover transition-[transform,filter] duration-[600ms,350ms] ease-[ease] motion-reduce:transition-none ${
                     isOpen ? '[filter:saturate(1.05)_brightness(0.88)]' : '[filter:saturate(0.75)_brightness(0.72)]'
                   }`}
@@ -110,7 +168,7 @@ export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; lab
                     ? // .sr-strip-badge
                       'lg:absolute lg:start-6 lg:top-[22px] lg:z-[3] lg:min-h-11 lg:w-auto lg:gap-2 lg:rounded-full lg:border lg:border-sr-saffron/45 lg:bg-sr-night/[0.85] lg:px-[14px] lg:py-[6px] lg:focus-visible:outline-offset-2'
                     : // .sr-strip-collapsed
-                      'lg:relative lg:z-[2] lg:h-full lg:flex-col lg:items-center lg:justify-between lg:px-2 lg:py-[18px]'
+                      'lg:relative lg:z-[2] lg:h-full lg:flex-col lg:items-center lg:justify-between lg:px-1 lg:py-[18px]'
                 }`}
               >
                 {d.flag && <Flag code={d.flag} className="h-4 w-auto shrink-0" />}
@@ -130,11 +188,11 @@ export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; lab
                 {!isOpen && <span aria-hidden="true" className="hidden h-4 lg:block" />}
               </button>
 
-              {/* .sr-strip-expanded — fixed 428px wide from lg so the text does not reflow while the strip widens. */}
+              {/* .sr-strip-expanded — fixed 378px wide from lg so the text does not reflow while the strip widens. */}
               <div
                 id={panelId}
                 hidden={!isOpen}
-                className={`px-5 pb-6 pt-1 ${isOpen ? 'lg:absolute lg:inset-y-0 lg:start-0 lg:z-[2] lg:flex lg:w-[428px] lg:flex-col lg:justify-end lg:px-6 lg:pb-[22px] lg:pt-[76px]' : ''}`}
+                className={`px-5 pb-6 pt-1 ${isOpen ? 'lg:absolute lg:inset-y-0 lg:start-0 lg:z-[2] lg:flex lg:w-[378px] lg:flex-col lg:justify-end lg:px-6 lg:pb-[22px] lg:pt-[76px]' : ''}`}
               >
                 <div className="flex flex-col gap-2">
                   <p className="text-xs font-bold leading-[1.85] text-sr-saffron-soft" dir="auto">
@@ -169,6 +227,7 @@ export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; lab
           );
         })}
       </ul>
+      </div>
     </div>
   );
 }

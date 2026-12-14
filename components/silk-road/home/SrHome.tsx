@@ -125,32 +125,34 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 4. DESTINATIONS ATLAS (Stitch .sr-atlas) — the strips run edge to edge, outside the 1180 column */}
+      {/* 4. DESTINATIONS ATLAS (Stitch .sr-atlas) — heading, strips and quiz band share the page column */}
       <section aria-labelledby="sr-paths-heading" className="bg-sr-mulberry-deep pb-[72px] pt-[84px] text-sr-parchment">
-        <Reveal className="mx-auto mb-9 flex max-w-[1180px] flex-wrap items-end justify-between gap-5 px-[5.5%]">
-          <h2 id="sr-paths-heading" className="text-[clamp(32px,4vw,52px)] font-black leading-[1.3] text-sr-parchment">
-            {atlasHead.heading_1}
-            <br />
-            <span className="text-white/60">{atlasHead.heading_2}</span>
-          </h2>
-          <div className="flex max-w-[44ch] flex-col items-start gap-3">
-            <p className="text-sm leading-[1.85] text-white/[0.82]">{atlasHead.sub}</p>
-            {/* The atlas head's way to the full list (spec 01 §8‌ج). */}
-            <Link
-              href="/destinations"
-              className="group inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-sr-saffron underline decoration-sr-saffron/50 decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-sr-saffron-soft hover:decoration-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold"
-            >
-              {destinationsLabels.atlasAll}
-              <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" />
-            </Link>
+        <div className={wrap}>
+          <Reveal className="mb-10 grid grid-cols-1 items-end gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+            <h2 id="sr-paths-heading" className="text-[clamp(32px,4vw,52px)] font-black leading-[1.3] text-sr-parchment">
+              {atlasHead.heading_1}
+              <br />
+              <span className="text-white/60">{atlasHead.heading_2}</span>
+            </h2>
+            <div className="flex flex-col items-start gap-3 border-s border-sr-saffron/40 ps-6">
+              <p className="max-w-[52ch] text-sm leading-[1.9] text-white/[0.82]">{atlasHead.sub}</p>
+              {/* The atlas head's way to the full list (spec 01 §8‌ج). */}
+              <Link
+                href="/destinations"
+                className="group inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-sr-saffron underline decoration-sr-saffron/50 decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-sr-saffron-soft hover:decoration-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold"
+              >
+                {destinationsLabels.atlasAll}
+                <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" />
+              </Link>
+            </div>
+          </Reveal>
+
+          <SrAtlas entries={atlas} label={ui.atlasLabel} scrollLabels={{ back: atlasHead.scrollBack, more: atlasHead.scrollMore }} />
+
+          {/* The quiz card, as a thin band under the atlas (spec §4). */}
+          <div className="mt-7">
+            <SrQuizBand card={quiz} action={h.hero.primary.label} tone="dark" />
           </div>
-        </Reveal>
-
-        <SrAtlas entries={atlas} label={ui.atlasLabel} />
-
-        {/* The quiz card, as a thin band under the atlas (spec §4). */}
-        <div className="mx-auto mt-7 max-w-[1180px] px-[5.5%]">
-          <SrQuizBand card={quiz} action={h.hero.primary.label} tone="dark" />
         </div>
       </section>
 
