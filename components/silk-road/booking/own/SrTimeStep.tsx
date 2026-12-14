@@ -20,7 +20,7 @@ import { CalendarX2, ChevronLeft, ChevronRight, RefreshCw, Send } from 'lucide-r
 import { flow as C, ZONE_NAMES, COMMON_ZONES } from '@/content/fa/booking';
 import type { Slot } from '@/lib/booking/slots';
 import { groupByDay, workingDayKeys, type Interval } from '@/lib/booking/slots';
-import { addDays, dateKeyIn, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, offsetLabel, parseDateKey, rowOf, weekdayOf, weekRows } from '@/lib/booking/time';
+import { addDays, dateKeyIn, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, offsetLabel, parseDateKey, rowOf, weekdayOf, weekRows, dayForWeek } from '@/lib/booking/time';
 import { msToNextMinute } from '@/lib/silk-road/booking';
 import { GOLD, PRIMARY, QUIET, RING } from './ui';
 
@@ -159,6 +159,13 @@ export default function SrTimeStep({
       if (interval) window.clearInterval(interval);
     };
   }, []);
+  // Paging re-picks the day inside the new week, so the slot list below always matches the grid.
+  const goWeek = (to: number) => {
+    const w = Math.max(0, Math.min(weeks.length - 1, to));
+    setWeek(w);
+    const pick = dayForWeek(weeks[w] ?? [], (k) => byDay.get(k)?.length ?? 0);
+    if (pick && pick !== day) onDay(pick);
+  };
   const [zoneOpen, setZoneOpen] = useState(false);
   const zoneSelect = useRef<HTMLSelectElement>(null);
 
@@ -305,7 +312,7 @@ export default function SrTimeStep({
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => setWeek((w) => Math.max(0, w - 1))}
+                  onClick={() => goWeek(week - 1)}
                   disabled={week <= 0}
                   aria-label={C.time.prevWeek}
                   className={`grid size-11 place-items-center rounded-full text-sr-mulberry hover:bg-sr-blush disabled:cursor-not-allowed disabled:text-sr-ink-muted/50 disabled:hover:bg-transparent ${RING}`}
@@ -317,7 +324,7 @@ export default function SrTimeStep({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setWeek((w) => Math.min(weeks.length - 1, w + 1))}
+                  onClick={() => goWeek(week + 1)}
                   disabled={week >= weeks.length - 1}
                   aria-label={C.time.nextWeek}
                   className={`grid size-11 place-items-center rounded-full text-sr-mulberry hover:bg-sr-blush disabled:cursor-not-allowed disabled:text-sr-ink-muted/50 disabled:hover:bg-transparent ${RING}`}

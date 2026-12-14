@@ -181,3 +181,13 @@ describe('quiz hand-off (design QA 14)', () => {
     }
   });
 });
+
+describe('paging weeks re-picks the day (re-gate minor 3)', () => {
+  it('first day with free time in the new week, else its first day', async () => {
+    const { dayForWeek } = await import('../time');
+    const row = [null, null, '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'];
+    expect(dayForWeek(row, (k) => (k === '2026-12-16' ? 3 : 0))).toBe('2026-12-16');
+    expect(dayForWeek(row, () => 0)).toBe('2026-12-14');
+    expect(dayForWeek([], () => 0)).toBeNull();
+  });
+});

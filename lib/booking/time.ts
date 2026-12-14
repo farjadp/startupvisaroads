@@ -186,3 +186,13 @@ export function rowOf(rows: (string | null)[][], key: string | null): number {
   const i = rows.findIndex((r) => r.includes(key));
   return i < 0 ? 0 : i;
 }
+
+/**
+ * The day to select after paging to another week: the first day of that
+ * week with free time, else its first day. Keeps the slot list in step with
+ * the visible week.
+ */
+export function dayForWeek(row: readonly (string | null)[], freeCount: (key: string) => number): string | null {
+  const days = row.filter((k): k is string => Boolean(k));
+  return days.find((k) => freeCount(k) > 0) ?? days[0] ?? null;
+}
