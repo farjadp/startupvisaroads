@@ -260,6 +260,9 @@ html[dir="rtl"] details > summary::-webkit-details-marker { display: none; }
 html[dir="rtl"]:has([data-sr-shell]) :focus-visible { outline: 2px solid #C9A15B; outline-offset: 3px; box-shadow: 0 0 0 2px #1B2A44; }
 html[dir="rtl"]:has([data-sr-shell]) ::selection { background: #C9A15B; color: #1B2A44; }
 html[dir="rtl"]:has([data-sr-shell]) { accent-color: #C9A15B; }
+/* v2 guides: the fixed header (80px) plus the sticky rail or section bar sit
+   over anchored and focused content; keep both clear of them. */
+html:has([data-sr-overhero]), html:has([data-sr-guide]) { scroll-padding-top: 152px; }
 
 /* ---------------------------------------------------------------------------
    Persian article bodies.

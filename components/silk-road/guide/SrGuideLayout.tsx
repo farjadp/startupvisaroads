@@ -89,9 +89,9 @@ export default function SrGuideLayout({
                 // A breath between stops: the photograph, the scrim, the live line.
                 <figure className="relative m-0 flex min-h-[300px] items-end overflow-hidden bg-sr-mulberry-deep text-white md:min-h-[340px]">
                   <Image src={`/fa/img/${shot.src}.webp`} alt={shot.alt} fill sizes="100vw" className="object-cover" />
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent via-sr-mulberry-deep/25 to-sr-mulberry-deep/90" />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-sr-mulberry-deep/20 via-sr-mulberry-deep/60 to-sr-mulberry-deep/95" />
                   <figcaption className="relative mx-auto flex w-full max-w-sr-programme flex-wrap items-end justify-between gap-4 px-5 py-10 md:px-8 lg:px-[5.5%]">
-                    <p className="max-w-[26ch] text-2xl font-black leading-[1.5] md:text-3xl">
+                    <p className="max-w-[26ch] text-2xl font-black leading-[1.5] md:text-3xl md:leading-[1.5]">
                       ما وکیل مهاجرتی نیستیم — <span className="text-sr-saffron">شما را برای پذیرش آماده می‌کنیم.</span>
                     </p>
                     {shot.caption && <span className="max-w-[40ch] text-xs leading-[1.8] text-white/[0.78]">{shot.caption}</span>}
