@@ -99,7 +99,7 @@ export default function SrJournalHome({
       ) : (
         <>
           <section aria-label={w.featuredBadge} className="border-b border-sr-line-light bg-white">
-            <div className={`${wrap} grid gap-8 pb-11 pt-8 ${briefs.length ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}`}>
+            <div className={`${wrap} grid items-start gap-8 pb-11 pt-8 ${briefs.length ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}`}>
               <SrArticleCard article={lead} variant="lead" headingLevel={2} priority />
               {briefs.length > 0 && (
                 <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-1 lg:content-start">

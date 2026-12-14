@@ -81,13 +81,15 @@ export default function SrArticleCard({
   );
 
   if (variant === 'lead')
-    // Split, not an overlay (QA 14 Dec): covers print their own title, so the real title and excerpt sit on paper beside the picture.
+    // Not an overlay (QA 14 Dec): covers print their own title, so the real title and excerpt sit on paper.
+    // The picture runs the full card width over the text, as Stitch 09's full-bleed lead does (re-gate
+    // 14 Dec). Beside the text, a 16:9 picture left a blank band under or over it whenever the text ran
+    // taller (≈220px at 768, ≈265px at 1280 once the briefs stretched the card). The card and the journal
+    // grid size rows to content (items-start), so nothing is stretched.
     return (
-      <article className="group relative grid overflow-hidden rounded-[18px] border border-sr-line-light bg-white md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-center">
+      <article className="group relative flex flex-col overflow-hidden rounded-[18px] border border-sr-line-light bg-white">
         {/* A 16:9 box the size of the picture (QA 14 Dec): no pale bands around it. */}
-        <div className="md:p-4 md:pe-0">
-          <div className="aspect-[16/9] overflow-hidden bg-sr-blush md:rounded-[12px]">{cover('(min-width:1280px) 640px, (min-width:768px) 56vw, 100vw')}</div>
-        </div>
+        <div className="aspect-[16/9] overflow-hidden bg-sr-blush">{cover('(min-width:1280px) 830px, (min-width:1024px) 60vw, 100vw')}</div>
         <div className="flex flex-col p-6 md:p-8">
           <p className="mb-3.5 self-start rounded-full bg-sr-saffron px-3 py-1 text-xs font-black text-sr-deep">{w.featuredBadge}</p>
           <H className="max-w-[30ch] text-[24px] font-black leading-[1.4] text-sr-navy [text-wrap:balance] md:text-[clamp(24px,2.3vw,30px)]">
