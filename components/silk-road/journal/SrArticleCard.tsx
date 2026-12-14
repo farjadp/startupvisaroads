@@ -89,7 +89,8 @@ export default function SrArticleCard({
     return (
       <article className="group relative flex flex-col overflow-hidden rounded-[18px] border border-sr-line-light bg-white">
         {/* A 16:9 box the size of the picture (QA 14 Dec): no pale bands around it. */}
-        <div className="aspect-[16/9] overflow-hidden bg-sr-blush">{cover('(min-width:1280px) 830px, (min-width:1024px) 60vw, 100vw')}</div>
+        {/* xl: 2:1, so the real title shows above the fold (≈900px) at 1280 (re-gate 14 Dec). */}
+        <div className="aspect-[16/9] overflow-hidden bg-sr-blush xl:aspect-[2/1]">{cover('(min-width:1280px) 830px, (min-width:1024px) 60vw, 100vw')}</div>
         <div className="flex flex-col p-6 md:p-8">
           <p className="mb-3.5 self-start rounded-full bg-sr-saffron px-3 py-1 text-xs font-black text-sr-deep">{w.featuredBadge}</p>
           <H className="max-w-[30ch] text-[24px] font-black leading-[1.4] text-sr-navy [text-wrap:balance] md:text-[clamp(24px,2.3vw,30px)]">
@@ -98,7 +99,7 @@ export default function SrArticleCard({
             </Link>
           </H>
           {a.excerpt && (
-            <p className="mt-3 line-clamp-3 max-w-[62ch] text-[15px] leading-[1.85] text-sr-ink">
+            <p className="mt-3 line-clamp-2 max-w-[62ch] text-[15px] leading-[1.85] text-sr-ink">
               <SrLatin text={a.excerpt} />
             </p>
           )}
