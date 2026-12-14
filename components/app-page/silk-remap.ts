@@ -43,8 +43,8 @@ export const APP_SILK_REMAP = [
   String.raw`[&_.text-\[\#1a1a1a\]\/55]:text-sr-ink-muted`,
   String.raw`[&_.text-\[\#1a1a1a\]\/60]:text-sr-ink-muted`,
   String.raw`[&_.text-\[\#1a1a1a\]\/65]:text-sr-ink-muted`,
-  String.raw`[&_.text-\[\#1a1a1a\]\/70]:text-sr-mulberry/70`,
-  String.raw`[&_.text-\[\#1a1a1a\]\/75]:text-sr-mulberry/75`,
+  String.raw`[&_.text-\[\#1a1a1a\]\/70]:text-sr-mulberry/90`,
+  String.raw`[&_.text-\[\#1a1a1a\]\/75]:text-sr-mulberry/90`,
   String.raw`[&_.text-\[\#CCFF00\]]:text-sr-saffron`,
   String.raw`[&_.text-\[\#F2F0E9\]]:text-sr-parchment`,
   String.raw`[&_.text-\[\#F2F0E9\]\/45]:text-sr-parchment/75`,
@@ -60,4 +60,11 @@ export const APP_SILK_REMAP = [
   String.raw`[&_.hover\:decoration-\[\#1a1a1a\]:hover]:decoration-sr-mulberry`,
   String.raw`[&_[stroke="#CCFF00"]]:stroke-sr-saffron`,
   '[--sr-tilt-glow:theme(colors.sr.saffron)]',
+  // Design QA 14 Dec 2026, v2 only: inactive story steps stay readable (AA), and the
+  // hero's 6px screen dots get a 44px hit area (padding + content-box clip keeps the dot).
+  String.raw`[&_[data-sr-step=off]]:lg:opacity-80`,
+  String.raw`[&_[data-sr-dots]]:gap-0`,
+  String.raw`[&_[data-sr-dot]]:box-content`,
+  String.raw`[&_[data-sr-dot]]:bg-clip-content`,
+  String.raw`[&_[data-sr-dot]]:p-[19px]`,
 ].join(' ');

@@ -204,12 +204,13 @@ function Hero({ c, T, isFa, num, facts }: { c: Copy; T: Typo; isFa: boolean; num
           </FloatChip>
 
           {/* Screen dots */}
-          <div className="mt-8 flex justify-center gap-2" dir="ltr">
+          <div data-sr-dots="" className="mt-8 flex justify-center gap-2" dir="ltr">
             {HERO_CYCLE.map((s, k) => (
               <button
                 key={s}
                 type="button"
                 aria-label={s}
+                data-sr-dot=""
                 onClick={() => setI(k)}
                 className={`h-1.5 rounded-full transition-all duration-500 ${k === i ? 'w-8 bg-[#1a1a1a]' : 'w-1.5 bg-[#1a1a1a]/25 hover:bg-[#1a1a1a]/50'}`}
               />
@@ -674,7 +675,7 @@ function StoryStep({ children, index, active, T, num }: { children: React.ReactN
       >
         {num(index + 1)}
       </span>
-      <div className={`transition-opacity duration-500 ${active ? 'opacity-100' : 'lg:opacity-40'} ${T.body}`}>{children}</div>
+      <div data-sr-step={active ? 'on' : 'off'} className={`transition-opacity duration-500 ${active ? 'opacity-100' : 'lg:opacity-40'} ${T.body}`}>{children}</div>
     </div>
   );
 }
