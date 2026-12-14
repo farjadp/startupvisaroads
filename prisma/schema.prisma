@@ -599,3 +599,51 @@ model LinkedinPost {
   @@unique([destination, sourceType, sourceId])
   @@index([status, scheduledFor])
 }
+
+// ─── Own booking (spec 19-1 phase 2) ─────────────────────────────────────────
+// One row per booking made on /fa/book-meeting with our own calendar
+// (lib/booking). The Google event is the meeting; this row is what we hold
+// about it. Minimal fields; deleted after purgeAfter (retention).
+model Booking {
+  id             String    @id @default(cuid())
+  /// VR-XXXX-XX: random, a label only (opens nothing)
+  ref            String    @unique
+  meetingType    String    @default("consult")
+  startsAt       DateTime
+  endsAt         DateTime
+  /// IANA zone the visitor chose
+  inviteeTz      String
+  /// PENDING | CONFIRMED | CANCELLED | FAILED
+  status         String    @default("PENDING")
+  /// The start (ISO) while the booking holds its slot; null once it frees it. Unique: one live booking per start.
+  slotLock       String?   @unique
+  /// From the browser: a retried click returns the same booking
+  idempotencyKey String    @unique
+  name           String
+  email          String
+  /// E.164
+  phone          String
+  whatsapp       String
+  telegram       String?
+  /// Intake answers (lib/booking/schema.ts keys), not free text
+  route          String
+  stage          String
+  horizon        String
+  /// Optional, ≤ 1000 characters; never sent to Google or Telegram
+  note           String?
+  locale         String    @default("fa")
+  googleEventId  String?   @unique
+  consentVersion String
+  consentAt      DateTime
+  /// Salted hash of the IP, for abuse review only
+  ipHash         String?
+  error          String?
+  cancelledAt    DateTime?
+  purgeAfter     DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([startsAt])
+  @@index([status, startsAt])
+  @@index([purgeAfter])
+}
