@@ -105,7 +105,8 @@ export default async function SrFooter() {
               </a>
               <br />
               <a href={MAIN_CONTACT.telegram} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">
-                {ui.telegramSupport} <bdi dir="ltr">{MAIN_CONTACT.telegramHandle}</bdi>
+                <span className="sr-only">{ui.telegramSupport}</span>
+                <span aria-hidden="true">{ui.telegram}</span> <bdi dir="ltr">{MAIN_CONTACT.telegramHandle}</bdi>
               </a>
               <br />
               <a href={MAIN_CONTACT.telegramChannel} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">

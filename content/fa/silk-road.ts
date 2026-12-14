@@ -113,5 +113,6 @@ export const ui = {
   phone: 'تماس',
   whatsapp: 'واتساپ',
   telegramSupport: 'پشتیبانی در تلگرام',
+  telegram: 'تلگرام',
   telegramChannel: 'کانال تلگرام',
 } as const;
