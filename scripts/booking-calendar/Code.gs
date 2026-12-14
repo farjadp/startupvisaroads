@@ -16,8 +16,8 @@
  * account that owns the consultation calendar:
  *   1. New Apps Script project, paste this file.
  *   2. Services (+) → "Google Calendar API" (identifier: Calendar).
- *   3. Run setup() once, authorise, copy SECRET from the log into
- *      BOOKING_CALENDAR_SECRET on Cloud Run.
+ *   3. Run setup() once and authorise. Copy SECRET from Project Settings →
+ *      Script properties into BOOKING_CALENDAR_SECRET on Cloud Run.
  *   4. Deploy → New deployment → Web app; Execute as: Me; Who has access:
  *      Anyone. Copy the /exec URL into BOOKING_CALENDAR_URL.
  *
@@ -30,10 +30,16 @@ var CALENDAR_ID = 'primary';
 var MAX_RANGE_DAYS = 100;
 
 function doPost(e) {
+  var body;
   try {
-    var body = JSON.parse(e.postData.contents);
-    var secret = PropertiesService.getScriptProperties().getProperty('SECRET');
-    if (!secret || body.secret !== secret) return json_({ ok: false, error: 'unauthorized' });
+    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return json_({ ok: false, error: 'unauthorized' });
+  }
+  // The secret is checked before any other work, in constant time.
+  var secret = PropertiesService.getScriptProperties().getProperty('SECRET');
+  if (!secret || !sameSecret_(String(body.secret || ''), secret)) return json_({ ok: false, error: 'unauthorized' });
+  try {
     switch (body.action) {
       case 'freebusy':
         return json_(freeBusy_(body.from, body.to));
@@ -49,8 +55,19 @@ function doPost(e) {
         return json_({ ok: false, error: 'unknown action' });
     }
   } catch (err) {
-    return json_({ ok: false, error: String(err) });
+    // Never hand the error text back: it can carry the guest's email. The editor's Executions log keeps the type only.
+    console.error('booking bridge error: ' + (err && err.name ? err.name : 'Error'));
+    return json_({ ok: false, error: 'error' });
   }
+}
+
+/** Compares SHA-256 digests byte by byte, without an early exit. */
+function sameSecret_(given, expected) {
+  var a = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, given, Utilities.Charset.UTF_8);
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, expected, Utilities.Charset.UTF_8);
+  var diff = a.length ^ b.length;
+  for (var i = 0; i < a.length && i < b.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
 }
 
 function calendars_() {
@@ -191,7 +208,7 @@ function json_(obj) {
 }
 
 /**
- * Run once from the editor. Creates SECRET if missing and prints it, and
+ * Run once from the editor. Creates SECRET if missing (never logs it), and
  * reads free/busy for the next day so the Calendar scope is granted.
  */
 function setup() {
@@ -202,8 +219,10 @@ function setup() {
     props.setProperty('SECRET', secret);
   }
   var now = new Date();
-  Logger.log(JSON.stringify(freeBusy_(now.toISOString(), new Date(now.getTime() + 864e5).toISOString())));
-  Logger.log('SECRET=' + secret);
+  var fb = freeBusy_(now.toISOString(), new Date(now.getTime() + 864e5).toISOString());
+  Logger.log('Calendar access OK: ' + fb.busy.length + ' busy period(s) in the next day.');
+  // The secret is never written to the log: read it in Project Settings → Script properties → SECRET.
+  Logger.log('SECRET is set. Copy it from Project Settings → Script properties into BOOKING_CALENDAR_SECRET.');
 }
 
 /** Editor-only check: books, then cancels, a slot 3 days out. Replace the address with your own second address first. */
