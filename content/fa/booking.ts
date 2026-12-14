@@ -58,6 +58,8 @@ export const flow = {
     daysHint: 'با کلیدهای جهت میان روزها بروید.',
     dayFree: (n: number) => `${fa(n)} وقت آزاد`,
     dayFull: 'پر',
+    dayOff: 'تعطیل',
+    emptyOff: 'این روز تعطیل است و جلسه برگزار نمی‌شود.',
     dayToday: 'امروز',
     slotsLabel: (day: string) => `ساعت‌های آزاد ${day}`,
     slotEnd: (t: string) => `تا ${t}`,

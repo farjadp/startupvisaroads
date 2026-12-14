@@ -41,6 +41,35 @@ export function generateSlots(rules: Rules, now: Date, busy: readonly Interval[]
   return out;
 }
 
+/**
+ * The working hours of every open day in the window (closed dates and
+ * weekends left out), as UTC intervals. Public information: the page uses
+ * them to tell a closed day («تعطیل») from a fully booked one («پر»).
+ */
+export function workingWindows(rules: Rules, now: Date): Interval[] {
+  const today = dateKeyIn(now, rules.zone);
+  const lastDay = addDays(today, rules.maxDays);
+  const out: Interval[] = [];
+  for (let key = today; key <= lastDay; key = addDays(key, 1)) {
+    if (!rules.days.includes(weekdayOf(key)) || rules.closed?.includes(key)) continue;
+    const { y, m, d } = parseDateKey(key);
+    const a = wallToInstant({ y, m, d, hh: Math.floor(rules.open / 60), mm: rules.open % 60 }, rules.zone);
+    const b = wallToInstant({ y, m, d, hh: Math.floor(rules.close / 60), mm: rules.close % 60 }, rules.zone);
+    if (a && b && b > a) out.push({ start: a.getTime(), end: b.getTime() });
+  }
+  return out;
+}
+
+/** Date keys (in `tz`) that working hours touch: any other day shows as closed. */
+export function workingDayKeys(windows: readonly Interval[], tz: string): Set<string> {
+  const keys = new Set<string>();
+  for (const w of windows) {
+    const last = dateKeyIn(w.end - 1, tz);
+    for (let k = dateKeyIn(w.start, tz); k <= last; k = addDays(k, 1)) keys.add(k);
+  }
+  return keys;
+}
+
 /** The window the slots can fall in, for the free/busy query. */
 export function slotWindow(rules: Rules, now: Date): { from: Date; to: Date } {
   return { from: now, to: new Date(now.getTime() + (rules.maxDays + 2) * 86_400_000) };

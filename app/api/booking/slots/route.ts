@@ -11,6 +11,7 @@ import { rateLimit } from '@/lib/rateLimit';
 import { availableSlots, isClosedToday } from '@/lib/booking/service';
 import { clientIp, liveDeps } from '@/lib/booking/server';
 import { errorCode } from '@/lib/booking/calendar';
+import { workingWindows } from '@/lib/booking/slots';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
     }
     const slots = await availableSlots(deps);
     return NextResponse.json(
-      { slots, durationMin: deps.rules.durationMin, zone: deps.rules.zone },
+      { slots, open: workingWindows(deps.rules, (deps.now ?? (() => new Date()))()), durationMin: deps.rules.durationMin, zone: deps.rules.zone },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (e) {

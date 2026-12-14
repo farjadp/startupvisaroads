@@ -20,7 +20,7 @@ import { trackBooking } from '@/lib/analytics';
 import { STEP_COUNT, flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
 import { recall, isFresh } from '@/lib/fa/quiz-memory';
 import { isValidZone } from '@/lib/booking/time';
-import type { Slot } from '@/lib/booking/slots';
+import type { Interval, Slot } from '@/lib/booking/slots';
 import type { CancelOutcome, CreateResult, ManageView } from '@/lib/booking/service';
 import type { ErrorCode } from '@/lib/booking/schema';
 import SrStepRail from '../../SrStepRail';
@@ -141,13 +141,13 @@ export default function SrOwnBooking({
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { slots: Slot[]; closed?: boolean };
+      const data = (await res.json()) as { slots: Slot[]; open?: Interval[]; closed?: boolean };
       if (data.closed) {
         setClosed(true);
         track('booking_fallback', { reason: 'closed' });
         return;
       }
-      setSlots({ status: 'ready', slots: Array.isArray(data.slots) ? data.slots : [] });
+      setSlots({ status: 'ready', slots: Array.isArray(data.slots) ? data.slots : [], open: Array.isArray(data.open) ? data.open : undefined });
     } catch {
       setSlots({ status: 'error' });
       track('booking_fallback', { reason: 'slots' });

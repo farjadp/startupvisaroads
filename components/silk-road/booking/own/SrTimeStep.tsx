@@ -19,12 +19,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarX2, ChevronLeft, ChevronRight, RefreshCw, Send } from 'lucide-react';
 import { flow as C, ZONE_NAMES, COMMON_ZONES } from '@/content/fa/booking';
 import type { Slot } from '@/lib/booking/slots';
-import { groupByDay } from '@/lib/booking/slots';
+import { groupByDay, workingDayKeys, type Interval } from '@/lib/booking/slots';
 import { addDays, dateKeyIn, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, offsetLabel, parseDateKey, rowOf, weekdayOf, weekRows } from '@/lib/booking/time';
 import { msToNextMinute } from '@/lib/silk-road/booking';
 import { GOLD, PRIMARY, QUIET, RING } from './ui';
 
-export type SlotsState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; slots: Slot[] };
+/** `open`: working-hour windows from the server, to tell a closed day from a full one (absent = unknown → «پر»). */
+export type SlotsState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; slots: Slot[]; open?: Interval[] };
 
 const WEEK = [
   { s: 'ش', l: 'شنبه' },
@@ -99,6 +100,10 @@ export default function SrTimeStep({
 
   const ready = state.status === 'ready' ? state.slots : null;
   const byDay = useMemo(() => (ready ? groupByDay(ready, tz) : new Map<string, Slot[]>()), [ready, tz]);
+  const openWindows = state.status === 'ready' ? state.open : undefined;
+  const workKeys = useMemo(() => (openWindows ? workingDayKeys(openWindows, tz) : null), [openWindows, tz]);
+  /** No working hours touch this day (weekend, holiday): «تعطیل», not «پر». */
+  const isOff = (key: string) => Boolean(workKeys && !workKeys.has(key));
 
   // Window: today (in the chosen zone) to the last date with a slot, at least two weeks.
   const days = useMemo(() => {
@@ -352,7 +357,7 @@ export default function SrTimeStep({
                         }}
                         tabIndex={sel || ((!day || !weekDays.includes(day)) && key === weekDays[0]) ? 0 : -1}
                         aria-selected={sel}
-                        aria-label={`${dayLabel(key)}، ${loading ? C.time.loading : free ? C.time.dayFree(free) : C.time.dayFull}`}
+                        aria-label={`${dayLabel(key)}، ${loading ? C.time.loading : free ? C.time.dayFree(free) : isOff(key) ? C.time.dayOff : C.time.dayFull}`}
                         onClick={() => onDay(key)}
                         onKeyDown={(e) => onGridKey(e, key)}
                         className={`relative flex min-h-[58px] cursor-pointer select-none flex-col items-center justify-center rounded-sr-card border-[1.5px] transition-colors duration-150 motion-reduce:transition-none ${RING} ${
@@ -362,7 +367,9 @@ export default function SrTimeStep({
                               ? 'border-sr-mulberry bg-sr-mulberry text-white shadow-sr-card'
                               : free
                                 ? 'border-sr-line-light bg-white text-sr-mulberry hover:border-sr-saffron'
-                                : 'border-transparent bg-sr-blush-tint text-sr-ink-muted hover:border-sr-line-light'
+                                : isOff(key)
+                                  ? 'border-dashed border-sr-line-light bg-transparent text-sr-ink-muted'
+                                  : 'border-transparent bg-sr-blush-tint text-sr-ink-muted hover:border-sr-line-light'
                         }`}
                       >
                         {!loading && (
@@ -435,7 +442,7 @@ export default function SrTimeStep({
               </fieldset>
             ) : day ? (
               <div className="flex flex-col items-start gap-3 rounded-sr-panel border border-dashed border-sr-line-light bg-sr-blush-tint p-5">
-                <p className="text-[15px] font-black text-sr-mulberry">{C.time.empty}</p>
+                <p className="text-[15px] font-black text-sr-mulberry">{isOff(day) ? C.time.emptyOff : C.time.empty}</p>
                 {nextFree ? (
                   <button type="button" onClick={() => focusDay(nextFree)} className={PRIMARY}>
                     {C.time.nextDay(dayShort(nextFree))}

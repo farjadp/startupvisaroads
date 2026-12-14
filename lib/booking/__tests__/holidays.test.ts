@@ -31,3 +31,25 @@ describe('Ontario statutory holidays (design QA 13)', () => {
     expect(days.has('2026-12-29')).toBe(true);
   });
 });
+
+describe('closed vs full days (re-gate minor 2)', () => {
+  it('working windows skip weekends and holidays; their day keys mark the open days in any zone', async () => {
+    const { workingWindows, workingDayKeys } = await import('../slots');
+    const rules = { ...DEFAULT_RULES, closed: ontarioHolidays(2026) };
+    const w = workingWindows(rules, new Date('2026-12-21T12:00:00Z'));
+    const toronto = workingDayKeys(w, 'America/Toronto');
+    expect(toronto.has('2026-12-22')).toBe(true); // Tuesday
+    expect(toronto.has('2026-12-25')).toBe(false); // Christmas
+    expect(toronto.has('2026-12-26')).toBe(false); // Saturday
+    expect(toronto.has('2026-12-28')).toBe(false); // Boxing Day substitute
+    // Toronto 09:00–17:00 is 17:30–01:30 in Tehran: Thursday's hours reach Tehran's Friday 25th,
+    // but nothing reaches the 26th (Toronto's 25th is Christmas).
+    const tehran = workingDayKeys(w, 'Asia/Tehran');
+    expect(tehran.has('2026-12-25')).toBe(true);
+    expect(tehran.has('2026-12-26')).toBe(false);
+    expect(tehran.has('2026-12-29')).toBe(true);
+    // Far east: Toronto afternoon is the next morning in Tokyo, so a Toronto Friday opens Tokyo's Saturday.
+    const tokyo = workingDayKeys(workingWindows({ ...DEFAULT_RULES, closed: [] }, new Date('2026-12-14T12:00:00Z')), 'Asia/Tokyo');
+    expect(tokyo.has('2026-12-19')).toBe(true);
+  });
+});
