@@ -7,7 +7,7 @@
 // ============================================================================
 import React from 'react';
 import { MapPin } from 'lucide-react';
-import { TEAM_MEMBERS, type TeamMember } from '@/content/team';
+import { TEAM_MEMBERS, hasDirectLine, type TeamMember } from '@/content/team';
 import TeamContactLinks from '@/components/TeamContactLinks';
 import Reveal from '@/components/fa/motion/Reveal';
 
@@ -17,13 +17,29 @@ type Props = {
   nameLevel?: 'h3' | 'h4';
 };
 
+/**
+ * Full roster cells on a 4 / 6 column grid (2 / 3 cards a row) so a short
+ * last row sits centred instead of hanging at the start (QA 14 Dec).
+ */
+export function rosterCell(i: number, n: number): string {
+  const c = ['sm:col-span-2'];
+  const last = i === n - 1;
+  const smCentred = last && n % 2 === 1;
+  if (smCentred) c.push('sm:col-start-2');
+  const lgStart = n % 3 === 1 && last ? 3 : n % 3 === 2 && i === n - 2 ? 2 : null;
+  // Whole class names, so Tailwind's scanner sees them.
+  if (lgStart) c.push(lgStart === 3 ? 'lg:col-start-3' : 'lg:col-start-2');
+  else if (smCentred) c.push('lg:col-start-auto');
+  return c.join(' ');
+}
+
 export default function SrTeamRoster({ variant, members = TEAM_MEMBERS, nameLevel = 'h3' }: Props) {
   const H = nameLevel;
   const full = variant === 'full';
   return (
-    <ul className={`grid gap-[18px] sm:grid-cols-2 ${full ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+    <ul className={`grid gap-[18px] ${full ? 'sm:grid-cols-4 lg:grid-cols-6' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
       {members.map((m, i) => (
-        <li key={m.id}>
+        <li key={m.id} className={full ? rosterCell(i, members.length) : undefined}>
           <Reveal delay={i * 0.04} className="h-full">
             <div className={`flex h-full flex-col rounded-sr-panel border border-sr-line-light ${full ? 'bg-sr-blush-tint p-6' : 'bg-white p-5'}`}>
               <div className="flex items-start gap-3">
@@ -43,7 +59,7 @@ export default function SrTeamRoster({ variant, members = TEAM_MEMBERS, nameLeve
                   {m.locationFa}
                 </p>
               )}
-              {full && (
+              {full && hasDirectLine(m) && (
                 <div className="mt-auto pt-4">
                   <TeamContactLinks member={m} locale="fa" tone="silk" />
                 </div>

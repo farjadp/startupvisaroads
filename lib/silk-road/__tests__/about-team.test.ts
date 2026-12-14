@@ -73,3 +73,21 @@ describe('v2 switch on /fa/about and /fa/team', () => {
     expect(on).toContain('هفت سؤال');
   });
 });
+
+describe('rosterCell (QA 14 Dec: centred last row)', () => {
+  it('centres a lone last card on 2 and 3 columns, a pair of two on 3', async () => {
+    const { rosterCell } = await import('@/components/silk-road/SrTeamRoster');
+    expect(rosterCell(6, 7)).toBe('sm:col-span-2 sm:col-start-2 lg:col-start-3');
+    expect(rosterCell(5, 7)).toBe('sm:col-span-2');
+    expect(rosterCell(3, 5)).toBe('sm:col-span-2 lg:col-start-2');
+    expect(rosterCell(4, 5)).toBe('sm:col-span-2 sm:col-start-2 lg:col-start-auto');
+    expect(rosterCell(5, 6)).toBe('sm:col-span-2');
+  });
+  it('leaves out the contact block (and its rule) for members without a direct line', async () => {
+    const { default: SrTeamRoster } = await import('@/components/silk-road/SrTeamRoster');
+    const { TEAM_MEMBERS, hasDirectLine } = await import('@/content/team');
+    const html = renderToStaticMarkup(React.createElement(SrTeamRoster, { variant: 'full' }));
+    const blocks = html.match(/class="mt-auto pt-4"/g) ?? [];
+    expect(blocks).toHaveLength(TEAM_MEMBERS.filter(hasDirectLine).length);
+  });
+});
