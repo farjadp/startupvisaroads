@@ -18,7 +18,8 @@ export type LeadForm =
   | 'path_quiz'
   | 'usa_assessment'
   | 'startup_work_permit'
-  | 'pnp_assessment';
+  | 'pnp_assessment'
+  | 'team_match';
 
 /**
  * Records a successful lead-form submission: GA4's generate_lead, and OpenAI's
