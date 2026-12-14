@@ -27,6 +27,12 @@ export type TeamMember = {
   sms?: boolean;
   whatsapp?: string;
   whatsappNumber?: string;
+  /**
+   * A real photograph of this person under public/, if one exists. Never a
+   * stock, generated or borrowed face; without one the v2 home draws a
+   * monogram. Only Farjad's exists (public/img/farjad.png, 14 Dec 2026).
+   */
+  photo?: string;
 };
 
 /** `+1 (437) 661-1674` -> `+14376611674`, for tel:/sms: links. */
@@ -45,6 +51,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     telegramHandle: '@farjadtalks',
     phone: '+1 (437) 661-1674',
     sms: true,
+    photo: '/img/farjad.png',
   },
   {
     id: 'mohsen',
@@ -111,6 +118,20 @@ export const TEAM_MEMBERS: TeamMember[] = [
     nameFa: 'هادی',
     role: 'Startup Mentor',
     roleFa: 'منتور استارتاپ',
+    location: '',
+    locationFa: '',
+  },
+  // Added 14 Dec 2026 at Farjad's request. PENDING from Farjad: the spelling
+  // of the name (Persian and Latin), a photo, and Raham's consent before any
+  // contact detail (Telegram, phone, WhatsApp) is added here. Until then no
+  // channel is set, so the contact pages (which list hasDirectLine members)
+  // leave Raham out and the team pages show name and role only.
+  {
+    id: 'raham',
+    name: 'Raham',
+    nameFa: 'رهام',
+    role: 'Startup Mentor — Spain route',
+    roleFa: 'منتور استارتاپ · مسیر اسپانیا',
     location: '',
     locationFa: '',
   },

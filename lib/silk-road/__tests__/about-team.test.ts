@@ -29,7 +29,7 @@ describe('SrTeamPage (spec 19 §3.2)', () => {
     const { default: SrTeamPage } = await import('@/components/silk-road/about/SrTeamPage');
     return renderToStaticMarkup(React.createElement(SrTeamPage));
   };
-  it('lists the seven members in content order as h3 under one h2, no credentials', async () => {
+  it('lists every member (eight since Raham, 14 Dec 2026) in content order as h3 under one h2, no credentials', async () => {
     const { TEAM_MEMBERS } = await import('@/content/team');
     const out = await html();
     const names = [...out.matchAll(/<h3 class="text-\[16\.5px\][^>]*>([^<]+)<\/h3>/g)].map((m) => m[1]);
