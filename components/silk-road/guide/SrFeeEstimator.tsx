@@ -41,13 +41,24 @@ function Person({ small = false }: { small?: boolean }) {
   );
 }
 
-function Row({ label, amount, strong = false, enter = false }: { label: string; amount: number; strong?: boolean; enter?: boolean }) {
+/**
+ * `final`: when `amount` is a tween, the settled figure. The counting number is
+ * hidden from assistive tech and the final one is read instead (QA 04).
+ */
+function Row({ label, amount, final, strong = false, enter = false }: { label: string; amount: number; final?: number; strong?: boolean; enter?: boolean }) {
   return (
     <div className={`flex items-baseline gap-2 py-2 ${enter ? 'motion-safe:animate-sr-panel' : ''}`}>
       <dt className={`shrink-0 text-sm ${strong ? 'font-black text-sr-mulberry' : 'text-sr-mulberry-ink'}`}>{label}</dt>
       <span aria-hidden="true" className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-sr-mulberry/35" />
       <dd className={`shrink-0 tabular-nums ${strong ? 'text-lg font-black text-sr-mulberry' : 'text-sm font-bold text-sr-mulberry-ink'}`}>
-        {faMoney(amount)}
+        {final === undefined ? (
+          faMoney(amount)
+        ) : (
+          <>
+            <span aria-hidden="true">{faMoney(amount)}</span>
+            <span className="sr-only">{faMoney(final)}</span>
+          </>
+        )}
         <Cad />
       </dd>
     </div>
@@ -82,7 +93,7 @@ export default function SrFeeEstimator({
   const lineLabel = (k: (typeof e.lines)[number]) =>
     k.key === 'principal' ? L.fees.principal : k.key === 'partner' ? L.fees.partner : L.fees.lineChildren(fa(k.count ?? 0));
 
-  const stepBtn = `grid h-11 w-11 place-items-center rounded-full border border-sr-line-light bg-white text-xl font-black text-sr-mulberry transition-colors duration-150 hover:border-sr-saffron disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-sr-line-light ${focusNavy}`;
+  const stepBtn = `grid h-11 w-11 place-items-center rounded-full border border-sr-line-light bg-white text-xl font-black text-sr-mulberry transition-colors duration-150 hover:border-sr-saffron aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-sr-line-light ${focusNavy}`;
 
   return (
     <div className="relative grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:gap-8">
@@ -127,13 +138,14 @@ export default function SrFeeEstimator({
               {L.fees.children}
             </span>
             <div role="group" aria-labelledby={kidsLabel} className="flex items-center gap-2">
-              <button type="button" aria-label={L.fees.fewer} disabled={children <= 0} onClick={() => setChildren((n) => Math.max(0, n - 1))} className={stepBtn}>
+              {/* At a limit the button stays focusable (aria-disabled, click ignored), so focus is never lost. */}
+              <button type="button" aria-label={L.fees.fewer} aria-disabled={children <= 0} onClick={() => children > 0 && setChildren((n) => Math.max(0, n - 1))} className={stepBtn}>
                 <span aria-hidden="true">−</span>
               </button>
               <output aria-live="polite" className="min-w-8 text-center text-xl font-black tabular-nums text-sr-mulberry">
                 {fa(children)}
               </output>
-              <button type="button" aria-label={L.fees.more} disabled={children >= CHILDREN_MAX} onClick={() => setChildren((n) => Math.min(CHILDREN_MAX, n + 1))} className={stepBtn}>
+              <button type="button" aria-label={L.fees.more} aria-disabled={children >= CHILDREN_MAX} onClick={() => children < CHILDREN_MAX && setChildren((n) => Math.min(CHILDREN_MAX, n + 1))} className={stepBtn}>
                 <span aria-hidden="true">+</span>
               </button>
             </div>
@@ -172,15 +184,19 @@ export default function SrFeeEstimator({
               <Row key={l.key} label={lineLabel(l)} amount={l.amount} enter={l.key !== 'principal'} />
             ))}
           </dl>
-          <dl className="mt-2 rounded-sr-row bg-sr-saffron/[0.16] px-3" aria-live="polite" aria-atomic="true">
-            <Row label={L.fees.total} amount={total} strong />
+          <dl className="mt-2 rounded-sr-row bg-sr-saffron/[0.16] px-3">
+            <Row label={L.fees.total} amount={total} final={e.total} strong />
           </dl>
           <dl className="mt-1">
             <Row label={L.fees.biometrics} amount={e.biometrics} />
           </dl>
-          <dl className="rounded-sr-row border border-sr-mulberry/20 px-3" aria-live="polite" aria-atomic="true">
-            <Row label={L.fees.totalWithBiometrics} amount={withBio} strong />
+          <dl className="rounded-sr-row border border-sr-mulberry/20 px-3">
+            <Row label={L.fees.totalWithBiometrics} amount={withBio} final={e.totalWithBiometrics} strong />
           </dl>
+          {/* Announced once per change, final values only (never the counting tween). */}
+          <p aria-live="polite" aria-atomic="true" className="sr-only">
+            {L.fees.total}: {faMoney(e.total)} CAD · {L.fees.totalWithBiometrics}: {faMoney(e.totalWithBiometrics)} CAD
+          </p>
           {/* The stub: source and read date, behind a perforation. */}
           <p className="mt-5 border-t border-dashed border-sr-mulberry/30 pt-3 text-xs leading-[1.9] text-sr-ink-muted">
             {L.fees.readOn} {readOn} ·{' '}
