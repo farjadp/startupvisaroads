@@ -33,6 +33,7 @@ export default function SrDestinationCard({
   pairOpen,
   onCompare,
   headingId,
+  eager = false,
 }: {
   d: CardEntry;
   /** 1 or 2 when this destination is in the compare pair. */
@@ -41,6 +42,8 @@ export default function SrDestinationCard({
   pairOpen: boolean;
   onCompare: (key: string) => void;
   headingId: string;
+  /** The first row of cards loads eagerly; the rest lazily. */
+  eager?: boolean;
 }) {
   const label = slot ? L.compareIn(fa(`${slot}/۲`)) : pairOpen ? L.compareAdd : L.compareStart;
   return (
@@ -67,6 +70,7 @@ export default function SrDestinationCard({
             src={`/fa/img/${d.image}.webp`}
             alt={d.imageAlt ?? ''}
             fill
+            loading={eager ? 'eager' : 'lazy'}
             sizes="(min-width: 1024px) 400px, (min-width: 720px) 50vw, 100vw"
             className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]"
           />

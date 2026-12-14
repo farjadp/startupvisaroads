@@ -42,7 +42,12 @@ export function rowsFor(a: DestinationEntry, b: DestinationEntry | null): RowKey
   return (['programme', 'status', ...FACT_ROWS] as RowKey[]).filter((r) => has(a, r) || has(b, r));
 }
 
-function Cell({ e, row }: { e: DestinationEntry; row: RowKey }) {
+/** True when this destination has nothing for the row (the cell reads «در راهنما»). */
+const missingFor = (e: DestinationEntry, row: RowKey) =>
+  row === 'programme' ? false : row === 'status' ? !e.status || !e.statusTone : e.rows[row].length === 0;
+
+function Cell({ e, row, link = true }: { e: DestinationEntry; row: RowKey; link?: boolean }) {
+  if (!link && missingFor(e, row)) return <span className="font-bold text-sr-ink-muted">{L.inGuide}</span>;
   if (row === 'programme') return <SrLatin text={e.programme} />;
   if (row === 'status') {
     if (!e.status || !e.statusTone) return <InGuide e={e} />;
@@ -105,7 +110,7 @@ function Picker({
         id={id}
         value={value ?? ''}
         onChange={(ev) => onChange(ev.target.value || null)}
-        className={`min-h-[46px] w-full min-w-0 cursor-pointer rounded-lg border border-sr-control-edge bg-white px-3 text-[15px] font-extrabold text-sr-mulberry ${focusNavy}`}
+        className={`min-h-[46px] w-full min-w-0 cursor-pointer rounded-lg border border-sr-control-edge bg-white px-2 text-[13px] font-extrabold md:px-3 md:text-[15px] text-sr-mulberry ${focusNavy}`}
       >
         {empty && <option value="">{empty}</option>}
         {entries.map((e) => (
@@ -165,6 +170,8 @@ export default function SrComparePanel({
     const dim = `transition-opacity duration-[250ms] ${waiting ? 'opacity-40' : 'opacity-100'}`;
     const slide = swapped ? `motion-safe:animate-sr-from-x ${slot === 0 ? '[--sr-from:calc(-100%-44px)]' : '[--sr-from:calc(100%+44px)]'}` : '';
     const headingId = `compare-col-${slot + 1}`;
+    // One «در راهنما» link per column (the first missing row); the rest read as text (QA 14 Dec, USA had five).
+    const firstMissing = e ? rows.find((r) => missingFor(e, r)) : undefined;
     return (
       <section
         key={`${slot}-${e?.key ?? 'empty'}-${swapGen}`}
@@ -212,7 +219,7 @@ export default function SrComparePanel({
             <dt className="text-[13px] font-bold leading-[1.7] text-sr-ink-muted">{L.rows[r]}</dt>
             <dd className="m-0 mt-1 break-words text-sm font-black leading-[1.75] text-sr-mulberry">
               {e ? (
-                <Cell e={e} row={r} />
+                <Cell e={e} row={r} link={r === firstMissing} />
               ) : (
                 <>
                   <span aria-hidden="true">—</span>

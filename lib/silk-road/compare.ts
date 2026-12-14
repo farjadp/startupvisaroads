@@ -126,7 +126,13 @@ export function buildDestinations(): DestinationEntry[] {
       summary: guide.hero.sub,
       routeName: guideHead(guide.title),
       rows,
-      haystack: haystackOf([a.name, a.title, latin, a.eyebrow, programme, a.imageAlt, L.regions[region]]),
+      // Also the guide's own title, eyebrow, lead and facts, so Latin names already
+      // in the content (Amsterdam, O-1A, Business Finland …) find their destination.
+      haystack: haystackOf([
+        a.name, a.title, latin, a.eyebrow, programme, a.imageAlt, L.regions[region],
+        guide.title, guide.description, guide.hero.eyebrow, guide.hero.sub, guide.imageAlt,
+        ...(guide.facts ?? []).flatMap((f) => [f.label, f.value]),
+      ]),
     };
   });
 }

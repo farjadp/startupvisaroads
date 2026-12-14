@@ -142,7 +142,7 @@ export default function SrFeeEstimator({
               <button type="button" aria-label={L.fees.fewer} aria-disabled={children <= 0} onClick={() => children > 0 && setChildren((n) => Math.max(0, n - 1))} className={stepBtn}>
                 <span aria-hidden="true">−</span>
               </button>
-              <output aria-live="polite" className="min-w-8 text-center text-xl font-black tabular-nums text-sr-mulberry">
+              <output aria-live="off" className="min-w-8 text-center text-xl font-black tabular-nums text-sr-mulberry">
                 {fa(children)}
               </output>
               <button type="button" aria-label={L.fees.more} aria-disabled={children >= CHILDREN_MAX} onClick={() => children < CHILDREN_MAX && setChildren((n) => Math.min(CHILDREN_MAX, n + 1))} className={stepBtn}>

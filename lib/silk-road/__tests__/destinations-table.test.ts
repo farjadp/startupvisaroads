@@ -47,3 +47,13 @@ describe('/fa/destinations server-rendered table', () => {
     expect(L.description(fa(String(entries.length))).length).toBeLessThanOrEqual(155);
   });
 });
+
+describe('/fa/destinations search reaches names already in the guides', async () => {
+  const { matches } = await import('@/lib/silk-road/destinations');
+  it('finds a city, a visa code and an evaluator', () => {
+    const hit = (q: string) => entries.filter((e) => matches(e, q)).map((e) => e.key);
+    expect(hit('آمستردام')).toContain('netherlands');
+    expect(hit('O-1A')).toContain('usa');
+    expect(hit('Business Finland')).toContain('finland');
+  });
+});

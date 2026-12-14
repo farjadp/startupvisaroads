@@ -91,10 +91,16 @@ export default function SrRouteAccordion({ routes, idBase }: { routes: SrRoute[]
                   </button>
                 </h3>
                 {r.badge && <span className="pointer-events-none absolute end-14 hidden shrink-0 rounded-full bg-sr-mulberry px-2.5 py-0.5 text-[11px] font-bold text-white sm:inline">{r.badge}</span>}
-                <span aria-hidden="true" className={`pointer-events-none absolute end-5 grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sr-mulberry transition-transform ${ease} ${on ? 'rotate-45 border-sr-saffron' : 'border-sr-line-light'}`}>
-                  <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                    <path d="M6 1v10M1 6h10" />
-                  </svg>
+                {/* Exactly one row is open and it cannot be closed, so the open row shows
+                    a still gold dot (where it is), not a × that would promise a close. */}
+                <span aria-hidden="true" className={`pointer-events-none absolute end-5 grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sr-mulberry ${on ? 'border-sr-saffron' : 'border-sr-line-light'}`}>
+                  {on ? (
+                    <span className="h-2.5 w-2.5 rounded-full bg-sr-saffron" />
+                  ) : (
+                    <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                      <path d="M6 1v10M1 6h10" />
+                    </svg>
+                  )}
                 </span>
               </div>
               <div id={panel} role="region" aria-labelledby={btn} inert={!on} className={`grid transition-[grid-template-rows] ${ease} ${on ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
