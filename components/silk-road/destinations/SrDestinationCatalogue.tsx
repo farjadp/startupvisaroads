@@ -98,12 +98,19 @@ export default function SrDestinationCatalogue({ entries }: { entries: Destinati
     const h = headingRef.current;
     if (!h) return;
     document.getElementById('compare')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
-    h.focus({ preventScroll: true });
+    // Opening with one destination: focus goes to the second picker (Stitch); otherwise the heading.
+    const second = !pair[1] ? document.getElementById('compare-pick-2') : null;
+    (second ?? h).focus({ preventScroll: true });
   }, [pair]);
 
-  // The counter is announced 400 ms after typing stops.
+  // The counter is announced 400 ms after typing stops; never on first load.
+  const countSeen = useRef(false);
   useEffect(() => {
     if (!ready) return;
+    if (!countSeen.current) {
+      countSeen.current = true;
+      return;
+    }
     const t = setTimeout(() => setAnnounce(countText), 400);
     return () => clearTimeout(t);
   }, [countText, ready]);
@@ -146,9 +153,9 @@ export default function SrDestinationCatalogue({ entries }: { entries: Destinati
     <div data-sr-destinations="" className="pb-16 md:pb-20">
       {/* Controls: sticky under the header below lg (spec 01 §7). */}
       <div
-        role="group"
+        role="search"
         aria-label={L.controls}
-        className="sticky top-20 z-30 overflow-x-clip border-b border-sr-line-light bg-white/95 backdrop-blur lg:static lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none"
+        className="sticky top-20 z-30 overflow-x-clip [@media(max-height:600px)]:static border-b border-sr-line-light bg-white/95 backdrop-blur lg:static lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none"
       >
         <div className="mx-auto flex max-w-sr-wide flex-col gap-3 px-[5.5%] py-3 lg:flex-row lg:items-center lg:gap-5 lg:py-5">
           <div className="relative w-full lg:max-w-[420px]">
@@ -258,7 +265,7 @@ export default function SrDestinationCatalogue({ entries }: { entries: Destinati
               : `motion-safe:animate-sr-card-in ${STAGGER[Math.min(i, 8)]}`;
             return (
               <li key={e.key} hidden={!shown} className={`m-0 p-0 ${entry}`}>
-                <SrDestinationCard d={e} slot={slotOf(pair, e.key)} pairOpen={!!pair} onCompare={onCompare} headingId={`dest-${e.key}`} />
+                <SrDestinationCard d={e} slot={slotOf(pair, e.key)} pairOpen={!!pair} onCompare={onCompare} headingId={`dest-${e.key}`} eager={i < 3} />
               </li>
             );
           })}

@@ -265,9 +265,14 @@ html[dir="rtl"]:has([data-sr-shell]) { accent-color: #C9A15B; }
 html:has([data-sr-overhero]), html:has([data-sr-guide]) { scroll-padding-top: 152px; }
 /* /fa/destinations: below lg the search and region bar sticks under the
    header (≈ 80 + 170 px on phones, 80 + 120 from 720 px); from lg only the
-   header (80 px) is fixed. The compare heading and focused cards stay clear. */
-html:has([data-sr-destinations]) { scroll-padding-top: 264px; }
-@media (min-width: 720px) { html:has([data-sr-destinations]) { scroll-padding-top: 248px; } }
+   header (80 px) is fixed. The compare heading and focused cards stay clear.
+   On short viewports (landscape phones, 200% zoom) the bar is static, so
+   only the header needs clearing. */
+html:has([data-sr-destinations]) { scroll-padding-top: 104px; }
+@media (min-height: 601px) {
+  html:has([data-sr-destinations]) { scroll-padding-top: 264px; }
+}
+@media (min-height: 601px) and (min-width: 720px) { html:has([data-sr-destinations]) { scroll-padding-top: 248px; } }
 @media (min-width: 1024px) { html:has([data-sr-destinations]) { scroll-padding-top: 104px; } }
 
 /* ---------------------------------------------------------------------------
