@@ -220,17 +220,17 @@ function Shapes({ code, uid }: { code: FlagCode; uid: string }) {
       return (
         <>
           <defs>
-            <clipPath id="gb-s">
+            <clipPath id={`gb-s-${uid}`}>
               <path d="M0,0 v30 h60 v-30 z" />
             </clipPath>
-            <clipPath id="gb-t">
+            <clipPath id={`gb-t-${uid}`}>
               <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
             </clipPath>
           </defs>
-          <g clipPath="url(#gb-s)">
+          <g clipPath={`url(#gb-s-${uid})`}>
             <path d="M0,0 v30 h60 v-30 z" fill={C.gbBlue} />
             <path d="M0,0 L60,30 M60,0 L0,30" stroke={C.white} strokeWidth={6} />
-            <path d="M0,0 L60,30 M60,0 L0,30" clipPath="url(#gb-t)" stroke={C.gbRed} strokeWidth={4} />
+            <path d="M0,0 L60,30 M60,0 L0,30" clipPath={`url(#gb-t-${uid})`} stroke={C.gbRed} strokeWidth={4} />
             <path d="M30,0 v30 M0,15 h60" stroke={C.white} strokeWidth={10} />
             <path d="M30,0 v30 M0,15 h60" stroke={C.gbRed} strokeWidth={6} />
           </g>
