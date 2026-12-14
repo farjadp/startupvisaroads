@@ -207,7 +207,7 @@ export default function SrManageBooking({
                   onClick={() => {
                     if (phase === 'asking') void doCancel();
                   }}
-                  className={`${PRIMARY} !bg-sr-danger hover:!bg-sr-danger/90`}
+                  className={`${PRIMARY} !bg-sr-danger !text-white !ring-0 hover:!bg-sr-danger/90`}
                 >
                   {phase === 'cancelling' ? C.manage.cancelling : C.manage.cancelYes}
                 </button>

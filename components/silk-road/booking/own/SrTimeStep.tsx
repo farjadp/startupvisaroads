@@ -8,7 +8,8 @@
 //  - the day grid one week at a time (role="grid", Saturday first, RTL
 //    arrows) with previous/next week; the three-week window is unchanged;
 //    Jalali day big with the Gregorian beside it; days with no free time
-//    still open, to say so and point to the next free day;
+//    still open, to say so and point to the next free day; cells stay
+//    ≥ 44px wide at 390 (tight gap, grid bleeds 6px into the panel padding);
 //  - the day's slots as a native radio group in the chosen zone (Persian
 //    digits); a slot that is after midnight there sits on the next date;
 //  - loading = skeletons (no spinner), error = retry + Google + Telegram.
@@ -323,8 +324,8 @@ export default function SrTimeStep({
               {C.time.daysHint}
             </p>
 
-            <div role="grid" aria-labelledby="booking-days" aria-describedby="booking-days-hint" aria-readonly="true" className="flex flex-col gap-1.5">
-              <div role="row" className="grid grid-cols-7 gap-1.5">
+            <div role="grid" aria-labelledby="booking-days" aria-describedby="booking-days-hint" aria-readonly="true" className="-mx-1.5 flex flex-col gap-1.5 sm:mx-0">
+              <div role="row" className="grid grid-cols-7 gap-[3px] sm:gap-1.5">
                 {WEEK.map((w) => (
                   <div key={w.s} role="columnheader" aria-label={w.l} className="pb-0.5 text-center text-[12px] font-extrabold text-sr-ink-muted">
                     {w.s}
@@ -332,7 +333,7 @@ export default function SrTimeStep({
                 ))}
               </div>
               {[shown].map((row) => (
-                <div role="row" key={week} className="grid grid-cols-7 gap-1.5 motion-safe:animate-sr-fade">
+                <div role="row" key={week} className="grid grid-cols-7 gap-[3px] motion-safe:animate-sr-fade sm:gap-1.5">
                   {row.map((key, c) => {
                     if (!key) return <div role="gridcell" key={`x${c}`} aria-hidden="true" className="min-h-[58px]" />;
                     const free = byDay.get(key)?.length ?? 0;
