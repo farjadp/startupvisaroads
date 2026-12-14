@@ -36,6 +36,10 @@ export default function SrContactForm() {
   const emailRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const focusName = useRef(false);
+  // Until React has hydrated, a native submit would bypass the action; the
+  // button stays disabled and the form posts (never GET: no PII in a URL).
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
 
   useEffect(() => {
     const t = contactTopic(new URLSearchParams(window.location.search).get('topic'), f.objectives);
@@ -93,7 +97,7 @@ export default function SrContactForm() {
 
   const emailErr = errs.email ? E.emailInvalid : undefined;
   return (
-    <form noValidate onSubmit={onSubmit} aria-busy={pending || undefined} className="grid gap-4">
+    <form method="post" noValidate onSubmit={onSubmit} aria-busy={pending || undefined} className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <SrField id="ct-name" name="name" label={f.name} required requiredLabel={assessmentLabels.required} autoComplete="name" ref={nameRef} onInput={recheck('name')} error={errs.name ? E.name : undefined} />
         <SrField
@@ -123,7 +127,7 @@ export default function SrContactForm() {
       </SrField>
       <SrField as="textarea" id="ct-brief" name="brief" rows={5} maxLength={4000} label={f.brief} />
       <div>
-        <button type="submit" disabled={pending} className={`${goldPill} disabled:cursor-wait disabled:opacity-60`}>
+        <button type="submit" disabled={pending || !hydrated} className={`${goldPill} disabled:cursor-wait disabled:opacity-60`}>
           {pending ? f.sending : f.submit}
           <Send aria-hidden="true" className="h-4 w-4 -scale-x-100" />
         </button>

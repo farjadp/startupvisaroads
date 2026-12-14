@@ -62,5 +62,8 @@ describe('/fa/contact route', () => {
     expect(out).toContain('"@type":"ContactPage"');
     expect(out).not.toMatch(/role="alert"/);
     expect(out).not.toMatch(/honeypot|website_url/);
+    // QA 14 Dec: before hydration a native submit must never GET the PII into the URL.
+    expect(out).toMatch(/<form[^>]*method="post"/);
+    expect(out).toMatch(/<button type="submit" disabled=""/);
   });
 });
