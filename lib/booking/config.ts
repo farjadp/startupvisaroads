@@ -119,11 +119,14 @@ export function bookingMode(env: Env = process.env): BookingMode {
 export type Limits = {
   /** Bookings one IP (IPv6: one /64) may make in 24 hours. DEFAULT 3. */
   perIpDay: number;
+  /** New bookings the whole site takes in 24 hours; past it, the page offers Telegram. DEFAULT 10. */
+  dailyCap: number;
 };
 
 export function readLimits(env: Env = process.env): Limits {
   return {
     perIpDay: int(env.BOOKING_MAX_PER_IP_DAY, 3, 1, 50),
+    dailyCap: int(env.BOOKING_DAILY_CAP, 10, 1, 500),
   };
 }
 

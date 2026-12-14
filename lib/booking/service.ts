@@ -56,7 +56,7 @@ export type Confirmation = {
 export type CreateResult =
   | { ok: true; booking: Confirmation }
   | { ok: false; code: 'invalid'; fields: Partial<Record<string, ErrorCode>> }
-  | { ok: false; code: 'rate' | 'taken' | 'failed' | 'off' | 'exists' };
+  | { ok: false; code: 'rate' | 'taken' | 'failed' | 'off' | 'exists' | 'closed' };
 
 // ─── slots ─────────────────────────────────────────────────────────────────
 
@@ -82,6 +82,13 @@ async function busyTimes(deps: Deps, fresh: boolean): Promise<Interval[]> {
   }
   const ours = await deps.store.liveBetween(from, to, new Date(now.getTime() - PENDING_TTL_MS));
   return [...google, ...ours.map((b) => ({ start: b.startsAt.getTime(), end: b.endsAt.getTime() }))];
+}
+
+/** True when the site has taken its daily cap of new bookings (rolling 24 hours). */
+export async function isClosedToday(deps: Deps): Promise<boolean> {
+  const now = (deps.now ?? (() => new Date()))();
+  const cap = readLimits(deps.env ?? process.env).dailyCap;
+  return (await deps.store.countSince(new Date(now.getTime() - 86_400_000))) >= cap;
 }
 
 /** Bookable slots now. Throws when the calendar cannot be read (the caller shows the fallback). */
@@ -139,6 +146,8 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   const dayAgo = new Date(now.getTime() - 86_400_000);
   const limits = readLimits(env);
   if ((await deps.store.countSince(dayAgo, ipHash)) >= limits.perIpDay) return { ok: false, code: 'rate' };
+  // Site-wide daily cap: a flood of invitations stops here, and the visitor is sent to Telegram.
+  if ((await deps.store.countSince(dayAgo)) >= limits.dailyCap) return { ok: false, code: 'closed' };
 
   // The slot must be one we offer at this moment, against fresh free/busy.
   let slot: Slot | null;

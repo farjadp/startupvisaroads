@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RULES, bookingMode, readRules } from '../config';
 import { mockAdapter, type MockCalendar } from '../calendar';
 import { memoryStore } from '../store';
-import { availableSlots, cancelBooking, clearSlotCache, createBooking, viewBooking, type Deps } from '../service';
+import { availableSlots, cancelBooking, clearSlotCache, createBooking, isClosedToday, viewBooking, type Deps } from '../service';
 import { REFERENCE_RE, manageToken, newReference, verifyManageToken } from '../token';
 import { teamNotice } from '../notify';
 import { buildIcs } from '../ics';
@@ -282,5 +282,18 @@ describe('one upcoming booking per email (security review H1c)', () => {
     ]);
     expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
     expect([...calendar.events.values()].filter((e) => !e.cancelled)).toHaveLength(1);
+  });
+});
+
+describe('site-wide daily cap (security review H1d)', () => {
+  it('past BOOKING_DAILY_CAP new bookings in 24 hours, create answers closed and the slot list says so', async () => {
+    const { deps } = setup();
+    deps.env = { ...ENV, BOOKING_DAILY_CAP: '2' };
+    const at = (h: number, n: number) => request({ start: `2026-12-16T${h}:00:00.000Z`, details: { ...request().details, email: `cap${n}@example.com` } });
+    expect(await isClosedToday(deps)).toBe(false);
+    expect((await createBooking(at(14, 1), { ip: ip() }, deps)).ok).toBe(true);
+    expect((await createBooking(at(16, 2), { ip: ip() }, deps)).ok).toBe(true);
+    expect(await isClosedToday(deps)).toBe(true);
+    expect(await createBooking(at(18, 3), { ip: ip() }, deps)).toEqual({ ok: false, code: 'closed' });
   });
 });

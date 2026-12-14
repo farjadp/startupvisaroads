@@ -30,7 +30,7 @@ import SrDetailsStep from './SrDetailsStep';
 import SrReviewStep from './SrReviewStep';
 import SrBookingConfirmed, { type Confirmed } from './SrBookingConfirmed';
 import SrManageBooking from './SrManageBooking';
-import { QUIET, STEP_H2, STEP_LEAD } from './ui';
+import { GOLD, QUIET, STEP_H2, STEP_LEAD } from './ui';
 
 const TITLES = [C.intake.title, C.time.title, C.details.title, C.review.title] as const;
 const LEADS = [C.intake.lead, C.time.lead, C.details.lead, C.review.lead] as const;
@@ -82,6 +82,7 @@ export default function SrOwnBooking({
   const [s, dispatch] = useReducer(flowReducer, undefined, () => initialFlow());
   const [slots, setSlots] = useState<SlotsState>({ status: 'loading' });
   const [useFallback, setUseFallback] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [remembered, setRemembered] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [problem, setProblem] = useState<null | { kind: 'taken' | 'failed' | 'rate' | 'invalid' | 'exists' }>(null);
@@ -138,7 +139,12 @@ export default function SrOwnBooking({
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { slots: Slot[] };
+      const data = (await res.json()) as { slots: Slot[]; closed?: boolean };
+      if (data.closed) {
+        setClosed(true);
+        track('booking_fallback', { reason: 'closed' });
+        return;
+      }
       setSlots({ status: 'ready', slots: Array.isArray(data.slots) ? data.slots : [] });
     } catch {
       setSlots({ status: 'error' });
@@ -234,6 +240,11 @@ export default function SrOwnBooking({
       dispatch({ type: 'go', step });
       return;
     }
+    if (r.code === 'closed') {
+      setClosed(true);
+      track('booking_fallback', { reason: 'closed' });
+      return;
+    }
     if (r.code === 'exists') {
       idem.current = '';
       setProblem({ kind: 'exists' });
@@ -265,6 +276,20 @@ export default function SrOwnBooking({
           {C.fallback.lead}
         </p>
         {fallback}
+      </div>
+    );
+  }
+
+  if (closed && !manage) {
+    return (
+      <div className="flex h-full flex-col items-start gap-4 px-[18px] py-8 sm:px-7 lg:px-9">
+        <h2 className={STEP_H2}>{C.closed.title}</h2>
+        <p role="status" className={STEP_LEAD}>
+          {C.closed.lead}
+        </p>
+        <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={GOLD}>
+          {C.closed.telegram}
+        </a>
       </div>
     );
   }

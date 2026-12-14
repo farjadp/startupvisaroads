@@ -8,7 +8,7 @@
 // ============================================================================
 import { NextResponse, type NextRequest } from 'next/server';
 import { rateLimit } from '@/lib/rateLimit';
-import { availableSlots } from '@/lib/booking/service';
+import { availableSlots, isClosedToday } from '@/lib/booking/service';
 import { clientIp, liveDeps } from '@/lib/booking/server';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +20,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'rate' }, { status: 429 });
   }
   try {
+    if (await isClosedToday(deps)) {
+      return NextResponse.json({ slots: [], closed: true }, { headers: { 'Cache-Control': 'no-store' } });
+    }
     const slots = await availableSlots(deps);
     return NextResponse.json(
       { slots, durationMin: deps.rules.durationMin, zone: deps.rules.zone },
