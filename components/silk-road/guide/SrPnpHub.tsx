@@ -53,7 +53,7 @@ const PNP_REMAP = [
   String.raw`[&_.bg-\[\#1a1a1a\]]:bg-sr-mulberry-deep`,
   String.raw`[&_.text-\[\#CCFF00\]]:text-sr-saffron`,
   String.raw`[&_.bg-\[\#CCFF00\]]:bg-sr-saffron`,
-  String.raw`[&_.bg-\[\#CCFF00\]\/40]:bg-sr-saffron/30`,
+  String.raw`[&_.bg-\[\#CCFF00\]\/40]:bg-sr-saffron/[0.16]`,
   String.raw`[&_.text-\[\#1a1a1a\]]:text-sr-mulberry`,
   String.raw`[&_.text-\[\#1a1a1a\]\/70]:text-sr-mulberry-ink`,
   String.raw`[&_.border-\[\#1a1a1a\]]:border-sr-mulberry`,
@@ -279,8 +279,8 @@ export default function SrPnpHub() {
               <caption className="sr-only">مقایسه‌ی مسیرهای کارآفرینی استانی بریتیش کلمبیا، آلبرتا، منیتوبا، نوااسکوشیا، نیوبرانزویک و جزیره‌ی پرنس ادوارد در نوامبر ۲۰۲۶</caption>
               <thead className="bg-sr-mulberry-deep text-white">
                 <tr>
-                  {['استان', 'وضعیت (نوامبر ۲۰۲۶)', 'حداقل دارایی خالص', 'حداقل سرمایه‌گذاری', 'زبان', 'پیش از نامزدی'].map((h) => (
-                    <th key={h} scope="col" className="p-4 text-start font-bold">
+                  {['استان', 'وضعیت (نوامبر ۲۰۲۶)', 'حداقل دارایی خالص', 'حداقل سرمایه‌گذاری', 'زبان', 'پیش از نامزدی'].map((h, i) => (
+                    <th key={h} scope="col" className={`p-4 text-start font-bold ${i === 0 ? 'max-md:sticky max-md:start-0 max-md:z-[1] max-md:bg-sr-mulberry-deep' : ''}`}>
                       {h}
                     </th>
                   ))}
@@ -288,8 +288,9 @@ export default function SrPnpHub() {
               </thead>
               <tbody>
                 {provinces.map((p) => (
-                  <tr key={p.href} className="border-t border-sr-line-light align-top transition-colors odd:bg-sr-blush-tint hover:bg-sr-saffron/10">
-                    <th scope="row" className="p-4 text-start font-normal">
+                  <tr key={p.href} className="border-t border-sr-line-light bg-white align-top transition-colors odd:bg-sr-blush-tint md:hover:bg-sr-saffron/10">
+                    {/* Below md the province column stays put while the figures scroll under it. */}
+                    <th scope="row" className="p-4 text-start font-normal max-md:sticky max-md:start-0 max-md:z-[1] max-md:min-w-[9.5rem] max-md:bg-inherit max-md:shadow-[inset_-1px_0_0_theme(colors.sr.line-light)]">
                       <SmartLink href={p.href} className={`rounded-sm text-base font-black text-sr-mulberry underline decoration-sr-saffron decoration-2 underline-offset-4 hover:decoration-sr-mulberry ${focusNavy}`}>
                         {p.name}
                       </SmartLink>
