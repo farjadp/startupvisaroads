@@ -84,8 +84,9 @@ export default function SrStop({
   const check = mode.check !== null;
   const bullets = !steps && !check && s.bullets ? s.bullets : [];
   const restWords = words(rest.join(' ')) + words(bullets.join(' '));
-  // A cost list is itself a fold (each item opens), so it is not folded again.
-  const fold = restWords > 60 && !bulletList;
+  // A cost list is itself a fold (each item opens), so it is not folded again…
+  // …nor is a section with no lead paragraph: folding it would leave only its heading.
+  const fold = restWords > 60 && !bulletList && !!lead;
   const task = s.lead || widget ? 'این بخش را ببینید' : check ? 'شرایط را با خودتان بسنجید' : steps ? 'مراحل را تا آخر مرور کنید' : 'این بخش را بخوانید';
   const white = i % 2 === 1;
   const surface = white ? 'silk' : 'paper';

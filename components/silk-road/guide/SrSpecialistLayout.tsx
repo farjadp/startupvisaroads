@@ -142,7 +142,7 @@ export default function SrSpecialistLayout({
         {/* No data-sr-overhero: the header stays opaque and <main> already clears it (pt-20). */}
         <SrMasthead page={page} trail={trail} flag={flag} navStatus={navStatus} byline={!simple} />
 
-        {page.status && <SrStatusNotice status={page.status} dot={page.status.tone === 'closed' ? 'bg-sr-gold-dark' : 'bg-sr-mulberry'} />}
+        {page.status && <SrStatusNotice status={page.status} />}
 
         <SrSectionNav />
 
