@@ -52,7 +52,9 @@ export default function SrMiniArc() {
       <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" focusable="false" className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <mask id={mask} maskUnits="userSpaceOnUse" x="-10" y="-10" width={BOX.w + 20} height={BOX.h + 20}>
-            <path d={D} pathLength={1} strokeDasharray="1" fill="none" stroke="white" strokeWidth="20" className="animate-sr-route motion-reduce:animate-none" />
+            {/* Dash in user units (the arc is 355 long; 360 covers it), not pathLength="1":
+                at lg some engines stopped the reveal a third of the way (QA 04). */}
+            <path d={D} strokeDasharray="360" fill="none" stroke="white" strokeWidth="20" className="animate-sr-draw [--sr-len:360] motion-reduce:animate-none" />
           </mask>
         </defs>
         <path d={D} mask={`url(#${mask})`} fill="none" strokeWidth="2" strokeDasharray="0.1 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="stroke-sr-saffron" />

@@ -72,6 +72,9 @@ const config: Config = {
         marquee: "marquee 30s linear infinite",
         // Silk Road hero: the dashed route draws itself once (components/silk-road/home/SrHero.tsx).
         "sr-route": "srRoute 1.6s cubic-bezier(0.16,1,0.3,1) 0.2s both",
+        // The same draw in user units (--sr-len = the path's length), for masks
+        // where pathLength="1" is not honoured by every engine (QA 04, SrMiniArc).
+        "sr-draw": "srDraw 1.6s cubic-bezier(0.16,1,0.3,1) 0.2s both",
         // Silk Road hero headline: each line rises into its mask once. CSS, not
         // JS, so the h1 is on screen before hydration (foundation §5).
         "sr-rise": "srRise 0.8s cubic-bezier(0.16,1,0.3,1) both",
@@ -97,6 +100,8 @@ const config: Config = {
         // (--sr-rise: 0px). The masthead photo settles 1 → 1.04 once.
         "sr-card-in": "srCardIn 0.5s cubic-bezier(0.22,1,0.36,1) both",
         "sr-push": "srPush 0.9s cubic-bezier(0.22,1,0.36,1) both",
+        // Compare panel swap: each column slides in from the other's place (--sr-from).
+        "sr-from-x": "srFromX 0.25s cubic-bezier(0.22,1,0.36,1) both",
         // Route guides (components/route): step cards, approval dots, the raised flag.
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
@@ -110,6 +115,10 @@ const config: Config = {
         },
         srCardIn: {
           "0%": { opacity: "0", transform: "translateY(var(--sr-rise, 8px))" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+        srFromX: {
+          "0%": { opacity: "0.6", transform: "translateX(var(--sr-from, 0))" },
           "100%": { opacity: "1", transform: "none" },
         },
         srPush: {
@@ -154,6 +163,10 @@ const config: Config = {
           "92%": { transform: "translateX(-100%)", opacity: "0" },
           "93%": { transform: "translateX(0)", opacity: "0" },
           "100%": { transform: "translateX(0)", opacity: "1" },
+        },
+        srDraw: {
+          "0%": { strokeDashoffset: "var(--sr-len)" },
+          "100%": { strokeDashoffset: "0" },
         },
         srRoute: {
           "0%": { strokeDashoffset: "1" },
