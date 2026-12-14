@@ -399,3 +399,11 @@ describe('retention purge (security review M1)', () => {
     expect(await purgeExpired({ store, calendar: null, now: () => new Date('2028-06-01T00:00:00Z') })).toEqual({ deleted: 0, kept: 1 });
   });
 });
+
+describe('consent text (security review M3)', () => {
+  it('names every service that receives visitor data', async () => {
+    const { flow } = await import('@/content/fa/booking');
+    const text = flow.details.privacy(12);
+    for (const who of ['گوگل', 'تلگرام', 'Resend']) expect(text).toContain(who);
+  });
+});
