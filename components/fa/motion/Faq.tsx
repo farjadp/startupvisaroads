@@ -2,14 +2,19 @@
 
 // Accordion with real height animation and a rotating mark. Only one open per
 // group so the reader keeps their place; the summary stays a real button.
+//
+// `variant="silk"` is the website v2 (C04 Silk Road) look: navy on mist, two
+// columns from md up, the mark rotating + to × with its colours set by class
+// (transform only). The default ("ink") renders exactly as before.
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Plus } from 'lucide-react';
 import type { FaFaq } from '@/lib/fa/content';
 
-export default function Faq({ items, idPrefix = 'q' }: { items: FaFaq[]; idPrefix?: string }) {
+export default function Faq({ items, idPrefix = 'q', variant = 'ink' }: { items: FaFaq[]; idPrefix?: string; variant?: 'ink' | 'silk' }) {
   const [open, setOpen] = useState<number | null>(null);
   const reduced = useReducedMotion();
+  if (variant === 'silk') return <SilkFaq items={items} idPrefix={idPrefix} open={open} setOpen={setOpen} reduced={reduced === true} />;
   return (
     <div className="border-t border-[#1a1a1a]/20">
       {items.map((f, k) => {
@@ -49,6 +54,73 @@ export default function Faq({ items, idPrefix = 'q' }: { items: FaFaq[]; idPrefi
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * The answers stay in the server HTML (collapsed with `hidden`), so every
+ * answer is crawlable and readable without JavaScript, like the FAQPage
+ * JSON-LD that carries them. Opening fades and drops the answer in
+ * (opacity + transform); the height change itself is instant.
+ */
+function SilkFaq({
+  items,
+  idPrefix,
+  open,
+  setOpen,
+  reduced,
+}: {
+  items: FaFaq[];
+  idPrefix: string;
+  open: number | null;
+  setOpen: (k: number | null) => void;
+  reduced: boolean;
+}) {
+  const ease = [0.16, 1, 0.3, 1] as const;
+  return (
+    <div className="grid grid-cols-1 items-start gap-x-10 md:grid-cols-2">
+      {items.map((f, k) => {
+        const isOpen = open === k;
+        const id = `${idPrefix}-${k}`;
+        return (
+          <div key={f.q} className="border-b border-sr-navy/15">
+            <h3>
+              <button
+                type="button"
+                id={`${id}-q`}
+                aria-expanded={isOpen}
+                aria-controls={id}
+                onClick={() => setOpen(isOpen ? null : k)}
+                className="group flex min-h-11 w-full items-start justify-between gap-6 py-6 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-navy"
+              >
+                <span className="font-estedad text-lg font-bold leading-8 text-sr-navy">{f.q}</span>
+                <motion.span
+                  aria-hidden
+                  className={`mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
+                    isOpen ? 'border-sr-navy bg-sr-navy text-sr-gold' : 'border-sr-navy/40 text-sr-navy group-hover:border-sr-navy'
+                  }`}
+                  animate={{ rotate: isOpen ? 45 : 0 }}
+                  transition={reduced ? { duration: 0 } : { duration: 0.25, ease }}
+                >
+                  <Plus className="h-4 w-4" />
+                </motion.span>
+              </button>
+            </h3>
+            <motion.div
+              id={id}
+              role="region"
+              aria-labelledby={`${id}-q`}
+              hidden={!isOpen}
+              initial={false}
+              animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
+              transition={reduced ? { duration: 0 } : { duration: 0.25, ease }}
+            >
+              <p className="max-w-3xl pb-7 leading-[1.9] text-sr-navy/80">{f.a}</p>
+            </motion.div>
           </div>
         );
       })}
