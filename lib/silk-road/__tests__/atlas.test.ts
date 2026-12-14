@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { buildAtlas, assessmentCard, statusFor } from '../atlas';
+import { atlasDestinations } from '@/content/fa/silk-road';
+import { home } from '@/content/fa/home';
+import { isFaPath } from '@/lib/fa/paths';
+
+describe('v2 home destinations atlas', () => {
+  const atlas = buildAtlas();
+
+  it('has the fifteen Stitch destinations, each a real Persian page', () => {
+    expect(atlas).toHaveLength(15);
+    for (const d of atlas) expect(isFaPath(d.href), d.href).toBe(true);
+    expect(new Set(atlas.map((d) => d.key)).size).toBe(15);
+  });
+
+  it('keeps every home route card (bar the quiz) with its live copy', () => {
+    const cards = home.paths.cards.filter((c) => c.href !== '/which-path');
+    for (const c of cards) {
+      const d = atlas.find((a) => a.href === c.href);
+      expect(d, c.href).toBeDefined();
+      expect(d!.title).toBe(c.title);
+      expect(d!.body).toBe(c.body);
+      expect(d!.eyebrow).toBe(c.eyebrow);
+      expect(d!.fromHomeCard).toBe(true);
+    }
+    expect(atlas.filter((d) => d.fromHomeCard)).toHaveLength(cards.length);
+  });
+
+  it('gives the other ten their guide meta description, never empty', () => {
+    for (const d of atlas.filter((a) => !a.fromHomeCard)) {
+      expect(d.body.length, d.href).toBeGreaterThan(40);
+      expect(d.title).toBe(d.name);
+    }
+  });
+
+  it('takes status tags from lib/nav.ts', () => {
+    expect(atlas.find((d) => d.key === 'israel')!.status).toBe('باز نیست');
+    expect(atlas.find((d) => d.key === 'canada')!.status).toBe('استارتاپ ویزا · متوقف');
+    expect(atlas.find((d) => d.key === 'denmark')!.status).toBeNull();
+    expect(statusFor({ href: '/x', statusFrom: '/not-in-nav' })).toBeNull();
+  });
+
+  it('ships no photograph until one is licensed, and needs alt text when one is', () => {
+    for (const d of atlasDestinations) {
+      if (d.image) expect(d.imageAlt, d.key).toBeTruthy();
+    }
+  });
+
+  it('keeps the quiz card for the band under the atlas', () => {
+    expect(assessmentCard().href).toBe('/which-path');
+  });
+});

@@ -1,0 +1,86 @@
+// ============================================================================
+// lib/silk-road/atlas.ts
+// Builds the v2 home page's destinations atlas from content that already
+// exists. No copy is written here:
+//   · the five destinations with a home page card keep that card's eyebrow,
+//     title and body (content/fa/home.ts → paths.cards);
+//   · the other ten use their own guide's hero eyebrow and meta description;
+//   · status tags come from lib/nav.ts, the header's own data.
+// Kept free of React so it can be tested.
+// ============================================================================
+import { home } from '@/content/fa/home';
+import { atlasDestinations, type AtlasDestination } from '@/content/fa/silk-road';
+import { NAV, type NavLink } from '@/lib/nav';
+import { flagFor, type FlagCode } from '@/lib/fa/flags';
+import type { FaPage } from '@/lib/fa/content';
+import { page as italy } from '@/content/fa/europe-italy';
+import { page as spain } from '@/content/fa/europe-spain';
+import { page as belgium } from '@/content/fa/europe-belgium';
+import { page as bulgaria } from '@/content/fa/europe-bulgaria';
+import { page as uk } from '@/content/fa/uk-innovator-founder';
+import { page as usa } from '@/content/fa/usa';
+import { page as chile } from '@/content/fa/start-up-chile';
+import { page as turkey } from '@/content/fa/turkey-tech-visa';
+import { page as australia } from '@/content/fa/australia';
+import { page as israel } from '@/content/fa/israel';
+
+/** Guides whose meta description stands in for a home card. Keyed by path. */
+const GUIDES: Record<string, FaPage> = Object.fromEntries(
+  [italy, spain, belgium, bulgaria, uk, usa, chile, turkey, australia, israel].map((p) => [p.path, p]),
+);
+
+/** The two flags lib/fa/flags.ts can draw but does not map to a guide path. */
+const EXTRA_FLAGS: Record<string, FlagCode> = { '/uk/innovator-founder': 'gb', '/usa': 'us' };
+
+export type AtlasEntry = AtlasDestination & {
+  eyebrow: string;
+  /** The strip's heading: the home card title, or the country name. */
+  title: string;
+  body: string;
+  /** «‹label› · ‹status›» from lib/nav.ts, or null. */
+  status: string | null;
+  flag: FlagCode | null;
+  /** True for the five destinations that had a home page card. */
+  fromHomeCard: boolean;
+};
+
+function navLinks(): NavLink[] {
+  return NAV.fa.regions.flatMap((r) => r.links);
+}
+
+/**
+ * The status tag a strip shows, as the header shows it. When the status
+ * belongs to another route than the strip links to (Canada links to /pnp but
+ * reports the paused federal Start-up Visa), the route's nav label is named.
+ */
+export function statusFor(d: Pick<AtlasDestination, 'href' | 'statusFrom'>, links: NavLink[] = navLinks()): string | null {
+  if (!d.statusFrom) return null;
+  const link = links.find((l) => l.href === d.statusFrom);
+  if (!link?.status) return null;
+  return d.statusFrom === d.href ? link.status : `${link.label} · ${link.status}`;
+}
+
+export function buildAtlas(destinations: AtlasDestination[] = atlasDestinations): AtlasEntry[] {
+  const cards = home.paths.cards;
+  return destinations.map((d) => {
+    const card = cards.find((c) => c.href === d.href);
+    const guide = GUIDES[d.href];
+    if (!card && !guide) throw new Error(`atlas: no copy for ${d.href}`);
+    return {
+      ...d,
+      eyebrow: card ? card.eyebrow : guide.hero.eyebrow,
+      title: card ? card.title : d.name,
+      body: card ? card.body : guide.description,
+      status: statusFor(d),
+      flag: flagFor(d.href) ?? EXTRA_FLAGS[d.href] ?? null,
+      fromHomeCard: Boolean(card),
+    };
+  });
+}
+
+/** The home page's sixth card («کدام مسیر برای تیم شما؟»), shown as a band under the atlas. */
+export function assessmentCard() {
+  const card = home.paths.cards.find((c) => c.href === '/which-path');
+  if (!card) throw new Error('atlas: the /which-path card is missing from content/fa/home.ts');
+  return card;
+}
