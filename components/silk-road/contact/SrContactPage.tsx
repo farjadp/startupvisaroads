@@ -22,7 +22,7 @@ import JsonLd from '@/components/JsonLd';
 import Reveal from '@/components/fa/motion/Reveal';
 import SrIceHero from '../SrIceHero';
 import SrBoundaryCard from '../SrBoundaryCard';
-import SrBookingFrame from '../SrBookingFrame';
+import SrFocusedBookingFrame from '../SrFocusedBookingFrame';
 import SrLatin from '../guide/SrLatin';
 import { textLink } from '../buttons';
 import SrContactForm from './SrContactForm';
@@ -171,7 +171,7 @@ export default function SrContactPage() {
             {c.booking.heading}
           </h2>
           <p className="mb-6 mt-3 max-w-[62ch] text-base leading-[1.95] text-sr-ink">{c.booking.body}</p>
-          <SrBookingFrame
+          <SrFocusedBookingFrame
             embedUrl={BOOKING_IFRAME_URL}
             pageUrl={bookingPageUrl(BOOKING_IFRAME_URL)}
             telegramUrl={MAIN_CONTACT.telegram}

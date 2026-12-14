@@ -10,7 +10,8 @@
 import React from 'react';
 import { CalendarDays, Mail, Send } from 'lucide-react';
 import { trackPartner, type PartnerPlacement } from '@/lib/analytics';
-import SrBookingFrame, { SR_OPEN_BOOKING, SR_BOOKING_ANCHOR, type BookingFrameCopy } from '../SrBookingFrame';
+import { SR_OPEN_BOOKING, SR_BOOKING_ANCHOR, type BookingFrameCopy } from '../SrBookingFrame';
+import SrFocusedBookingFrame from '../SrFocusedBookingFrame';
 import { textLink } from '../buttons';
 
 export function SrPartnerCta({ label, placement, className }: { label: string; placement: PartnerPlacement; className: string }) {
@@ -52,7 +53,7 @@ export function SrPartnerBooking({
 }) {
   return (
     <>
-      <SrBookingFrame
+      <SrFocusedBookingFrame
         embedUrl={embedUrl}
         pageUrl={pageUrl}
         telegramUrl={telegramUrl}
