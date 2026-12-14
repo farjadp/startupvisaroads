@@ -50,6 +50,8 @@ export const toolsHub = {
     eligible: { heading: 'برای این مسیر واجد شرایطم؟', note: 'شرط‌های منتشرشده، یکی‌یکی' },
     money: { heading: 'چقدر پول لازم است؟', note: 'رقم رسمی برای خانواده‌ی شما' },
   },
+  /** On a checker card whose route is closed to Iranian passports. */
+  blockedIr: 'برای پاسپورت ایرانی بسته',
   cards: {
     map: {
       title: 'نقشه‌ی مسیرها',
@@ -97,7 +99,11 @@ export const toolsHub = {
 // ---------------------------------------------------------------------------
 // Route checker: /fa/tools/check/<slug>
 // ---------------------------------------------------------------------------
+const PASSPORT_NAME: Record<string, string> = { IR: 'ایرانی', RU: 'روسیه', BY: 'بلاروس' };
+
 export const checkerCopy = {
+  // Shown under the passport question when the route is closed to some passports (routes-v2 blockedCitizenships).
+  blockedFor: (codes: string[]) => `بسته برای پاسپورت ${codes.map((c) => PASSPORT_NAME[c] ?? c).join(' و ')}`,
   // در انتظار تأیید فرشاد
   meta: {
     title: (name: string) => `شرایط ${name} — بررسی رایگان در ۲ دقیقه`,

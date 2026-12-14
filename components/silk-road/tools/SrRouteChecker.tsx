@@ -73,7 +73,27 @@ function Question({
     const qid = a.kind === 'passport' ? 'citizenship' : a.kind === 'household' ? 'household' : a.question;
     const q = finderQuestion(qid);
     const opts = [{ id: UNKNOWN, label: T.unknown }, ...OPTIONS[qid].map((o) => ({ id: o.id, label: (q.options as Record<string, { label: string }>)[o.id]?.label ?? o.id }))];
-    if (opts.length <= 4) return <SrSegment name={id} legend={<SrLatin text={copy.title} />} hint={hint} options={opts.map((o) => ({ id: o.id, label: <SrLatin text={o.label} /> }))} value={v} onChange={(x) => set(a.id, x)} />;
+    // A passport-blocked route opens with the closure and its official reason (fa only, from routes-v2).
+    const blocked = a.kind === 'passport' && route.finder.blocked;
+    const control =
+      opts.length <= 4 ? (
+        <SrSegment name={id} legend={<SrLatin text={copy.title} />} hint={hint} options={opts.map((o) => ({ id: o.id, label: <SrLatin text={o.label} /> }))} value={v} onChange={(x) => set(a.id, x)} />
+      ) : (
+        <SrSelect id={id} label={<SrLatin text={copy.title} />} hint={hint} options={opts} value={v} onChange={(x) => set(a.id, x)} set={v !== UNKNOWN} />
+      );
+    if (blocked)
+      return (
+        <div className="grid gap-3">
+          <div className="rounded-sr-card border-s-4 border-sr-mulberry bg-sr-blush px-4 py-3">
+            <p className="text-[14px] font-black text-sr-mulberry">{C.blockedFor(blocked.codes)}</p>
+            <p className="mt-1 text-[13.5px] leading-[1.85] text-sr-mulberry-ink">
+              <SrLatin text={blocked.reason} />
+            </p>
+          </div>
+          {control}
+        </div>
+      );
+    if (opts.length <= 4) return control;
     return <SrSelect id={id} label={<SrLatin text={copy.title} />} hint={hint} options={opts} value={v} onChange={(x) => set(a.id, x)} set={v !== UNKNOWN} />;
   }
   if (a.kind === 'yesno') return <SrSegment name={id} legend={<SrLatin text={copy.title} />} options={yesNo} value={v} onChange={(x) => set(a.id, x)} />;
