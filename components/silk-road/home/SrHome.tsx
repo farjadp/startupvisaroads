@@ -27,10 +27,10 @@ import { assessmentCard, buildAtlas } from '@/lib/silk-road/atlas';
 import VideoRail from '@/components/fa/VideoRail';
 import Reveal from '@/components/fa/motion/Reveal';
 import Faq from '@/components/fa/motion/Faq';
+import { srBodyClass } from '@/lib/silk-road/fonts';
 import SrHero from './SrHero';
 import SrFolder from './SrFolder';
 import SrAtlas from './SrAtlas';
-import SrRule from './SrRule';
 
 export type SrHomeArticle = {
   id: string;
@@ -41,11 +41,12 @@ export type SrHomeArticle = {
   category: { name: string; slug?: string | null } | null;
 };
 
-const wrap = 'mx-auto max-w-[1320px] px-5 sm:px-8';
-const eyebrowLight = 'text-xs font-bold text-sr-navy/70';
-const eyebrowDark = 'text-xs font-bold text-sr-gold';
-const h2Light = 'font-sr text-[clamp(2rem,4.4vw,3.25rem)] font-black leading-[1.35] text-sr-navy [text-wrap:balance]';
-const h2Dark = 'font-sr text-[clamp(2rem,4.4vw,3.25rem)] font-black leading-[1.35] text-white [text-wrap:balance]';
+/** The design's column: 5.5% side margins, 1180px at most. */
+const wrap = 'mx-auto w-[89%] max-w-[1180px]';
+const eyebrowLight = 'text-xs font-extrabold text-sr-ink-muted';
+const eyebrowDark = 'text-xs font-extrabold text-sr-saffron';
+const h2Light = 'text-[clamp(30px,3.6vw,46px)] font-black leading-[1.3] text-sr-mulberry [text-wrap:balance]';
+const h2Dark = 'text-[clamp(30px,3.6vw,46px)] font-black leading-[1.3] text-sr-parchment [text-wrap:balance]';
 const focusNavy = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-navy';
 const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 const textLinkLight = `group inline-flex min-h-11 items-center gap-2 border-b-2 border-sr-gold pb-0.5 font-bold text-sr-navy transition-colors duration-150 hover:border-sr-navy ${focusNavy}`;
@@ -60,7 +61,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
   const quiz = assessmentCard();
 
   return (
-    <div className="w-full bg-white font-sr text-sr-navy">
+    <div className={`w-full bg-sr-parchment text-sr-mulberry ${srBodyClass}`}>
       <JsonLd
         data={[
           faServiceJsonLd(),
@@ -137,31 +138,29 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 5. STEPS — the method (the roadmap's three steps, outputs and link now sit in the hero) */}
-      <section aria-labelledby="sr-method-heading" className="bg-white py-20 lg:py-28">
-        <div className={wrap}>
-          <Reveal className="max-w-3xl">
-            <p className={eyebrowLight}>{h.method.label}</p>
-            <h2 id="sr-method-heading" className={`mt-3 ${h2Light}`}>
-              {h.method.heading}
-            </h2>
-            <p className="mt-6 text-lg leading-[1.95] text-sr-navy/80">{h.method.intro}</p>
+      {/* 5. STEPS — the method (Stitch .sr-timeline): a mulberry rule, Fraunces numerals with a saffron line */}
+      <section aria-labelledby="sr-method-heading" className="border-b border-sr-line-light bg-sr-parchment px-[5.5%] py-[88px] text-sr-mulberry">
+        <div className="mx-auto max-w-[1180px]">
+          <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-3xl">
+              <p className={eyebrowLight}>{h.method.label}</p>
+              <h2 id="sr-method-heading" className="text-[clamp(30px,3.6vw,46px)] font-black leading-[1.3]">
+                {h.method.heading}
+              </h2>
+              <p className="mt-4 max-w-[60ch] text-[15px] leading-[1.85] text-sr-mulberry-ink">{h.method.intro}</p>
+            </div>
           </Reveal>
-
-          <div className="mt-14">
-            <SrRule className="mb-8 h-[2px] w-full" />
-            <ol className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {h.method.steps.map((s, i) => (
-                <Reveal key={s.title} as="li" delay={i * 0.12} className="flex h-full flex-col rounded-sr-card border border-sr-navy/10 bg-white p-7 shadow-sm">
-                  <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full border-2 border-sr-gold bg-white font-sr text-lg font-black text-sr-navy">
-                    {s.n}
-                  </span>
-                  <h3 className="mt-6 font-sr text-2xl font-black leading-[1.5]">{s.title}</h3>
-                  <p className="mt-3 leading-[1.95] text-sr-navy/80">{s.body}</p>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
+          <ol className="grid grid-cols-1 gap-7 border-t-2 border-sr-mulberry pt-7 md:grid-cols-3">
+            {h.method.steps.map((s, i) => (
+              <Reveal key={s.title} as="li" delay={i * 0.12} className="flex flex-col gap-[10px]">
+                <span aria-hidden="true" className="inline-flex items-center gap-[10px] font-sr-num text-[40px] font-extrabold leading-none text-sr-mulberry after:h-[2px] after:flex-1 after:bg-sr-saffron after:content-['']">
+                  {s.n}
+                </span>
+                <h3 className="text-[19px] font-black leading-[1.6]">{s.title}</h3>
+                <p className="text-sm leading-[1.85] text-sr-ink-muted">{s.body}</p>
+              </Reveal>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -196,28 +195,32 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 7. TEAM — decided 13 Dec 2026: the team, not the founder (spec §4‌الف) */}
-      <section aria-labelledby="sr-team-heading" className="border-t border-sr-gold/30 bg-sr-navy py-20 text-white lg:py-28">
-        <div className={`${wrap} grid grid-cols-1 items-start gap-12 lg:grid-cols-12`}>
-          <Reveal className="relative aspect-[4/5] overflow-hidden rounded-sr-arch lg:col-span-4">
-            <Image src="/fa/img/about.webp" alt={imageAlt.about} fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
+      {/* 7. TEAM — decided 13 Dec 2026: the team, not the founder (spec §4‌الف). Stitch .sr-team with the arch frame. */}
+      <section aria-labelledby="sr-team-heading" className="bg-sr-mulberry px-[5.5%] py-[92px] text-sr-parchment">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          {/* .sr-arch-frame: the gold outline sits 14px up and to the right of the photo. */}
+          <Reveal className="relative mx-auto w-full max-w-[440px] pr-[14px] pt-[14px]">
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-[14px] left-[14px] right-0 top-0 rounded-sr-arch border-2 border-sr-saffron" />
+            <div className="relative z-[1] h-[440px] w-full overflow-hidden rounded-sr-arch">
+              <Image src="/fa/img/about.webp" alt={imageAlt.about} fill sizes="(min-width: 1024px) 440px, 100vw" className="object-cover" />
+            </div>
           </Reveal>
-          <div className="lg:col-span-8">
+          <div className="flex flex-col gap-5">
             <Reveal>
               <p className={eyebrowDark}>{teamPage.hero.eyebrow}</p>
-              <h2 id="sr-team-heading" className={`mt-3 ${h2Dark}`}>
+              <h2 id="sr-team-heading" className="mt-2 text-[clamp(30px,3.6vw,48px)] font-black leading-[1.28]">
                 {teamPage.hero.headline}
               </h2>
-              <p className="mt-6 max-w-[62ch] text-lg leading-[1.95] text-white/80">{teamPage.hero.sub}</p>
+              <p className="mt-5 max-w-[52ch] text-base leading-[1.85] text-white/90">{teamPage.hero.sub}</p>
             </Reveal>
 
             <Reveal delay={0.08}>
-              <ul aria-label={ui.teamListLabel} className="mt-10 grid grid-cols-1 gap-x-8 border-t border-white/10 sm:grid-cols-2">
+              <ul aria-label={ui.teamListLabel} className="mt-[10px] grid grid-cols-1 gap-6 border-t border-white/20 pt-[22px] sm:grid-cols-2">
                 {TEAM_MEMBERS.map((m) => (
-                  <li key={m.id} className="border-b border-white/10 py-4">
-                    <p className="font-sr text-lg font-bold">{m.nameFa}</p>
-                    <p className="mt-1 text-sm leading-6 text-white/75">{m.roleFa}</p>
-                    {m.locationFa && <p className="mt-1 text-xs text-sr-gold">{m.locationFa}</p>}
+                  <li key={m.id}>
+                    <p className="mb-1 text-base font-black leading-[1.6] text-sr-saffron">{m.nameFa}</p>
+                    <p className="text-[13px] leading-[1.7] text-white/80">{m.roleFa}</p>
+                    {m.locationFa && <p className="mt-0.5 text-xs text-white/60">{m.locationFa}</p>}
                   </li>
                 ))}
               </ul>
@@ -323,19 +326,19 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </section>
       )}
 
-      {/* 10. FAQ — all six, two columns */}
-      <section aria-labelledby="sr-faq-heading" className="bg-sr-mist py-20 lg:py-24">
-        <div className={wrap}>
-          <Reveal className="mb-10">
-            <h2 id="sr-faq-heading" className={h2Light}>
+      {/* 10. FAQ — all six (Stitch .sr-faq: heading column, then the list) */}
+      <section aria-labelledby="sr-faq-heading" className="bg-sr-blush px-[5.5%] py-[84px] text-sr-mulberry">
+        <div className="mx-auto grid max-w-[1040px] grid-cols-1 items-start gap-12 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+          <Reveal className="flex flex-col items-start gap-5">
+            <h2 id="sr-faq-heading" className="text-[clamp(28px,3.2vw,42px)] font-black leading-[1.3]">
               {liveHome.faqHeading}
             </h2>
+            <Link href={liveHome.faqAll.href} className={textCtaLight}>
+              {liveHome.faqAll.label}
+              <ArrowLeft aria-hidden="true" className={arrowNudge} />
+            </Link>
           </Reveal>
           <Faq items={h.faqs} idPrefix="home" variant="silk" />
-          <Link href={liveHome.faqAll.href} className={`mt-10 ${textLinkLight}`}>
-            {liveHome.faqAll.label}
-            <ArrowLeft aria-hidden="true" className={arrowNudge} />
-          </Link>
         </div>
       </section>
 

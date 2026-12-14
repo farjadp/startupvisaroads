@@ -3,9 +3,8 @@
 // Accordion with real height animation and a rotating mark. Only one open per
 // group so the reader keeps their place; the summary stays a real button.
 //
-// `variant="silk"` is the website v2 (C04 Silk Road) look: navy on mist, two
-// columns from md up, the mark rotating + to × with its colours set by class
-// (transform only). The default ("ink") renders exactly as before.
+// `variant="silk"` is the website v2 (C04 Silk Road) look (Stitch .sr-faq-list):
+// one column, hairlines, a Fraunces + rotating to × (transform only). The default ("ink") renders exactly as before.
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Plus } from 'lucide-react';
@@ -81,13 +80,15 @@ function SilkFaq({
   reduced: boolean;
 }) {
   const ease = [0.16, 1, 0.3, 1] as const;
+  // Stitch .sr-faq-list: a mulberry rule on top, hairlines between, 17px / 800
+  // questions, a Fraunces + that turns to ×, 14px answers.
   return (
-    <div className="grid grid-cols-1 items-start gap-x-10 md:grid-cols-2">
+    <div className="flex flex-col border-t border-sr-mulberry">
       {items.map((f, k) => {
         const isOpen = open === k;
         const id = `${idPrefix}-${k}`;
         return (
-          <div key={f.q} className="border-b border-sr-navy/15">
+          <div key={f.q} className="border-b border-sr-mulberry/25">
             <h3>
               <button
                 type="button"
@@ -95,18 +96,16 @@ function SilkFaq({
                 aria-expanded={isOpen}
                 aria-controls={id}
                 onClick={() => setOpen(isOpen ? null : k)}
-                className="group flex min-h-11 w-full items-start justify-between gap-6 py-6 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-navy"
+                className="group flex min-h-11 w-full items-center justify-between gap-4 py-[18px] text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
               >
-                <span className="font-estedad text-lg font-bold leading-8 text-sr-navy">{f.q}</span>
+                <span className="text-[17px] font-extrabold leading-[1.7] text-sr-mulberry">{f.q}</span>
                 <motion.span
                   aria-hidden
-                  className={`mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
-                    isOpen ? 'border-sr-navy bg-sr-navy text-sr-gold' : 'border-sr-navy/40 text-sr-navy group-hover:border-sr-navy'
-                  }`}
+                  className="grid h-8 w-8 shrink-0 place-items-center font-sr-num text-2xl font-semibold leading-none text-sr-mulberry"
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={reduced ? { duration: 0 } : { duration: 0.25, ease }}
                 >
-                  <Plus className="h-4 w-4" />
+                  +
                 </motion.span>
               </button>
             </h3>
@@ -122,7 +121,7 @@ function SilkFaq({
               }`}
             >
               <div className="min-h-0 overflow-hidden">
-                <p className={`max-w-3xl pb-7 leading-[1.9] text-sr-navy/80 transition-opacity duration-[250ms] motion-reduce:transition-none ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{f.a}</p>
+                <p className={`max-w-[60ch] pb-[18px] text-sm leading-[1.85] text-sr-mulberry-ink transition-opacity duration-[250ms] motion-reduce:transition-none ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{f.a}</p>
               </div>
             </div>
           </div>
