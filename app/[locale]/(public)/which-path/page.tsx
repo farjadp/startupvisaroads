@@ -20,6 +20,8 @@ import RouteAtlas from '@/components/fa/RouteAtlas';
 import { ATLAS } from '@/lib/fa/route-atlas';
 import { meta } from '@/content/fa/which-path';
 import WhichPathEn from './WhichPathEn';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import SrWhichPath from '@/components/silk-road/assessment/SrWhichPath';
 import { EN_META, EN_PATH } from './en-copy';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -39,8 +41,8 @@ export default async function WhichPathFa({ params }: Props) {
   setRequestLocale(locale);
   if (locale === 'en') return <WhichPathEn />;
 
-  return (
-    <div className="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto bg-[#F2F0E9] font-vazir">
+  // The three JSON-LD blocks, byte for byte the same with v2 on or off.
+  const jsonLd = (
       <JsonLd
         data={[
           faServiceJsonLd(),
@@ -72,6 +74,12 @@ export default async function WhichPathFa({ params }: Props) {
           },
         ]}
       />
+  );
+  // Website v2 (template 07): same metadata, JSON-LD, h1 and widgets in the Silk Road desk.
+  if (siteV2For('fa')) return <SrWhichPath jsonLd={jsonLd} />;
+  return (
+    <div className="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto bg-[#F2F0E9] font-vazir">
+      {jsonLd}
       <div className="pt-12 pb-4 md:pt-20">
         <PathQuiz />
       </div>
