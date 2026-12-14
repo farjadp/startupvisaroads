@@ -56,6 +56,14 @@ export default function SrHeader() {
     setDrawerOpen(false);
   }, [pathname]);
 
+  // Inner pages whose v2 hero sits under the bar (the programme page, spec 03
+  // open question 2) mark it with data-sr-overhero; the bar is transparent
+  // over it, like on the home page, until the reader scrolls.
+  const [heroPage, setHeroPage] = useState(false);
+  useEffect(() => {
+    setHeroPage(!!document.querySelector('[data-sr-overhero]'));
+  }, [pathname]);
+
   useEffect(() => {
     if (!openMenu) {
       openedByHover.current = null;
@@ -110,9 +118,9 @@ export default function SrHeader() {
 
   // Stitch .sr-nav-links: 13px / 700, colour to saffron on hover (200 ms).
   const navText = 'text-[13px] font-bold text-white transition-colors duration-200 hover:text-sr-saffron';
-  // On the home page the bar sits on the hero photograph, transparent with a
-  // hairline (Stitch .sr-nav), until the reader scrolls or opens a menu.
-  const overHero = pathname === '/' && !scrolled && !drawerOpen && openMenu === null;
+  // On the home page (and programme pages) the bar sits on the hero photograph,
+  // transparent with a hairline (Stitch .sr-nav), until the reader scrolls or opens a menu.
+  const overHero = (pathname === '/' || heroPage) && !scrolled && !drawerOpen && openMenu === null;
 
   return (
     <>
