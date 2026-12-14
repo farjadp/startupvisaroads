@@ -121,7 +121,8 @@ export default function SrToolsHub({ jsonLd, checks }: { jsonLd: React.ReactNode
                         <li key={c.slug}>
                           <SrToolLink href={checkPath(c.slug as never)} tool={`check:${c.slug}`} placement="hub" className={`inline-flex min-h-11 items-center rounded-sm text-[14px] font-bold text-sr-mulberry-ink underline decoration-sr-saffron decoration-2 underline-offset-4 hover:decoration-sr-mulberry ${ringMul}`}>
                             {/* One run inside the flex link, so the spaces and the parenthesis stay in place. */}
-                            <span>
+                            {/* A Latin programme name stays on one line («National Innovation, subclass 858»). */}
+                            <span className="[&_bdi]:whitespace-nowrap">
                               <SrLatin text={H.cards.check.question(c.name)} />
                             </span>
                           </SrToolLink>
