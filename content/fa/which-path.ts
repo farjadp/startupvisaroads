@@ -345,7 +345,8 @@ export const finder = {
     thinNote: 'شرایط کمی از پیش سنجیدنی است', // live (app: thin)
     thinAll: (agency: string) => `همه‌ی پیش‌شرط‌هایی را که از این‌جا سنجیده می‌شود دارید · بقیه را ${agency} بررسی می‌کند`,
     thinSome: (met: number, n: number, agency: string) => `${toFa(met)} از ${toFa(n)} پیش‌شرطِ سنجیدنی را دارید · بقیه را ${agency} بررسی می‌کند`,
-    judged: (agency: string) => `تصمیم با ${agency}`,
+    // The authority is named in full in the line above the rows; the chip stays short.
+    judged: 'تصمیم با مرجع رسمی',
     notAsked: 'این‌جا پرسیده نشد',
     noGuide: 'راهنمای فارسی ندارد',
     source: 'منبع رسمی',

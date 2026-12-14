@@ -26,12 +26,6 @@ export function flagOf(country: string): FlagCode | null {
   return code in FLAG_NAME ? (code as FlagCode) : null;
 }
 
-/** The authority's short name for a row chip: the Latin name in brackets when there is one («Migrationsverket»), else the whole name. */
-export function shortAgency(agency: string): string {
-  const m = /\(([^()]+)\)\s*$/.exec(agency);
-  return m ? m[1] : agency;
-}
-
 const STATE_ICON = { met: Check, close: CircleDot, 'not-yet': X, unscored: Minus } as const;
 const STATE_TONE = {
   met: 'bg-sr-mulberry text-white',
@@ -92,7 +86,7 @@ function RouteItem({ c, rank, size }: { c: RouteCard; rank: number; size: number
         {c.rows.map((r) => {
           const Icon = STATE_ICON[r.state];
           // Unscored rows say why: the authority decides it, or the finder did not ask it.
-          const chip = r.state !== 'unscored' ? F.result.states[r.state] : r.judged ? F.result.judged(shortAgency(c.agency)) : F.result.notAsked;
+          const chip = r.state !== 'unscored' ? F.result.states[r.state] : r.judged ? F.result.judged : F.result.notAsked;
           return (
             <li key={r.key} className="flex items-start gap-2.5 text-[13.5px] leading-[1.75] text-sr-mulberry-ink">
               <span className={`mt-0.5 inline-flex max-w-[45%] shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold ${STATE_TONE[r.state]}`}>
