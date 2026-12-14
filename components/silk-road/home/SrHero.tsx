@@ -27,6 +27,7 @@ import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
 import { Link } from '@/navigation';
 import { home } from '@/content/fa/home';
 import { heroSecondary, imageAlt, ui } from '@/content/fa/silk-road';
+import { heroMapNote } from '@/content/fa/silk-road-home';
 import SrFlightPath from './SrFlightPath';
 
 const rise = 'block animate-sr-rise motion-reduce:animate-none';
@@ -86,7 +87,7 @@ export default function SrHero() {
           </Link>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs leading-[1.85] text-white/75">
-          <p id="hero-assessment-note">{h.assessmentNote}</p>
+          <p id="hero-assessment-note">{heroMapNote}</p>
           <p className="max-w-[60ch]">{h.positioning}</p>
         </div>
       </div>

@@ -26,7 +26,7 @@ import { home, CONTACT } from '@/content/fa/home';
 import { page as teamPage } from '@/content/fa/team';
 import { TEAM_MEMBERS } from '@/content/team';
 import { videosById } from '@/content/fa/videos';
-import { atlasHead, channels, founderNote, homeFaqs, journey, teamPhotoAlt, videoLabels } from '@/content/fa/silk-road-home';
+import { atlasHead, channels, founderNote, homeFaqs, journey, mapBand, teamPhotoAlt, videoLabels } from '@/content/fa/silk-road-home';
 import { imageAlt, liveHome, teamActions, ui } from '@/content/fa/silk-road';
 import { assessmentCard, homeAtlas } from '@/lib/silk-road/atlas';
 import Reveal from '@/components/fa/motion/Reveal';
@@ -84,7 +84,7 @@ function TeamMark({ m }: { m: TeamMember }) {
 export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
   const h = home;
   const atlas = homeAtlas();
-  const quiz = assessmentCard();
+  const quiz = { ...assessmentCard(), ...mapBand };
 
   return (
     <div className={`w-full bg-sr-parchment text-sr-mulberry ${srBodyClass}`}>

@@ -142,3 +142,12 @@ describe('/fa home route', () => {
     expect(off).toContain('مهاجرت کاغذبازی نیست');
   });
 });
+
+describe('the map wording on the v2 home', () => {
+  it('describes /which-path as the route map, not seven questions', async () => {
+    const { mapBand, heroMapNote } = await import('@/content/fa/silk-road-home');
+    for (const s of [mapBand.eyebrow, mapBand.body, heroMapNote]) expect(s).not.toMatch(/هفت سؤال|۷ سؤال|۳ دقیقه/);
+    expect(mapBand.body).toContain('نقشه');
+    expect(heroMapNote).toContain('نقشه');
+  });
+});

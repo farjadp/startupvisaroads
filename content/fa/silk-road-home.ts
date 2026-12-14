@@ -82,6 +82,18 @@ export const atlasHead = {
   sub: 'هر کشور نهاد ارزیاب و معیار خودش را دارد. آماده‌سازی برای پنل دانمارک با آماده‌سازی برای یک استان کانادا یکی نیست، و اولین کار ما این است که مسیر درست را با شما انتخاب کنیم.',
 };
 
+/**
+ * /which-path is the route map now, not the seven-question quiz. The band under
+ * the atlas and the hero's note under its button say so, in the v2 nav's map
+ * wording (lib/silk-road/nav.ts → v2Nav, content/fa/tools.ts → eyebrow).
+ * content/fa/home.ts keeps the live «هفت سؤال» for the v1 page.
+ */
+export const mapBand = {
+  eyebrow: 'رایگان · بدون ثبت‌نام',
+  body: 'همه‌ی مسیرها در یک نقشه: پاسپورت، زبان و پولتان را تنظیم کنید و ببینید کدام باز است و چرا.',
+};
+export const heroMapNote = 'همه‌ی مسیرها در یک نقشه، رایگان و بدون ثبت‌نام';
+
 /** The founder note in the team band. Same meaning as the live note, plainer words. */
 export const founderNote = {
   quote: 'ارزیاب اول کسب‌وکار شما را می‌خواند، بعد فرم را.',
