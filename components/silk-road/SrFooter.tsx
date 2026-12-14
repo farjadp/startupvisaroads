@@ -4,6 +4,8 @@
 // current components/Footer.tsx renders for fa stays — every sitemap column
 // from lib/nav.ts, the social icons, both app-store badges, the contact line,
 // both company names, the booking link, the disclaimer, privacy and terms —
+// plus the Telegram support line and the @visaroads channel (from the old
+// inner-page contact box, which v2 does not render) —
 // on navy with gold accents.
 //
 // Heading outline fixed (spec §5): the brand is not a heading (the old
@@ -100,6 +102,14 @@ export default async function SrFooter() {
               {' · '}
               <a href={MAIN_CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">
                 واتساپ
+              </a>
+              <br />
+              <a href={MAIN_CONTACT.telegram} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">
+                {ui.telegramSupport} <bdi dir="ltr">{MAIN_CONTACT.telegramHandle}</bdi>
+              </a>
+              <br />
+              <a href={MAIN_CONTACT.telegramChannel} target="_blank" rel="noopener noreferrer" className="transition-colors duration-150 hover:text-sr-gold">
+                {ui.telegramChannel} <bdi dir="ltr">{MAIN_CONTACT.telegramChannelHandle}</bdi>
               </a>
               <br />
               {MAIN_CONTACT.emails.map((email) => (

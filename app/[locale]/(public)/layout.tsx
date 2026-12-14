@@ -23,17 +23,17 @@ export default async function PublicLayout({
   setRequestLocale(locale);
 
   // Website v2 (C04 Silk Road): Persian only, behind NEXT_PUBLIC_SITE_V2. The
-  // inner-page contact box stays — no action is dropped — and the gold band
-  // sits between it and the footer.
+  // old inner-page contact box (ContactCTA) is not rendered: its booking
+  // link, phone, WhatsApp, Telegram and emails are in the gold band, and its
+  // YouTube link and the Telegram channel in the footer — no action is lost.
   if (siteV2For(locale)) {
     return (
       <>
         <PageTracker />
         <SrHeader />
-        <main className="flex-grow pt-20">
+        <main id="main-content" tabIndex={-1} className="flex-grow pt-20 focus:outline-none">
           {children}
         </main>
-        <ContactCTA />
         <SrCtaBand />
         <SrFooter />
         <AppBar locale="fa" copy={appBarCopy('fa', ROUTES_V2.length)} />
