@@ -115,8 +115,11 @@ export default function SrBlogSearch({
       setOpen(false);
       router.push(`/fa/blog/${list[active].slug}`);
     } else if (e.key === 'Escape') {
-      if (open) setOpen(false);
-      else setValue('');
+      // First Esc only closes the list: stop the search input's native clear.
+      if (open) {
+        e.preventDefault();
+        setOpen(false);
+      } else setValue('');
       setActive(-1);
     } else if (e.key === 'Tab') {
       setOpen(false);
