@@ -262,14 +262,15 @@ html[dir="rtl"]:has([data-sr-shell]) ::selection { background: #C9A15B; color: #
 html[dir="rtl"]:has([data-sr-shell]) { accent-color: #C9A15B; }
 /* v2: content never waits on JS or a scroll to be visible (design QA 14 Dec
    2026). Every in-view entrance (Reveal, MaskText, Rule, SlowZoom, the pricing
-   PaymentTimeline) carries data-sr-reveal; with no scripting or with reduced
+   PaymentTimeline) carries the class sr-reveal (a class, not a data-*
+   attribute: motion drops data-* from its server render); with no scripting or with reduced
    motion it shows its final state at once. !important beats motion's inline
    opacity / transform / filter. Motion stays an enhancement. */
 @media (scripting: none) {
-  [data-sr-shell] [data-sr-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+  [data-sr-shell] .sr-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-sr-shell] [data-sr-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+  [data-sr-shell] .sr-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 /* v2 guides: the fixed header (80px) plus the sticky rail or section bar sit
    over anchored and focused content; keep both clear of them. */

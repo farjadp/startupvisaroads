@@ -28,9 +28,8 @@ export default function PaymentTimeline({ steps, numbers, locale, skin = 'paper'
     <div className="relative">
       {/* the line: vertical on phones, horizontal from md */}
       <motion.span
-        data-sr-reveal="1"
         aria-hidden
-        className={`absolute top-0 h-full w-[3px] ${lineCls} ltr:left-[22px] rtl:right-[22px] md:hidden`}
+        className={`sr-reveal absolute top-0 h-full w-[3px] ${lineCls} ltr:left-[22px] rtl:right-[22px] md:hidden`}
         style={{ originY: 0 }}
         initial={{ scaleY: 0 }}
         whileInView={{ scaleY: 1 }}
@@ -38,9 +37,8 @@ export default function PaymentTimeline({ steps, numbers, locale, skin = 'paper'
         transition={reduced ? instant : { duration: 1.2, ease: EASE }}
       />
       <motion.span
-        data-sr-reveal="1"
         aria-hidden
-        className={`absolute top-[22px] hidden h-[3px] ${lineCls} md:block`}
+        className={`sr-reveal absolute top-[22px] hidden h-[3px] ${lineCls} md:block`}
         // from the first node's centre to the last one's (columns are 1fr with a 24px gap)
         style={{ originX: isRtl ? 1 : 0, insetInlineStart: 22, insetInlineEnd: `calc(${100 / Math.max(steps.length, 1)}% - ${(24 * (steps.length - 1)) / Math.max(steps.length, 1)}px - 22px)` }}
         initial={{ scaleX: 0 }}
@@ -51,9 +49,8 @@ export default function PaymentTimeline({ steps, numbers, locale, skin = 'paper'
       <ol className="relative grid gap-10 md:auto-cols-fr md:grid-flow-col md:gap-6">
         {steps.map((s, i) => (
           <motion.li
-            data-sr-reveal="1"
             key={i}
-            className="relative flex gap-5 md:flex-col md:gap-4"
+            className="sr-reveal relative flex gap-5 md:flex-col md:gap-4"
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={view}

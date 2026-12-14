@@ -14,9 +14,8 @@ export default function Rule({ className }: { className?: string }) {
   const cls = `block h-[2px] w-16 bg-[#CCFF00] origin-right ${className ?? ''}`;
   return (
     <motion.span
-      data-sr-reveal="1"
       aria-hidden
-      className={cls}
+      className={`sr-reveal ${cls}`}
       initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
       viewport={{ once: true, margin: '-10% 0px' }}
