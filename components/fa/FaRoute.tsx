@@ -183,7 +183,7 @@ export function FaSteps({ stopId, steps }: { stopId: string; steps: FaStep[] }) 
 }
 
 /** `silk`: the website v2 closing band (44px target, saffron focus ring); default unchanged. */
-export function FaCopy({ value, variant = 'ink' }: { value: string; variant?: 'ink' | 'silk' }) {
+export function FaCopy({ value, variant = 'ink' }: { value: string; variant?: 'ink' | 'silk' | 'silk-light' }) {
   const [label, setLabel] = useState('کپی');
   return (
     <button
@@ -197,9 +197,11 @@ export function FaCopy({ value, variant = 'ink' }: { value: string; variant?: 'i
         }
         setTimeout(() => setLabel('کپی'), 1800);
       }}
-      aria-live={variant === 'silk' ? 'polite' : undefined}
+      aria-live={variant !== 'ink' ? 'polite' : undefined}
       className={
-        variant === 'silk'
+        variant === 'silk-light'
+          ? 'inline-flex min-h-11 items-center rounded-full border border-sr-line-light bg-white px-3 text-xs font-bold text-sr-mulberry transition-colors duration-150 hover:border-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry'
+          : variant === 'silk'
           ? 'inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 text-xs font-bold text-white transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron'
           : 'rounded-full border border-white/30 px-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10'
       }

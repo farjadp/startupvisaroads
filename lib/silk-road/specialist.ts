@@ -159,3 +159,10 @@ export function codeOf(title: string): string | null {
   const m = title.match(/[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*(?:\s+[A-Z]{2,}[A-Z0-9-]*)*/);
   return m ? m[0] : null;
 }
+
+/** 4795 → «۴٬۷۹۵» (Persian digits, Persian thousands separator). */
+export const faMoney = (n: number) =>
+  n
+    .toLocaleString('en-US')
+    .replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+    .replace(/,/g, '٬');

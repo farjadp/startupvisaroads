@@ -41,3 +41,72 @@ export const programmeLabels = {
   /** Hidden suffix of every external source link, for screen readers. */
   newWindow: '(در پنجره‌ی تازه)',
 } as const;
+
+/**
+ * Templates 02 (country overview) and 04 (specialist guide): interface labels
+ * only (specs 02 §9 and 04 §9). AWAITING APPROVAL, each one a label, not a
+ * claim. Section titles, figures and every sentence stay live content.
+ */
+export const specialistLabels = {
+  /** Masthead itinerary card (live wording of the guide hero card). */
+  itinerary: 'مسیر شما در این صفحه',
+  /** Section bar: aria-label, and the contact links at its end (live SectionNav wording). */
+  sectionNav: 'بخش‌های این صفحه',
+  askTelegram: 'در تلگرام بپرسید',
+  whatsapp: 'واتساپ',
+
+  /** Fee estimator (spec 04 §9, Stitch interface labels). */
+  fees: {
+    controls: 'اعضای پرونده',
+    principal: 'متقاضی اصلی',
+    principalFixed: '۱ نفر (ثابت)',
+    partner: 'همسر یا شریک',
+    no: 'خیر',
+    yes: 'بله',
+    children: 'فرزندان',
+    fewer: 'یک فرزند کمتر',
+    more: 'یک فرزند بیشتر',
+    receipt: 'رسید هزینه‌های دولتی',
+    lineChildren: (n: string) => `فرزندان (${n} نفر)`,
+    total: 'جمع',
+    biometrics: 'بیومتریک',
+    totalWithBiometrics: 'جمع با بیومتریک',
+    outside: 'بیرون از این رسید',
+    readOn: 'نرخ‌های رسمی IRCC، خوانده‌شده در',
+    sourceLink: 'فهرست هزینه‌های IRCC',
+    stickyTotal: 'جمع',
+  },
+
+  /** Settlement-funds band (spec 04 §5.5). */
+  funds: {
+    select: 'اندازه‌ی خانواده',
+    person: (n: string) => `${n} نفر`,
+    beyond: (n: string, extra: string) => `${n} نفر (۷ + ${extra} نفر اضافه)`,
+    result: 'تمکن لازم',
+    tableCaption: 'جدول تمکن مالی IRCC بر اساس اندازه‌ی خانواده، به دلار کانادا',
+    colSize: 'اندازه‌ی خانواده',
+    colAmount: 'تمکن لازم',
+    extraRow: 'هر نفر اضافه پس از هفت نفر',
+    updated: 'به‌روزرسانی جدول IRCC:',
+  },
+
+  /** Comparison cards (spec 04 §5.7). */
+  compare: {
+    minimum: 'حداقل سرمایه‌گذاری',
+    region: 'سه نوع سازمان تأییدشده',
+  },
+
+  /** Next links (spec 04 §6). */
+  next: { csv: 'راهنماهای ویزای استارتاپ کانادا', usa: 'راهنماهای آمریکا' },
+
+  /** Country overview (spec 02 §9). */
+  country: {
+    /** Hero ghost → #routes (replaces the held comparison drawer). */
+    seeRoutes: 'مسیرها را ببینید',
+    /** Route accordion title on /fa/usa (spec 02 open question 1: Stitch). */
+    routesTitle: 'کدام مسیر را می‌خواهید بشناسید؟',
+    snapshot: 'خلاصه‌ی مسیر',
+    open: 'باز کردن',
+    preview: 'پیش‌نمایش',
+  },
+} as const;
