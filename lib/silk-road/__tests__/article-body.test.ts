@@ -89,6 +89,13 @@ describe('normaliseBody on real articles', () => {
     expect($('a bdi').length).toBe(0);
   });
 
+  it("keeps a Latin name with an apostrophe in one bdi (QA: «Newfoundland and Labrador's Office»)", () => {
+    for (const q of ["'", '’']) {
+      const out = normaliseBody(`<p>دفتر Newfoundland and Labrador${q}s Office پاسخ داد.</p>`);
+      expect(out.html).toContain(`<bdi dir="ltr">Newfoundland and Labrador${q}s Office</bdi>`);
+    }
+  });
+
   it('does not mark absolute links to the site itself as external (magazine SEO gate)', () => {
     const prev = process.env.NEXT_PUBLIC_SITE_URL;
     process.env.NEXT_PUBLIC_SITE_URL = 'https://staging.visaroads.test';

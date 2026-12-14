@@ -67,7 +67,7 @@ const NUMBER_FIGURE = {
   svg: 'block h-auto w-full overflow-visible',
 };
 
-const LATIN_RUN = /[A-Za-z][A-Za-z0-9&.\-+/]*(?:[ ][A-Za-z0-9][A-Za-z0-9&.\-+/]*)*/g;
+const LATIN_RUN = /[A-Za-z][A-Za-z0-9&.\-+/'’]*(?:[ ][A-Za-z0-9][A-Za-z0-9&.\-+/'’]*)*/g;
 const NO_BDI_INSIDE = new Set(['a', 'svg', 'code', 'pre', 'th', 'bdi', 'script', 'style', 'title', 'text', 'tspan']);
 
 function isElement(n: AnyNode): n is Element {
