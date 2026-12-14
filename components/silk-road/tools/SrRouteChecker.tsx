@@ -10,7 +10,7 @@
 // ============================================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
-import { toUsdExact } from '@/lib/fx';
+import { convert, toUsdExact, type FxCurrency } from '@/lib/fx';
 import { OPTIONS, bookingHrefFromFinder } from '@/lib/fa/route-finder';
 import { UNKNOWN, answeredCount, moneyCurrencies, parseAmount, runCheck, type CheckAnswers, type CheckAsk, type CheckRoute, type CheckRow } from '@/lib/fa/route-check';
 import { finderQuestion } from '@/content/fa/which-path';
@@ -18,7 +18,7 @@ import { checkerCopy as C, toolsCommon as T } from '@/content/fa/tools';
 import { trackToolResult } from '@/lib/analytics';
 import SrLatin from '../guide/SrLatin';
 import SrToolLink from './SrToolLink';
-import { SrSegment, SrSelect, SrStatusChip, ringMul, type ChipTone } from './SrToolParts';
+import { SrMoney, SrSegment, SrSelect, SrStatusChip, ringMul, type ChipTone } from './SrToolParts';
 
 const yesNo = [
   { id: UNKNOWN, label: T.unknown },
@@ -151,7 +151,30 @@ function Question({
   );
 }
 
-function Row({ r, tone, chip }: { r: CheckRow; tone: ChipTone; chip: string }) {
+/** «مبلغ لازم برای ۴ نفر: ۳۵۶٬۹۰۴ DKK (حدود … EUR)»: the published amount, then the reader's currency. */
+function Required({ r, size, answers }: { r: CheckRow; size: number; answers: CheckAnswers }) {
+  if (!r.required?.length) return null;
+  return (
+    <span className="mt-0.5 block text-[13px] font-bold text-sr-mulberry">
+      {r.required.map((q, i) => {
+        const cur = (answers[`${q.field}:cur`] ?? q.currency) as FxCurrency;
+        return (
+          <span key={i} className="me-3 inline-block">
+            {q.op === 'lte' ? C.requiredMax : C.required(size)} <SrMoney amount={q.amount} currency={q.currency} />
+            {cur !== q.currency && (
+              <span className="font-medium text-sr-ink-muted">
+                {' '}
+                ({C.approxIn} <SrMoney amount={Math.round(convert(q.amount, q.currency as FxCurrency, cur))} currency={cur} />)
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function Row({ r, tone, chip, size, answers }: { r: CheckRow; tone: ChipTone; chip: string; size: number; answers: CheckAnswers }) {
   return (
     <li className="flex items-start gap-2.5 text-[14px] leading-[1.8]">
       <SrStatusChip tone={tone}>{chip}</SrStatusChip>
@@ -161,6 +184,7 @@ function Row({ r, tone, chip }: { r: CheckRow; tone: ChipTone; chip: string }) {
         <a href={r.source} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-6 items-center rounded-sm text-[12.5px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${ringMul}`}>
           {T.source}
         </a>
+        <Required r={r} size={size} answers={answers} />
       </span>
     </li>
   );
@@ -250,7 +274,7 @@ export default function SrRouteChecker({ route, pageUrl }: { route: CheckRoute; 
                   <h3 className="mt-4 text-[15px] font-black text-sr-mulberry">{C.result.missingHeading}</h3>
                   <ul className="m-0 mt-2 grid list-none gap-2 p-0">
                     {result.missing.map((r) => (
-                      <Row key={r.key} r={r} tone={r.state === 'close' ? 'near' : 'miss'} chip={r.state === 'close' ? C.result.close : C.result.notYet} />
+                      <Row key={r.key} r={r} tone={r.state === 'close' ? 'near' : 'miss'} chip={r.state === 'close' ? C.result.close : C.result.notYet} size={result.householdSize} answers={answers} />
                     ))}
                   </ul>
                 </>
@@ -260,7 +284,7 @@ export default function SrRouteChecker({ route, pageUrl }: { route: CheckRoute; 
                   <h3 className="mt-4 text-[15px] font-black text-sr-mulberry">{C.result.metHeading}</h3>
                   <ul className="m-0 mt-2 grid list-none gap-2 p-0">
                     {result.met.map((r) => (
-                      <Row key={r.key} r={r} tone="met" chip={T.yes} />
+                      <Row key={r.key} r={r} tone="met" chip={T.yes} size={result.householdSize} answers={answers} />
                     ))}
                   </ul>
                 </>

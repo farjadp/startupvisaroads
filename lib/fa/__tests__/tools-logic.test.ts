@@ -376,3 +376,20 @@ describe('route map personas (design QA 14 Dec 2026)', () => {
     }
   });
 });
+
+describe('checker money rows carry the amount', () => {
+  it('Denmark, family of four, short of the funds: the row names 356,904 DKK', () => {
+    const dk = checkRouteFor('denmark-startup')!;
+    const r = runCheck(dk, { household: 'spouse2', liquid: '10000', 'liquid:cur': 'EUR' }, toUsdExact);
+    if (r.kind !== 'checked') throw new Error(r.kind);
+    const row = [...r.missing, ...r.met].find((x) => x.required?.some((q) => q.field === 'liquid'));
+    expect(row?.required?.[0]).toMatchObject({ amount: 356904, currency: 'DKK' });
+  });
+  it('the Netherlands names its amount too', () => {
+    const nl = checkRouteFor('netherlands-startup')!;
+    const r = runCheck(nl, { liquid: '1' }, toUsdExact);
+    if (r.kind !== 'checked') throw new Error(r.kind);
+    for (const x of r.missing) if (x.key.match(/fund|mean|money/)) expect(x.required?.length, x.key).toBeGreaterThan(0);
+    expect(r.missing.some((x) => x.required?.length)).toBe(true);
+  });
+});

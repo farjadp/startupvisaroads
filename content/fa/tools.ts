@@ -102,6 +102,9 @@ export const toolsHub = {
 const PASSPORT_NAME: Record<string, string> = { IR: 'ایرانی', RU: 'روسیه', BY: 'بلاروس' };
 
 export const checkerCopy = {
+  required: (size: number) => (size > 1 ? `مبلغ لازم برای ${fa(size)} نفر:` : 'مبلغ لازم:'),
+  requiredMax: 'سقف:',
+  approxIn: 'حدود',
   // Shown under the passport question when the route is closed to some passports (routes-v2 blockedCitizenships).
   blockedFor: (codes: string[]) => `بسته برای پاسپورت ${codes.map((c) => PASSPORT_NAME[c] ?? c).join(' و ')}`,
   // در انتظار تأیید فرشاد

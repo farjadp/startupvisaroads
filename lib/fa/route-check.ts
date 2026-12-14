@@ -234,7 +234,10 @@ export function toCheckProfile(route: CheckRoute, answers: CheckAnswers, toUsd: 
 // ---------------------------------------------------------------------------
 // The result
 // ---------------------------------------------------------------------------
-export type CheckRow = CheckCriterion & { state: 'met' | 'close' | 'not-yet' | 'unscored' };
+/** A money condition's published amount, scaled for the household (routes-v2 funds lines). */
+export type CheckRequired = { field: MoneyField; amount: number; currency: V2Currency; op: 'gte' | 'lte' };
+
+export type CheckRow = CheckCriterion & { state: 'met' | 'close' | 'not-yet' | 'unscored'; required?: CheckRequired[] };
 
 export type CheckResult =
   | { kind: 'paused' | 'closed'; reason: string }
@@ -268,7 +271,16 @@ export function runCheck(route: CheckRoute, answers: CheckAnswers, toUsd: ToUsd)
 
   const { criteria, means } = forHousehold(route.finder, who);
   const m = match(engineRoute(route.finder, criteria), profile, toUsd);
-  const rows: CheckRow[] = route.criteria.map((c, i) => ({ ...c, state: m.results[i].state }));
+  const rows: CheckRow[] = route.criteria.map((c, i) => {
+    // Every money row carries its amount for this household, never a bare «کم است».
+    const tests = criteria[i] ? [...(criteria[i].anyOf ?? []), ...(criteria[i].test ? [criteria[i].test!] : [])] : [];
+    const required = tests.flatMap((t): CheckRequired[] =>
+      (MONEY_FIELDS as string[]).includes(t.field) && (t.op === 'gte' || t.op === 'lte') && typeof t.value === 'number'
+        ? [{ field: t.field as MoneyField, amount: t.value, currency: ('currency' in t && t.currency) || 'USD', op: t.op }]
+        : [],
+    );
+    return { ...c, state: m.results[i].state, ...(required.length ? { required } : {}) };
+  });
   const scoreable = rows.filter((r) => r.scoreable);
   const met = scoreable.filter((r) => r.state === 'met');
   const missing = scoreable.filter((r) => r.state === 'not-yet' || r.state === 'close').sort((a, b) => (a.state === b.state ? b.weight - a.weight : a.state === 'not-yet' ? -1 : 1));
