@@ -38,23 +38,32 @@ const TONE: Record<MapStatus, ChipTone> = { fits: 'met', near: 'near', partial: 
 
 type Cur = 'USD' | 'EUR';
 
-/** A money band's label; in EUR, its edges converted from the bands' USD (rounded, «حدود»). */
-function bandLabel(q: 'liquid', id: string, cur: Cur): string {
+/** USD → EUR, rounded to a clean step («حدود»): 5k under 100k, 25k under 1m, then 100k. */
+function cleanEur(usd: number): string {
+  const e = fromUsd(usd, 'EUR');
+  const step = e < 100_000 ? 5_000 : e < 1_000_000 ? 25_000 : 100_000;
+  const v = Math.max(step, Math.round(e / step) * step);
+  return v >= 1_000_000 ? `${fa(v / 1_000_000)} میلیون` : `${fa(v / 1000)} هزار`;
+}
+
+/** A money band's label; in EUR, its edges converted from the bands' USD and rounded (liquid cash, business revenue). */
+function bandLabel(q: 'liquid' | 'business', id: string, cur: Cur): string {
   const base = (finderQuestion(q).options as Record<string, { label: string }>)[id]?.label ?? id;
   if (cur === 'USD') return base;
   const o = OPTIONS[q].find((x) => x.id === id);
-  const range = o?.profile?.[q] as [number, number] | undefined;
-  if (!range) return base;
-  const k = (usd: number) => fa(Math.round(fromUsd(usd, 'EUR') / 1000));
+  const field = q === 'liquid' ? 'liquid' : 'revenue';
+  const range = o?.profile?.[field] as [number, number] | undefined;
+  if (!Array.isArray(range)) return base;
+  const pre = q === 'business' ? 'درآمد ۱۲ ماه گذشته ' : '';
   const [lo, hi] = range;
-  if (lo === 0) return `حدود زیر ${k(hi)} هزار یورو`;
-  if (!Number.isFinite(hi)) return `حدود بیش از ${k(lo)} هزار یورو`;
-  return `حدود ${k(lo)} تا ${k(hi)} هزار یورو`;
+  if (lo === 0) return `${pre}حدود زیر ${cleanEur(hi)} یورو`;
+  if (!Number.isFinite(hi)) return `${pre}حدود بیش از ${cleanEur(lo)} یورو`;
+  return `${pre}حدود ${cleanEur(lo)} تا ${cleanEur(hi)} یورو`;
 }
 
 function optionsFor(q: MapFilter, cur: Cur) {
   const copy = finderQuestion(q).options as Record<string, { label: string }>;
-  return [{ id: SKIP, label: T.unknown }, ...OPTIONS[q].map((o) => ({ id: o.id, label: q === 'liquid' ? bandLabel('liquid', o.id, cur) : copy[o.id]?.label ?? o.id }))];
+  return [{ id: SKIP, label: T.unknown }, ...OPTIONS[q].map((o) => ({ id: o.id, label: q === 'liquid' || q === 'business' ? bandLabel(q, o.id, cur) : copy[o.id]?.label ?? o.id }))];
 }
 
 function Row({ r, size }: { r: MapRow; size: number }) {
