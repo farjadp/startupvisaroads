@@ -22,6 +22,8 @@ import SrFinderIntro from './SrFinderIntro';
 import SrRouteMap from './SrRouteMap';
 import { mapCopy } from '@/content/fa/tools';
 import SrNextSteps from './SrNextSteps';
+import { openStartupCountries } from '@/lib/team-match/settings';
+import { COUNTRY_FA } from '@/content/fa/team-match';
 
 /**
  * The v1 widgets were drawn for the ink-on-paper site. Inside this wrapper
@@ -51,7 +53,7 @@ export default function SrWhichPath({ jsonLd }: { jsonLd: React.ReactNode }) {
         <SrFinderIntro stats={finderPageStats()} eyebrow={mapCopy.eyebrow} sub={mapCopy.sub} />
       </div>
       <div className="px-4 pb-10 md:px-[5.5%]">
-        <SrRouteMap routes={finderRoutes()} fxDate={faDate(FX.date)} />
+        <SrRouteMap routes={finderRoutes()} fxDate={faDate(FX.date)} teamCountries={openStartupCountries().map((c) => ({ code: c, name: COUNTRY_FA[c] }))} />
       </div>
       <div className="px-4 pb-[52px] md:px-[5.5%]">
         <SrNextSteps heading={F.next.heading} note={F.next.note} items={F.next.items} />

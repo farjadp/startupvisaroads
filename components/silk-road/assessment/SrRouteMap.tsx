@@ -32,6 +32,8 @@ import SrTrackedLink from '../SrTrackedLink';
 import SrToolLink from '../tools/SrToolLink';
 import { SrSegment, SrSelect, SrStatusChip, ringMul, type ChipTone } from '../tools/SrToolParts';
 import { flagOf } from './SrFinderResult';
+import SrTeamMatch from './SrTeamMatch';
+import { showTeamMatch } from '@/lib/team-match/options';
 
 const EMPTY: MapFilters = { answers: {} };
 const TONE: Record<MapStatus, ChipTone> = { fits: 'met', near: 'near', partial: 'neutral', notNow: 'miss', unchecked: 'neutral', closed: 'closed', paused: 'closed' };
@@ -168,7 +170,7 @@ function Group({ status, rows, size, folded }: { status: MapStatus; rows: MapRow
   );
 }
 
-export default function SrRouteMap({ routes, fxDate }: { routes: FinderRoute[]; fxDate: string }) {
+export default function SrRouteMap({ routes, fxDate, teamCountries = [] }: { routes: FinderRoute[]; fxDate: string; teamCountries?: { code: string; name: string }[] }) {
   const [f, setF] = useState<MapFilters>(EMPTY);
   const [cur, setCur] = useState<Cur>('USD');
   // Closed from the server HTML on: below lg the filters sit behind «show filters», and
@@ -351,6 +353,8 @@ export default function SrRouteMap({ routes, fxDate }: { routes: FinderRoute[]; 
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             </SrTrackedLink>
           </div>
+          {/* Investor persona only: team-matching (Farjad, 14 Dec 2026). */}
+          {showTeamMatch(f.persona) && <SrTeamMatch countries={teamCountries} passport={f.answers.citizenship} persona={f.persona} />}
 
           <div className="mt-6">
             <Group status="fits" rows={by('fits')} size={size} />
