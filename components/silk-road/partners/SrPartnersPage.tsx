@@ -21,7 +21,7 @@ import SrIceHero from '../SrIceHero';
 import SrBoundaryCard from '../SrBoundaryCard';
 import SrLatin from '../guide/SrLatin';
 import { goldPill, outlinePill, textLink } from '../buttons';
-import { SrPartnerBooking, SrPartnerCta } from './SrPartnerIsland';
+import { SrPartnerBooking, SrPartnerCta, SrPartnerStickyBar } from './SrPartnerIsland';
 import { partnerWords as pw } from './words';
 
 const H2 = 'text-[26px] font-black leading-[1.45] text-sr-mulberry md:text-[30px]';
@@ -285,6 +285,7 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
           </div>
         </div>
       </section>
+      <SrPartnerStickyBar label={c.sticky} heroId="pt-title" />
     </article>
   );
 }
