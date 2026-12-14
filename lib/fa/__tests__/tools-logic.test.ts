@@ -298,8 +298,9 @@ describe('guide cards', () => {
 describe('article card HTML', () => {
   it('escapes its text, links the Persian tool, and goes in as one block', async () => {
     const { toolCardHtml, withToolCard, CRS_TOOL } = await import('@/lib/silk-road/tool-map');
-    const card = toolCardHtml(CRS_TOOL, { eyebrow: 'a', title: '<b>x</b>', body: 'b', cta: 'c' });
-    expect(card).toContain('&lt;b&gt;');
+    const card = toolCardHtml(CRS_TOOL, { eyebrow: 'a', title: '<شرط>', body: 'ب', cta: 'c' });
+    expect(card).toContain('&lt;شرط&gt;');
+    expect(toolCardHtml(CRS_TOOL, { eyebrow: 'a', title: 'شرایط (Start-up Denmark)؟', body: 'b', cta: 'c' })).toContain('(<bdi dir="ltr" class="whitespace-nowrap">Start-up Denmark</bdi>)');
     expect(card).toContain('href="/fa/tools/express-entry"');
     expect(card).toContain('data-tool-link="crs"');
     const body = '<p>1</p><h2>a</h2><p>2</p><h2>b</h2><p>3</p><h2>c</h2><p>4</p>';

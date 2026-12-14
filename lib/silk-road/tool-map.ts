@@ -9,6 +9,7 @@
 //                     category → a checker or calculator (fallback: the map)
 //   booking page    → the route map
 // ============================================================================
+import { latinRuns } from '@/lib/silk-road/guide';
 import { CHECK_SLUG_FOR, CRS_TOOL_PATH, FUNDS_TOOL_PATH, ROUTE_MAP_PATH, checkPath, type ToolCheckSlug } from '@/lib/fa/tool-paths';
 import { GUIDE_FOR } from '@/lib/fa/route-finder';
 
@@ -144,13 +145,19 @@ export function topLevelStarts(html: string): number[] {
 // ---------------------------------------------------------------------------
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Escaped text with its Latin runs isolated, as SrLatin does in React. */
+const escLatin = (s: string) =>
+  latinRuns(s)
+    .map((r) => (r.latin ? `<bdi dir="ltr"${r.text.length <= 20 ? ' class="whitespace-nowrap"' : ''}>${esc(r.text)}</bdi>` : esc(r.text)))
+    .join('');
+
 export function toolCardHtml(target: ToolTarget, text: { eyebrow: string; title: string; body: string; cta: string }): string {
   const tool = target.slug ? `check:${target.slug}` : target.kind;
   return (
     `<aside data-sr="tool" aria-label="${esc(text.eyebrow)}">` +
     `<span data-sr="tool-label">${esc(text.eyebrow)}</span>` +
-    `<p data-sr="tool-title">${esc(text.title)}</p>` +
-    `<p>${esc(text.body)}</p>` +
+    `<p data-sr="tool-title">${escLatin(text.title)}</p>` +
+    `<p>${escLatin(text.body)}</p>` +
     `<a href="/fa${esc(target.href)}" data-tool-link="${esc(tool)}">${esc(text.cta)} <span aria-hidden="true">←</span></a>` +
     `</aside>`
   );
