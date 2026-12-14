@@ -56,7 +56,7 @@ export default function SrFundsBand({
         <div>
           <p className="text-xs font-bold text-white/[0.78]">{L.funds.result}</p>
           {/* The counting figure is hidden from assistive tech; the output holds only the final value (QA 04). */}
-          <p aria-hidden="true" className="mt-1 text-[clamp(30px,4vw,42px)] font-black tabular-nums leading-none text-sr-saffron">
+          <p aria-hidden="true" className="mt-1 text-[28px] font-black tabular-nums leading-none text-sr-saffron">
             {faMoney(shown)}
             <bdi dir="ltr" className="ms-2 text-base font-bold text-white/[0.78]">
               CAD
