@@ -211,7 +211,9 @@ describe('mode and rules', () => {
   });
 
   it('reads rules from env and keeps defaults for bad values', () => {
-    expect(readRules({})).toEqual(DEFAULT_RULES);
+    const { closed, ...rest } = readRules({});
+    expect(rest).toEqual(DEFAULT_RULES);
+    expect(closed?.length).toBeGreaterThan(8);
     const r = readRules({ BOOKING_TZ: 'Europe/Helsinki', BOOKING_DAYS: 'sat,sun', BOOKING_HOURS: '10:00-14:30', BOOKING_SLOT_MIN: '45', BOOKING_BUFFER_MIN: 'x', BOOKING_MAX_DAYS: '999' });
     expect(r).toMatchObject({ zone: 'Europe/Helsinki', days: [0, 6], open: 600, close: 870, durationMin: 45, stepMin: 45, bufferMin: 15, maxDays: 21 });
     expect(readRules({ BOOKING_TZ: 'Nowhere/City', BOOKING_HOURS: '17:00-09:00' })).toMatchObject({ zone: 'America/Toronto', open: 540, close: 1020 });

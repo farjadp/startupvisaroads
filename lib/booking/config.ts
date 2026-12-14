@@ -15,6 +15,7 @@
 //            shows Google's own appointment frame, as before (template 08).
 // Server only (reads env; the signing-key check uses node:crypto via ./token).
 // ============================================================================
+import { closedDates } from './holidays';
 import { hasSigningKey } from './token';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
 
@@ -37,6 +38,8 @@ export type Rules = {
   bufferMin: number;
   /** Earliest bookable start, hours from now. DEFAULT 24. */
   noticeHours: number;
+  /** Dates with no slots (YYYY-MM-DD in `zone`): Ontario statutory holidays + BOOKING_HOLIDAYS (lib/booking/holidays.ts). */
+  closed?: string[];
   /** Latest bookable day, days from today. DEFAULT 21. */
   maxDays: number;
 };
@@ -101,6 +104,7 @@ export function readRules(env: Env = process.env): Rules {
   r.bufferMin = int(env.BOOKING_BUFFER_MIN, r.bufferMin, 0, 120);
   r.noticeHours = int(env.BOOKING_NOTICE_HOURS, r.noticeHours, 0, 24 * 14);
   r.maxDays = int(env.BOOKING_MAX_DAYS, r.maxDays, 1, 90);
+  r.closed = closedDates(new Date(), env);
   return r;
 }
 

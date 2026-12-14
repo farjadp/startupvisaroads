@@ -82,6 +82,10 @@ Options not built (owner decision): verify the email before booking (a code or l
    | `BOOKING_NOTICE_HOURS` | `24` |
    | `BOOKING_MAX_DAYS` | `21` |
    | `BOOKING_RETENTION_MONTHS` | `12` after the meeting |
+   | `BOOKING_HOLIDAYS` | none: extra closed dates (`2027-08-02,2027-08-03`) |
+   | `BOOKING_HOLIDAYS_OPEN` | none: statutory dates to keep open |
+
+   Closed without any setting: Ontario's statutory holidays (New Year's Day, Family Day, Good Friday, Victoria Day, Canada Day, Labour Day, Thanksgiving, Christmas, Boxing Day), and the next weekday when one falls on a weekend. Civic Holiday is not statutory and stays open unless added. The list is computed in `lib/booking/holidays.ts`, so it never runs out.
 
 4. **Database.** The migration `20261214160000_booking` only adds a table. It runs by itself at boot (`docker-entrypoint.sh` → `prisma migrate deploy`), and nothing else is needed.
 5. **Maintenance.** Add an hourly Cloud Scheduler job: `GET https://<cloud-run-url>/api/cron/booking-purge` with `Authorization: Bearer $CRON_SECRET`. Each run settles lost calendar answers (found → confirmed, none → slot freed), deletes expired rows together with their Google event (no emails; a row whose event cannot be deleted waits for the next run), and deletes failed attempts older than a day.

@@ -2,7 +2,8 @@
 // lib/booking/slots.ts
 // Free slots = working hours (in the rules' zone) − busy times (Google
 // free/busy + our own live bookings), each busy interval widened by the
-// buffer, − anything inside the minimum notice or past the window. Pure and
+// buffer, − closed dates (Ontario statutory holidays, lib/booking/holidays.ts),
+// − anything inside the minimum notice or past the window. Pure and
 // client-safe; the server is the only caller that decides what is bookable.
 // ============================================================================
 import type { Rules } from './config';
@@ -25,7 +26,7 @@ export function generateSlots(rules: Rules, now: Date, busy: readonly Interval[]
   const out: Slot[] = [];
 
   for (let key = today; key <= lastDay; key = addDays(key, 1)) {
-    if (!rules.days.includes(weekdayOf(key))) continue;
+    if (!rules.days.includes(weekdayOf(key)) || rules.closed?.includes(key)) continue;
     const { y, m, d } = parseDateKey(key);
     for (let min = rules.open; min + rules.durationMin <= rules.close; min += rules.stepMin) {
       const start = wallToInstant({ y, m, d, hh: Math.floor(min / 60), mm: min % 60 }, rules.zone);
