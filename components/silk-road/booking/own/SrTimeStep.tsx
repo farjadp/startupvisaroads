@@ -291,9 +291,9 @@ export default function SrTimeStep({
           <div aria-busy={state.status === 'loading'} className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 id="booking-days" className="text-[16px] font-black text-sr-mulberry">
-                {C.time.daysLabel}
-                <span className="ms-2 text-[13.5px] font-extrabold text-sr-mulberry-ink">{caption.j}</span>
-                <span className="ms-2 text-[12.5px] font-bold text-sr-ink-muted">({caption.g})</span>
+                {C.time.daysLabel}{' '}
+                <span className="ms-1 text-[13.5px] font-extrabold text-sr-mulberry-ink">{caption.j}</span>{' '}
+                <span className="ms-1 text-[12.5px] font-bold text-sr-ink-muted">({caption.g})</span>
               </h3>
               <div className="flex items-center gap-1">
                 <button
@@ -392,8 +392,8 @@ export default function SrTimeStep({
             ) : day && daySlots.length > 0 ? (
               <fieldset key={`${day}-${tz}`} className="m-0 min-w-0 border-0 p-0 motion-safe:animate-sr-fade">
                 <legend className="mb-3 text-[15px] font-black text-sr-mulberry">
-                  {C.time.slotsLabel(dayShort(day))}
-                  <span className="ms-2 text-[12.5px] font-bold text-sr-ink-muted">{faGregorianDate(noonOf(day), 'UTC')}</span>
+                  {C.time.slotsLabel(dayShort(day))}{' '}
+                  <span className="ms-1 text-[12.5px] font-bold text-sr-ink-muted">{faGregorianDate(noonOf(day), 'UTC')}</span>
                 </legend>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
                   {daySlots.map((s, i) => {
@@ -465,7 +465,7 @@ export default function SrTimeStep({
             <span aria-hidden="true">←</span>
           </button>
           {needSlot && (
-            <p id="booking-need-slot" className="text-[13.5px] font-bold text-sr-danger">
+            <p id="booking-need-slot" role="alert" className="text-[13.5px] font-bold text-sr-danger">
               {C.time.pickFirst}
             </p>
           )}
