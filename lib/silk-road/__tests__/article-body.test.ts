@@ -9,7 +9,7 @@ import * as cheerio from 'cheerio';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { buildRelatedArticleBox } from '@/lib/blog';
 import { applyCitations } from '@/lib/autopilot/evidence';
-import { bodyText, headingSlug, normaliseBody, RESERVED_IDS } from '@/lib/silk-road/article-body';
+import { bodyText, headingSlug, isOwnHost, normaliseBody, RESERVED_IDS } from '@/lib/silk-road/article-body';
 
 const DIR = path.join(__dirname, 'fixtures/article-body');
 const fixtures = readdirSync(DIR).filter((f) => f.endsWith('.html'));
@@ -85,8 +85,25 @@ describe('normaliseBody on real articles', () => {
     const out = normaliseBody(livePipeline(load('enisa-startup-certification-vs-entrepreneur-permit-fa.html')));
     expect(out.html).toContain('<bdi dir="ltr">ENISA</bdi>');
     const $ = cheerio.load(out.html, null, false);
-    $('a[href^="http"]').each((_, a) => expect($(a).find('[data-sr-added]').length).toBe(2));
+    $('a[href^="http"]').each((_, a) => expect($(a).find('[data-sr-added]').length).toBe(isOwnHost($(a).attr('href') ?? '') ? 0 : 2));
     expect($('a bdi').length).toBe(0);
+  });
+
+  it('does not mark absolute links to the site itself as external (magazine SEO gate)', () => {
+    const prev = process.env.NEXT_PUBLIC_SITE_URL;
+    process.env.NEXT_PUBLIC_SITE_URL = 'https://staging.visaroads.test';
+    try {
+      const out = normaliseBody(
+        '<p><a href="https://visaroads.com/fa/pricing">الف</a> <a href="https://www.visaroads.com/fa">ب</a> <a href="https://staging.visaroads.test/fa">پ</a> <a href="https://www.canada.ca/x">ت</a></p>',
+      );
+      const $ = cheerio.load(out.html, null, false);
+      const added = $('a').map((_, a) => $(a).find('[data-sr-added]').length).get();
+      expect(added).toEqual([0, 0, 0, 2]);
+      expect(isOwnHost('https://notvisaroads.com/x')).toBe(false);
+      expect(isOwnHost('not a url')).toBe(false);
+    } finally {
+      process.env.NEXT_PUBLIC_SITE_URL = prev;
+    }
   });
 });
 

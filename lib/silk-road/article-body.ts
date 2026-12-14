@@ -78,6 +78,25 @@ function insideSvg($: cheerio.CheerioAPI, el: Element): boolean {
   return el.name === 'svg' || $(el).parents('svg').length > 0;
 }
 
+/** The site's own hosts: visaroads.com, www., and NEXT_PUBLIC_SITE_URL's host. */
+export function ownHosts(env: Record<string, string | undefined> = process.env): Set<string> {
+  const hosts = new Set(['visaroads.com', 'www.visaroads.com']);
+  try {
+    if (env.NEXT_PUBLIC_SITE_URL) hosts.add(new URL(env.NEXT_PUBLIC_SITE_URL).hostname.toLowerCase());
+  } catch {
+    // a malformed value adds nothing
+  }
+  return hosts;
+}
+
+export function isOwnHost(href: string, env: Record<string, string | undefined> = process.env): boolean {
+  try {
+    return ownHosts(env).has(new URL(href).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 export function normaliseBody(safeHtml: string): NormalisedBody {
   const $ = cheerio.load(safeHtml, null, false);
 
@@ -187,9 +206,11 @@ export function normaliseBody(safeHtml: string): NormalisedBody {
   });
 
   // 6. External links: a trailing ↗ and a screen-reader note, both marked as added (not article text).
+  //    An absolute link to the site itself is internal and gets neither.
   $('a[href^="http"]').each((_, el) => {
     const a = $(el);
     if (a.parents('[data-number-figure]').length) return;
+    if (isOwnHost(a.attr('href') ?? '')) return;
     a.append('<span data-sr-added="" aria-hidden="true"> ↗</span><span data-sr-added="" class="sr-only"> (پیوند بیرونی)</span>');
   });
 
