@@ -110,3 +110,74 @@ export const specialistLabels = {
     preview: 'پیش‌نمایش',
   },
 } as const;
+
+/**
+ * Template 01, /fa/destinations (spec 01 §3‌ب, §5, §9). New page, so every
+ * string here is new. AWAITING APPROVAL: title, description, h1 and intro
+ * are the spec's recommended wording; the rest are interface labels with no
+ * figure, date, status or promise. ‹N› is always counted from the atlas.
+ */
+export const destinationsLabels = {
+  title: 'مقصدهای استارتاپ ویزا و مقایسه‌ی کشورها',
+  description: (n: string) =>
+    `${n} مقصد استارتاپ ویزا و مهاجرت کارآفرینی، از دانمارک و فنلاند تا کانادا و استرالیا، با نهاد ارزیاب، شرط سرمایه و تمکن مالی هر کدام. دو کشور را کنار هم ببینید و به راهنمای کامل بروید.`,
+  h1: 'مقصد استارتاپ ویزای خود را انتخاب کنید',
+  intro: (n: string) =>
+    `${n} مقصدی که ویزارودز برایشان راهنمای فارسی نوشته است. جست‌وجو کنید، منطقه را انتخاب کنید و هر دو کشور را کنار هم ببینید.`,
+  crumbHome: 'خانه',
+  crumb: 'مقصدها',
+
+  /** Controls (Stitch, «خدمت» → «برنامه»: there is no service data). */
+  controls: 'جست‌وجو و فیلتر مقصدها',
+  searchLabel: 'جست‌وجوی مقصد',
+  searchPlaceholder: 'جست‌وجوی کشور، شهر یا برنامه…',
+  searchClear: 'پاک کردن جست‌وجو',
+  regionGroup: 'فیلتر بر اساس منطقه',
+  regions: { all: 'همه', europe: 'اروپا', americas: 'آمریکای شمالی و جنوبی', other: 'سایر مقصدها' },
+  count: (shown: string, total: string) => `نمایش ${shown} از ${total} مقصد`,
+  gridHeading: 'همه‌ی مقصدها',
+
+  /** Empty state (Stitch). */
+  emptyTitle: 'مقصدی با این جست‌وجو پیدا نشد',
+  emptyBody: 'عبارت جست‌وجو را تغییر دهید یا فیلتر منطقه را روی همه‌ی مقصدها بگذارید.',
+  emptyAction: (n: string) => `نمایش همه‌ی ${n} مقصد`,
+
+  /** Card compare button, three states (spec 01 §5‌د). */
+  compareStart: 'مقایسه با مقصد دیگر',
+  compareAdd: 'افزودن به مقایسه',
+  compareIn: (slot: string) => `در مقایسه · ${slot}`,
+
+  /** Compare panel. */
+  panelHeading: 'مقایسه‌ی دو مقصد',
+  pickFirst: 'مقصد اول',
+  pickSecond: 'مقصد دوم',
+  pickSecondEmpty: 'انتخاب مقصد دوم',
+  clearSecond: 'پاک کردن مقصد دوم',
+  close: 'بستن مقایسه',
+  swap: 'جابه‌جا کردن دو مقصد',
+  waiting: 'هنوز انتخاب نشده',
+  inGuide: 'در راهنما',
+  pairAnnounce: (a: string, b: string) => `${a} و ${b} کنار هم`,
+  /** Replaces Stitch's three index sources (no indicators ship). */
+  sourceNote: 'هر مقدار از راهنمای همان مقصد است؛ منبع‌های رسمی در پایین هر راهنما آمده‌اند.',
+  reviewed: 'بازبینی راهنما',
+  rows: {
+    programme: 'برنامه',
+    status: 'وضعیت',
+    evaluator: 'نهاد ارزیاب',
+    capital: 'سرمایه‌ی الزامی',
+    funds: 'تمکن مالی',
+    team: 'اندازه‌ی تیم',
+    permit: 'مدت مجوز اول',
+    pr: 'اقامت دائم',
+    language: 'زبان',
+    family: 'خانواده',
+  },
+
+  /** Links into the page (spec 01 §8‌ج). */
+  navAll: 'همه‌ی مقصدها و مقایسه',
+  footerAll: 'همه‌ی مقصدها',
+  atlasAll: 'همه‌ی مقصدها',
+  compareFromGuide: 'مقایسه با مقصد دیگر',
+  otherDestinations: 'مقصدهای دیگر را ببینید',
+} as const;

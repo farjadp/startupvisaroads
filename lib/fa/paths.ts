@@ -57,11 +57,25 @@ export const FA_PATHS = [
   '/contact',
   '/team',
   '/webinar',
+  '/destinations',
 ] as const;
 
 export type FaPath = (typeof FA_PATHS)[number];
 
 const FA_SET: ReadonlySet<string> = new Set(FA_PATHS);
+
+/**
+ * Persian pages that exist only in website v2 (lib/silk-road/site-v2.ts).
+ * They are in FA_PATHS so middleware lets them through, but while the v2
+ * switch is off the page itself 404s, and the sitemap, nav and autopilot
+ * link inventory leave them out.
+ */
+export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations']);
+
+/** Should this Persian path be advertised (sitemap, links) given the v2 switch? */
+export function isFaListed(path: string, v2: boolean): boolean {
+  return v2 || !FA_V2_ONLY.has(normalise(path));
+}
 
 /** Strip one trailing slash so `/faq/` and `/faq` are the same path. */
 function normalise(path: string): string {
@@ -127,6 +141,8 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   '/contact': '/contact',
   '/team': '/team',
   '/webinar': '/webinar',
+  // v2 only, Persian only (spec 01 §3‌الف): /en/country is another list.
+  '/destinations': null,
 };
 
 /** English path -> Persian path, derived from FA_PAIRED so there is one table. */

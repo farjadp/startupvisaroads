@@ -1,0 +1,66 @@
+import { describe, it, expect } from 'vitest';
+import { buildDestinations, FACT_ROWS, GUIDE_PAGES, ROW_LABELS, resolveRow } from '@/lib/silk-road/compare';
+import { atlasDestinations } from '@/content/fa/silk-road';
+
+const entries = buildDestinations();
+const byKey = Object.fromEntries(entries.map((e) => [e.key, e]));
+
+/** Which rows each guide answers today (spec 01 §6‌ب). A renamed fact fails here. */
+const COVERAGE: Record<string, string[]> = {
+  evaluator: ['finland', 'estonia', 'italy', 'spain', 'turkey', 'israel', 'uk', 'netherlands'],
+  capital: ['denmark', 'netherlands', 'finland', 'estonia', 'spain', 'belgium', 'bulgaria', 'uk', 'turkey', 'canada'],
+  funds: ['denmark', 'netherlands', 'finland', 'estonia', 'italy', 'spain', 'belgium', 'bulgaria', 'israel'],
+  team: ['denmark', 'finland', 'estonia', 'italy', 'bulgaria'],
+  permit: atlasDestinations.map((d) => d.key).filter((k) => !['uk', 'canada', 'usa'].includes(k)),
+  pr: ['denmark', 'estonia', 'italy', 'spain', 'bulgaria', 'uk'],
+  language: ['uk', 'turkey', 'australia'],
+  family: ['spain', 'australia', 'netherlands'],
+};
+
+describe('destinations data', () => {
+  it('has the fifteen atlas destinations in Stitch order, each with its guide', () => {
+    expect(entries.map((e) => e.key)).toEqual(atlasDestinations.map((d) => d.key));
+    for (const e of entries) expect(GUIDE_PAGES[e.href], e.href).toBeDefined();
+  });
+
+  it('answers exactly the rows the spec lists, per guide', () => {
+    for (const row of FACT_ROWS) {
+      const covered = entries.filter((e) => e.rows[row].length > 0).map((e) => e.key).sort();
+      expect(covered, row).toEqual([...COVERAGE[row]].sort());
+    }
+  });
+
+  it('copies every value verbatim from the guide’s own facts (nothing retyped)', () => {
+    for (const e of entries) {
+      const facts = GUIDE_PAGES[e.href].facts ?? [];
+      for (const row of FACT_ROWS) {
+        for (const c of e.rows[row]) {
+          expect(facts.some((f) => f.value === c.value), `${e.key}/${row}: ${c.value}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('names every listed label exactly as some guide spells it (no dead labels)', () => {
+    const all = new Set(Object.values(GUIDE_PAGES).flatMap((p) => (p.facts ?? []).map((f) => f.label)));
+    for (const row of FACT_ROWS) for (const l of ROW_LABELS[row].labels) expect(all.has(l), `${row}: ${l}`).toBe(true);
+  });
+
+  it('keeps the fact’s own label when it differs from the row’s', () => {
+    expect(resolveRow([{ label: 'حداقل بنیان‌گذاران', value: '۲ نفر' }], 'team')).toEqual([{ value: '۲ نفر', label: 'حداقل بنیان‌گذاران' }]);
+    expect(resolveRow([{ label: 'زبان', value: 'B2' }], 'language')).toEqual([{ value: 'B2', label: null }]);
+    expect(resolveRow(undefined, 'language')).toEqual([]);
+  });
+
+  it('carries the review date, English name and a search text', () => {
+    expect(byKey.denmark.updated).toBe(GUIDE_PAGES['/europe/denmark'].updated);
+    expect(byKey.denmark.latin).toBe('Denmark');
+    expect(byKey.netherlands.haystack).toContain('netherlands');
+    expect(byKey.canada.status).toContain('متوقف');
+  });
+
+  it('shows no passport rank, HDI or health index anywhere', () => {
+    const text = JSON.stringify(entries);
+    for (const w of ['پاسپورت ۲۰', 'Passport Index', 'HDI', 'UHC', 'توسعه‌ی انسانی', 'پوشش خدمات سلامت']) expect(text).not.toContain(w);
+  });
+});

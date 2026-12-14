@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
 import prisma from '@/lib/prisma';
 import { SITE_URL } from '@/lib/seo';
-import { FA_PATHS, FA_PAIRED, EN_TO_FA, type FaPath } from '@/lib/fa/paths';
+import { FA_PATHS, FA_PAIRED, EN_TO_FA, isFaListed, type FaPath } from '@/lib/fa/paths';
+import { isSiteV2 } from '@/lib/silk-road/site-v2';
 import { EN_INDEXABLE_PATHS } from '@/lib/pageMeta';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
 import { MIN_INDEXABLE_CATEGORY_ARTICLES } from '@/lib/blog';
@@ -30,7 +31,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
 
   // Static marketing pages, per locale. The two lists are different sites.
-  for (const [locale, paths] of [['en', EN_INDEXABLE_PATHS], ['fa', FA_PATHS]] as const) {
+  // v2-only Persian pages (/destinations) 404 while the switch is off.
+  const faListed = FA_PATHS.filter((p) => isFaListed(p, isSiteV2()));
+  for (const [locale, paths] of [['en', EN_INDEXABLE_PATHS], ['fa', faListed]] as const) {
     for (const path of paths) {
       entries.push({
         url: `${SITE_URL}/${locale}${path}`,

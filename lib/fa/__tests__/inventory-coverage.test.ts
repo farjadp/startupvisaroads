@@ -43,6 +43,8 @@ const NOT_LINK_TARGETS: readonly string[] = [
   '/app',
   '/partners',
   '/pricing',
+  // v2 only (FA_V2_ONLY): 404 while the switch is off, so not a link target yet.
+  '/destinations',
 ];
 
 describe('the Persian link inventory', () => {
