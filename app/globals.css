@@ -28,6 +28,22 @@
 }
 
 
+/* Website v2 (Silk Road): a Tahoma fallback sized to Vazirmatn's Persian
+   advance widths (measured 14 Dec 2026: regular 0.93, bold/black 0.84), so
+   the swap to Vazirmatn barely moves a line (CLS). Only font-sr uses it. */
+@font-face {
+  font-family: 'SrFallback';
+  src: local('Tahoma');
+  font-weight: 100 600;
+  size-adjust: 93%;
+}
+@font-face {
+  font-family: 'SrFallback';
+  src: local('Tahoma Bold'), local('Tahoma-Bold');
+  font-weight: 700 900;
+  size-adjust: 84%;
+}
+
 /* تعریف وزن‌های مختلف فونت IranSansX */
 
 @font-face {
