@@ -10,7 +10,13 @@ const root = process.cwd();
 describe('v2 content never waits on JS or a scroll (design QA 14 Dec 2026)', () => {
   it('Reveal marks its element for the no-JS / reduced-motion fallback', () => {
     const html = renderToStaticMarkup(React.createElement(Reveal, null, 'متن'));
-    expect(html).toMatch(/class="sr-reveal /);
+    expect(html).toMatch(/class="sr-reveal"/);
+  });
+
+  it('the shared motion pieces add no unscoped reduced-motion override (v2-off output stays production)', () => {
+    for (const f of ['components/fa/motion/Reveal.tsx', 'components/fa/motion/MaskText.tsx', 'components/fa/motion/Rule.tsx', 'components/fa/motion/SlowZoom.tsx']) {
+      expect(readFileSync(join(root, f), 'utf8'), f).not.toMatch(/motion-reduce:!/);
+    }
   });
 
   it('every in-view entrance carries the hook', () => {
