@@ -16,12 +16,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { ui } from '@/content/fa/silk-road';
-
-type Choice = 'auto' | 'on' | 'off';
+import { isMotionPaused, nextMotionChoice, type MotionChoice } from '@/lib/silk-road/motion';
 
 export default function SrHeroMotionToggle({ className = '' }: { className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const [choice, setChoice] = useState<Choice>('auto');
+  const [choice, setChoice] = useState<MotionChoice>('auto');
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
@@ -39,7 +38,7 @@ export default function SrHeroMotionToggle({ className = '' }: { className?: str
     else hero.setAttribute('data-motion', choice);
   }, [choice]);
 
-  const paused = choice === 'off' || (choice === 'auto' && reduced);
+  const paused = isMotionPaused(choice, reduced);
   const Icon = paused ? Play : Pause;
 
   return (
@@ -47,7 +46,7 @@ export default function SrHeroMotionToggle({ className = '' }: { className?: str
       ref={ref}
       type="button"
       aria-pressed={paused}
-      onClick={() => setChoice(paused ? 'on' : 'off')}
+      onClick={() => setChoice(nextMotionChoice(paused))}
       className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 bg-sr-navy/60 px-4 text-xs font-bold text-white backdrop-blur-sm transition-colors duration-150 hover:border-sr-gold hover:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold ${className}`}
     >
       <Icon aria-hidden="true" className="h-3.5 w-3.5" />
