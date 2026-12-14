@@ -11,6 +11,8 @@
 // grid-rows-[0fr] + inert, never `hidden`, so every word stays in the HTML.
 // Each row's button sits inside its h3, with aria-expanded/aria-controls.
 // Reduced motion: no height or fade transition (the rows open at once).
+// Every row's photo (with its live alt) is in the row's panel, so all of them
+// are in the server HTML; the lg preview repeats the open one, decorative.
 // ============================================================================
 import React, { useEffect, useId, useState } from 'react';
 import Image from 'next/image';
@@ -101,6 +103,20 @@ export default function SrRouteAccordion({ routes, idBase }: { routes: SrRoute[]
                       <p className="m-0 text-sm leading-[1.9] text-sr-mulberry-ink">
                         <SrLatin text={r.note} />
                       </p>
+                    )}
+                    {/* Every row's photograph is in the server HTML with its real alt
+                        (the live page has all of them); lazy, sized, shown in the open
+                        row below lg. At lg the preview card shows it instead. */}
+                    {r.image && (
+                      <Image
+                        src={r.image.src}
+                        alt={r.image.alt}
+                        width={640}
+                        height={360}
+                        loading="lazy"
+                        sizes="(min-width: 1024px) 1px, 90vw"
+                        className="h-32 w-full rounded-sr-row object-cover sm:h-40 lg:hidden"
+                      />
                     )}
                     {r.sub && (
                       <p dir="ltr" className="m-0 text-end text-xs font-bold text-sr-ink-muted">
