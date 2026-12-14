@@ -31,6 +31,7 @@ import Flag from '@/components/fa/Flag';
 import PnpStatusBoard from '@/components/pnp/PnpStatusBoard';
 import NetWorthGate from '@/components/pnp/NetWorthGate';
 import SrRouteAccordion, { type SrRoute } from './SrRouteAccordion';
+import SrOtherDestinations from './SrOtherDestinations';
 import { SR_GREY_REMAP } from './remap';
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
@@ -259,6 +260,7 @@ export default function SrPnpHub() {
               ارزیابی رایگان <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform motion-safe:group-hover:-translate-x-1" />
             </span>
           </Link>
+          <SrOtherDestinations className="mt-6" />
         </div>
       </section>
 

@@ -28,6 +28,8 @@ import { RouteProvider, RouteRail } from '@/components/route/RouteProgress';
 import type { FlagCode as RouteFlag } from '@/components/route/flags';
 import Eligibility from '@/components/fa/Eligibility';
 import SrGuideHero from './SrGuideHero';
+import { compareKeyFor } from '@/lib/silk-road/destinations';
+import { atlasDestinations } from '@/content/fa/silk-road';
 import SrFactsBand from './SrFactsBand';
 import SrStop, { stopModes } from './SrStop';
 import SrGuideFaq from './SrGuideFaq';
@@ -81,7 +83,7 @@ export default function SrGuideLayout({
 
         <RouteRail variant="silk" />
 
-        {page.facts && <SrFactsBand facts={page.facts} visual={visual} />}
+        {page.facts && <SrFactsBand facts={page.facts} visual={visual} compareKey={compareKeyFor(page.path, atlasDestinations)} />}
 
         {overview?.node}
 

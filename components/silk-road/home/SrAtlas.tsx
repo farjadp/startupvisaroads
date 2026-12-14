@@ -23,7 +23,8 @@
 // Content (lib/silk-road/atlas.ts): place line = the card or guide eyebrow,
 // 38px heading = the card title or the country name (the h3 the live page
 // has), service line = the status tag from lib/nav.ts, then the live body.
-// No passport rank and no «مقایسه با مقصد دیگر» (spec §4: no approved data).
+// No passport rank. «مقایسه با مقصد دیگر» opens /destinations with the
+// destination preselected (spec 01 §8‌ج, added with template 01).
 // Photos: content/fa/silk-road.ts → atlasDestinations[].image (13 licensed
 // guide photos); a strip without one keeps a mulberry gradient.
 // ============================================================================
@@ -32,6 +33,8 @@ import Image from 'next/image';
 import { ArrowUpLeft } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { Link } from '@/navigation';
+import { compareHref } from '@/lib/silk-road/destinations';
+import { destinationsLabels } from '@/content/fa/silk-road-labels';
 import Flag from '@/components/fa/Flag';
 import { nextIndex } from '@/lib/silk-road/keys';
 import type { AtlasEntry } from '@/lib/silk-road/atlas';
@@ -147,6 +150,17 @@ export default function SrAtlas({ entries, label }: { entries: AtlasEntry[]; lab
                     >
                       {d.linkText}
                       <ArrowUpLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+                    </Link>
+                    {/* Opens /destinations with this destination in the compare panel (spec 01 §8‌ج). */}
+                    <Link
+                      href={compareHref(d.key)}
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-white/[0.48] px-[18px] py-2 text-[13px] font-black text-white transition-colors duration-200 hover:border-sr-saffron hover:text-sr-saffron ${focusGold}`}
+                    >
+                      <span aria-hidden="true" className="font-sr-num leading-none">
+                        ⇄
+                      </span>
+                      {destinationsLabels.compareStart}
+                      <span className="sr-only"> — {d.name}</span>
                     </Link>
                   </div>
                 </div>

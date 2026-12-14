@@ -192,9 +192,18 @@ export default function SrHeader() {
                         }
                         setOpenMenu(expanded ? null : key);
                       }}
-                      className={`flex min-h-11 items-center gap-1 ${navText} ${expanded ? 'text-sr-gold' : ''} ${focusRing}`}
+                      className={`relative flex min-h-11 items-center gap-1 ${navText} ${expanded ? 'text-sr-gold' : ''} ${focusRing}`}
                     >
                       {item.label}
+                      {/* On /destinations the destinations menu is the current section (spec 01 §8‌ج). */}
+                      {wide && pathname === '/destinations' && (
+                        <motion.span
+                          layoutId="sr-nav-underline"
+                          transition={reduced ? { duration: 0 } : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                          className="absolute inset-x-0 bottom-1 h-[2px] rounded-full bg-sr-gold"
+                          aria-hidden="true"
+                        />
+                      )}
                       <ChevronDown className={`h-3.5 w-3.5 opacity-70 transition-transform duration-150 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                     </button>
                     <div className={`absolute top-full z-20 pt-3 ${expanded ? 'block' : 'hidden'} ${wide ? 'inset-x-5 sm:inset-x-8' : 'end-0 w-max min-w-[240px]'}`}>

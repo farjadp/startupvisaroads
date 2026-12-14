@@ -8,6 +8,7 @@
 // ============================================================================
 'use client';
 
+import { destinationsLabels } from '@/content/fa/silk-road-labels';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { Link } from '@/navigation';
@@ -223,6 +224,15 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
                           </li>
                         );
                       })}
+                      <li>
+                        <Link
+                          href="/destinations"
+                          onClick={() => go(destinationsLabels.navAll, '/destinations')}
+                          className={`${subLink} flex min-h-[44px] items-center ps-3 font-bold text-white transition-colors hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold`}
+                        >
+                          {destinationsLabels.navAll}
+                        </Link>
+                      </li>
                       {nav.start.links.map((l) => (
                         <li key={l.href}>
                           <Link

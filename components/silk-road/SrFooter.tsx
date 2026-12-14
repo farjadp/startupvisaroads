@@ -21,6 +21,7 @@ import { ui } from '@/content/fa/silk-road';
 import { MAIN_CONTACT } from '@/content/contact';
 import { APP_STORE_LINKS } from '@/lib/app-links';
 import { footerColumns } from '@/lib/nav';
+import { destinationsLabels } from '@/content/fa/silk-road-labels';
 import { Link } from '@/navigation';
 import FooterLink from '@/components/nav/FooterLink';
 import AppleMark from '@/components/AppleMark';
@@ -29,7 +30,13 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 export default async function SrFooter() {
   const t = await getTranslations({ locale: 'fa', namespace: 'Footer' });
-  const columns = footerColumns('fa');
+  // «همه‌ی مقصدها» heads the start column (the column with /which-path). It is
+  // v2 only, so it is added here and not in lib/nav.ts, which the old footer shares.
+  const columns = footerColumns('fa').map((c) =>
+    c.groups[0]?.links.some((l) => l.href === '/which-path')
+      ? { ...c, groups: [{ ...c.groups[0], links: [{ href: '/destinations', label: destinationsLabels.footerAll }, ...c.groups[0].links] }, ...c.groups.slice(1)] }
+      : c,
+  );
   const year = new Date().getFullYear();
 
   const socials = [

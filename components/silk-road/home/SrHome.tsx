@@ -32,6 +32,7 @@ import SrHero from './SrHero';
 import SrFolder from './SrFolder';
 import SrAtlas from './SrAtlas';
 import SrQuizBand from '../SrQuizBand';
+import { destinationsLabels } from '@/content/fa/silk-road-labels';
 
 export type SrHomeArticle = {
   id: string;
@@ -113,7 +114,17 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
             <br />
             <span className="text-white/60">{h.paths.heading_2}</span>
           </h2>
-          <p className="max-w-[44ch] text-sm leading-[1.85] text-white/[0.82]">{h.paths.sub}</p>
+          <div className="flex max-w-[44ch] flex-col items-start gap-3">
+            <p className="text-sm leading-[1.85] text-white/[0.82]">{h.paths.sub}</p>
+            {/* The atlas head's way to the full list (spec 01 §8‌ج). */}
+            <Link
+              href="/destinations"
+              className="group inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-sr-saffron underline decoration-sr-saffron/50 decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-sr-saffron-soft hover:decoration-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold"
+            >
+              {destinationsLabels.atlasAll}
+              <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" />
+            </Link>
+          </div>
         </Reveal>
 
         <SrAtlas entries={atlas} label={ui.atlasLabel} />

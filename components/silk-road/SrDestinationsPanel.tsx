@@ -6,6 +6,7 @@
 // ============================================================================
 'use client';
 
+import { destinationsLabels } from '@/content/fa/silk-road-labels';
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/navigation';
@@ -96,6 +97,12 @@ export default function SrDestinationsPanel({ id, nav, pathname, onNavigate }: P
             </Link>
           </div>
           <ul className="flex flex-col gap-2">
+            {/* /destinations is v2 only, so it is added here, not in lib/nav.ts (shared with the old header). */}
+            <li>
+              <Link href="/destinations" onClick={() => click(destinationsLabels.navAll, '/destinations')} className={`text-[15px] font-bold text-white transition-colors duration-150 hover:text-sr-gold ${linkFocus}`}>
+                {destinationsLabels.navAll}
+              </Link>
+            </li>
             {nav.start.links.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} onClick={() => click(l.label, l.href)} className={`text-[15px] text-white/85 transition-colors duration-150 hover:text-sr-gold ${linkFocus}`}>

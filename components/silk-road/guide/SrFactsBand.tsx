@@ -9,6 +9,9 @@
 // a sideways snap row on phones (a focusable region) and a grid from md.
 // Every fact is also emitted as PropertyValue by faWebPageJsonLd.
 // ============================================================================
+import { Link } from '@/navigation';
+import { compareHref } from '@/lib/silk-road/destinations';
+import { destinationsLabels } from '@/content/fa/silk-road-labels';
 import React from 'react';
 import type { FaFact } from '@/lib/fa/content';
 import { toPersianDigits as fa } from '@/lib/fa/format';
@@ -33,7 +36,8 @@ function FactBox({ f, className = '' }: { f: FaFact; className?: string }) {
   );
 }
 
-export default function SrFactsBand({ facts, visual }: { facts: FaFact[]; visual: boolean }) {
+/** compareKey: the destination this guide compares from (lib/silk-road/destinations compareKeyFor), when it has one. */
+export default function SrFactsBand({ facts, visual, compareKey = null }: { facts: FaFact[]; visual: boolean; compareKey?: string | null }) {
   if (facts.length === 0) return null;
   const head = visual ? facts.slice(0, 4) : facts;
   const more = visual ? facts.slice(4) : [];
@@ -65,6 +69,17 @@ export default function SrFactsBand({ facts, visual }: { facts: FaFact[]; visual
           </>
         )}
         <p className="mt-3 text-xs leading-[1.85] text-sr-ink-muted">ارقام به تاریخ بازبینی این صفحه است و مرجع رسمی هر برنامه ممکن است آن‌ها را تغییر دهد.</p>
+        {compareKey && (
+          <Link
+            href={compareHref(compareKey)}
+            className="group mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-sr-mulberry underline decoration-sr-saffron decoration-2 underline-offset-[6px] hover:decoration-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
+          >
+            <span aria-hidden="true" className="font-sr-num leading-none">
+              ⇄
+            </span>
+            {destinationsLabels.compareFromGuide}
+          </Link>
+        )}
       </div>
     </section>
   );

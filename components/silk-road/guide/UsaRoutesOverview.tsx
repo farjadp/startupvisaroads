@@ -8,6 +8,7 @@ import React from 'react';
 import { USA_CLUSTER } from '@/lib/usa/cluster';
 import { codeOf } from '@/lib/silk-road/specialist';
 import SrRouteAccordion, { type SrRoute } from './SrRouteAccordion';
+import SrOtherDestinations from './SrOtherDestinations';
 
 export default function UsaRoutesOverview({ current }: { current: string }) {
   const routes: SrRoute[] = USA_CLUSTER.filter((i) => i.faPath !== current).map((i) => ({
@@ -25,6 +26,7 @@ export default function UsaRoutesOverview({ current }: { current: string }) {
           بقیه‌ی راهنماهای آمریکا
         </h2>
         <SrRouteAccordion routes={routes} idBase="routes" />
+        <SrOtherDestinations className="mt-6" />
       </div>
     </section>
   );
