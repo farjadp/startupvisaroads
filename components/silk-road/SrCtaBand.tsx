@@ -11,6 +11,11 @@
 // its phone, WhatsApp, Telegram support and both emails, from the same
 // source (content/contact.ts → MAIN_CONTACT). YouTube and the Telegram
 // channel are in SrFooter.
+//
+// On the home page (/) the band gives way to the home's own closing band,
+// SrHomeClosing (Farjad's review, 14 Dec 2026): book the free session or
+// ask in Telegram. The phone, WhatsApp and emails of the row below stay one
+// section up (the home's five channels) and in the footer.
 // ============================================================================
 import React from 'react';
 import { ArrowLeft, Mail, MessageCircle, Phone, Send } from 'lucide-react';
@@ -18,6 +23,8 @@ import { ctaBand, ui } from '@/content/fa/silk-road';
 import { MAIN_CONTACT } from '@/content/contact';
 import SrTrackedLink from './SrTrackedLink';
 import SrUnlessHere from './SrUnlessHere';
+import SrOnHome from './SrOnHome';
+import SrHomeClosing from './home/SrHomeClosing';
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-mulberry-deep';
 
@@ -25,6 +32,7 @@ const rowLink = `inline-flex min-h-11 items-center gap-2 rounded-sm font-bold un
 
 export default function SrCtaBand() {
   return (
+    <SrOnHome home={<SrHomeClosing />}>
     <section aria-labelledby="sr-cta-band-title" className="bg-sr-saffron px-[5.5%] pb-[52px] pt-20 font-sr text-[15px] leading-[1.85] text-sr-mulberry-deep">
       {/* Stitch .sr-closing-cta */}
       <div className="mx-auto flex max-w-[1180px] flex-col items-start gap-8 md:flex-row md:flex-wrap md:items-center md:justify-between">
@@ -87,5 +95,6 @@ export default function SrCtaBand() {
         </div>
       </div>
     </section>
+    </SrOnHome>
   );
 }
