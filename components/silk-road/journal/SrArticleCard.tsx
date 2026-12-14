@@ -83,8 +83,11 @@ export default function SrArticleCard({
   if (variant === 'lead')
     // Split, not an overlay (QA 14 Dec): covers print their own title, so the real title and excerpt sit on paper beside the picture.
     return (
-      <article className="group relative grid overflow-hidden rounded-[18px] border border-sr-line-light bg-white md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <div className="aspect-[16/9] bg-sr-blush md:aspect-auto md:min-h-[320px]">{cover('(min-width:1280px) 460px, (min-width:768px) 55vw, 100vw')}</div>
+      <article className="group relative grid overflow-hidden rounded-[18px] border border-sr-line-light bg-white md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-center">
+        {/* A 16:9 box the size of the picture (QA 14 Dec): no pale bands around it. */}
+        <div className="md:p-4 md:pe-0">
+          <div className="aspect-[16/9] overflow-hidden bg-sr-blush md:rounded-[12px]">{cover('(min-width:1280px) 640px, (min-width:768px) 56vw, 100vw')}</div>
+        </div>
         <div className="flex flex-col p-6 md:p-8">
           <p className="mb-3.5 self-start rounded-full bg-sr-saffron px-3 py-1 text-xs font-black text-sr-deep">{w.featuredBadge}</p>
           <H className="max-w-[30ch] text-[24px] font-black leading-[1.4] text-sr-navy [text-wrap:balance] md:text-[clamp(24px,2.3vw,30px)]">
@@ -111,7 +114,7 @@ export default function SrArticleCard({
   if (variant === 'brief')
     return (
       <article className="group relative flex flex-col gap-2.5 border-b-[1.5px] border-sr-saffron pb-5 last:border-b-0 last:pb-0">
-        <div className="aspect-[16/9] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush sm:aspect-auto sm:h-[126px]">
+        <div className="aspect-[16/9] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush">
           {cover('(min-width:1024px) 400px, (min-width:768px) 50vw, 100vw')}
         </div>
         <Meta a={a} />
@@ -131,7 +134,7 @@ export default function SrArticleCard({
   if (variant === 'row' && size === 'lg')
     return (
       <article className="group relative grid gap-3.5 border-b border-sr-line-light py-6 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-[22px] lg:grid-cols-[204px_minmax(0,1fr)]">
-        <div className="aspect-[16/9] overflow-hidden rounded-sr-card bg-sr-blush sm:aspect-auto sm:h-[100px] lg:h-[126px]">{cover('(min-width:1024px) 204px, (min-width:640px) 160px, 100vw', { eager })}</div>
+        <div className="aspect-[16/9] self-start overflow-hidden rounded-sr-card bg-sr-blush">{cover('(min-width:1024px) 204px, (min-width:640px) 160px, 100vw', { eager })}</div>
         <div className="flex min-w-0 flex-col gap-2">
           <Meta a={a} countries={countries} />
           <H className="text-lg font-black leading-[1.5] text-sr-navy sm:text-xl">
@@ -153,8 +156,8 @@ export default function SrArticleCard({
 
   if (variant === 'row')
     return (
-      <article className="group relative grid grid-cols-[104px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light py-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-[22px]">
-        <div className="h-[78px] overflow-hidden rounded-sr-card bg-sr-blush sm:h-[108px]">{cover('(min-width:640px) 168px, 104px')}</div>
+      <article className="group relative grid grid-cols-[120px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light py-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-[22px]">
+        <div className="aspect-[16/9] self-start overflow-hidden rounded-sr-card bg-sr-blush">{cover('(min-width:640px) 168px, 120px')}</div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <Meta a={a} />
           <H className="text-base font-black leading-normal text-sr-navy sm:text-[19px]">
@@ -176,10 +179,10 @@ export default function SrArticleCard({
   return (
     <article
       data-card=""
-      className={`group relative grid h-full grid-cols-[104px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light pb-5 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2.5 ${asList}`}
+      className={`group relative grid h-full grid-cols-[120px_minmax(0,1fr)] gap-3.5 border-b border-sr-line-light pb-5 min-[480px]:flex min-[480px]:flex-col min-[480px]:gap-2.5 ${asList}`}
     >
-      <div className={thumb === 'related' ? 'h-[78px] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:h-[136px] min-[480px]:rounded-sr-strip' : `h-[78px] overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:h-auto min-[480px]:aspect-[16/9] min-[480px]:rounded-sr-strip group-data-[view=list]/view:aspect-auto group-data-[view=list]/view:h-24 lg:group-data-[view=list]/view:h-[120px]`}>
-        {cover('(min-width:1280px) 310px, (min-width:1024px) 30vw, (min-width:768px) 50vw, (min-width:480px) 50vw, 104px')}
+      <div className={thumb === 'related' ? 'aspect-[16/9] self-start overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:aspect-auto min-[480px]:h-[136px] min-[480px]:rounded-sr-strip' : `aspect-[16/9] self-start overflow-hidden rounded-sr-card border border-sr-line-light bg-sr-blush min-[480px]:rounded-sr-strip`}>
+        {cover('(min-width:1280px) 310px, (min-width:1024px) 30vw, (min-width:768px) 50vw, (min-width:480px) 50vw, 120px')}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {a.category && <p className="text-xs font-extrabold text-sr-gold-ink">{a.category.label}</p>}

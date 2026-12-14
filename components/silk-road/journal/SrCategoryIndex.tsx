@@ -36,7 +36,7 @@ export default function SrCategoryIndex({
       <nav aria-label={label} className="-mx-5 md:mx-0">
         <ul className="flex gap-2 overflow-x-auto scroll-px-5 px-5 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:px-0 max-md:[mask-image:linear-gradient(to_left,transparent_0,#000_24px)]">
           {[{ ...all, slug: '', disabled: false }, ...items].map((c) => {
-            const cls = `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13.5px] font-extrabold transition-colors duration-150 md:min-h-10 ${focusNavy} ${
+            const cls = `inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13.5px] font-extrabold transition-colors duration-150 ${focusNavy} ${
               c.current ? 'border-sr-navy bg-sr-navy text-sr-saffron-soft' : 'border-sr-line-light bg-white text-sr-navy hover:border-sr-saffron hover:bg-sr-blush-tint'
             }`;
             const n = c.count !== undefined ? <span className="font-sr-num text-[12px] tabular-nums opacity-80">{toPersianDigits(c.count)}</span> : null;

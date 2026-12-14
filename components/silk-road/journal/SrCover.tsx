@@ -54,8 +54,9 @@ export default function SrCover({
         fetchPriority={priority ? 'high' : undefined}
         loading={priority ? undefined : eager ? 'eager' : 'lazy'}
         unoptimized={isDataImageUrl(src)}
-        // Own covers print the title in the picture: show all of it on the caller's tinted mat, no crop, no zoom.
-        className={`h-full w-full object-contain ${className}`}
+        // Own covers print the title in the picture. Every caller's box is 16:9 like the covers, so
+        // object-cover crops nothing on a 16:9 cover and only trims the edges of an odd one; no zoom.
+        className={`h-full w-full object-cover object-center ${className}`}
       />
     );
   const photo = coverFallback(categorySlug);
