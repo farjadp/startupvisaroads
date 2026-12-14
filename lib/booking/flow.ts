@@ -143,6 +143,31 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
   }
 }
 
+// ─── history (spec 19-1 §5.6: Browser Back walks the steps) ─────────────────
+
+/** `?step=3` → 2 (the URL counts from 1, like the rail). Anything else → null. */
+export function stepFromSearch(search: string): Step | null {
+  const v = new URLSearchParams(search).get('step');
+  if (!v || !/^[1-4]$/.test(v)) return null;
+  return (Number(v) - 1) as Step;
+}
+
+/** The query string with `step` set for a step, every other parameter kept (the prefill answers ride along). */
+export function searchWithStep(search: string, step: Step): string {
+  const q = new URLSearchParams(search);
+  q.set('step', String(step + 1));
+  return `?${q.toString()}`;
+}
+
+/**
+ * The step a URL may open now: a step the reader has not reached (a deep
+ * link, a reload — nothing is stored) falls back to the first open step.
+ */
+export function reachableStep(s: FlowState, wanted: Step | null): Step {
+  if (wanted === null) return s.step;
+  return wanted <= s.maxVisited ? wanted : s.maxVisited;
+}
+
 // ─── idempotency key after an answer ───────────────────────────────────────
 
 /**

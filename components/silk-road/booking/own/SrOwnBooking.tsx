@@ -17,7 +17,7 @@
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { flow as C, ZONE_NAMES } from '@/content/fa/booking';
 import { trackBooking } from '@/lib/analytics';
-import { flowReducer, initialFlow, keepKeyAfter, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
+import { flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
 import { recall, isFresh } from '@/lib/fa/quiz-memory';
 import { isValidZone } from '@/lib/booking/time';
 import type { Slot } from '@/lib/booking/slots';
@@ -156,6 +156,39 @@ export default function SrOwnBooking({
   useEffect(() => {
     void loadSlots();
   }, [loadSlots]);
+
+  // ── history: ?step= in the URL, Browser Back walks the steps (spec §5.6) ──
+  const stateRef = useRef(s);
+  stateRef.current = s;
+  const fromPop = useRef(false);
+  const synced = useRef(false);
+  useEffect(() => {
+    const onPop = () => {
+      const want = reachableStep(stateRef.current, stepFromSearch(window.location.search));
+      if (want === stateRef.current.step) return;
+      fromPop.current = true;
+      userMoved.current = true;
+      setProblem(null);
+      dispatch({ type: 'go', step: want });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  useEffect(() => {
+    if (s.view !== 'flow' || manage) return;
+    const url = window.location.pathname + searchWithStep(window.location.search, s.step) + window.location.hash;
+    if (fromPop.current) {
+      fromPop.current = false;
+      return;
+    }
+    if (!synced.current || stepFromSearch(window.location.search) === s.step) {
+      // First render (a deep link to a step not reached lands on the furthest reached), or nothing changed.
+      synced.current = true;
+      history.replaceState(history.state, '', url);
+      return;
+    }
+    history.pushState(history.state, '', url);
+  }, [s.step, s.view, manage]);
 
   // ── focus the fallback when the reader's own action opened it (not on page load) ──
   const openFallback = () => {
@@ -370,6 +403,12 @@ export default function SrOwnBooking({
             <SrBookingConfirmed ref={doneHeading} booking={booked} zoneName={zoneName(booked.tz)} businessZone={businessZone} telegramUrl={telegramUrl} />
           ) : (
             <section aria-labelledby="booking-step-title" className="flex flex-col gap-5">
+              {s.step > 0 && (
+                <button type="button" onClick={() => go((s.step - 1) as Step)} className={`${QUIET} self-start text-[13.5px]`}>
+                  <span aria-hidden="true">→</span>
+                  {C.prevStep}
+                </button>
+              )}
               <div key={s.step} className="motion-safe:animate-sr-from-x [--sr-from:-16px]">
                 <h2 id="booking-step-title" ref={heading} tabIndex={-1} className={STEP_H2}>
                   {TITLES[s.step]}

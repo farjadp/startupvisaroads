@@ -116,3 +116,21 @@ describe('keepKeyAfter (design QA blocker 1)', () => {
     expect(keepKeyAfter('pending')).toBe(true);
   });
 });
+
+describe('step in the URL (design QA 5)', () => {
+  it('reads and writes ?step= counting from 1, keeping other parameters', async () => {
+    const { stepFromSearch, searchWithStep } = await import('../flow');
+    expect(stepFromSearch('?step=3&route=finland')).toBe(2);
+    expect(stepFromSearch('?step=9')).toBeNull();
+    expect(stepFromSearch('')).toBeNull();
+    expect(searchWithStep('?route=finland', 1)).toBe('?route=finland&step=2');
+    expect(searchWithStep('?step=4&route=finland', 0)).toBe('?step=1&route=finland');
+  });
+
+  it('a deep link to a step not reached falls back to the furthest reached', async () => {
+    const { reachableStep, initialFlow } = await import('../flow');
+    expect(reachableStep(initialFlow(), 3)).toBe(0);
+    expect(reachableStep(initialFlow({ route: 'finland', stage: 'mvp', horizon: 'medium' }), 3)).toBe(1);
+    expect(reachableStep(initialFlow(), null)).toBe(0);
+  });
+});

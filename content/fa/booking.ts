@@ -16,6 +16,7 @@ export const flow = {
   /** Stitch notice (spec 19-1 §9). */
   notice: 'این جلسه ارزیابی اولیه است؛ نتیجهٔ ویزا یا پذیرش را تضمین نمی‌کند.',
   back: 'بازگشت',
+  prevStep: 'مرحلهٔ قبل',
 
   intake: {
     title: 'چند پرسش کوتاه',
