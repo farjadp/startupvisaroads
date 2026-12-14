@@ -18,7 +18,8 @@ import RouteCompare from '@/components/fa/RouteCompare';
 import Eligibility from '@/components/fa/Eligibility';
 import RouteAtlas from '@/components/fa/RouteAtlas';
 import { ATLAS } from '@/lib/fa/route-atlas';
-import { meta } from '@/content/fa/which-path';
+import { finder, meta } from '@/content/fa/which-path';
+import { finderCountryCount } from '@/lib/fa/route-finder-data';
 import WhichPathEn from './WhichPathEn';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 import SrWhichPath from '@/components/silk-road/assessment/SrWhichPath';
@@ -26,13 +27,24 @@ import { EN_META, EN_PATH } from './en-copy';
 
 type Props = { params: Promise<{ locale: string }> };
 
+/**
+ * The Persian title and description. v1 keeps its live strings; with
+ * website v2 on, the route finder no longer asks seven questions, so the
+ * description says what it does now (same path, same main keywords).
+ */
+function faMeta(): { title: string; description: string } {
+  if (!siteV2For('fa')) return { title: meta.title, description: meta.description };
+  return { title: finder.meta.title, description: finder.meta.description(finderCountryCount(), ATLAS.length) };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (locale === 'en') {
     return buildMetadata({ locale, path: EN_PATH, title: EN_META.title, description: EN_META.description, image: faImageUrl('which-path') });
   }
   if (locale !== 'fa') return {};
-  return buildMetadata({ locale, path: meta.path, title: meta.title, description: meta.description, image: faImageUrl('which-path') });
+  const m = faMeta();
+  return buildMetadata({ locale, path: meta.path, title: m.title, description: m.description, image: faImageUrl('which-path') });
 }
 
 export default async function WhichPathFa({ params }: Props) {
@@ -41,7 +53,8 @@ export default async function WhichPathFa({ params }: Props) {
   setRequestLocale(locale);
   if (locale === 'en') return <WhichPathEn />;
 
-  // The three JSON-LD blocks, byte for byte the same with v2 on or off.
+  // The three JSON-LD blocks; with v2 on only the WebApplication's name and description follow faMeta().
+  const m = faMeta();
   const jsonLd = (
       <JsonLd
         data={[
@@ -50,8 +63,8 @@ export default async function WhichPathFa({ params }: Props) {
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
             '@id': `${SITE_URL}/fa${meta.path}`,
-            name: meta.title,
-            description: meta.description,
+            name: m.title,
+            description: m.description,
             url: `${SITE_URL}/fa${meta.path}`,
             inLanguage: 'fa-IR',
             applicationCategory: 'BusinessApplication',
@@ -75,7 +88,7 @@ export default async function WhichPathFa({ params }: Props) {
         ]}
       />
   );
-  // Website v2 (template 07): same metadata, JSON-LD, h1 and widgets in the Silk Road desk.
+  // Website v2 (template 07): the route finder, same path, JSON-LD types, h1 keyword and widgets.
   if (siteV2For('fa')) return <SrWhichPath jsonLd={jsonLd} />;
   return (
     <div className="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto bg-[#F2F0E9] font-vazir">

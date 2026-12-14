@@ -106,3 +106,21 @@ export function finderLedger(s: FinderState): FinderLedgerItem[] {
     return value === undefined ? [] : [{ idx, id, value }];
   });
 }
+
+/** The lead form's answer fields (the server reads them with parseFinderForm). */
+export function finderFormFields(s: FinderState): [string, string][] {
+  const out: [string, string][] = [['finder', 'v2']];
+  if (s.persona) out.push(['persona', s.persona]);
+  for (const [k, v] of Object.entries(s.answers)) if (v !== undefined) out.push([`fq_${k}`, v]);
+  if (s.priority) out.push(['priority', s.priority]);
+  return out;
+}
+
+/** People moving: the reader plus spouse and children, from the household answer (1 when skipped). */
+export function householdSizeOf(s: FinderState): number {
+  const v = s.answers.household;
+  if (!v || v === SKIP || v === 'solo') return 1;
+  if (v === 'spouse') return 2;
+  const m = /^(spouse|parent)(\d)$/.exec(v);
+  return m ? (m[1] === 'spouse' ? 2 : 1) + Number(m[2]) : 1;
+}

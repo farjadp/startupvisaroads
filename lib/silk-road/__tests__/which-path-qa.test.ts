@@ -17,7 +17,7 @@ describe('/fa/which-path design QA (14 Dec 2026)', () => {
   });
 
   it('the disclaimer renders once on the result view', () => {
-    expect(src('components/silk-road/assessment/SrPathQuiz.tsx').match(/ui\.disclaimer/g)).toHaveLength(1);
+    expect(src('components/silk-road/assessment/SrRouteFinder.tsx').match(/ui\.disclaimer/g)).toHaveLength(1);
   });
 
   it('the Telegram field is not called optional: email or Telegram is required', () => {

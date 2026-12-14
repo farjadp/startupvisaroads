@@ -146,9 +146,10 @@ const MONEY_LABELS = ['زیر ۱۰ هزار', '۱۰ تا ۳۰ هزار', '۳۰ �
 const moneyOptions = (labels: string[]) => Object.fromEntries(labels.map((l, i) => [`b${i}`, { label: usd(l) }]));
 
 export const finder = {
-  // awaiting Farjad's approval (title keeps the live keywords; «هفت سؤال» is no longer true).
+  // The title stays the live one (meta.title): the finder still takes about three minutes.
+  // awaiting Farjad's approval: the description («هفت سؤال» is no longer true).
   meta: {
-    title: 'کدام مسیر مهاجرت برای من مناسب است؟ — ارزیابی رایگان با شرط‌های رسمی',
+    title: meta.title,
     description: (countries: number, atlasRoutes: number) =>
       `چند سؤال کوتاه درباره‌ی پاسپورت، خانواده، زبان، پول و سابقه‌ی شما، و مقایسه‌ی پاسخ‌ها با شرط‌های منتشرشده‌ی مسیرهای ${toFa(countries)} کشور: کدام مسیرها به شما نزدیک‌ترند، کدام بسته‌اند و چرا، و یک کار که بیشترین فرق را می‌گذارد. به‌همراه اطلس ${toFa(atlasRoutes)} مسیر.`,
   },
@@ -382,3 +383,6 @@ export const finder = {
 function toFa(n: number): string {
   return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
+
+/** One stage-2 question's copy, read by id (option keys are checked above with `satisfies`). */
+export const finderQuestion = (q: QuestionId): FinderQuestion => finder.questions[q];

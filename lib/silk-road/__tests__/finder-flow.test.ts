@@ -47,3 +47,17 @@ describe('finder flow', () => {
     ]);
   });
 });
+
+describe('finder lead fields and household size', () => {
+  it('round-trips through the server parser', async () => {
+    const { parseFinderForm } = await import('@/lib/fa/route-finder');
+    const { finderFormFields, householdSizeOf } = await import('@/lib/silk-road/finder-flow');
+    const s: FinderState = { ...initialFinder, persona: 'founder', answers: { citizenship: 'ir', household: 'spouse2', english: SKIP }, priority: 'speed' };
+    const f = new Map(finderFormFields(s));
+    expect(f.get('finder')).toBe('v2');
+    expect(parseFinderForm((k) => f.get(k) ?? '')).toEqual({ persona: 'founder', answers: { citizenship: 'ir', household: 'spouse2', english: SKIP }, priority: 'speed' });
+    expect(householdSizeOf(s)).toBe(4);
+    expect(householdSizeOf({ ...s, answers: { household: 'parent1' } })).toBe(2);
+    expect(householdSizeOf({ ...s, answers: { household: SKIP } })).toBe(1);
+  });
+});
