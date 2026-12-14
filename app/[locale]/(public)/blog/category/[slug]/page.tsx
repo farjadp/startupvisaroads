@@ -8,6 +8,8 @@ import JsonLd from '@/components/JsonLd';
 import { buildMetadata, breadcrumbJsonLd, collectionPageJsonLd, isDataImageUrl, localizedArchiveAlternates, SITE_URL } from '@/lib/seo';
 import { MIN_INDEXABLE_CATEGORY_ARTICLES, computeReadingTime, getCategoryArchiveData } from '@/lib/blog';
 import { faCategoryGuide, faCategoryLabel } from '@/lib/fa/categories';
+import { siteV2For } from '@/lib/silk-road/site-v2';
+import { renderCategoryV2 } from '@/components/silk-road/journal/SrCategoryArchive';
 
 export const revalidate = 600;
 
@@ -51,6 +53,9 @@ export default async function CategoryArchivePage({
     return notFound();
   }
   const { category, articles } = data;
+
+  // Website v2 (Silk Road, template 11): same data, same JSON-LD; off = the live page below.
+  if (siteV2For(locale)) return renderCategoryV2(locale, data);
 
   // Localized texts
   const t = isRtl ? {

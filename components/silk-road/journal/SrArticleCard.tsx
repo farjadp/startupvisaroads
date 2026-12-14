@@ -19,6 +19,8 @@ import { Link } from '@/navigation';
 import type { JournalArticle } from '@/lib/silk-road/journal';
 import { minutesLabel } from '@/lib/silk-road/journal';
 import SrLatin from '@/components/silk-road/guide/SrLatin';
+import Flag from '@/components/fa/Flag';
+import type { FlagCode } from '@/lib/fa/flags';
 import SrCover from './SrCover';
 import SrDateStamp from './SrDateStamp';
 import { journalWords as w, stretched } from './ui';
@@ -28,12 +30,22 @@ type Variant = 'lead' | 'brief' | 'row' | 'grid';
 const titleLink = (light: boolean) =>
   `${stretched} ${light ? 'focus-visible:after:outline-sr-saffron' : 'focus-visible:after:outline-sr-navy'} transition-colors duration-150`;
 
-function Meta({ a, tone = 'light', stamp = true }: { a: JournalArticle; tone?: 'light' | 'dark'; stamp?: boolean }) {
+export type CardCountry = { name: string; flag: FlagCode | null };
+
+function Meta({ a, tone = 'light', stamp = true, countries }: { a: JournalArticle; tone?: 'light' | 'dark'; stamp?: boolean; countries?: CardCountry[] }) {
   const text = tone === 'dark' ? 'text-sr-saffron-soft' : 'text-sr-gold-ink';
+  // On a category page every row has the same category: show the countries its tags name instead (spec 11 §5e).
+  const label = countries ? null : a.category?.label;
   return (
     <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-extrabold ${text}`}>
-      {a.category && <span>{a.category.label}</span>}
-      {a.category && <span aria-hidden="true">·</span>}
+      {countries && countries.length > 0 && (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sr-blush-tint px-2.5 py-0.5 text-sr-navy">
+          {countries.map((c) => c.flag && <Flag key={c.name} code={c.flag} className="h-3 w-[18px] rounded-[2px]" />)}
+          {countries.map((c) => c.name).join(' و ')}
+        </span>
+      )}
+      {label && <span>{label}</span>}
+      {(label || (countries && countries.length > 0)) && <span aria-hidden="true">·</span>}
       <span>{minutesLabel(a.minutes)}</span>
       {stamp && <SrDateStamp date={a.date} iso={a.iso} tone={tone} className="ms-1" />}
     </p>
@@ -46,12 +58,18 @@ export default function SrArticleCard({
   headingLevel = 3,
   priority = false,
   eager = false,
+  size = 'md',
+  countries,
 }: {
   article: JournalArticle;
   variant: Variant;
   headingLevel?: 2 | 3;
   priority?: boolean;
   eager?: boolean;
+  /** row only: lg = the category page's larger row (thumb 204×126, title 20px; spec 11 §4). */
+  size?: 'md' | 'lg';
+  /** row only: countries in place of the category label (spec 11 §5e). */
+  countries?: CardCountry[];
 }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
   const href = `/blog/${a.slug}`;
@@ -102,6 +120,29 @@ export default function SrArticleCard({
             <SrLatin text={a.excerpt} />
           </p>
         )}
+      </article>
+    );
+
+  if (variant === 'row' && size === 'lg')
+    return (
+      <article className="group relative grid gap-3.5 border-b border-sr-line-light py-6 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-[22px] lg:grid-cols-[204px_minmax(0,1fr)]">
+        <div className="aspect-[16/9] overflow-hidden rounded-sr-card bg-sr-blush sm:aspect-auto sm:h-[100px] lg:h-[126px]">{cover('(min-width:1024px) 204px, (min-width:640px) 160px, 100vw', { eager })}</div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <Meta a={a} countries={countries} />
+          <H className="text-lg font-black leading-[1.5] text-sr-navy sm:text-xl">
+            <Link href={href} className={`${titleLink(false)} group-hover:text-sr-gold-ink`}>
+              <SrLatin text={a.title} />
+            </Link>
+          </H>
+          {a.excerpt && (
+            <p className="line-clamp-2 text-sm leading-[1.85] text-sr-ink-muted max-[479px]:hidden">
+              <SrLatin text={a.excerpt} />
+            </p>
+          )}
+          <span aria-hidden="true" className="text-[13px] font-extrabold text-sr-navy transition-colors duration-150 group-hover:text-sr-gold-ink">
+            {w.readArticle} ←
+          </span>
+        </div>
       </article>
     );
 

@@ -294,3 +294,26 @@ export function categoryGuideKeys(slug: string, facet: CountryFacet | null): str
 export function rowHaystack(a: { title: string; excerpt: string }, countryNames: string[] = []): string {
   return normaliseFa([a.title, a.excerpt, ...countryNames].join(' '));
 }
+
+// --- 11: the category shelf's client filter (spec 11 §5b–5d) -----------------
+
+export type ShelfSort = 'newest' | 'oldest' | 'shortest';
+export const SHELF_SORTS: ShelfSort[] = ['newest', 'oldest', 'shortest'];
+
+/** One row of the category list as the client sees it; `order` is its place newest-first. */
+export type ShelfRow = { slug: string; minutes: number; countries: string[]; haystack: string; order: number };
+
+/**
+ * The visible rows, in order, for a country / search / sort (spec 11 §5b–5d).
+ * Country: rows whose tags resolved to it. Search: every normalised word of
+ * the query in the row's haystack. Sort: newest (server order), oldest, or
+ * shortest reading time with ties newest first.
+ */
+export function shelfView(rows: ShelfRow[], s: { country: string; q: string; sort: ShelfSort }): string[] {
+  const words = normaliseFa(s.q).split(' ').filter(Boolean);
+  const kept = rows.filter((r) => (!s.country || r.countries.includes(s.country)) && words.every((w) => r.haystack.includes(w)));
+  const sorted = [...kept].sort((a, b) =>
+    s.sort === 'oldest' ? b.order - a.order : s.sort === 'shortest' ? a.minutes - b.minutes || a.order - b.order : a.order - b.order,
+  );
+  return sorted.map((r) => r.slug);
+}

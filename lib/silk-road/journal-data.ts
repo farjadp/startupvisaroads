@@ -19,23 +19,28 @@ import { JOURNAL_PAGE_SIZE, matchesLiveSearch, type ArchiveState } from './journ
 const live = (locale: string): Prisma.ArticleWhereInput => ({ status: 'PUBLISHED', locale, AND: [NOT_WITHDRAWN] });
 
 /** Live articles per category slug and in total, for the current search (none: all). */
-export async function journalCounts(locale: string, q = ''): Promise<{ counts: Record<string, number>; total: number }> {
+export async function journalCounts(
+  locale: string,
+  q = '',
+): Promise<{ counts: Record<string, number>; total: number; categories: { slug: string; name: string }[] }> {
   try {
     const rows = await prisma.article.findMany({
       where: live(locale),
-      select: { title: true, excerpt: true, category: { select: { slug: true } } },
+      select: { title: true, excerpt: true, category: { select: { slug: true, name: true } } },
     });
     const counts: Record<string, number> = {};
+    const names = new Map<string, string>();
     let total = 0;
     for (const r of rows) {
+      if (r.category) names.set(r.category.slug, r.category.name);
       if (q && !matchesLiveSearch(r, q)) continue;
       total++;
       if (r.category) counts[r.category.slug] = (counts[r.category.slug] ?? 0) + 1;
     }
-    return { counts, total };
+    return { counts, total, categories: [...names].map(([slug, name]) => ({ slug, name })) };
   } catch (error) {
     if (!isLegacyArticleSchemaError(error)) throw error;
-    return { counts: {}, total: 0 };
+    return { counts: {}, total: 0, categories: [] };
   }
 }
 

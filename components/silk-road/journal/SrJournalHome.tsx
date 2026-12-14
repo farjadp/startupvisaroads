@@ -23,7 +23,7 @@ import SrPager from './SrPager';
 import SrRouteMark from './SrRouteMark';
 import { journalWords as w, focusNavy } from './ui';
 
-const wrap = 'mx-auto w-full max-w-sr-desk px-5 md:px-8 xl:px-0';
+const wrap = 'mx-auto w-full max-w-sr-desk px-5 md:px-8 min-[1344px]:px-0';
 
 export function JournalMasthead({
   title,

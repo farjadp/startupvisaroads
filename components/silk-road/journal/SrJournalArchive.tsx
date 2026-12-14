@@ -23,7 +23,7 @@ import SrRouteMark from './SrRouteMark';
 import { JournalMasthead } from './SrJournalHome';
 import { journalWords as w, focusNavy } from './ui';
 
-const wrap = 'mx-auto w-full max-w-sr-desk px-5 md:px-8 xl:px-0';
+const wrap = 'mx-auto w-full max-w-sr-desk px-5 md:px-8 min-[1344px]:px-0';
 
 /** The visible trail (no BreadcrumbList is added: the archive is noindex, spec 10 §10). */
 export function JournalCrumbs({ items }: { items: { label: string; href?: string }[] }) {

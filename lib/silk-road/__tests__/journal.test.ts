@@ -16,6 +16,8 @@ import {
   pageWindow,
   parseArchiveState,
   readingMinutes,
+  rowHaystack,
+  shelfView,
   toJournalArticle,
   totalPagesFor,
 } from '@/lib/silk-road/journal';
@@ -157,5 +159,32 @@ describe('journal: categories, covers and the country shelf', () => {
     const eu = categoryGuideKeys('european-visas', { countries: [{ key: 'spain', name: 'اسپانیا', flag: 'es', count: 3 }], bySlug: {} });
     expect(eu[0]).toBe('spain');
     expect(eu).toHaveLength(5);
+  });
+});
+
+describe('journal: the category shelf filter (spec 11 §5b–5d)', () => {
+  const rows = [
+    { slug: 'a', order: 0, minutes: 7, countries: ['spain'], haystack: rowHaystack({ title: 'دو گزارش ENISA', excerpt: 'گواهی' }, ['اسپانیا']) },
+    { slug: 'b', order: 1, minutes: 5, countries: ['spain'], haystack: rowHaystack({ title: 'قانون استارتاپ', excerpt: 'اقامت كارآفريني' }, ['اسپانیا']) },
+    { slug: 'c', order: 2, minutes: 5, countries: ['italy'], haystack: rowHaystack({ title: 'سقف بنیان‌گذار', excerpt: 'تمکن' }, ['ایتالیا']) },
+    { slug: 'd', order: 3, minutes: 11, countries: [], haystack: rowHaystack({ title: 'تمکن مالی', excerpt: '' }) },
+  ];
+  const all = { country: '', q: '', sort: 'newest' as const };
+
+  it('keeps the server order by default and filters by country', () => {
+    expect(shelfView(rows, all)).toEqual(['a', 'b', 'c', 'd']);
+    expect(shelfView(rows, { ...all, country: 'spain' })).toEqual(['a', 'b']);
+  });
+
+  it('searches the normalised title, excerpt and country names, every word', () => {
+    expect(shelfView(rows, { ...all, q: 'enisa' })).toEqual(['a']);
+    expect(shelfView(rows, { ...all, q: 'کارآفرینی' })).toEqual(['b']); // Arabic ي/ك in the row
+    expect(shelfView(rows, { ...all, q: 'ایتالیا تمکن' })).toEqual(['c']);
+    expect(shelfView(rows, { ...all, q: 'zzz' })).toEqual([]);
+  });
+
+  it('sorts oldest first, or shortest with ties newest first', () => {
+    expect(shelfView(rows, { ...all, sort: 'oldest' })).toEqual(['d', 'c', 'b', 'a']);
+    expect(shelfView(rows, { ...all, sort: 'shortest' })).toEqual(['b', 'c', 'a', 'd']);
   });
 });
