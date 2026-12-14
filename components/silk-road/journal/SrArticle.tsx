@@ -284,7 +284,7 @@ export default function SrArticle({
             <div id={ARTICLE_BODY_ID} className={`mt-6 lg:mt-0 ${PROSE}`} dangerouslySetInnerHTML={{ __html: body.html }} />
 
             {/* Phones only, added after load below the reader's position; absent from the server HTML (live). */}
-            <ArticleAppCard key={a.slug} articleId={ARTICLE_BODY_ID} locale="fa" copy={appCard} />
+            <ArticleAppCard key={a.slug} articleId={ARTICLE_BODY_ID} locale="fa" copy={appCard} look="silk" />
 
             {a.faqs.length > 0 && (
               <section aria-labelledby="faq-heading" className="mt-12">
