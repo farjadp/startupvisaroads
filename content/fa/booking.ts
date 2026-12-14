@@ -2,45 +2,10 @@
 // content/fa/booking.ts
 // Our own booking flow on /fa/book-meeting (spec 19-1 phase 2). NEW PERSIAN
 // COPY, AWAITING FARJAD'S APPROVAL, except where a line says where it comes
-// from. Answer wording reuses the live which-path quiz (content/fa/which-path.ts)
-// and the destinations list (content/fa/silk-road.ts) so one answer reads the
-// same everywhere.
+// from. Client-safe (no content imports): the answer lists, built from the
+// live quiz and the destinations atlas, are in ./booking-options.ts and
+// reach the browser as props.
 // ============================================================================
-import { questions } from './which-path';
-import { atlasDestinations } from './silk-road';
-import type { HorizonKey, RouteKey, StageKey } from '@/lib/booking/schema';
-
-const fromQuiz = (id: 'business' | 'horizon') => {
-  const q = questions.find((x) => x.id === id);
-  if (!q) throw new Error(`which-path question ${id} missing`);
-  return q;
-};
-const business = fromQuiz('business');
-const horizon = fromQuiz('horizon');
-
-export type Option<K extends string> = { value: K; label: string; detail?: string };
-
-/** (a) Destinations: the 15 real ones (atlas order) and «not yet». */
-export const ROUTE_OPTIONS: Option<RouteKey>[] = [
-  ...atlasDestinations.map((d) => ({ value: d.key as RouteKey, label: d.name })),
-  { value: 'unsure', label: 'هنوز نمی‌دانم' },
-];
-
-/** (b) Situation: which-path's four «business» answers (same words), plus investor (new). */
-export const STAGE_OPTIONS: Option<StageKey>[] = [
-  ...(['revenue', 'mvp', 'idea', 'none'] as const).map((v) => {
-    const o = business.options.find((x) => x.value === v);
-    if (!o) throw new Error(`which-path business option ${v} missing`);
-    return { value: v, label: o.label, detail: o.detail };
-  }),
-  { value: 'investor', label: 'سرمایه‌گذارم', detail: 'می‌خواهم سرمایه بگذارم یا از مسیر سرمایه‌گذاری بروم' },
-];
-
-/** (c) When: which-path's «horizon» answers, same words. */
-export const HORIZON_OPTIONS: Option<HorizonKey>[] = horizon.options.map((o) => ({ value: o.value as HorizonKey, label: o.label, detail: o.detail }));
-
-export const labelOf = <K extends string>(options: Option<K>[], v: string) => options.find((o) => o.value === v)?.label ?? v;
-
 export const flow = {
   railLabel: 'مراحل رزرو',
   steps: ['چند پرسش کوتاه', 'زمان جلسه', 'اطلاعات شما', 'بازبینی و تأیید'] as const,
@@ -59,8 +24,6 @@ export const flow = {
     route: 'کدام مقصد برایتان جالب‌تر است؟',
     /** which-path business question, reworded for the added investor answer. */
     stage: 'وضعیت شما امروز کدام است؟',
-    /** which-path horizon question (live wording). */
-    horizon: horizon.title,
     answersLabel: 'پاسخ‌های شما',
     change: 'تغییر',
     noteLabel: 'چیزی هست که بخواهید پیش از جلسه بدانیم؟',
@@ -68,7 +31,8 @@ export const flow = {
     noteHint: 'شماره‌ی پاسپورت، اطلاعات مالی یا مدارک شخصی ننویسید. این متن فقط نزد ما می‌ماند.',
     noteCount: (n: number) => `${fa(n)} از ۱۰۰۰ نویسه`,
     next: 'ادامه: انتخاب زمان',
-    prefilled: (title: string) => `پاسخ‌هایتان در ارزیابی مسیر آمد: ${title}. اگر لازم است تغییرشان دهید.`,
+    prefilled: (title: string) =>
+      title ? `پاسخ‌هایتان از ارزیابی مسیر آمد (${title}). اگر لازم است تغییرشان دهید.` : 'پاسخ‌هایتان از ارزیابی مسیر آمد. اگر لازم است تغییرشان دهید.',
   },
 
   time: {
@@ -196,6 +160,8 @@ export const flow = {
     cancelledNow: 'جلسه لغو شد. گوگل لغو را به ایمیلتان خبر می‌دهد.',
     cancelFailed: 'لغو انجام نشد. دوباره امتحان کنید یا در تلگرام خبر بدهید.',
     rebook: 'رزرو زمان تازه',
+    when: (date: string, time: string) => `${date}، ساعت ${time}`,
+    hello: (name: string) => (name ? `${name}، رزرو شما:` : 'رزرو شما:'),
     close: 'بستن',
   },
 

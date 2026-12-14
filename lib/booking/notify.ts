@@ -11,7 +11,8 @@
 //    invitation is the only email, which is enough: it carries the Meet link
 //    and the manage link.
 // ============================================================================
-import { flow, HORIZON_OPTIONS, labelOf, ROUTE_OPTIONS, STAGE_OPTIONS } from '@/content/fa/booking';
+import { flow } from '@/content/fa/booking';
+import { HORIZON_OPTIONS, labelOf, ROUTE_OPTIONS, STAGE_OPTIONS } from '@/content/fa/booking-options';
 import type { Notifier } from './service';
 import type { BookingRow } from './store';
 import { faGregorianDate, faJalaliDate, faTime } from './time';
