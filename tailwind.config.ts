@@ -70,6 +70,7 @@ const config: Config = {
         "sr-programme": srTokens.size["wrap-programme"].$value,
         "sr-wide": srTokens.size["content-wide"].$value,
         "sr-desk": srTokens.size["wrap-desk"].$value,
+        "sr-quiz": srTokens.size["wrap-quiz"].$value,
         "sr-article": srTokens.size["wrap-article"].$value,
         "sr-measure": srTokens.size.measure.$value,
         "sr-page": srTokens.size["wrap-page"].$value,
