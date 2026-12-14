@@ -30,7 +30,10 @@ export type TeamMember = {
   /**
    * A real photograph of this person under public/, if one exists. Never a
    * stock, generated or borrowed face; without one the v2 home draws a
-   * monogram. Only Farjad's exists (public/img/farjad.png, 14 Dec 2026).
+   * monogram. Real photographs (14 Dec 2026): Farjad (public/img/farjad.png),
+   * and Hamid, Iman and Mohsen (public/img/team/*.webp, 400 px, from the
+   * ashavid6 team folder; not the 1024 px images beside it). No other image
+   * of Hadi, Meysam, Mohammad Ali or Raham may be used.
    */
   photo?: string;
 };
@@ -66,6 +69,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     phone: '+358 41 7060295',
     whatsapp: 'https://wa.me/358417060295',
     whatsappNumber: '+358 41 7060295',
+    photo: '/img/team/mohsen.webp',
   },
   {
     id: 'meysam',
@@ -93,6 +97,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     telegramHandle: '@Hamidrezasm',
     whatsapp: 'https://wa.me/989214134435',
     whatsappNumber: '+98 921 413 4435',
+    photo: '/img/team/hamid.webp',
   },
   {
     id: 'iman',
@@ -102,6 +107,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     roleFa: 'پروداکت منیجر',
     location: '',
     locationFa: '',
+    photo: '/img/team/iman.webp',
   },
   {
     id: 'mohammadali',

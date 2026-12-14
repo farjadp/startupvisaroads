@@ -27,7 +27,7 @@ import { page as teamPage } from '@/content/fa/team';
 import { TEAM_MEMBERS } from '@/content/team';
 import { videosById } from '@/content/fa/videos';
 import { atlasHead, channels, founderNote, homeFaqs, journey, mapBand, teamPhotoAlt, videoLabels } from '@/content/fa/silk-road-home';
-import { imageAlt, liveHome, teamActions, ui } from '@/content/fa/silk-road';
+import { liveHome, teamActions, ui } from '@/content/fa/silk-road';
 import { assessmentCard, homeAtlas } from '@/lib/silk-road/atlas';
 import Reveal from '@/components/fa/motion/Reveal';
 import Faq from '@/components/fa/motion/Faq';
@@ -68,11 +68,11 @@ const textCtaLight = `group inline-flex min-h-11 items-center gap-2 border-b bor
  * Never a stock, generated or borrowed face.
  */
 function TeamMark({ m }: { m: TeamMember }) {
-  const tile = 'relative size-16 shrink-0 overflow-hidden rounded-2xl border border-sr-saffron/60';
+  const tile = 'relative size-[72px] shrink-0 overflow-hidden rounded-2xl border border-sr-saffron/60';
   if (m.photo)
     return (
       <span className={`${tile} bg-sr-mulberry-deep`}>
-        <Image src={m.photo} alt={teamPhotoAlt(m.nameFa)} fill sizes="56px" className="object-cover object-top" />
+        <Image src={m.photo} alt={teamPhotoAlt(m.nameFa)} fill sizes="72px" className="object-cover object-top" />
       </span>
     );
   return (
@@ -156,42 +156,22 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 7. TEAM — decided 13 Dec 2026: the team, not the founder (spec §4‌الف). */}
+      {/* 7. TEAM — decided 13 Dec 2026: the team, not the founder (spec §4‌الف).
+          No stock photo beside it (Farjad, 14 Dec 2026): the team's own faces carry the band. */}
       <section aria-labelledby="sr-team-heading" className="bg-sr-mulberry px-[5.5%] py-[92px] text-sr-parchment">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-center gap-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          {/* A plain rounded frame with a thin gold hairline (the arch frame is retired). */}
-          <Reveal className="relative mx-auto w-full max-w-[440px]">
-            <div className="relative h-[440px] w-full overflow-hidden rounded-2xl border border-sr-saffron/50">
-              <Image src="/fa/img/about.webp" alt={imageAlt.about} fill sizes="(min-width: 1024px) 440px, 100vw" className="object-cover" />
-            </div>
-          </Reveal>
-          <div className="flex flex-col gap-5">
+        <div className="mx-auto max-w-[1180px]">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
             <Reveal>
               <p className={eyebrowDark}>{teamPage.hero.eyebrow}</p>
-              <h2 id="sr-team-heading" className="mt-2 text-[clamp(30px,3.6vw,48px)] font-black leading-[1.28]">
+              <h2 id="sr-team-heading" className="mt-2 text-[clamp(30px,3.6vw,48px)] font-black leading-[1.28] [text-wrap:balance]">
                 {teamPage.hero.headline}
               </h2>
               <p className="mt-5 max-w-[52ch] text-base leading-[1.85] text-white/90">{teamPage.hero.sub}</p>
             </Reveal>
 
-            <Reveal delay={0.08}>
-              <ul aria-label={ui.teamListLabel} className="mt-[10px] grid grid-cols-1 gap-6 border-t border-white/20 pt-[22px] sm:grid-cols-2">
-                {TEAM_MEMBERS.map((m) => (
-                  <li key={m.id} className="flex items-center gap-4">
-                    <TeamMark m={m} />
-                    <div className="min-w-0">
-                      <p className="mb-0.5 text-base font-black leading-[1.6] text-sr-saffron">{m.nameFa}</p>
-                      <p className="text-[13px] leading-[1.7] text-white/80">{m.roleFa}</p>
-                      {m.locationFa && <p className="mt-0.5 text-xs text-white/60">{m.locationFa}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-
             {/* The founder note: Farjad's new line (14 Dec 2026) and the live body in plainer words. */}
             <Reveal delay={0.12}>
-              <figure className="mt-10 border-s-2 border-sr-gold ps-6">
+              <figure className="border-s-2 border-sr-gold ps-6">
                 <blockquote>
                   <h3 className="font-sr text-2xl font-black leading-[1.6]">«{founderNote.quote}»</h3>
                   <div className="mt-4 space-y-4 leading-[1.95] text-white/80">
@@ -217,16 +197,32 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
               </figure>
             </Reveal>
 
-            <Reveal delay={0.16} className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <Link href={teamActions.talk.href} className={`group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-sr-gold px-7 font-bold text-sr-navy transition-colors duration-150 hover:bg-white ${focusGold}`}>
-                {teamActions.talk.label}
-                <ArrowLeft aria-hidden="true" className={arrowNudge} />
-              </Link>
-              <Link href={teamActions.all.href} className={`inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/40 px-7 font-bold text-white transition-colors duration-150 hover:border-sr-gold hover:text-sr-gold ${focusGold}`}>
-                {teamActions.all.label}
-              </Link>
-            </Reveal>
           </div>
+
+          <Reveal delay={0.08}>
+            <ul aria-label={ui.teamListLabel} className="mt-14 grid grid-cols-1 gap-x-8 gap-y-7 border-t border-white/20 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+              {TEAM_MEMBERS.map((m) => (
+                <li key={m.id} className="flex items-center gap-4">
+                  <TeamMark m={m} />
+                  <div className="min-w-0">
+                    <p className="mb-0.5 text-base font-black leading-[1.6] text-sr-saffron">{m.nameFa}</p>
+                    <p className="text-[13px] leading-[1.7] text-white/80">{m.roleFa}</p>
+                    {m.locationFa && <p className="mt-0.5 text-xs text-white/60">{m.locationFa}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal delay={0.16} className="mt-12 flex flex-col gap-3 sm:flex-row">
+            <Link href={teamActions.talk.href} className={`group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-sr-gold px-7 font-bold text-sr-navy transition-colors duration-150 hover:bg-white ${focusGold}`}>
+              {teamActions.talk.label}
+              <ArrowLeft aria-hidden="true" className={arrowNudge} />
+            </Link>
+            <Link href={teamActions.all.href} className={`inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/40 px-7 font-bold text-white transition-colors duration-150 hover:border-sr-gold hover:text-sr-gold ${focusGold}`}>
+              {teamActions.all.label}
+            </Link>
+          </Reveal>
         </div>
       </section>
 

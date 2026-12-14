@@ -92,13 +92,14 @@ describe('SrHome (v2 home)', () => {
     expect(blocks.some((b) => b['@type'] === 'ProfessionalService' || JSON.stringify(b).includes('OfferCatalog'))).toBe(true);
   });
 
-  it('team: Farjad’s real photo, monograms for the rest, Raham listed', async () => {
+  it('team: real photos for Farjad, Hamid, Iman and Mohsen, monograms for the rest, no stock photo', async () => {
     const out = await homeHtml();
-    expect(out).toContain('alt="عکس فرجاد"');
+    for (const n of ['فرجاد', 'حمید', 'ایمان', 'محسن']) expect(out).toContain(`alt="عکس ${n}"`);
     expect(out).toContain('رهام');
     expect(out).toContain('منتور استارتاپ · مسیر اسپانیا');
-    // One photo only: no other member has one.
-    expect(out.match(/alt="عکس /g)).toHaveLength(1);
+    // Four photos only: Hadi, Meysam, Mohammad Ali and Raham have none.
+    expect(out.match(/alt="عکس /g)).toHaveLength(4);
+    expect(out).not.toContain('/fa/img/about.webp');
   });
 
   it('videos load lite: thumbnails only, no iframe until a click', async () => {
