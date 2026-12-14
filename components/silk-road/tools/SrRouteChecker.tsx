@@ -203,7 +203,7 @@ export default function SrRouteChecker({ route, pageUrl }: { route: CheckRoute; 
             {C.result.statusLabel}: {C.result.status[route.status]}
           </span>
         </div>
-        <p role="status" aria-live="polite" className="sr-only">
+        <p role="status" className="sr-only">
           {said}
         </p>
 

@@ -19,6 +19,7 @@ import Eligibility from '@/components/fa/Eligibility';
 import RouteAtlas from '@/components/fa/RouteAtlas';
 import { ATLAS } from '@/lib/fa/route-atlas';
 import { finder, meta } from '@/content/fa/which-path';
+import { mapCopy } from '@/content/fa/tools';
 import { finderCountryCount } from '@/lib/fa/route-finder-data';
 import WhichPathEn from './WhichPathEn';
 import { siteV2For } from '@/lib/silk-road/site-v2';
@@ -34,7 +35,7 @@ type Props = { params: Promise<{ locale: string }> };
  */
 function faMeta(): { title: string; description: string } {
   if (!siteV2For('fa')) return { title: meta.title, description: meta.description };
-  return { title: finder.meta.title, description: finder.meta.description(finderCountryCount(), ATLAS.length) };
+  return { title: finder.meta.title, description: mapCopy.metaDescription(finderCountryCount(), ATLAS.length) };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

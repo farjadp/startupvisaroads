@@ -267,3 +267,14 @@ describe('CRS calculator form', () => {
     expect(crsLevers({ ...f, pnp: true }).find((l) => l.key === 'pnp')).toBeUndefined();
   });
 });
+
+describe('route map lead text', () => {
+  it('recomputes the groups on the server from the filters only', async () => {
+    const { mapLeadText } = await import('@/lib/fa/route-finder-data');
+    const t = mapLeadText({ persona: 'founder', answers: { citizenship: 'ir', team: 'solo' } }, { name: 'n', email: 'e@x.y', telegram: '', source: '' });
+    expect(t).toContain('route-map lead');
+    expect(t).toContain('citizenship=ir');
+    expect(t).toMatch(/Closed for them: .*us-eb2-niw \(blocked\)/);
+    expect(t).toMatch(/Not now: .*fi-startup/);
+  });
+});

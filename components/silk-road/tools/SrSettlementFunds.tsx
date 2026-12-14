@@ -156,7 +156,7 @@ export default function SrSettlementFunds({ routes, fxDate, initialRoute }: { ro
           {route ? <SrLatin text={C.resultHeading(route.name)} /> : C.none}
         </h2>
         <p className="mt-1 text-[13px] font-bold text-white/80">{C.household}: {householdOpts.find((o) => o.id === household)?.label} · {toPersianDigits(householdSize(w))} نفر</p>
-        <p role="status" aria-live="polite" className="sr-only">
+        <p role="status" className="sr-only">
           {said}
         </p>
         <div className="mt-4 grid gap-3 text-sr-mulberry-ink">

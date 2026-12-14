@@ -15,7 +15,8 @@ import { recommendPath, type QuizAnswers } from '@/lib/fa/path-quiz';
 import { EN_RESULT } from './en-copy';
 import { leadSourceLine } from '@/lib/lead-source';
 import { parseFinderForm } from '@/lib/fa/route-finder';
-import { finderLeadText } from '@/lib/fa/route-finder-data';
+import { finderLeadText, mapLeadText } from '@/lib/fa/route-finder-data';
+import { parseMapFilters } from '@/lib/fa/route-map';
 
 const KEYS: (keyof QuizAnswers)[] = ['goal', 'team', 'business', 'language', 'capital', 'background', 'horizon'];
 
@@ -42,6 +43,12 @@ export async function sendWhichPathLead(formData: FormData): Promise<{ success: 
     const a = parseFinderForm((k) => String(formData.get(k) ?? '').slice(0, 20));
     if (!a.persona) return { success: false, message: 'validation' };
     return sendTelegram(token, chatId, finderLeadText(a, { name, email, telegram, source: leadSourceLine(formData) }), { email, name });
+  }
+
+  // Website v2 route map (the filter list that replaced the finder on 14 Dec 2026): its filters, recomputed here.
+  if (String(formData.get('finder') ?? '') === 'map') {
+    const f = parseMapFilters((k) => String(formData.get(k) ?? '').slice(0, 20));
+    return sendTelegram(token, chatId, mapLeadText(f, { name, email, telegram, source: leadSourceLine(formData) }), { email, name });
   }
 
   const answers: Partial<QuizAnswers> = {};

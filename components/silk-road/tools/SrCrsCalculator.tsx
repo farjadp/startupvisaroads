@@ -206,7 +206,7 @@ export default function SrCrsCalculator({
           <h2 id="crs-result" className="text-[15px] font-extrabold text-sr-saffron-soft">
             {C.score}
           </h2>
-          <p role="status" aria-live="polite" className="sr-only">
+          <p role="status" className="sr-only">
             {said}
           </p>
           {result && b ? (

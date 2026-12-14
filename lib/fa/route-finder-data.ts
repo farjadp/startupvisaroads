@@ -9,6 +9,7 @@ import { ROUTES_V2 } from '@/lib/routes-v2';
 import { extrasOf } from '@/lib/routes-v2/extras';
 import { toUsdExact } from '@/lib/fx';
 import { findLever, runFinder, toFinderRoute, finderStats, type FinderAnswers, type FinderRoute } from './route-finder';
+import { findMapLever, runMap, type MapFilters, type MapStatus } from './route-map';
 
 let cache: FinderRoute[] | null = null;
 
@@ -48,3 +49,28 @@ ${answers}
 priority=${a.priority ?? '-'}`;
 }
 
+
+/** The Telegram text for a lead sent from the v2 route map (finder=map): the filters and the groups, recomputed here. */
+export function mapLeadText(f: MapFilters, who: { name: string; email: string; telegram: string; source: string }): string {
+  const routes = finderRoutes();
+  const r = runMap(f, routes, toUsdExact);
+  const lever = findMapLever(f, routes, toUsdExact);
+  const keys = (s: MapStatus) => r.rows.filter((x) => x.status === s).map((x) => x.key).join(', ') || '-';
+  const filters = Object.entries(f.answers)
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+  return `🧭 New Persian route-map lead (/fa/which-path, v2 map)
+----------------------------
+👤 Name: ${who.name}
+📧 Email: ${who.email || '-'}
+✈️ Telegram: ${who.telegram || '-'}
+----------------------------
+Fits (all checked criteria met): ${keys('fits')}
+Near: ${keys('near')}
+Not now: ${keys('notNow')}
+Closed for them: ${r.rows.filter((x) => x.closed?.why === 'blocked' || x.closed?.why === 'not-needed').map((x) => `${x.key} (${x.closed!.why})`).join(', ') || '-'}
+Lever: ${lever ? `${lever.filter} ${lever.from} → ${lever.to} (${lever.improved.length} improved, ${lever.opened.length} opened)` : '-'}${who.source ? `\n${who.source}` : ''}
+----------------------------
+persona=${f.persona ?? '-'}
+${filters || '(no filters set)'}`;
+}

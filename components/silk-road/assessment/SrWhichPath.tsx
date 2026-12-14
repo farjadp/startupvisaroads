@@ -1,9 +1,10 @@
 // ============================================================================
 // Component: components/silk-road/assessment/SrWhichPath.tsx
 // /fa/which-path with website v2 on (template 07, rebuilt 14 Dec 2026 on the
-// app's matching engine; frame «Readiness»). Server composition: the page's
-// JSON-LD (passed in by the route), the centred intro with the h1, the route
-// finder card, «ادامه‌ی مسیر», then the live atlas, comparison and
+// app's matching engine, then turned into the filter-based route map the
+// same day: spec tools.md §2). Server composition: the page's JSON-LD
+// (passed in by the route), the centred intro with the h1, the route map,
+// «ادامه‌ی مسیر», then the live atlas, comparison and
 // eligibility widgets, restyled from outside with class remaps (their
 // markup, data, links and anchors are not touched).
 // ============================================================================
@@ -18,7 +19,8 @@ import { faDate } from '@/lib/fa/format';
 import { FX } from '@/lib/fx';
 import { finderPageStats, finderRoutes } from '@/lib/fa/route-finder-data';
 import SrFinderIntro from './SrFinderIntro';
-import SrRouteFinder from './SrRouteFinder';
+import SrRouteMap from './SrRouteMap';
+import { mapCopy } from '@/content/fa/tools';
 import SrNextSteps from './SrNextSteps';
 
 /**
@@ -46,10 +48,10 @@ export default function SrWhichPath({ jsonLd }: { jsonLd: React.ReactNode }) {
     <div className="w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink">
       {jsonLd}
       <div className="px-4 pb-5 pt-6 md:px-[5.5%] lg:pt-9">
-        <SrFinderIntro stats={finderPageStats()} />
+        <SrFinderIntro stats={finderPageStats()} eyebrow={mapCopy.eyebrow} sub={mapCopy.sub} />
       </div>
       <div className="px-4 pb-10 md:px-[5.5%]">
-        <SrRouteFinder routes={finderRoutes()} fxDate={faDate(FX.date)} />
+        <SrRouteMap routes={finderRoutes()} fxDate={faDate(FX.date)} />
       </div>
       <div className="px-4 pb-[52px] md:px-[5.5%]">
         <SrNextSteps heading={F.next.heading} note={F.next.note} items={F.next.items} />
