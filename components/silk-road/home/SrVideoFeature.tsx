@@ -54,12 +54,14 @@ function Facade({ video, size, playLabel }: { video: Video; size: 'large' | 'sma
               className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:scale-[1.03]"
             />
             <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-sr-mulberry-deep/75 via-transparent to-transparent" />
-            {/* Play mark: a saffron disc in the centre; it grows a little on hover. */}
+            {/* Play mark: a saffron disc in the centre; it grows a little on hover. The
+                triangle points right in both directions (media controls do not mirror), so its
+                optical centre sits left of its box: a physical 2px nudge right centres it. */}
             <span
               aria-hidden="true"
               className={`absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-sr-saffron text-sr-mulberry-deep shadow-sr-popover ring-8 ring-sr-saffron/25 transition-transform duration-200 motion-safe:group-hover:scale-110 ${large ? 'size-20' : 'size-14'}`}
             >
-              <Play className={`${large ? 'h-8 w-8' : 'h-6 w-6'} translate-x-[-2px] fill-current`} />
+              <Play className={`${large ? 'h-8 w-8' : 'h-6 w-6'} translate-x-0.5 fill-current`} />
             </span>
             {large && (
               <span className="absolute bottom-5 start-5 inline-flex items-center gap-2 rounded-full bg-sr-mulberry-deep/80 px-4 py-1.5 text-sm font-bold text-sr-parchment">

@@ -43,7 +43,7 @@ export const journey = {
       when: 'پیش از شروع',
       bring: 'ایده یا کسب‌وکارتان، ترکیب تیم و سؤال‌هایی که دارید.',
       get: 'تصویر روشنی از جایی که امروز ایستاده‌اید و قدم بعدی.',
-      link: { label: 'رزرو گفت‌وگو', href: '/contact' },
+      link: { label: 'رزرو گفت‌وگو', href: '/book-meeting' },
     },
     {
       title: 'انتخاب مسیر',
@@ -118,7 +118,6 @@ const iranianFaqs: HomeFaq[] = [
   {
     q: 'متقاضی ایرانی انگشت‌نگاری و مصاحبه را کجا انجام می‌دهد؟',
     a: 'در یک کشور ثالث. کانادا و آمریکا در ایران سفارت ندارند، پس بیومتریک، معاینه‌ی پزشکی و مصاحبه‌ی احتمالی معمولاً در دبی، ایروان، آنکارا یا تفلیس انجام می‌شود. سفر، ویزای آن کشور و هزینه‌اش را از روز اول در برنامه بگذارید.',
-    more: home.iranian.cta,
   },
   {
     q: 'مدارک ایرانی را چطور برای پرونده آماده کنم؟',
@@ -131,9 +130,16 @@ const START_Q = 'از کجا شروع کنم؟';
 const startAnswer =
   'از نقشه‌ی مسیرها. مسیرهای باز را با پاسپورت، پول و تیم خودتان فیلتر می‌کنید و می‌بینید کدام‌ها با وضعیت امروزتان جور درمی‌آیند. اگر سؤالی ماند، در تلگرام یا واتساپ بپرسید یا یک جلسه‌ی مشاوره‌ی رایگان رزرو کنید.';
 
-/** The v2 home FAQ: the live six (the «start» answer updated), then the three Iranian questions. */
+/** The live block's «what happened to the Canada start-up visa» link sits under the matching question. */
+const CANADA_Q = 'ویزای استارتاپ کانادا بسته شده؟';
+
+/**
+ * The v2 home FAQ: the live six (the «start» answer updated, the Canada status
+ * link under the Canada question), then the three Iranian questions. The
+ * biometrics answer carries no link: no live guide covers where to give them.
+ */
 export const homeFaqs: HomeFaq[] = [
-  ...home.faqs.map((f) => (f.q === START_Q ? { q: f.q, a: startAnswer } : f)),
+  ...home.faqs.map((f) => (f.q === START_Q ? { q: f.q, a: startAnswer } : f.q === CANADA_Q ? { ...f, more: home.iranian.cta } : f)),
   ...iranianFaqs,
 ];
 

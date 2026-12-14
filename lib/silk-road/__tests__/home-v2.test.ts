@@ -24,7 +24,7 @@ describe('v2 home copy after Farjad’s review (14 Dec 2026)', () => {
     const { journey } = await import('@/content/fa/silk-road-home');
     expect(journey.steps.map((s) => s.title)).toEqual(['گفت‌وگوی رایگان', 'انتخاب مسیر', 'بسته‌ی پذیرش', 'تمرین مصاحبه', 'سپردن پرونده به وکیل']);
     expect(journey.steps.map((s) => s.when)).toEqual(['پیش از شروع', 'هفته‌ی ۱', 'هفته‌ی ۲ تا ۶', 'هفته‌ی ۷', 'هفته‌ی ۸']);
-    expect(journey.steps[0].link?.href).toBe('/contact');
+    expect(journey.steps[0].link?.href).toBe('/book-meeting');
     expect(journey.steps[1].link?.href).toBe('/which-path');
     expect(journey.lead).toContain('ما پرونده‌ی مهاجرتی ثبت نمی‌کنیم');
     expect(journey.cta.href).toBe('/mentorship');
@@ -43,6 +43,8 @@ describe('v2 home copy after Farjad’s review (14 Dec 2026)', () => {
     expect(start.a).not.toMatch(/هفت سؤال/);
     expect(start.a).toContain('نقشه‌ی مسیرها');
     expect(homeFaqs.filter((f) => f.more).map((f) => f.more!.href)).toEqual(['/canada-startup-visa']);
+    // The Canada status link sits under the Canada question, not the biometrics answer (QA 14 Dec).
+    expect(homeFaqs.find((f) => f.more)!.q).toBe('ویزای استارتاپ کانادا بسته شده؟');
     // The live page's copy is untouched.
     expect(home.faqs.find((f) => f.q === 'از کجا شروع کنم؟')!.a).toContain('هفت سؤال کوتاه');
   });
