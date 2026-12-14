@@ -31,6 +31,7 @@ export default function SrToolPage({
   faqHeading,
   sources,
   sourcesHeading,
+  reserveTitle = false,
 }: {
   jsonLd: React.ReactNode;
   /** The last breadcrumb (this page). */
@@ -46,6 +47,12 @@ export default function SrToolPage({
   faqHeading: string;
   sources?: ToolSource[];
   sourcesHeading?: string;
+  /**
+   * Reserve the h1's usual height (three lines on phones, two from sm) so the
+   * swap from the fallback face to Vazirmatn does not push the tool down
+   * (checker CLS 0.09–0.31 in a production build, 14 Dec 2026).
+   */
+  reserveTitle?: boolean;
 }) {
   return (
     <div className="w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink">
@@ -77,7 +84,7 @@ export default function SrToolPage({
           </nav>
           <div className="mt-3 flex max-w-[760px] flex-col gap-2.5">
             {eyebrow && <p className="w-fit rounded-full border border-sr-saffron/55 bg-white px-3 py-1 text-[12.5px] font-extrabold text-sr-gold-ink">{eyebrow}</p>}
-            <h1 className="text-[clamp(26px,3vw,40px)] font-black leading-[1.3] text-sr-mulberry [text-wrap:balance]">
+            <h1 className={`text-[clamp(26px,3vw,40px)] font-black leading-[1.3] text-sr-mulberry [text-wrap:balance] ${reserveTitle ? 'min-h-[3.9em] sm:min-h-[2.6em]' : ''}`}>
               <SrLatin text={title} />
             </h1>
             <p className="max-w-[68ch] text-[14.5px] leading-[1.9] text-sr-ink-muted sm:text-[15.5px]">

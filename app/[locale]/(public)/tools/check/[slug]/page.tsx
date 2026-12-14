@@ -159,6 +159,7 @@ export default async function RouteCheckPage({ params }: Props) {
       eyebrow={`${T.minutes(2)} · ${T.free}`}
       title={C.h1(r.name)}
       sub={m.sub}
+      reserveTitle
       how={{ heading: C.how.heading, body: m.how }}
       extra={extra}
       faq={ownFaq}
