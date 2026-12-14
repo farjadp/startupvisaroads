@@ -74,7 +74,7 @@ export function SrCheckCard({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className={`${CARD} ${checked ? ON : OFF} has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sr-mulberry`}>
+    <label className={`relative ${CARD} ${checked ? ON : OFF} has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sr-mulberry`}>
       <input type="checkbox" name={name} value={value} checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
       <span aria-hidden="true" className={`mt-1 grid size-5 shrink-0 place-items-center rounded-[5px] border-2 ${checked ? 'border-sr-mulberry bg-sr-mulberry' : 'border-sr-ink-muted bg-white'}`}>
         <svg viewBox="0 0 12 12" className={`size-3 ${checked ? 'opacity-100' : 'opacity-0'}`} fill="none">

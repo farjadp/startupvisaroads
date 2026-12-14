@@ -272,6 +272,9 @@ html[dir="rtl"]:has([data-sr-shell]) { accent-color: #C9A15B; }
 @media (prefers-reduced-motion: reduce) {
   [data-sr-shell] .sr-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+/* Every v2 page: the fixed header (80px) sits over anchored and focused
+   content; the page rules below raise this where a bar sticks under it. */
+html:has([data-sr-shell]) { scroll-padding-top: 96px; }
 /* v2 guides: the fixed header (80px) plus the sticky rail or section bar sit
    over anchored and focused content; keep both clear of them. */
 html:has([data-sr-overhero]), html:has([data-sr-guide]) { scroll-padding-top: 152px; }
