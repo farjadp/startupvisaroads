@@ -27,6 +27,12 @@ export const REFERENCE_RE = /^VR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{2}$/;
 
 type Env = Record<string, string | undefined>;
 
+/** Exported for bookingMode: production never takes a booking it cannot give a cancel link for. */
+export function hasSigningKey(env: Env): boolean {
+  const k = env.BOOKING_TOKEN_SECRET || env.LINK_SIGNING_SECRET || env.JWT_SECRET;
+  return Boolean(k && k.length >= 16);
+}
+
 function key(env: Env): string {
   const k = env.BOOKING_TOKEN_SECRET || env.LINK_SIGNING_SECRET || env.JWT_SECRET;
   if (!k || k.length < 16) throw new Error('BOOKING_TOKEN_SECRET / LINK_SIGNING_SECRET / JWT_SECRET is not set or too weak (minimum 16 characters).');

@@ -25,7 +25,7 @@ Mode (`bookingMode` in `lib/booking/config.ts`):
 
 - **bridge**: production with `BOOKING_CALENDAR_URL` and `BOOKING_CALENDAR_SECRET` set.
 - **mock**: development and tests. It uses an in-memory calendar, never calls Google, never posts to Telegram and never sends email.
-- **off**: production without the two values, or with `BOOKING_DISABLED=1`. The page shows Google's frame.
+- **off**: production without the two values, with `BOOKING_DISABLED=1`, or with no signing key of at least 16 characters (`BOOKING_TOKEN_SECRET`, else `LINK_SIGNING_SECRET`, else `JWT_SECRET`). The page shows Google's frame.
 
 If the bridge fails at run time, the page offers to retry, Google's frame and Telegram. It never shows a dead end.
 

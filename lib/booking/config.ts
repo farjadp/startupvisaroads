@@ -13,8 +13,9 @@
 //            call the real bridge; an in-memory calendar answers instead.
 //   off    — production without the bridge, or BOOKING_DISABLED=1. The page
 //            shows Google's own appointment frame, as before (template 08).
-// Pure: no Node imports, so the page and the API read the same rules.
+// Server only (reads env; the signing-key check uses node:crypto via ./token).
 // ============================================================================
+import { hasSigningKey } from './token';
 
 export type Env = Record<string, string | undefined>;
 export type BookingMode = 'bridge' | 'mock' | 'off';
@@ -104,6 +105,8 @@ export function bookingMode(env: Env = process.env): BookingMode {
   if (env.BOOKING_DISABLED === '1') return 'off';
   const bridge = Boolean(env.BOOKING_CALENDAR_URL && env.BOOKING_CALENDAR_SECRET);
   const prod = env.NODE_ENV === 'production';
+  // No signing key → no cancel link → Google's frame instead (checked here so it never fails mid-booking).
+  if (!hasSigningKey(env)) return 'off';
   if (bridge && (prod || env.BOOKING_ALLOW_BRIDGE_IN_DEV === '1')) return 'bridge';
   if (!prod) return 'mock';
   return 'off';
