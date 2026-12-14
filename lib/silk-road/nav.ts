@@ -41,3 +41,13 @@ export function v2Top(top: (typeof NAV)['fa']['top']): (typeof NAV)['fa']['top']
     { kind: 'link' as const, ...TOOLS_LINK },
   );
 }
+
+/** The v2 header's nav: v2Top, and the start panel's line describes the route map, not the seven-question quiz. */
+export function v2Nav<T extends (typeof NAV)['fa']>(nav: T): T {
+  const quiz = nav.start?.quiz;
+  return {
+    ...nav,
+    top: v2Top(nav.top),
+    ...(quiz ? { start: { ...nav.start, quiz: { ...quiz, body: 'همه‌ی مسیرها در یک نقشه: پاسپورت، زبان و پولتان را تنظیم کنید و ببینید کدام باز است و چرا.' } } } : {}),
+  };
+}

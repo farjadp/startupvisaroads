@@ -434,3 +434,12 @@ describe('funds announcement', () => {
     expect(fundsCopy.announce('X', 4, [{ kind: 'total', amount: 356904, currency: 'DKK' }])).toBe('X، برای ۴ نفر: ۳۵۶٬۹۰۴ DKK');
   });
 });
+
+describe('v2 nav start panel', () => {
+  it('describes the map, not seven questions; lib/nav stays as v1 reads it', async () => {
+    const { NAV } = await import('@/lib/nav');
+    const { v2Nav } = await import('@/lib/silk-road/nav');
+    expect(v2Nav(NAV.fa).start?.quiz?.body).not.toMatch(/هفت سؤال/);
+    expect(NAV.fa.start?.quiz?.body).toMatch(/هفت سؤال/);
+  });
+});
