@@ -23,7 +23,7 @@ import { trackNav } from '@/lib/analytics';
 import { ui } from '@/content/fa/silk-road';
 import SrDestinationsPanel from './SrDestinationsPanel';
 import SrMobileDrawer from './SrMobileDrawer';
-import { SERVICES_LINK, withServicesLink } from '@/lib/silk-road/nav';
+import { v2Top } from '@/lib/silk-road/nav';
 
 const HOVER_CLOSE_MS = 160;
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
@@ -31,7 +31,7 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 export default function SrHeader() {
   // v2 adds /services to the about menu (lib/silk-road/nav.ts); NAV.fa stays as the old header reads it.
   const nav = useMemo(
-    () => ({ ...NAV.fa, top: NAV.fa.top.map((t) => (t.kind === 'menu' ? { ...t, links: withServicesLink(t.links, SERVICES_LINK) } : t)) }),
+    () => ({ ...NAV.fa, top: v2Top(NAV.fa.top) }),
     [],
   );
   const pathname = usePathname();
