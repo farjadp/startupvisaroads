@@ -138,7 +138,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
         </div>
       </section>
 
-      {/* 5. STEPS — the method (Stitch .sr-timeline): a mulberry rule, Fraunces numerals with a saffron line */}
+      {/* 5. STEPS — the method (Stitch .sr-timeline): a mulberry rule, Persian numerals (body face) with a saffron line */}
       <section aria-labelledby="sr-method-heading" className="border-b border-sr-line-light bg-sr-parchment px-[5.5%] py-[88px] text-sr-mulberry">
         <div className="mx-auto max-w-[1180px]">
           <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-4">
@@ -153,7 +153,7 @@ export default function SrHome({ articles }: { articles: SrHomeArticle[] }) {
           <ol className="grid grid-cols-1 gap-7 border-t-2 border-sr-mulberry pt-7 md:grid-cols-3">
             {h.method.steps.map((s, i) => (
               <Reveal key={s.title} as="li" delay={i * 0.12} className="flex flex-col gap-[10px]">
-                <span aria-hidden="true" className="inline-flex items-center gap-[10px] font-sr-num text-[40px] font-extrabold leading-none text-sr-mulberry after:h-[2px] after:flex-1 after:bg-sr-saffron after:content-['']">
+                <span aria-hidden="true" className="inline-flex items-center gap-[10px] font-sr text-[40px] font-extrabold leading-none text-sr-mulberry after:h-[2px] after:flex-1 after:bg-sr-saffron after:content-['']">
                   {s.n}
                 </span>
                 <h3 className="text-[19px] font-black leading-[1.6]">{s.title}</h3>

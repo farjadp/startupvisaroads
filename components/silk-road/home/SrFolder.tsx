@@ -7,7 +7,7 @@
 // four sheets stacked on one spot, each with a data-pos of 0–3. The front
 // sheet (0) is flat; the three behind it are turned −2.8°, +2.6° and −1.5°,
 // shifted, and shaded parchment-edge → sheet-3 → sheet-4. Gold binder clip,
-// a stamp turned −3°, a 46px Fraunces numeral, file tabs that stand out above
+// a stamp turned −3°, a 46px Persian numeral in the body face, file tabs that stand out above
 // the stack (the selected one lifts 4px).
 //
 // Clicking a tab, or a sheet behind the front one, brings that sheet to the
@@ -95,7 +95,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
                   : 'bg-sr-parchment-edge text-sr-ink-muted hover:text-sr-mulberry'
               }`}
             >
-              <b aria-hidden="true" className="me-[6px] font-sr-num font-extrabold text-sr-mulberry">
+              <b aria-hidden="true" className="me-[6px] font-sr font-extrabold text-sr-mulberry">
                 {toPersianDigits(twoDigits(i))}
               </b>
               {it.title}
@@ -129,8 +129,8 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
               {/* Behind the front sheet every child is hidden (.sr-sheet:not([data-pos="0"]) > *) and inert. */}
               <div inert={!isFront} className={`flex h-full flex-col gap-[18px] px-6 pb-[104px] pt-[34px] sm:px-9 ${isFront ? '' : 'pointer-events-none opacity-0'}`}>
                 <div className="flex items-start justify-between gap-4 border-b border-sr-line-light pb-[14px]">
-                  <span aria-hidden="true" className="font-sr-num text-[46px] font-extrabold leading-[0.9] text-sr-mulberry">
-                    {twoDigits(i)}
+                  <span aria-hidden="true" className="font-sr text-[46px] font-extrabold leading-[0.9] text-sr-mulberry">
+                    {toPersianDigits(twoDigits(i))}
                   </span>
                   <span
                     aria-hidden="true"
