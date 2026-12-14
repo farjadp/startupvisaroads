@@ -656,7 +656,9 @@ model Booking {
 // introduced to a team. Read and moved through its statuses at
 // /en/admin/team-match; the public side only creates rows, never deletes.
 // The teams count / countries / reply time the card shows are Setting rows
-// (teamMatch.*), not columns here. Retention: see lib/team-match/core.ts.
+// (teamMatch.*), not columns here. Retention: 12 months from createdAt, then
+// GET /api/cron/team-match-purge deletes the row and its ConsentRecord when
+// nothing else links to it (lib/team-match/purge.ts).
 model TeamMatchRequest {
   id             String         @id @default(cuid())
   createdAt      DateTime       @default(now())

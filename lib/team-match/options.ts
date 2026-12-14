@@ -6,9 +6,10 @@
 // so the browser bundle stays small; the server re-validates everything with
 // lib/team-match/schema.ts.
 //
-// Retention: there is no purge cron in this repo (no booking purge either).
-// Rows stay until an admin closes them; deleting closed requests after a set
-// period is a decision owed by Farjad (see the report of 14 Dec 2026).
+// Retention: 12 months from the day the request was sent (Farjad, 14 Dec
+// 2026), then the row and its unlinked ConsentRecord are deleted by
+// GET /api/cron/team-match-purge (lib/team-match/purge.ts). The consent line
+// in content/fa/team-match.ts states it.
 // Settings (teams count, countries, reply time): lib/team-match/settings.ts.
 // ============================================================================
 

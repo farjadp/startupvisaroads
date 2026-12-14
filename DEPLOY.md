@@ -195,6 +195,10 @@ gcloud scheduler jobs create http svr-sources-ingest      --location $REGION --s
 # already triaged by the time a writer looks for one.
 gcloud scheduler jobs create http svr-sources-watch       --location $REGION --schedule "20 * * * *"  --uri "$RUN_URL/api/cron/sources-watch?limit=10"                  --http-method GET --headers "$AUTH" --attempt-deadline 300s
 
+# Team-match retention: deletes investor team-match requests older than
+# TEAM_MATCH_RETENTION_MONTHS (default 12) with their unlinked consent record.
+gcloud scheduler jobs create http svr-team-match-purge    --location $REGION --schedule "30 3 * * *"  --uri "$RUN_URL/api/cron/team-match-purge"                         --http-method GET --headers "$AUTH" --attempt-deadline 120s
+
 # Uploaded PDFs keep their original in a bucket (text is in the database either way):
 #   gcloud storage buckets create gs://visaroads-knowledge --location=$REGION --uniform-bucket-level-access
 #   gcloud storage buckets add-iam-policy-binding gs://visaroads-knowledge --member="serviceAccount:<cloud-run-service-account>" --role=roles/storage.objectAdmin

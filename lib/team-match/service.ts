@@ -19,7 +19,7 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 /** The hidden field a person never fills. */
 export const HONEYPOT = 'website';
 /** Bumped when the consent sentence changes, so each record says which one was agreed to. */
-export const CONSENT_VERSION = 'team-match-2026-12-14';
+export const CONSENT_VERSION = 'team-match-2026-12-14-r12';
 
 export type SaveRow = {
   id: string;
