@@ -49,3 +49,15 @@ describe('confirmed pass (re-gate blocker)', () => {
     expect(h).toMatch(/<p dir="ltr" class="whitespace-nowrap[^"]*">VR-XQYX-30<\/p>/);
   });
 });
+
+describe('static after-booking ticket (re-gate minor 4)', () => {
+  it('is wrapped so it hides once the real pass is on screen, and stays in the server HTML', async () => {
+    const { readFileSync } = await import('fs');
+    const { join } = await import('path');
+    const root = join(__dirname, '../../..');
+    const src = readFileSync(join(root, 'components/silk-road/booking/SrBookMeeting.tsx'), 'utf8');
+    expect(src).toMatch(/<div className="\[html\[data-own-booking=done\]_&\]:hidden">\s*<SrAfterBookingTicket/);
+    const own = readFileSync(join(root, 'components/silk-road/booking/own/SrOwnBooking.tsx'), 'utf8');
+    expect(own).toContain("root.dataset.ownBooking = 'done'");
+  });
+});

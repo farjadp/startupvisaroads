@@ -137,7 +137,10 @@ export default function SrBookMeeting({ title, description, image }: { title: st
         </div>
       </div>
 
-      <SrAfterBookingTicket sub={L.ticketSub} title={L.ticketTitle} meta={L.ticketMeta} notice={L.ticketNotice} stub={L.ticketStub} />
+      {/* The sample «after booking» pass; once the real one is on screen (own booking done or managed) it hides. */}
+      <div className="[html[data-own-booking=done]_&]:hidden">
+        <SrAfterBookingTicket sub={L.ticketSub} title={L.ticketTitle} meta={L.ticketMeta} notice={L.ticketNotice} stub={L.ticketStub} />
+      </div>
 
       <SrBookingRules
         welcomeTitle={L.welcomeTitle}
