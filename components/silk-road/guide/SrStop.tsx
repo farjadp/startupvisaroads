@@ -64,6 +64,8 @@ export default function SrStop({
   mode,
   pagePath,
   widget,
+  counter = true,
+  bulletList,
 }: {
   s: FaSection;
   i: number;
@@ -71,6 +73,10 @@ export default function SrStop({
   mode: StopMode;
   pagePath: string;
   widget?: React.ReactNode;
+  /** «بخش n از N» and the numeral box; off when the heading carries its own number (spec 04 §6.5). */
+  counter?: boolean;
+  /** Renders the bullets instead of the plain list (the cost list, spec 04 §5.6); same words. */
+  bulletList?: (bullets: string[]) => React.ReactNode;
 }) {
   const id = `s${i + 1}`;
   const steps = stepsOf(s);
@@ -78,7 +84,8 @@ export default function SrStop({
   const check = mode.check !== null;
   const bullets = !steps && !check && s.bullets ? s.bullets : [];
   const restWords = words(rest.join(' ')) + words(bullets.join(' '));
-  const fold = restWords > 60;
+  // A cost list is itself a fold (each item opens), so it is not folded again.
+  const fold = restWords > 60 && !bulletList;
   const task = s.lead || widget ? 'این بخش را ببینید' : check ? 'شرایط را با خودتان بسنجید' : steps ? 'مراحل را تا آخر مرور کنید' : 'این بخش را بخوانید';
   const white = i % 2 === 1;
   const surface = white ? 'silk' : 'paper';
@@ -96,7 +103,8 @@ export default function SrStop({
           <SrLatin text={p} />
         </p>
       ))}
-      {bullets.length > 0 && (
+      {bullets.length > 0 && bulletList && bulletList(bullets)}
+      {bullets.length > 0 && !bulletList && (
         <ul className="space-y-2.5">
           {bullets.map((b, j) => (
             <li key={j} className="flex gap-3">
@@ -238,16 +246,20 @@ export default function SrStop({
     >
       <div className="mx-auto max-w-sr-programme">
         {/* Stop head: numeral box, eyebrow, h2 (live, verbatim), task line. */}
-        <div className="mb-8 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 md:mb-9">
-          <span
-            aria-hidden="true"
-            className="row-span-3 mt-1 h-fit rounded-sr-row border border-sr-mulberry/20 bg-white px-2 py-1 text-xs font-black text-sr-mulberry"
-          >
-            {fa(String(i + 1).padStart(2, '0'))}
-          </span>
-          <span className="text-xs font-extrabold text-sr-ink-muted">
-            بخش {fa(i + 1)} از {fa(total)}
-          </span>
+        <div className={`mb-8 grid gap-x-5 gap-y-2 md:mb-9 ${counter ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'}`}>
+          {counter && (
+            <>
+              <span
+                aria-hidden="true"
+                className="row-span-3 mt-1 h-fit rounded-sr-row border border-sr-mulberry/20 bg-white px-2 py-1 text-xs font-black text-sr-mulberry"
+              >
+                {fa(String(i + 1).padStart(2, '0'))}
+              </span>
+              <span className="text-xs font-extrabold text-sr-ink-muted">
+                بخش {fa(i + 1)} از {fa(total)}
+              </span>
+            </>
+          )}
           <h2 id={`${id}-q`} className="max-w-4xl text-[clamp(26px,3.4vw,42px)] font-black leading-[1.35] text-sr-mulberry [text-wrap:balance]">
             <SrLatin text={s.heading} />
           </h2>
