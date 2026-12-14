@@ -11,7 +11,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { flow as C } from '@/content/fa/booking';
-import { NAME_MAX, detailsSchema, fieldErrors, type ErrorCode } from '@/lib/booking/schema';
+import { NAME_MAX, detailsErrors, type ErrorCode } from '@/lib/booking/schema';
 import type { DetailsDraft } from '@/lib/booking/flow';
 import SrField from '../../SrField';
 import { PRIMARY, RING } from './ui';
@@ -46,8 +46,7 @@ export default function SrDetailsStep({
   const list = FIELD_ORDER.filter((k) => shown[k]);
 
   const validate = (d: DetailsDraft) => {
-    const r = detailsSchema.safeParse(d);
-    return r.success ? {} : (fieldErrors(r.error) as Partial<Record<FieldKey, ErrorCode>>);
+    return detailsErrors(d) as Partial<Record<FieldKey, ErrorCode>>;
   };
 
   const set = (patch: Partial<DetailsDraft>) => {

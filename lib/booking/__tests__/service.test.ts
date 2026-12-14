@@ -474,3 +474,12 @@ describe('store failure after the event exists (design QA blocker 2)', () => {
     });
   });
 });
+
+describe('details errors together (design QA 3)', () => {
+  it('a bad WhatsApp number is reported with the other field errors, not after them', async () => {
+    const { detailsErrors } = await import('../schema');
+    const e = detailsErrors({ name: '', email: 'x', phone: '+98 912 123 4567', whatsappSame: false, whatsapp: '12', telegram: '', consent: false });
+    expect(e).toMatchObject({ name: 'name', email: 'email', whatsapp: 'whatsapp', consent: 'consent' });
+    expect(detailsErrors({ name: 'سارا احمدی', email: 'a@b.co', phone: '+98 912 123 4567', whatsappSame: true, whatsapp: '', telegram: '', consent: true })).toEqual({});
+  });
+});

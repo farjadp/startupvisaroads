@@ -152,6 +152,19 @@ export const requestSchema = z.object({
   website: z.string().max(0).optional().default(''),
 });
 
+/**
+ * Every field error at once, for the form (design QA 3). zod runs the
+ * WhatsApp transform only after every other field is valid, so its error
+ * would appear last, on its own; here it is checked alongside the rest.
+ */
+export function detailsErrors(d: Omit<z.input<typeof detailsSchema>, 'consent'> & { consent: boolean }): Partial<Record<string, ErrorCode>> {
+  const r = detailsSchema.safeParse(d);
+  if (r.success) return {};
+  const out = fieldErrors(r.error);
+  if (!d.whatsappSame && !out.whatsapp && !PHONE_RE.test(normalisePhone(d.whatsapp ?? ''))) out.whatsapp = 'whatsapp';
+  return out;
+}
+
 export type Intake = z.infer<typeof intakeSchema>;
 export type Details = z.infer<typeof detailsSchema>;
 export type DetailsInput = z.input<typeof detailsSchema>;
