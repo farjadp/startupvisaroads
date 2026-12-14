@@ -20,6 +20,7 @@ import { Link, usePathname } from '@/navigation';
 import { localeSwitchTarget } from '@/lib/fa/paths';
 import { NAV } from '@/lib/nav';
 import { trackNav } from '@/lib/analytics';
+import { ui } from '@/content/fa/silk-road';
 import SrDestinationsPanel from './SrDestinationsPanel';
 import SrMobileDrawer from './SrMobileDrawer';
 
@@ -111,6 +112,13 @@ export default function SrHeader() {
 
   return (
     <>
+      {/* First focusable element of the v2 shell: jumps to <main id="main-content"> (layout). */}
+      <a
+        href="#main-content"
+        className="fixed start-4 top-3 z-[60] -translate-y-[200%] rounded-full bg-sr-gold px-5 py-3 font-vazir text-sm font-bold text-sr-navy shadow-lg transition-transform duration-150 focus:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+      >
+        {ui.skipToContent}
+      </a>
       <header
         ref={barRef}
         data-sr-shell=""
