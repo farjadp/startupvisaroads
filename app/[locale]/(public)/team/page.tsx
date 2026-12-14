@@ -10,6 +10,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { metaFor } from '@/lib/pageMeta';
 import { buildMetadata } from '@/lib/seo';
 import FaTeam from '@/components/fa/FaTeam';
+import SrTeamPage from '@/components/silk-road/about/SrTeamPage';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 import { page as faPage } from '@/content/fa/team';
 import { faMeta } from '@/lib/fa/content';
 import { TEAM_MEMBERS } from '@/content/team';
@@ -30,7 +32,7 @@ export default async function TeamPage({ params }: Props) {
   setRequestLocale(locale);
 
   if (locale === 'fa') {
-    return <FaTeam />;
+    return siteV2For(locale) ? <SrTeamPage /> : <FaTeam />;
   }
 
   return (

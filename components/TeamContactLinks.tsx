@@ -12,8 +12,20 @@ const LABELS = {
   fa: { call: 'تماس', sms: 'پیامک', whatsapp: 'واتساپ', whatsappOnly: 'فقط واتساپ' },
 };
 
-export default function TeamContactLinks({ member, locale }: { member: TeamMember; locale: 'en' | 'fa' }) {
+/** Website v2 (spec 19 §4): Silk colours and 44px targets; same channels and order. */
+const SILK = {
+  wrap: 'space-y-2 border-t border-sr-line-light pt-3',
+  number: 'font-sr-num text-sm font-bold text-sr-mulberry',
+  row: 'flex flex-wrap gap-x-4',
+  strong:
+    'inline-flex min-h-11 items-center gap-2 rounded-sm text-[13px] font-extrabold text-sr-mulberry underline decoration-sr-saffron underline-offset-4 hover:text-sr-gold-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry',
+  quiet:
+    'inline-flex min-h-11 items-center gap-2 rounded-sm text-[13px] font-bold text-sr-ink-muted hover:text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry',
+};
+
+export default function TeamContactLinks({ member, locale, tone = 'ink' }: { member: TeamMember; locale: 'en' | 'fa'; tone?: 'ink' | 'silk' }) {
   const t = LABELS[locale];
+  if (tone === 'silk') return <SilkLinks member={member} t={t} />;
   const strong = `inline-flex items-center gap-2 font-bold text-xs border-b border-[#1a1a1a] pb-0.5 hover:text-[#CCFF00] hover:border-[#CCFF00] transition-colors ${locale === 'en' ? 'font-sans uppercase tracking-widest' : ''}`;
   const quiet = `inline-flex items-center gap-2 font-bold text-xs text-[#1a1a1a]/60 hover:text-[#1a1a1a] transition-colors ${locale === 'en' ? 'font-sans uppercase tracking-widest' : ''}`;
   // A member with WhatsApp but no phone shows the number next to WhatsApp.
@@ -49,6 +61,48 @@ export default function TeamContactLinks({ member, locale }: { member: TeamMembe
           <a href={member.telegram} target="_blank" rel="noopener noreferrer" className={quiet}>
             <Send className="w-3.5 h-3.5" />
             {member.telegramHandle}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SilkLinks({ member, t }: { member: TeamMember; t: (typeof LABELS)['fa'] }) {
+  const shownNumber = member.phone ?? member.whatsappNumber;
+  const newTab = <span className="sr-only"> (در پنجره‌ی تازه)</span>;
+  return (
+    <div className={SILK.wrap}>
+      {shownNumber && (
+        <p className={SILK.number}>
+          <bdi dir="ltr">{shownNumber}</bdi>
+        </p>
+      )}
+      <div className={SILK.row}>
+        {member.phone && (
+          <a href={`tel:${toE164(member.phone)}`} className={SILK.strong}>
+            <Phone aria-hidden="true" className="h-3.5 w-3.5" />
+            {t.call}
+          </a>
+        )}
+        {member.phone && member.sms && (
+          <a href={`sms:${toE164(member.phone)}`} className={SILK.quiet}>
+            <MessageSquare aria-hidden="true" className="h-3.5 w-3.5" />
+            {t.sms}
+          </a>
+        )}
+        {member.whatsapp && (
+          <a href={member.whatsapp} target="_blank" rel="noopener noreferrer" className={member.phone ? SILK.quiet : SILK.strong}>
+            <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
+            {member.phone ? t.whatsapp : t.whatsappOnly}
+            {newTab}
+          </a>
+        )}
+        {member.telegram && (
+          <a href={member.telegram} target="_blank" rel="noopener noreferrer" className={SILK.quiet}>
+            <Send aria-hidden="true" className="h-3.5 w-3.5" />
+            <bdi dir="ltr">{member.telegramHandle}</bdi>
+            {newTab}
           </a>
         )}
       </div>

@@ -24,6 +24,10 @@ import { setRequestLocale } from 'next-intl/server';
 import FaPageLayout from '@/components/fa/FaPageLayout';
 import { page as faPage } from '@/content/fa/about';
 import { faMeta } from '@/lib/fa/content';
+import SrPageLayout from '@/components/silk-road/SrPageLayout';
+import { SrAboutBoundary, SrAboutTeam } from '@/components/silk-road/about/SrAboutExtras';
+import { aboutPageV2 } from '@/lib/silk-road/about';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -39,6 +43,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   // /fa/about is Persian-first copy, not a translation of the English page.
   if (locale === 'fa') {
+    if (siteV2For(locale)) {
+      return <SrPageLayout page={aboutPageV2(faPage)} trail={[{ name: 'درباره ما', path: faPage.path }]} afterHero={<SrAboutBoundary />} beforeFaq={<SrAboutTeam />} />;
+    }
     return <FaPageLayout page={faPage} trail={[{ name: 'درباره ما', path: faPage.path }]} />;
   }
 

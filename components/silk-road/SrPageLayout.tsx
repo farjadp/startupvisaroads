@@ -60,6 +60,8 @@ export default function SrPageLayout({
   status,
   itinerary,
   split,
+  afterHero,
+  beforeFaq,
 }: {
   page: FaPage;
   trail: { name: string; path: string }[];
@@ -68,6 +70,10 @@ export default function SrPageLayout({
   itinerary?: PageItinerary;
   /** 0-based: the section rendered as the navy split band (body[0] | body[1…]). */
   split?: number;
+  /** A band right under the masthead (19: the boundary card). */
+  afterHero?: React.ReactNode;
+  /** A band between the last section and the FAQ (19: the team teaser). */
+  beforeFaq?: React.ReactNode;
 }) {
   const notice = page.status ?? status;
   const gallery = page.gallery ?? [];
@@ -148,6 +154,8 @@ export default function SrPageLayout({
           }
         />
 
+        {afterHero}
+
         {notice && <SrStatusNotice status={notice} />}
 
         <SrSectionNav />
@@ -187,6 +195,8 @@ export default function SrPageLayout({
             {sectionNode(i)}
           </React.Fragment>
         ))}
+
+        {beforeFaq}
 
         <SrGuideFaq page={page} visual={false} idPrefix={(gi: number) => `faq${gi}`} questionLevel="h3" />
 
