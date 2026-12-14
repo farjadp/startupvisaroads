@@ -123,7 +123,7 @@ export default function SrReadingTools({
           {w.copy}
         </button>
         {share.map((s) => (
-          <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className={btn}>
+          <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: ${s.label}`} className={btn}>
             {s.name}
           </a>
         ))}
