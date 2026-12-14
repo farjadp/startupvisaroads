@@ -99,7 +99,7 @@ export const CRITERION_SOURCE: Readonly<Record<string, { url: string; perGuideli
   'it-startup:team-size': { url: 'https://italiastartupvisa.mise.gov.it/media/documents/Guidelines%20ISV%20ENG%2020_03_2018%20def.pdf', perGuideline: true },
 };
 
-const testsOf = (c: Pick<Criterion, 'test' | 'anyOf'>): Test[] => (c.anyOf?.length ? c.anyOf : c.test ? [c.test] : []);
+const testsOf = (c: Pick<Criterion, 'test' | 'anyOf' | 'alternatives'>): Test[] => [...(c.anyOf?.length ? c.anyOf : c.test ? [c.test] : []), ...(c.alternatives ?? []).flat()];
 
 /** One question per profile field the route's scoreable criteria test, in the criteria's order. */
 export function asksFor(r: Pick<RouteV2, 'criteria' | 'blockedCitizenships'>, hasHouseholdLines: boolean): CheckAsk[] {
@@ -273,7 +273,7 @@ export function runCheck(route: CheckRoute, answers: CheckAnswers, toUsd: ToUsd)
   const m = match(engineRoute(route.finder, criteria), profile, toUsd);
   const rows: CheckRow[] = route.criteria.map((c, i) => {
     // Every money row carries its amount for this household, never a bare «کم است».
-    const tests = criteria[i] ? [...(criteria[i].anyOf ?? []), ...(criteria[i].test ? [criteria[i].test!] : [])] : [];
+    const tests = criteria[i] ? testsOf(criteria[i]) : [];
     const required = tests.flatMap((t): CheckRequired[] =>
       (MONEY_FIELDS as string[]).includes(t.field) && (t.op === 'gte' || t.op === 'lte') && typeof t.value === 'number'
         ? [{ field: t.field as MoneyField, amount: t.value, currency: ('currency' in t && t.currency) || 'USD', op: t.op }]

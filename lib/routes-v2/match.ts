@@ -48,6 +48,24 @@ const RANK: Record<CriterionState, number> = { met: 3, close: 2, 'not-yet': 1, u
 
 export function evaluate(c: Criterion, p: Profile, toUsd: ToUsd): CriterionState {
   if (!c.scoreable) return 'unscored';
+  if (!c.alternatives?.length) return evaluateMain(c, p, toUsd);
+  // One met way is enough; an unanswered way might be the met one; otherwise the best failing state.
+  const states = [evaluateMain(c, p, toUsd), ...c.alternatives.map((g) => evaluateGroup(g, c.closeAt, p, toUsd))];
+  if (states.includes('met')) return 'met';
+  if (states.includes('unscored')) return 'unscored';
+  return states.reduce((b, s) => (RANK[s] > RANK[b] ? s : b), 'not-yet' as CriterionState);
+}
+
+/** Every test of the group must hold. */
+function evaluateGroup(g: Test[], closeAt: number | undefined, p: Profile, toUsd: ToUsd): CriterionState {
+  const states = g.map((t) => evaluateTest(t, closeAt, p, toUsd));
+  if (states.includes('not-yet')) return 'not-yet';
+  if (states.includes('unscored')) return 'unscored';
+  if (states.includes('close')) return 'close';
+  return 'met';
+}
+
+function evaluateMain(c: Criterion, p: Profile, toUsd: ToUsd): CriterionState {
   if (c.anyOf?.length) {
     // The best alternative decides; answered-but-failing beats skipped only when nothing better exists.
     const states = c.anyOf.map((t) => evaluateTest(t, c.closeAt, p, toUsd));

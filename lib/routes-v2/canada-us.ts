@@ -1202,10 +1202,12 @@ export const ROUTES_CANADA_US: RouteV2[] = [
       US_TRAVEL_BAN,
       {
         key: 'advanced-degree',
-        label: { en: 'Advanced degree (master’s or higher)', fa: 'مدرک پیشرفته (کارشناسی ارشد یا بالاتر)' },
+        label: { en: 'Advanced degree (master’s or higher), or a bachelor’s plus 5 years', fa: 'مدرک پیشرفته (کارشناسی ارشد یا بالاتر)، یا کارشناسی همراه با پنج سال سابقه' },
         weight: 3,
         scoreable: true,
         test: { field: 'degree', op: 'in', value: HIGHER_DEGREES },
+        // The published alternative, scored as one: a bachelor's AND 5+ years' progressive experience (design QA 14 Dec 2026).
+        alternatives: [[{ field: 'degree', op: 'in', value: ['bachelor'] }, { field: 'workYears', op: 'gte', value: 5 }]],
         note: {
           en: 'Also met by a bachelor’s plus at least 5 years of progressive post-bachelor’s experience in the specialty, or by exceptional ability (3 of 6 criteria).',
           fa: 'با کارشناسی به‌علاوهٔ دست‌کم پنج سال سابقهٔ پیشرفتهٔ پس از کارشناسی در همان تخصص، یا با توانایی استثنایی (سه معیار از شش) نیز برآورده می‌شود.',

@@ -56,6 +56,13 @@ export type Criterion = {
   /** Either-or conditions (any one is enough), e.g. UAE: revenue OR a sold business OR an incubator. Used instead of `test`. */
   anyOf?: Test[];
   /**
+   * Other published ways to meet this same condition, each a group of tests
+   * that must all hold (EB-2: a bachelor's AND five years' experience; Turkey:
+   * USD 100,000 instead of TRY 500,000). Met if `test`/`anyOf` or any whole
+   * group is met. Optional: readers that ignore it score as before.
+   */
+  alternatives?: Test[][];
+  /**
    * Other ways to meet this condition exist that no profile field can check
    * (UAE: property, a past sale). Then a met alternative still counts as met,
    * but a failing one is unscored rather than "not yet".

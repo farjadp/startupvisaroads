@@ -393,3 +393,24 @@ describe('checker money rows carry the amount', () => {
     expect(r.missing.some((x) => x.required?.length)).toBe(true);
   });
 });
+
+describe('published alternatives are not requirements', () => {
+  it('EB-2 NIW: a bachelor plus 5 years meets the degree gate; neither way becomes a first step', () => {
+    const eb2 = checkRouteFor('usa-eb2-niw')!;
+    const r = runCheck(eb2, { citizenship: 'other', degree: 'bachelor', workYears: 'w5' }, toUsdExact);
+    if (r.kind !== 'checked') throw new Error(r.kind);
+    expect(r.met.map((x) => x.key)).toContain('advanced-degree');
+    const r2 = runCheck(eb2, { citizenship: 'other', degree: 'bachelor', workYears: 'w1' }, toUsdExact);
+    if (r2.kind !== 'checked') throw new Error(r2.kind);
+    expect(r2.missing.map((x) => x.key)).toEqual(['advanced-degree']);
+  });
+  it('Turkey: USD 100,000 meets the capital row; it is not a missing item of its own', () => {
+    const tr = checkRouteFor('turkey-tech-visa')!;
+    expect(tr.criteria.some((c) => c.key === 'usd-waiver')).toBe(false);
+    const r = runCheck(tr, { investment: '120000', 'investment:cur': 'USD' }, toUsdExact);
+    if (r.kind !== 'checked') throw new Error(r.kind);
+    expect(r.met.map((x) => x.key)).toContain('partner-capital');
+    expect(r.missing).toEqual([]);
+    expect(r.steps.some((s) => s.key.startsWith('gap-'))).toBe(false);
+  });
+});

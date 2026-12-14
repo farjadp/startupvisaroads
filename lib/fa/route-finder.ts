@@ -218,7 +218,7 @@ export type FinderAnswers = {
 // ---------------------------------------------------------------------------
 // Data the finder needs per route (built on the server, sent to the client)
 // ---------------------------------------------------------------------------
-export type FinderCriterion = Pick<Criterion, 'key' | 'weight' | 'scoreable' | 'test' | 'anyOf' | 'openEnded' | 'closeAt'> & { label: string };
+export type FinderCriterion = Pick<Criterion, 'key' | 'weight' | 'scoreable' | 'test' | 'anyOf' | 'alternatives' | 'openEnded' | 'closeAt'> & { label: string };
 
 export type FinderRoute = {
   key: string;
@@ -291,6 +291,7 @@ export function toFinderRoute(r: RouteV2, extras?: ExtrasLike): FinderRoute {
       const fc: FinderCriterion = { key: c.key, label: faOf(c.label), weight: c.weight, scoreable: c.scoreable };
       if (c.test) fc.test = c.test;
       if (c.anyOf) fc.anyOf = c.anyOf;
+      if (c.alternatives) fc.alternatives = c.alternatives;
       if (c.openEnded) fc.openEnded = c.openEnded;
       if (c.closeAt !== undefined) fc.closeAt = c.closeAt;
       return fc;
@@ -425,6 +426,7 @@ export function forHousehold(f: FinderRoute, who: Who): { criteria: FinderCriter
       ...c,
       ...(c.test ? { test: scaleTest(c.test, factor) } : {}),
       ...(c.anyOf ? { anyOf: c.anyOf.map((t) => scaleTest(t, factor)) } : {}),
+      ...(c.alternatives ? { alternatives: c.alternatives.map((g) => g.map((t) => scaleTest(t, factor))) } : {}),
     })),
     means: 'household',
   };
