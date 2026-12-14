@@ -92,7 +92,7 @@ export default function SrFolder({ items, label }: { items: Item[]; label: strin
               className={`relative min-h-11 shrink-0 whitespace-nowrap rounded-sr-tab border border-b-0 border-sr-mulberry/[0.22] px-[13px] pb-[11px] pt-[9px] text-[13px] font-extrabold leading-[1.85] transition-[transform,background-color,color] duration-[250ms] ease-[ease] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sr-mulberry motion-reduce:transition-none ${
                 selected
                   ? '-translate-y-1 bg-sr-parchment text-sr-mulberry shadow-[0_-4px_14px_theme(colors.sr.mulberry/8%)]'
-                  : 'bg-sr-line-light text-sr-ink-muted hover:text-sr-mulberry'
+                  : 'bg-sr-parchment-edge text-sr-ink-muted hover:text-sr-mulberry'
               }`}
             >
               <b aria-hidden="true" className="me-[6px] font-sr-num font-extrabold text-sr-mulberry">
