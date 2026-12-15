@@ -123,8 +123,9 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
       className={`fixed inset-0 z-[60] flex-col bg-sr-navy text-white lg:hidden ${open ? 'flex' : 'hidden'}`}
     >
       <div className="flex items-center justify-between px-6 py-5">
-        <Link href="/" onClick={() => go('VisaRoads', '/')} className="font-sr-num text-2xl font-extrabold tracking-[-0.03em] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold">
-          VisaRoads<span className="text-sr-gold">.</span>
+        <Link href="/" onClick={() => go('VisaRoads', '/')} aria-label="VisaRoads" className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold">
+          {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, fixed size */}
+          <img src="/brand/visaroads-horizontal-reverse.svg" alt="VisaRoads" width={236} height={50} className="h-9 w-auto" />
         </Link>
         <button
           ref={closeRef}

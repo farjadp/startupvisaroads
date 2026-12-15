@@ -73,7 +73,8 @@ export default async function SrFooter() {
         <div className="flex flex-col gap-8 border-b border-white/10 pb-12 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-md">
             <Link href="/" className={`group mb-4 inline-block ${focusRing}`}>
-              <span className="block font-sr-num text-[28px] font-extrabold leading-none tracking-[-0.03em] transition-colors duration-200 group-hover:text-sr-saffron">Visa Roads</span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, fixed size */}
+              <img src="/brand/visaroads-horizontal-fa-reverse.svg" alt="ویزارود" className="h-12 w-auto opacity-95 transition-opacity duration-200 group-hover:opacity-100" />
             </Link>
             <p className="text-sm leading-7 text-white/75">
               {t('tagline_1')} {t('tagline_2')}

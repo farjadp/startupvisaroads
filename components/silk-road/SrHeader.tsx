@@ -147,8 +147,9 @@ export default function SrHeader() {
         }`}
       >
         <div className="relative mx-auto flex h-full max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
-          <Link href="/" onClick={() => click('VisaRoads', '/')} className={`relative z-10 shrink-0 font-sr-num text-[28px] font-extrabold tracking-[-0.03em] text-white ${focusRing}`}>
-            VisaRoads<span className="text-sr-gold">.</span>
+          <Link href="/" onClick={() => click('VisaRoads', '/')} aria-label="VisaRoads" className={`relative z-10 shrink-0 ${focusRing}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, fixed size */}
+            <img src="/brand/visaroads-horizontal-reverse.svg" alt="VisaRoads" width={236} height={50} className="h-9 w-auto sm:h-10" />
           </Link>
 
           <nav aria-label={nav.ui.primaryNav} className="hidden lg:block">
