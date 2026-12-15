@@ -20,18 +20,21 @@ export default function SrPager({
   totalPages,
   hrefFor,
   variant,
+  label = w.pagerNav,
 }: {
   page: number;
   totalPages: number;
   hrefFor: (p: number) => string;
   variant: 'folio' | 'full';
+  /** The nav's accessible name (16: «صفحه‌بندی نتایج»). */
+  label?: string;
 }) {
   if (totalPages <= 1) return null;
   const all = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   if (variant === 'folio')
     return (
-      <nav aria-label={w.pagerNav} className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <nav aria-label={label} className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="text-[13px] font-extrabold text-sr-ink-muted">{w.folioLabel}</p>
         <ol className="relative flex max-w-full items-center gap-1 overflow-x-auto py-2 [scrollbar-width:thin]">
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(270deg,theme(colors.sr.saffron)_0,theme(colors.sr.saffron)_2px,transparent_2px,transparent_8px)]" />
@@ -58,7 +61,7 @@ export default function SrPager({
   const btn = `inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[13.5px] font-extrabold transition-colors duration-150 ${focusNavy}`;
   const cell = `grid h-11 min-w-11 place-items-center rounded-full px-2 font-sr-num text-[13.5px] font-extrabold ${focusNavy}`;
   return (
-    <nav aria-label={w.pagerNav} className="mt-10 flex flex-col items-center gap-4 border-t border-sr-line-light pt-6">
+    <nav aria-label={label} className="mt-10 flex flex-col items-center gap-4 border-t border-sr-line-light pt-6">
       <p className="text-[13px] font-bold text-sr-ink-muted">{w.pageOf(toPersianDigits(page), toPersianDigits(totalPages))}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         {page > 1 ? (

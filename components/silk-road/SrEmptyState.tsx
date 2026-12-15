@@ -6,6 +6,9 @@
 // that fades in (250 ms; whole at once under reduced motion). No hooks, so it
 // renders inside a client parent that owns the action. An `href` action is a
 // plain link instead (13: the reset is a crawlable page load).
+// 16: `children` adds more ways out under the action (links, topic buttons),
+// `tone="dashed"` is the archive's pale dashed block, and the title may carry
+// markup (the echoed query in a <bdi>).
 // ============================================================================
 import React from 'react';
 import Link from 'next/link';
@@ -19,16 +22,21 @@ export default function SrEmptyState({
   action,
   art,
   headingLevel = 3,
+  tone = 'card',
+  children,
 }: {
-  title: string;
+  title: React.ReactNode;
   body: string;
   action: { label: string; onClick: () => void } | { label: string; href: string };
   art?: 'route';
   headingLevel?: 2 | 3;
+  tone?: 'card' | 'dashed';
+  children?: React.ReactNode;
 }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
+  const surface = tone === 'dashed' ? 'border-dashed bg-sr-blush-tint px-6 py-[38px]' : 'bg-white px-5 py-8 shadow-sr-card md:px-6 md:py-12';
   return (
-    <div className="flex flex-col items-center gap-[14px] rounded-sr-panel border border-sr-line-light bg-white px-5 py-8 text-center shadow-sr-card md:px-6 md:py-12">
+    <div className={`flex flex-col items-center gap-[14px] rounded-sr-panel border border-sr-line-light text-center ${surface}`}>
       {art === 'route' && (
         <div aria-hidden="true" className="relative mb-1 h-12 w-48">
           <svg viewBox="0 0 192 48" className="absolute inset-0 h-full w-full" focusable="false">
@@ -53,6 +61,7 @@ export default function SrEmptyState({
           {action.label}
         </button>
       )}
+      {children}
     </div>
   );
 }

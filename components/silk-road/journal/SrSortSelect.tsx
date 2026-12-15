@@ -5,12 +5,31 @@
 // (crawlers never discover sort URLs). «جدیدترین» sends no param;
 // «قدیمی‌ترین» sends sort=oldest. With JS a change submits at once; without
 // JS the «اعمال» button in <noscript> submits. q and category are kept;
-// page drops back to 1.
+// page drops back to 1. `options` (spec 16): a search adds «مرتبط‌ترین» as
+// the default and sends sort=newest for «جدیدترین»; the first option always
+// sends no param.
 // ============================================================================
 import React, { useId, useRef } from 'react';
 import { journalWords as w, focusNavy } from './ui';
 
-export default function SrSortSelect({ value, hidden }: { value: 'newest' | 'oldest'; hidden: Record<string, string> }) {
+export type SortOption = { value: string; label: string };
+
+/** The archive's two orders (10); the first sends no param. */
+export const ARCHIVE_SORTS: SortOption[] = [
+  { value: '', label: w.sortNewest },
+  { value: 'oldest', label: w.sortOldest },
+];
+
+export default function SrSortSelect({
+  value,
+  hidden,
+  options = ARCHIVE_SORTS,
+}: {
+  /** The selected option's value ('' = the first, default order). */
+  value: string;
+  hidden: Record<string, string>;
+  options?: SortOption[];
+}) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   return (
@@ -22,16 +41,19 @@ export default function SrSortSelect({ value, hidden }: { value: 'newest' | 'old
       <select
         id={id}
         name="sort"
-        defaultValue={value === 'oldest' ? 'oldest' : ''}
+        defaultValue={options.some((o) => o.value === value) ? value : ''}
         onChange={(e) => {
-          // «جدیدترین» is the default: send no sort param at all.
+          // The first option is the default: send no sort param at all.
           e.currentTarget.disabled = e.currentTarget.value === '';
           formRef.current?.requestSubmit();
         }}
         className={`min-h-11 rounded-full border border-sr-control-edge bg-white pe-9 ps-4 text-[13.5px] font-bold text-sr-navy max-[479px]:flex-1 ${focusNavy}`}
       >
-        <option value="">{w.sortNewest}</option>
-        <option value="oldest">{w.sortOldest}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
       </select>
       <noscript>
         <button type="submit" className={`min-h-11 rounded-full bg-sr-navy px-4 text-[13px] font-extrabold text-white ${focusNavy}`}>

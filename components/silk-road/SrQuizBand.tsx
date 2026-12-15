@@ -4,6 +4,8 @@
 // with its action: «کدام مسیر برای تیم شما؟». Extracted from the v2 home
 // (spec 01 §4). `dark`: on the navy atlas (home). `light`: a navy card on the
 // mist ground (inner pages). The whole band is one link.
+// `size="rail"` (spec 16 §5f): the compact navy route box of a sidebar,
+// h3 + body + one gold action; the action is the only link.
 // ============================================================================
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -17,7 +19,31 @@ const focus = {
   light: 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-navy',
 };
 
-export default function SrQuizBand({ card, action, tone }: { card: Card; action: string; tone: 'dark' | 'light' }) {
+export default function SrQuizBand({
+  card,
+  action,
+  tone,
+  size = 'band',
+}: {
+  card: Card;
+  action: string;
+  tone: 'dark' | 'light';
+  size?: 'band' | 'rail';
+}) {
+  if (size === 'rail')
+    return (
+      <div className="flex flex-col gap-2.5 rounded-sr-panel bg-sr-navy p-5 text-white">
+        <h3 className="text-base font-black leading-normal">{card.title}</h3>
+        <p className="text-[13px] leading-[1.7] text-sr-mist">{card.body}</p>
+        <Link
+          href={card.href}
+          className="group mt-1 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-sr-saffron px-5 text-[13px] font-black text-sr-deep transition-colors duration-150 hover:bg-sr-saffron-soft md:min-h-[42px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-saffron"
+        >
+          {action}
+          <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+        </Link>
+      </div>
+    );
   const surface =
     tone === 'dark'
       ? 'rounded-sr-strip border border-sr-saffron/45 bg-sr-night/[0.65] hover:border-sr-saffron'
