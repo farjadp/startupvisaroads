@@ -32,6 +32,7 @@ import type { Locale } from '@/lib/seo';
 import { retrieveEvidence, type EvidencePack } from '@/lib/knowledge/retrieve';
 import { numberTokens } from './text';
 import type { Brief } from './planner';
+import { officialCitationUrl, officialHostsForBrief } from './official-sources';
 
 /** Refuse an article whose figures are unsupported even when we supplied no evidence. */
 export const GATE_WITHOUT_EVIDENCE = false;
@@ -74,14 +75,18 @@ export function evidenceRules(hasEvidence: boolean, locale: Locale): string {
 }
 
 export async function buildEvidence(
-  brief: Pick<Brief, 'workingTitle' | 'primaryKeyword' | 'searchQueryEn' | 'secondaryKeywords'>,
+  brief: Pick<Brief, 'workingTitle' | 'primaryKeyword' | 'searchQueryEn' | 'secondaryKeywords'> & Partial<Pick<Brief, 'angle' | 'mustLink'>>,
   locale: Locale,
   topics: string[] = [],
 ): Promise<Evidence> {
   const query = queryForBrief(brief);
+  // The authorities this brief is about. Their official pages on file always
+  // reach the pack, so a study-permit funds figure or a fee can be cited from
+  // the authority instead of being refused for lack of a source.
+  const preferHosts = officialHostsForBrief({ angle: '', mustLink: [], ...brief, secondaryKeywords: brief.secondaryKeywords ?? [] });
   let pack: EvidencePack;
   try {
-    pack = await retrieveEvidence(query, { k: MAX_EVIDENCE_ITEMS, topics });
+    pack = await retrieveEvidence(query, { k: MAX_EVIDENCE_ITEMS, topics, preferHosts });
   } catch (e) {
     // A retrieval failure must not take the day's article with it: fall back
     // to the no-evidence path, which is the pre-phase-2 behaviour.
@@ -169,6 +174,24 @@ export function applyCitations(
   return { html: out, used, dropped };
 }
 
+/**
+ * Passages the body cited whose page is an allowlisted official source.
+ *
+ * They count as official citations for publication. Before, only inline <a>
+ * links did: an article citing canada.ca as [S2] got the link in its Sources
+ * list, yet was held as a DRAFT for "no official citation" — ten Persian
+ * drafts in eight days (8–15 Dec 2026) were held that way or for having no
+ * official source at all.
+ */
+export function officialEvidenceCitations(pack: EvidencePack, used: string[]): string[] {
+  const urls = used
+    .map((ref) => pack.items.find((i) => i.ref === ref))
+    .filter((i): i is NonNullable<typeof i> => !!i && i.trust === 'official' && !!i.url)
+    .map((i) => officialCitationUrl(i.url!))
+    .filter((u): u is string => !!u);
+  return [...new Set(urls)];
+}
+
 // ---------------------------------------------------------------------------
 // 3. Gate
 // ---------------------------------------------------------------------------
@@ -246,6 +269,24 @@ export function calendarYears(now: Date = new Date()): string[] {
   const afterNowruz = now.getUTCMonth() > 2 || (now.getUTCMonth() === 2 && now.getUTCDate() >= 21);
   const p = y - (afterNowruz ? 621 : 622);
   return [y, y + 1, p, p + 1].map(String);
+}
+
+/**
+ * A few words either side of each refused figure, for the log. The refusal
+ * used to name only the digits ("4000", "22"), which cannot tell an invented
+ * estimate from a true official figure whose source was simply not on file.
+ */
+export function figureContexts(html: string, figures: string[], width = 60): string[] {
+  const text = proseOf(html).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const out: string[] = [];
+  for (const f of figures) {
+    // The figure may be written grouped ("4,000") in the text.
+    const grouped = f.length > 3 ? f.replace(/\B(?=(\d{3})+(?!\d))/g, '[,٬]?') : f;
+    const m = new RegExp(`(?<!\\d)${grouped}(?!\\d)`).exec(text);
+    if (!m) continue;
+    out.push(`${f}: «${text.slice(Math.max(0, m.index - width), m.index + m[0].length + width).trim()}»`);
+  }
+  return out;
 }
 
 export type GateResult = { ok: boolean; violations: string[]; fatal: boolean };

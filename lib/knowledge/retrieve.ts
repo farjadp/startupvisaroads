@@ -131,7 +131,96 @@ const parseList = (s: string): string[] => {
   }
 };
 
-export type RetrieveOpts = { k?: number; topics?: string[]; perDocument?: number; minScore?: number };
+export type RetrieveOpts = {
+  k?: number;
+  topics?: string[];
+  perDocument?: number;
+  minScore?: number;
+  /**
+   * Hosts of the authorities this brief is about (official-sources.ts). Their
+   * official documents always join the pool, and the best of their passages
+   * are guaranteed up to `officialSlots` places in the pack, so a figure the
+   * authority publishes can be cited even when press items outscore it.
+   */
+  preferHosts?: string[];
+  officialSlots?: number;
+};
+
+type PoolDoc = { url: string | null; source: { url: string | null; trust: string; pinned: boolean; topics: string }; matchedTopics: string };
+
+const hostOf = (url: string | null | undefined): string | null => {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+};
+
+/** Whether a document is an official page of one of the given authorities' hosts (subdomains included). */
+export function onPreferredHost(d: Pick<PoolDoc, 'url' | 'source'>, hosts: readonly string[]): boolean {
+  if (d.source.trust !== 'official' || !hosts.length) return false;
+  const h = hostOf(d.url ?? d.source.url);
+  if (!h) return false;
+  return hosts.some((x) => {
+    const want = x.toLowerCase().replace(/^www\./, '');
+    return h === want || h.endsWith(`.${want}`);
+  });
+}
+
+/**
+ * Which documents a brief's passages are drawn from.
+ *
+ * A pinned source always belongs, but it no longer counts toward the "enough
+ * matched, do not widen" threshold. It did, and with fifteen pinned sources
+ * the threshold was always met: every Persian brief, whose keywords match no
+ * English topic tag, was drawn from the pinned set alone — the same 291
+ * passages on the Canadian Start-up Visa and Spanish law, whether the article
+ * was about a spouse in Denmark or a family in Tallinn (8–15 Dec 2026).
+ */
+export function poolFor<D extends PoolDoc>(docs: D[], topics: string[], preferHosts: readonly string[] = []): D[] {
+  if (!topics.length) return docs;
+  const matched = docs.filter((d) => !d.source.pinned && (topicsRelated(topics, parseList(d.source.topics)) || topicsRelated(topics, parseList(d.matchedTopics))));
+  if (matched.length < 3) return docs;
+  return docs.filter((d) => matched.includes(d) || d.source.pinned || onPreferredHost(d, preferHosts));
+}
+
+/**
+ * Take the pack from passages already sorted best first: up to `officialSlots`
+ * from the preferred authorities, then the rest by score. Per-document cap and
+ * near-duplicate removal apply to both.
+ */
+export function selectPassages<T extends { score: number; preferred: boolean; docId: string; text: string }>(
+  sorted: T[],
+  opts: { k: number; perDocument: number; minScore?: number; officialSlots: number },
+): T[] {
+  const out: T[] = [];
+  const perDoc = new Map<string, number>();
+  const seen = new Set<string>();
+  const take = (s: T): boolean => {
+    if (out.includes(s)) return false;
+    const n = perDoc.get(s.docId) ?? 0;
+    if (n >= opts.perDocument) return false;
+    const key = s.text.slice(0, 160);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    perDoc.set(s.docId, n + 1);
+    out.push(s);
+    return true;
+  };
+  let reserved = 0;
+  for (const s of sorted) {
+    if (reserved >= opts.officialSlots || out.length >= opts.k) break;
+    if (s.preferred && take(s)) reserved++;
+  }
+  for (const s of sorted) {
+    if (out.length >= opts.k) break;
+    if (opts.minScore !== undefined && s.score < opts.minScore) break;
+    take(s);
+  }
+  // Keep the pack in score order, so [S1] is still the best passage.
+  return out.sort((a, b) => b.score - a.score);
+}
 
 export async function retrieveEvidence(query: string, opts: RetrieveOpts = {}): Promise<EvidencePack> {
   const k = opts.k ?? 12;
@@ -148,11 +237,8 @@ export async function retrieveEvidence(query: string, opts: RetrieveOpts = {}): 
   });
 
   // Pre-filter by topic when the brief has one; widen when that leaves too little.
-  let pool = docs;
-  if (topics.length) {
-    const narrowed = docs.filter((d) => d.source.pinned || topicsRelated(topics, parseList(d.source.topics)) || topicsRelated(topics, parseList(d.matchedTopics)));
-    if (narrowed.length >= 3) pool = narrowed;
-  }
+  const preferHosts = opts.preferHosts ?? [];
+  const pool = poolFor(docs, topics, preferHosts);
   const byDoc = new Map(pool.map((d) => [d.id, d]));
   const chunks = pool.length
     ? await prisma.sourceChunk.findMany({ where: { documentId: { in: pool.map((d) => d.id) }, embedding: { not: null } }, select: { id: true, documentId: true, text: true, locator: true, embedding: true } })
@@ -186,35 +272,26 @@ export async function retrieveEvidence(query: string, opts: RetrieveOpts = {}): 
   });
   scored.sort((a, b) => b.score - a.score);
 
-  const items: EvidenceItem[] = [];
-  const perDoc = new Map<string, number>();
-  const seen = new Set<string>();
-  for (const s of scored) {
-    if (items.length >= k) break;
-    if (opts.minScore !== undefined && s.score < opts.minScore) break;
-    const n = perDoc.get(s.d.id) ?? 0;
-    if (n >= perDocument) continue;
-    const key = s.c.text.slice(0, 160);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    perDoc.set(s.d.id, n + 1);
-    items.push({
-      ref: `S${items.length + 1}`,
-      chunkId: s.c.id,
-      documentId: s.d.id,
-      sourceId: s.d.source.id,
-      title: s.d.title,
-      url: s.d.url ?? s.d.source.url,
-      trust: s.d.source.trust,
-      kind: s.d.source.kind,
-      locator: s.c.locator,
-      publishedAt: s.d.publishedAt?.toISOString() ?? null,
-      fetchedAt: s.d.fetchedAt.toISOString(),
-      text: s.c.text,
-      score: Math.round(s.score * 1000) / 1000,
-      parts: { cosine: r3(s.parts.cosine), keyword: r3(s.parts.keyword), trust: s.parts.trust, recency: r3(s.parts.recency) },
-    });
-  }
+  const picked = selectPassages(
+    scored.map((x) => ({ ...x, preferred: onPreferredHost(x.d, preferHosts), docId: x.d.id, text: x.c.text })),
+    { k, perDocument, minScore: opts.minScore, officialSlots: preferHosts.length ? (opts.officialSlots ?? 4) : 0 },
+  );
+  const items: EvidenceItem[] = picked.map((s, i) => ({
+    ref: `S${i + 1}`,
+    chunkId: s.c.id,
+    documentId: s.d.id,
+    sourceId: s.d.source.id,
+    title: s.d.title,
+    url: s.d.url ?? s.d.source.url,
+    trust: s.d.source.trust,
+    kind: s.d.source.kind,
+    locator: s.c.locator,
+    publishedAt: s.d.publishedAt?.toISOString() ?? null,
+    fetchedAt: s.d.fetchedAt.toISOString(),
+    text: s.c.text,
+    score: Math.round(s.score * 1000) / 1000,
+    parts: { cosine: r3(s.parts.cosine), keyword: r3(s.parts.keyword), trust: s.parts.trust, recency: r3(s.parts.recency) },
+  }));
   return { query, items, pinned: pinnedOut, rendered: render(items, pinnedOut), candidates: chunks.length };
 }
 

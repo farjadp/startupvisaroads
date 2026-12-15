@@ -17,7 +17,7 @@ import { planBriefs, type Brief } from './planner';
 import { officialSourcePromptForBrief } from './official-sources';
 import { PILLAR_READER, classifyPillar, pillarForToday, pillarTag, pillarsByNeed } from './pillars';
 import { decidePlannedPublication, enforceLinks, sameSubject, wordCountHtml } from './text';
-import { applyCitations, buildEvidence, gateFigures, recordEvidenceUse, type Evidence } from './evidence';
+import { applyCitations, buildEvidence, figureContexts, gateFigures, officialEvidenceCitations, recordEvidenceUse, type Evidence } from './evidence';
 import { classify, seedTags } from './diversity';
 import { closestOwnArticle, qualityVerdict, type OwnArticle } from './quality';
 import { ownCorpus } from './own-corpus';
@@ -173,7 +173,9 @@ async function writeOne(brief: Brief, inv: Inventory, opts: RunOpts, result: Gen
 
     // Evidence first: it changes what the writer may state, so it cannot be
     // fetched after the draft exists.
-    const evidence = await buildEvidence(brief, inv.locale, [brief.primaryKeyword, ...brief.secondaryKeywords].filter(Boolean));
+    // The English search joins the topics: source topics are tagged in
+    // English, so a Persian brief's own keywords never matched one.
+    const evidence = await buildEvidence(brief, inv.locale, [brief.primaryKeyword, ...brief.secondaryKeywords, brief.searchQueryEn].filter(Boolean));
     if (evidence.hasEvidence) {
       console.log(`autopilot/writer: "${brief.workingTitle}" — ${evidence.pack.items.length} passages, ${evidence.pack.pinned.length} pinned, from ${evidence.pack.candidates} candidates`);
     }
@@ -202,6 +204,7 @@ async function writeOne(brief: Brief, inv: Inventory, opts: RunOpts, result: Gen
     if (!gate.ok && gate.fatal) {
       result.skipped.push({ title: d.title, reason: `figures not in the evidence: ${gate.violations.join(', ')}` });
       console.warn(`autopilot/writer: REFUSED — "${d.title}" states ${gate.violations.join(', ')} with nothing behind them`);
+      for (const c of figureContexts(body, gate.violations)) console.warn(`autopilot/writer: refused figure ${c}`);
       return;
     }
     if (!gate.ok) {
@@ -223,7 +226,10 @@ async function writeOne(brief: Brief, inv: Inventory, opts: RunOpts, result: Gen
       if (fig.figures.length) console.log(`autopilot/writer: "${d.title}" ← number figure ${fig.figures.map((f) => f.headline).join(', ')}`);
     }
 
-    const publication = decidePlannedPublication(!!opts.publish, linked.officialCitationCount);
+    // An official page cited through the evidence is an official citation as
+    // much as an inline link is; both end up as links in the article.
+    const officialCited = officialEvidenceCitations(evidence.pack, cited.used);
+    const publication = decidePlannedPublication(!!opts.publish, linked.officialCitationCount + officialCited.length);
     if (publication.warning) {
       result.warnings.push({ title: d.title, warning: publication.warning });
       // Cloud Scheduler throws the response body away, so a warning that only
