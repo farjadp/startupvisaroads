@@ -221,7 +221,8 @@ export default function SrVideoFeature({ feed, fallback = [], labels }: { feed?:
                 role="tabpanel"
                 aria-labelledby={`sr-videos-tab-${t}`}
                 hidden={tab !== t}
-                className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3"
+                // `grid` beats the [hidden] base rule, so the display class follows the tab too (QA home-v4: both panels showed).
+                className={`${tab === t ? 'grid' : 'hidden'} grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3`}
               >
                 {panels[t].map((v) => (
                   <li key={v.id}>
