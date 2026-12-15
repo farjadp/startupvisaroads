@@ -108,6 +108,13 @@ export default function SrItinerary({
     });
     return () => off.forEach((f) => f());
   }, []);
+  // React 19.2 renders hidden="until-found" as hidden="": after each change of
+  // stop, closed panels get the real value so find-in-page can reach them.
+  useEffect(() => {
+    panels.current.forEach((el, i) => {
+      if (el && i !== sel) el.setAttribute('hidden', 'until-found');
+    });
+  }, [sel]);
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const next = nextIndex(i, e.key, n, 'rtl');
@@ -241,7 +248,8 @@ export default function SrItinerary({
                 role="tabpanel"
                 aria-labelledby={`${id}-tab-${i}`}
                 // Inactive panels stay in the HTML and in find-in-page (spec 05 §5.1).
-                hidden={i !== sel ? ('until-found' as unknown as boolean) : undefined}
+                // React 19.2 prints hidden="" for 'until-found'; the effect above upgrades it.
+                hidden={i !== sel}
                 ref={(el) => {
                   panels.current[i] = el;
                 }}
