@@ -29,7 +29,7 @@ describe('guide index (spec 16 §5d)', () => {
     expect(hits).toHaveLength(GUIDE_HITS_MAX);
     expect(total).toBeGreaterThan(GUIDE_HITS_MAX);
     const all = searchGuides('کانادا', index.slice()).hits;
-    expect(all.find((h) => h.href === '/canada-startup-visa')).toBeUndefined(); // past the six
+    expect(all[all.length - 1].href).toBe('/canada-startup-visa'); // kept, stamped, last (gate 16)
     const suv = searchGuides('استارتاپ ویزا کانادا', index).hits;
     const paused = suv.find((h) => h.href === '/canada-startup-visa');
     expect(paused?.status).toBe('متوقف');
@@ -41,5 +41,14 @@ describe('guide index (spec 16 §5d)', () => {
     expect(searchGuides('فنلاد', index).total).toBe(0);
     expect(searchGuides('  ', index).total).toBe(0);
     expect(searchGuides('ENISA', index).total).toBe(0);
+  });
+  it('«کانادا» keeps the pilot and the paused Start-up Visa among the six (gate 16)', () => {
+    const { hits } = searchGuides('کانادا');
+    const hrefs = hits.map((h) => h.href);
+    expect(hits.length).toBeLessThanOrEqual(GUIDE_HITS_MAX);
+    expect(hrefs).toContain('/high-impact-startup-pilot');
+    expect(hrefs).toContain('/canada-startup-visa');
+    // paused stays last
+    expect(hrefs[hrefs.length - 1]).toBe('/canada-startup-visa');
   });
 });

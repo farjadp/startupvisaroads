@@ -69,15 +69,24 @@ export function guideIndex(): GuideEntry[] {
 export function searchGuides(q: string, index: GuideEntry[] = guideIndex()): { hits: GuideHit[]; total: number } {
   const query = normaliseFa(q);
   if (!query) return { hits: [], total: 0 };
+  // Rank: exact name, then the words in the guide's own title, then a
+  // region-only match (a province found through «کانادا»).
+  // Among region-only matches a top-level programme (/high-impact-startup-pilot)
+  // outranks a sub-page of another hit (/pnp/bc).
+  const rank = (e: GuideEntry) =>
+    e.names.includes(query) ? 0
+      : matches({ haystack: haystackOf([e.title]) }, query) ? 1
+        : e.href.split('/').filter(Boolean).length === 1 ? 2 : 3;
   const found = index
     .map((e, i) => ({ e, i }))
     .filter(({ e }) => matches(e, query))
-    .sort((a, b) => {
-      const last = Number(LAST.has(a.e.status ?? '')) - Number(LAST.has(b.e.status ?? ''));
-      if (last) return last;
-      const exact = Number(b.e.names.includes(query)) - Number(a.e.names.includes(query));
-      return exact || a.i - b.i;
-    })
-    .map(({ e }) => ({ href: e.href, title: e.title, kind: e.kind, region: e.region, status: e.status }));
-  return { hits: found.slice(0, GUIDE_HITS_MAX), total: found.length };
+    .sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i);
+  const open = found.filter(({ e }) => !LAST.has(e.status ?? ''));
+  const closed = found.filter(({ e }) => LAST.has(e.status ?? ''));
+  // Paused and closed programmes stay last but keep up to two of the six
+  // slots, so «کانادا» still shows the paused Start-up Visa.
+  const keepClosed = Math.min(closed.length, 2);
+  const picked = [...open.slice(0, GUIDE_HITS_MAX - keepClosed), ...closed].slice(0, GUIDE_HITS_MAX);
+  const toHit = ({ e }: { e: GuideEntry }): GuideHit => ({ href: e.href, title: e.title, kind: e.kind, region: e.region, status: e.status });
+  return { hits: picked.map(toHit), total: found.length };
 }
