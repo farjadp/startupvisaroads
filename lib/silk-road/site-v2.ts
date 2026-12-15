@@ -46,7 +46,27 @@ export function siteV2For(locale: string, env: Env = process.env): boolean {
 }
 
 /** The v2 page templates, by spec (design/silk-road/specs/). */
-export type SrTemplate = 'guide' | 'home';
+export type SrTemplate =
+  | 'guide'
+  | 'home'
+  // Company pages
+  | 'about'
+  | 'team'
+  | 'partners'
+  | 'app'
+  | 'contact'
+  | 'mentorship'
+  | 'services'
+  // Conversion pages
+  | 'pricing'
+  | 'whichPath'
+  | 'destinations'
+  // Tools and hubs
+  | 'tools'
+  | 'pnpHub'
+  // Editorial
+  | 'blog'
+  | 'cases';
 
 /**
  * Templates that have an English build that passed design QA and SEO parity.
