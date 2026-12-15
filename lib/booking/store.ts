@@ -40,9 +40,22 @@ export type BookingRow = {
   cancelledAt: Date | null;
   purgeAfter: Date;
   createdAt: Date;
+  /** The event's Google Meet link, when the bridge returned it (older Code.gs deployments do not). */
+  meetUrl: string | null;
+  /** The guest's private chat with our bot, set by «/start <token>» (lib/booking/telegram-webhook.ts). */
+  telegramChatId: string | null;
+  telegramLinkedAt: Date | null;
+  reminder24SentAt: Date | null;
+  reminder1SentAt: Date | null;
 };
 
-export type NewBooking = Omit<BookingRow, 'id' | 'status' | 'googleEventId' | 'error' | 'cancelledAt' | 'createdAt'>;
+/** Columns filled after the booking is made. */
+type Later = 'id' | 'status' | 'googleEventId' | 'error' | 'cancelledAt' | 'createdAt' | 'meetUrl' | 'telegramChatId' | 'telegramLinkedAt' | 'reminder24SentAt' | 'reminder1SentAt';
+export type NewBooking = Omit<BookingRow, Later>;
+
+export type ReminderKind = '24h' | '1h';
+const REMINDER_FIELD = { '24h': 'reminder24SentAt', '1h': 'reminder1SentAt' } as const;
+type Patch = Partial<Pick<BookingRow, 'status' | 'slotLock' | 'googleEventId' | 'error' | 'cancelledAt' | 'meetUrl' | 'reminder24SentAt' | 'reminder1SentAt'>>;
 
 export class SlotTakenError extends Error {}
 export class DuplicateRefError extends Error {}
@@ -56,7 +69,15 @@ export interface BookingStore {
   liveBetween(from: Date, to: Date, pendingSince: Date): Promise<{ startsAt: Date; endsAt: Date }[]>;
   /** Throws SlotTakenError when slotLock is already held, DuplicateRefError on a ref collision. */
   createPending(b: NewBooking): Promise<BookingRow>;
-  update(id: string, patch: Partial<Pick<BookingRow, 'status' | 'slotLock' | 'googleEventId' | 'error' | 'cancelledAt'>>): Promise<BookingRow>;
+  update(id: string, patch: Patch): Promise<BookingRow>;
+  /** Link a Telegram chat to a booking that has none. True when linked now or already linked to this chat. */
+  linkTelegram(id: string, chatId: string, at: Date): Promise<boolean>;
+  /** CONFIRMED bookings with a linked chat, starting in (now, now + 24 h], with a reminder still unsent. */
+  dueReminders(now: Date): Promise<BookingRow[]>;
+  /** Mark a reminder sent if it was not: true for exactly one caller (holds across instances). */
+  claimReminder(id: string, kind: ReminderKind, at: Date): Promise<boolean>;
+  /** Undo a claim whose send failed for a passing reason, so the next run tries again. */
+  releaseReminder(id: string, kind: ReminderKind): Promise<void>;
   /** Upcoming live bookings (CONFIRMED, or PENDING newer than `pendingSince`) for one email, oldest first. */
   liveForEmail(email: string, now: Date, pendingSince: Date): Promise<BookingRow[]>;
   /** Bookings (PENDING, CONFIRMED or CANCELLED) created at or after `since`, optionally from one hashed IP. */
@@ -110,6 +131,29 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
     countSince: (since, ipHash) =>
       prisma.booking.count({ where: { createdAt: { gte: since }, status: { in: ['PENDING', 'CONFIRMED', 'CANCELLED'] }, ...(ipHash ? { ipHash } : {}) } }),
     update: async (id, patch) => (await prisma.booking.update({ where: { id }, data: patch })) as BookingRow,
+    async linkTelegram(id, chatId, at) {
+      const { count } = await prisma.booking.updateMany({ where: { id, telegramChatId: null }, data: { telegramChatId: chatId, telegramLinkedAt: at } });
+      if (count === 1) return true;
+      return (await prisma.booking.findUnique({ where: { id }, select: { telegramChatId: true } }))?.telegramChatId === chatId;
+    },
+    dueReminders: async (now) =>
+      (await prisma.booking.findMany({
+        where: {
+          status: 'CONFIRMED',
+          telegramChatId: { not: null },
+          startsAt: { gt: now, lte: new Date(now.getTime() + 86_400_000) },
+          OR: [{ reminder24SentAt: null }, { reminder1SentAt: null }],
+        },
+        orderBy: { startsAt: 'asc' },
+        take: 200,
+      })) as BookingRow[],
+    async claimReminder(id, kind, at) {
+      const field = REMINDER_FIELD[kind];
+      return (await prisma.booking.updateMany({ where: { id, [field]: null }, data: { [field]: at } })).count === 1;
+    },
+    async releaseReminder(id, kind) {
+      await prisma.booking.update({ where: { id }, data: { [REMINDER_FIELD[kind]]: null } });
+    },
     expired: async (now) => (await prisma.booking.findMany({ where: { purgeAfter: { lt: now } }, orderBy: { purgeAfter: 'asc' }, take: 200 })) as BookingRow[],
     deleteIds: async (ids) => (ids.length ? (await prisma.booking.deleteMany({ where: { id: { in: ids } } })).count : 0),
     pendingBefore: async (before) => (await prisma.booking.findMany({ where: { status: 'PENDING', createdAt: { lt: before } }, take: 100 })) as BookingRow[],
@@ -135,7 +179,20 @@ export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } 
       if (b.slotLock && all.some((r) => r.slotLock === b.slotLock)) throw new SlotTakenError('slot taken');
       if (all.some((r) => r.ref === b.ref)) throw new DuplicateRefError('ref collision');
       if (all.some((r) => r.idempotencyKey === b.idempotencyKey)) throw new Error('idempotency key reused');
-      const row: BookingRow = { ...b, id: `bk${String(++n).padStart(8, '0')}`, status: 'PENDING', googleEventId: null, error: null, cancelledAt: null, createdAt: new Date() };
+      const row: BookingRow = {
+        ...b,
+        id: `bk${String(++n).padStart(8, '0')}`,
+        status: 'PENDING',
+        googleEventId: null,
+        error: null,
+        cancelledAt: null,
+        createdAt: new Date(),
+        meetUrl: null,
+        telegramChatId: null,
+        telegramLinkedAt: null,
+        reminder24SentAt: null,
+        reminder1SentAt: null,
+      };
       rows.set(row.id, row);
       return row;
     },
@@ -150,6 +207,34 @@ export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } 
       if (!row) throw new Error('no row');
       Object.assign(row, patch);
       return row;
+    },
+    async linkTelegram(id, chatId, at) {
+      const row = rows.get(id);
+      if (!row) return false;
+      if (row.telegramChatId === null) Object.assign(row, { telegramChatId: chatId, telegramLinkedAt: at });
+      return row.telegramChatId === chatId;
+    },
+    dueReminders: async (now) =>
+      [...rows.values()]
+        .filter(
+          (r) =>
+            r.status === 'CONFIRMED' &&
+            r.telegramChatId !== null &&
+            r.startsAt > now &&
+            r.startsAt.getTime() <= now.getTime() + 86_400_000 &&
+            (r.reminder24SentAt === null || r.reminder1SentAt === null),
+        )
+        .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime()),
+    async claimReminder(id, kind, at) {
+      const row = rows.get(id);
+      const field = REMINDER_FIELD[kind];
+      if (!row || row[field] !== null) return false;
+      row[field] = at;
+      return true;
+    },
+    async releaseReminder(id, kind) {
+      const row = rows.get(id);
+      if (row) row[REMINDER_FIELD[kind]] = null;
     },
     expired: async (now) => [...rows.values()].filter((r) => r.purgeAfter < now),
     async deleteIds(ids) {

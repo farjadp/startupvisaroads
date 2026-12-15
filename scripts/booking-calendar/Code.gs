@@ -4,10 +4,12 @@
  * The site (lib/booking/calendar.ts) calls this web app with three actions:
  *   freebusy  { from, to }                    → { ok, busy: [{ start, end }] }
  *   create    { start, end, title, description, email, name, requestId }
- *                                             → { ok, status: 'created' | 'exists' | 'taken', eventId }
+ *                                             → { ok, status: 'created' | 'exists' | 'taken', eventId, meetUrl }
  *   cancel    { eventId }                     → { ok, status: 'cancelled' | 'gone' }
  *   purge     { eventId }                     → { ok, status: 'purged' | 'gone' }   (no emails)
- *   lookup    { requestId }                   → { ok, status: 'found' | 'none', eventId }
+ *   lookup    { requestId }                   → { ok, status: 'found' | 'none', eventId, meetUrl }
+ * meetUrl is the event's Google Meet link (hangoutLink) when Google has made
+ * it; the site stores it for the Telegram notices and reminders.
  * Every call carries the shared SECRET. The event gets a Google Meet link and
  * the visitor as guest; sendUpdates 'all' makes GOOGLE send the invitation
  * (and the cancellation) email, so the site needs no mail service.
@@ -121,7 +123,7 @@ function create_(b) {
       timeMax: new Date(end.getTime() + 864e5).toISOString(),
       showDeleted: false,
     });
-    if (prior.items && prior.items.length) return { ok: true, status: 'exists', eventId: prior.items[0].id };
+    if (prior.items && prior.items.length) return { ok: true, status: 'exists', eventId: prior.items[0].id, meetUrl: prior.items[0].hangoutLink || undefined };
 
     var fb = freeBusy_(start.toISOString(), end.toISOString());
     if (fb.busy.some(function (x) { return new Date(x.start) < end && start < new Date(x.end); })) {
@@ -145,7 +147,7 @@ function create_(b) {
       CALENDAR_ID,
       { conferenceDataVersion: 1, sendUpdates: 'all' }
     );
-    return { ok: true, status: 'created', eventId: event.id };
+    return { ok: true, status: 'created', eventId: event.id, meetUrl: event.hangoutLink || undefined };
   } finally {
     lock.releaseLock();
   }
@@ -183,7 +185,7 @@ function purge_(eventId) {
 function lookup_(requestId) {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(requestId)) return { ok: false, error: 'bad input' };
   var found = Calendar.Events.list(CALENDAR_ID, { privateExtendedProperty: 'vrRequest=' + requestId, showDeleted: false, maxResults: 1 });
-  if (found.items && found.items.length) return { ok: true, status: 'found', eventId: found.items[0].id };
+  if (found.items && found.items.length) return { ok: true, status: 'found', eventId: found.items[0].id, meetUrl: found.items[0].hangoutLink || undefined };
   return { ok: true, status: 'none' };
 }
 

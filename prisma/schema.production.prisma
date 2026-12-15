@@ -605,43 +605,51 @@ model LinkedinPost {
 // (lib/booking). The Google event is the meeting; this row is what we hold
 // about it. Minimal fields; deleted after purgeAfter (retention).
 model Booking {
-  id             String    @id @default(cuid())
+  id               String    @id @default(cuid())
   /// VR-XXXX-XX: random, a label only (opens nothing)
-  ref            String    @unique
-  meetingType    String    @default("consult")
-  startsAt       DateTime
-  endsAt         DateTime
+  ref              String    @unique
+  meetingType      String    @default("consult")
+  startsAt         DateTime
+  endsAt           DateTime
   /// IANA zone the visitor chose
-  inviteeTz      String
+  inviteeTz        String
   /// PENDING | CONFIRMED | CANCELLED | FAILED
-  status         String    @default("PENDING")
+  status           String    @default("PENDING")
   /// The start (ISO) while the booking holds its slot; null once it frees it. Unique: one live booking per start.
-  slotLock       String?   @unique
+  slotLock         String?   @unique
   /// From the browser: a retried click returns the same booking
-  idempotencyKey String    @unique
-  name           String
-  email          String
+  idempotencyKey   String    @unique
+  name             String
+  email            String
   /// E.164
-  phone          String
-  whatsapp       String
-  telegram       String?
+  phone            String
+  whatsapp         String
+  telegram         String?
   /// Intake answers (lib/booking/schema.ts keys), not free text
-  route          String
-  stage          String
-  horizon        String
+  route            String
+  stage            String
+  horizon          String
   /// Optional, ≤ 1000 characters; never sent to Google or Telegram
-  note           String?
-  locale         String    @default("fa")
-  googleEventId  String?   @unique
-  consentVersion String
-  consentAt      DateTime
+  note             String?
+  locale           String    @default("fa")
+  googleEventId    String?   @unique
+  consentVersion   String
+  consentAt        DateTime
   /// Salted hash of the IP, for abuse review only
-  ipHash         String?
-  error          String?
-  cancelledAt    DateTime?
-  purgeAfter     DateTime
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  ipHash           String?
+  error            String?
+  cancelledAt      DateTime?
+  purgeAfter       DateTime
+  /// The event's Google Meet link (Code.gs hangoutLink), when the bridge returns it
+  meetUrl          String?
+  /// The guest's private chat with our bot, linked by «/start <token>»; never sent to the team chat
+  telegramChatId   String?
+  telegramLinkedAt DateTime?
+  /// Telegram reminders, each sent once (lib/booking/reminders.ts)
+  reminder24SentAt DateTime?
+  reminder1SentAt  DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@index([startsAt])
   @@index([status, startsAt])

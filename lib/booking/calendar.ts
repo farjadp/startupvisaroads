@@ -40,9 +40,14 @@ export type CreateInput = {
  * caller keeps the row PENDING and asks again with the same requestId,
  * which the script answers with the event it already made.
  */
-export type CreateResult = { status: 'created'; eventId: string } | { status: 'taken' } | { status: 'failed'; error: string } | { status: 'unknown'; error: string };
+export type CreateResult = { status: 'created'; eventId: string; meetUrl?: string } | { status: 'taken' } | { status: 'failed'; error: string } | { status: 'unknown'; error: string };
 export type CancelResult = 'cancelled' | 'gone' | 'failed';
-export type LookupResult = { status: 'found'; eventId: string } | { status: 'none' } | { status: 'failed' };
+export type LookupResult = { status: 'found'; eventId: string; meetUrl?: string } | { status: 'none' } | { status: 'failed' };
+
+/** A Google Meet link as the bridge returns it (event.hangoutLink), or undefined: nothing else is stored or sent on. */
+export function meetLink(v: unknown): string | undefined {
+  return typeof v === 'string' && /^https:\/\/meet\.google\.com\/[a-z0-9-]{3,64}$/.test(v) ? v : undefined;
+}
 
 export interface CalendarAdapter {
   readonly kind: 'bridge' | 'mock';
@@ -122,7 +127,7 @@ export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fet
     },
     async createEvent(input) {
       try {
-        const data = await call<{ status: 'created' | 'exists' | 'taken'; eventId?: string }>('create', {
+        const data = await call<{ status: 'created' | 'exists' | 'taken'; eventId?: string; meetUrl?: string }>('create', {
           start: input.start.toISOString(),
           end: input.end.toISOString(),
           title: input.title,
@@ -132,7 +137,7 @@ export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fet
           requestId: input.requestId,
         }, CREATE_TIMEOUT_MS);
         if (data.status === 'taken') return { status: 'taken' };
-        if ((data.status === 'created' || data.status === 'exists') && data.eventId) return { status: 'created', eventId: data.eventId };
+        if ((data.status === 'created' || data.status === 'exists') && data.eventId) return { status: 'created', eventId: data.eventId, meetUrl: meetLink(data.meetUrl) };
         return { status: 'unknown', error: 'bad-answer' };
       } catch (e) {
         if (e instanceof BridgeError) return e.definite ? { status: 'failed', error: e.message } : { status: 'unknown', error: e.message };
@@ -149,8 +154,8 @@ export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fet
     },
     async lookupEvent(requestId) {
       try {
-        const data = await call<{ status: 'found' | 'none'; eventId?: string }>('lookup', { requestId });
-        if (data.status === 'found' && data.eventId) return { status: 'found', eventId: data.eventId };
+        const data = await call<{ status: 'found' | 'none'; eventId?: string; meetUrl?: string }>('lookup', { requestId });
+        if (data.status === 'found' && data.eventId) return { status: 'found', eventId: data.eventId, meetUrl: meetLink(data.meetUrl) };
         return data.status === 'none' ? { status: 'none' } : { status: 'failed' };
       } catch {
         return { status: 'failed' };
@@ -168,6 +173,9 @@ export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fet
 }
 
 // ─── mock ──────────────────────────────────────────────────────────────────
+
+/** A Meet-shaped link for the mock (no real meeting behind it). */
+const mockMeet = (id: string) => `https://meet.google.com/mck-${id.slice(-8, -4)}-${id.slice(-4)}`.toLowerCase();
 
 export type MockCalendar = CalendarAdapter & {
   readonly events: Map<string, CreateInput & { id: string; cancelled: boolean }>;
@@ -201,7 +209,7 @@ export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
         return { status: 'failed', error: 'mock: create down' };
       }
       const existing = [...events.values()].find((e) => e.requestId === input.requestId && !e.cancelled);
-      if (existing) return { status: 'created', eventId: existing.id };
+      if (existing) return { status: 'created', eventId: existing.id, meetUrl: mockMeet(existing.id) };
       const span = { start: input.start.getTime(), end: input.end.getTime() };
       if ([...self.busy, ...live()].some((b) => b.start < span.end && span.start < b.end)) return { status: 'taken' };
       // Random, so ids never repeat across dev-server restarts (the dev database outlives the in-memory mock).
@@ -211,7 +219,7 @@ export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
         self.loseNextAnswer = false;
         return { status: 'unknown', error: 'timeout' };
       }
-      return { status: 'created', eventId: id };
+      return { status: 'created', eventId: id, meetUrl: mockMeet(id) };
     },
     async purgeEvent(eventId) {
       if (self.failNext === 'purge') {
@@ -222,7 +230,7 @@ export function mockAdapter(seedBusy: Interval[] = []): MockCalendar {
     },
     async lookupEvent(requestId) {
       const e = [...events.values()].find((x) => x.requestId === requestId && !x.cancelled);
-      return e ? { status: 'found', eventId: e.id } : { status: 'none' };
+      return e ? { status: 'found', eventId: e.id, meetUrl: mockMeet(e.id) } : { status: 'none' };
     },
     async cancelEvent(eventId) {
       if (self.failNext === 'cancel') {
