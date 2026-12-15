@@ -194,7 +194,7 @@ export default function SrJourney({ steps, labels, cta }: Props) {
                         ? 'scale-110 border-sr-saffron bg-sr-mulberry text-sr-saffron'
                         : i < active
                           ? 'border-sr-saffron bg-sr-blush text-sr-mulberry'
-                          : 'border-sr-mulberry/25 bg-sr-blush text-sr-mulberry/50 group-hover:border-sr-mulberry/60'
+                          : 'border-sr-mulberry/25 bg-sr-blush text-sr-mulberry/75 group-hover:border-sr-mulberry/60'
                     }`}
                   >
                     {toPersianDigits(String(i + 1))}
