@@ -32,14 +32,15 @@ const COLS: { key: ColKey; label: string; sortable: boolean }[] = [
   { key: 'clb', label: 'زبان', sortable: true },
 ];
 
-export default function RouteCompare() {
+/** `inTabs`: inside the tabbed block on /fa/which-path (v2), no outer margin. */
+export default function RouteCompare({ inTabs = false }: { inTabs?: boolean }) {
   const [sort, setSort] = useState<{ key: ColKey; dir: 1 | -1 }>({ key: 'netWorth', dir: 1 });
 
   const rows = sortRules(RULES, sort.key, sort.dir);
   const toggle = (key: ColKey) => setSort((s) => (s.key === key ? { key, dir: (s.dir * -1) as 1 | -1 } : { key, dir: 1 }));
 
   return (
-    <section className="my-16" aria-labelledby="compare-heading">
+    <section className={inTabs ? 'pt-8' : 'my-16'} aria-labelledby="compare-heading">
       <h2 id="compare-heading" className="font-estedad font-black text-2xl md:text-3xl mb-2">مقایسه‌ی مسیرها</h2>
       <p className="text-sm text-[#1a1a1a]/60 mb-6 max-w-[60ch] leading-relaxed">
         روی عنوان هر ستون بزنید تا بر همان مرتب شود. «—» یعنی آن برنامه چنین شرطی ندارد، نه اینکه عددش را نمی‌دانیم.

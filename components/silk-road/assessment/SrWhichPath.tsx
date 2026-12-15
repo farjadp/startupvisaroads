@@ -22,6 +22,8 @@ import SrFinderIntro from './SrFinderIntro';
 import SrRouteMap from './SrRouteMap';
 import { mapCopy } from '@/content/fa/tools';
 import SrNextSteps from './SrNextSteps';
+import SrToolTabs from './SrToolTabs';
+import { Gauge, Map, Table2 } from 'lucide-react';
 import { openStartupCountries } from '@/lib/team-match/settings';
 import { COUNTRY_FA } from '@/content/fa/team-match';
 
@@ -58,16 +60,17 @@ export default function SrWhichPath({ jsonLd }: { jsonLd: React.ReactNode }) {
       <div className="px-4 pb-[52px] md:px-[5.5%]">
         <SrNextSteps heading={F.next.heading} note={F.next.note} items={F.next.items} />
       </div>
-      <div className={`bg-white px-4 py-16 md:px-[5.5%] md:py-20 ${WIDGET_REMAP}`}>
+      {/* Atlas, comparison and threshold checker share one tabbed block (Farjad, 15 Dec 2026: three stacked sections were too much scrolling). */}
+      <div className={`bg-white px-4 py-12 md:px-[5.5%] md:py-16 ${WIDGET_REMAP}`}>
         <Reveal className="mx-auto max-w-sr-desk">
-          <RouteAtlas />
+          <SrToolTabs
+            tabs={[
+              { id: 'atlas', label: F.tabs.atlas, hint: F.tabs.atlasHint, icon: <Map className="h-4 w-4" />, panel: <RouteAtlas dense /> },
+              { id: 'compare', label: F.tabs.compare, hint: F.tabs.compareHint, icon: <Table2 className="h-4 w-4" />, panel: <RouteCompare inTabs /> },
+              { id: 'calc', label: F.tabs.calc, hint: F.tabs.calcHint, icon: <Gauge className="h-4 w-4" />, panel: <Eligibility inTabs /> },
+            ]}
+          />
         </Reveal>
-      </div>
-      <div className={`px-4 pb-20 pt-4 md:px-[5.5%] ${WIDGET_REMAP}`}>
-        <div className="mx-auto max-w-sr-desk">
-          <RouteCompare />
-          <Eligibility />
-        </div>
       </div>
     </div>
   );

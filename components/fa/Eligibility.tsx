@@ -33,16 +33,73 @@ const VERDICT = {
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="block text-xs font-bold text-[#1a1a1a]/60 mb-2">{label}</span>
+    <fieldset className="block min-w-0">
+      <legend className="mb-2 block text-xs font-bold text-[#1a1a1a]/60">{label}</legend>
       {children}
-      {hint && <span className="block mt-1 text-[11px] text-[#1a1a1a]/45">{hint}</span>}
-    </label>
+      {hint && <span className="mt-1 block text-[11px] text-[#1a1a1a]/45">{hint}</span>}
+    </fieldset>
   );
 }
 
 const inputCls =
   'w-full bg-transparent border border-[#1a1a1a]/30 px-3 py-2.5 text-base focus:outline-none focus:border-[#1a1a1a] focus:ring-2 focus:ring-[#CCFF00]';
+
+/**
+ * One tap per answer (Farjad, 15 Dec 2026: six number boxes tired readers).
+ * Each chip carries the value the scorer sees. Age and CLB bands follow the
+ * only thresholds in RULES today (age 19–59; CLB 4 and 5): if a rule adds a
+ * new age or CLB bar, add a chip at that bar.
+ */
+function Chips<T extends string | number>({ value, options, onPick, label }: { value: T; options: { v: T; label: string }[]; onPick: (v: T) => void; label: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map((o) => {
+        const on = o.v === value;
+        return (
+          <button
+            key={String(o.v)}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onPick(o.v)}
+            className={`min-h-10 rounded-full border px-3.5 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1a1a] ${
+              on ? 'border-[#1a1a1a] bg-[#1a1a1a] text-[#F2F0E9]' : 'border-[#1a1a1a]/25 hover:border-[#1a1a1a]'
+            }`}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const MONEY_QUICK = [50000, 100000, 250000, 500000, 1000000];
+const moneyLabel = (n: number) => (n >= 1000000 ? `${toPersianDigits(n / 1000000)} میلیون` : `${toPersianDigits(n / 1000)} هزار`);
+const fromAnyDigits = (s: string) => Number(s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[^0-9]/g, '')) || 0;
+
+/** A dollar amount: a quick pick, or type it (Persian or Latin digits, separators shown as you type). */
+function Money({ id, value, onChange, label }: { id: string; value: number; onChange: (n: number) => void; label: string }) {
+  return (
+    <div className="space-y-2">
+      <div className="relative">
+        <input
+          id={id}
+          aria-label={label}
+          dir="ltr"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="0"
+          className={`${inputCls} !pr-14 text-left font-bold`}
+          value={value ? value.toLocaleString('en-US') : ''}
+          onChange={(e) => onChange(fromAnyDigits(e.target.value))}
+        />
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-xs font-bold text-[#1a1a1a]/50">CAD</span>
+      </div>
+      <Chips label={label} value={value} onPick={onChange} options={MONEY_QUICK.map((v) => ({ v, label: moneyLabel(v) }))} />
+    </div>
+  );
+}
 
 function Result({ a }: { a: Assessment }) {
   const v = VERDICT[a.verdict];
@@ -91,7 +148,40 @@ function Result({ a }: { a: Assessment }) {
   );
 }
 
-export default function Eligibility({ only }: { only?: string }) {
+/** All routes at once: one short row each, the details folded (keeps the page short). */
+function ResultList({ results }: { results: Assessment[] }) {
+  const count = (v: Assessment['verdict']) => results.filter((r) => r.verdict === v).length;
+  return (
+    <div>
+      <p className="mb-3 text-sm font-bold" aria-live="polite">
+        {toPersianDigits(count('clears'))} مسیر همه‌ی آستانه‌ها را دارد، {toPersianDigits(count('close'))} مسیر یک شرط کم دارد.
+      </p>
+      <ul className="divide-y divide-[#1a1a1a]/10 border border-[#1a1a1a]/20">
+        {results.map((r) => {
+          const v = VERDICT[r.verdict];
+          const pass = r.checks.filter((c) => c.status === 'pass').length;
+          return (
+            <li key={r.rule.key}>
+              <details className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-2.5 hover:bg-[#1a1a1a]/[0.03] [&::-webkit-details-marker]:hidden">
+                  {flagFor(r.rule.href) && <Flag code={flagFor(r.rule.href)!} className="h-3.5 w-auto shrink-0 text-[#1a1a1a]" />}
+                  <span className="flex-1 text-sm font-bold">{r.rule.name}</span>
+                  <span className="hidden text-xs text-[#1a1a1a]/55 sm:inline">{toPersianDigits(pass)} از {toPersianDigits(r.checks.length)} شرط</span>
+                  <span className={`shrink-0 px-2.5 py-1 text-[11px] font-bold ${v.cls}`}>{v.label}</span>
+                  <Minus aria-hidden className="h-3 w-3 shrink-0 opacity-50 transition-transform group-open:rotate-90" />
+                </summary>
+                <div className="px-4 pb-4"><Result a={r} /></div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** `inTabs`: inside the tabbed block on /fa/which-path (v2), no top rule or outer margin. */
+export default function Eligibility({ only, inTabs = false }: { only?: string; inTabs?: boolean }) {
   const [a, setA] = useState<Applicant>(DEFAULTS);
   const [shown, setShown] = useState(false);
   const reduced = useReducedMotion();
@@ -101,36 +191,32 @@ export default function Eligibility({ only }: { only?: string }) {
   const set = <K extends keyof Applicant>(k: K, v: Applicant[K]) => { setA((p) => ({ ...p, [k]: v })); setShown(true); };
 
   return (
-    <section className="my-16 border-t-2 border-[#1a1a1a] pt-10" aria-labelledby="calc-heading">
+    <section className={inTabs ? 'pt-8' : 'my-16 border-t-2 border-[#1a1a1a] pt-10'} aria-labelledby="calc-heading">
       <h2 id="calc-heading" className="font-estedad font-black text-2xl md:text-3xl mb-2">
         {rule ? 'آستانه‌های این مسیر را دارید؟' : 'کدام مسیر آستانه‌هایش با شما می‌خواند؟'}
       </h2>
       <p className="text-sm text-[#1a1a1a]/60 mb-8 max-w-[60ch] leading-relaxed">
-        شش عدد، و همان‌جا می‌بینید کجا ایستاده‌اید. این تریاژ است، نه مشاوره — و پذیرش هیچ برنامه‌ای فقط عدد نیست.
+        چند انتخاب ساده، و همان‌جا می‌بینید کدام مسیر از نظر عدد و رقم با شما جور است. فقط عدد را می‌سنجد؛ پذیرش هیچ برنامه‌ای فقط عدد نیست.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-        <Field label="دارایی خالص (دلار کانادا)" hint="مجموع دارایی‌ها منهای بدهی‌ها">
-          <input dir="ltr" type="number" min={0} step={10000} className={inputCls} value={a.netWorthCad || ''} onChange={(e) => set('netWorthCad', Number(e.target.value))} />
+      <div className="mb-8 grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
+        <Field label="دارایی خالص (دلار کانادا)" hint="همه‌ی دارایی‌ها منهای بدهی‌ها">
+          <Money id="calc-networth" label="دارایی خالص" value={a.netWorthCad} onChange={(n) => set('netWorthCad', n)} />
         </Field>
-        <Field label="سرمایه‌ی قابل انتقال (دلار کانادا)" hint="آنچه واقعاً می‌توانید منتقل و خرج کنید">
-          <input dir="ltr" type="number" min={0} step={10000} className={inputCls} value={a.investableCad || ''} onChange={(e) => set('investableCad', Number(e.target.value))} />
+        <Field label="پولی که می‌توانید منتقل کنید (دلار کانادا)" hint="آنچه واقعاً می‌توانید جابه‌جا و خرج کنید">
+          <Money id="calc-investable" label="سرمایه‌ی قابل انتقال" value={a.investableCad} onChange={(n) => set('investableCad', n)} />
         </Field>
-        <Field label="تعداد بنیان‌گذاران">
-          <input dir="ltr" type="number" min={1} max={10} className={inputCls} value={a.founders} onChange={(e) => set('founders', Math.max(1, Number(e.target.value)))} />
+        <Field label="چند بنیان‌گذار هستید؟">
+          <Chips label="تعداد بنیان‌گذاران" value={a.founders} onPick={(v) => set('founders', v)} options={[1, 2, 3, 4, 5].map((v) => ({ v, label: v === 5 ? '۵ یا بیشتر' : toPersianDigits(v) }))} />
+        </Field>
+        <Field label="کسب‌وکار کجاست؟">
+          <Chips label="مرحله‌ی کسب‌وکار" value={a.venture} onPick={(v) => set('venture', v)} options={[{ v: 'idea' as const, label: 'ایده' }, { v: 'mvp' as const, label: 'MVP دارد' }, { v: 'revenue' as const, label: 'درآمد دارد' }]} />
+        </Field>
+        <Field label="سطح زبان انگلیسی یا فرانسوی" hint="پایین‌ترین نمره‌ی شما در چهار مهارت (CLB)">
+          <Chips label="سطح زبان" value={a.clb} onPick={(v) => set('clb', v)} options={[{ v: 3, label: 'هنوز ضعیف' }, { v: 4, label: 'CLB ۴' }, { v: 5, label: 'CLB ۵' }, { v: 7, label: 'CLB ۶ به بالا' }]} />
         </Field>
         <Field label="سن">
-          <input dir="ltr" type="number" min={18} max={80} className={inputCls} value={a.age} onChange={(e) => set('age', Number(e.target.value))} />
-        </Field>
-        <Field label="سطح زبان (CLB)" hint="پایین‌ترین نمره در چهار مهارت">
-          <input dir="ltr" type="number" min={0} max={12} className={inputCls} value={a.clb} onChange={(e) => set('clb', Number(e.target.value))} />
-        </Field>
-        <Field label="مرحله‌ی کسب‌وکار">
-          <select className={inputCls} value={a.venture} onChange={(e) => set('venture', e.target.value as Applicant['venture'])}>
-            <option value="idea">ایده</option>
-            <option value="mvp">MVP</option>
-            <option value="revenue">درآمد دارد</option>
-          </select>
+          <Chips label="سن" value={a.age} onPick={(v) => set('age', v)} options={[{ v: 18, label: 'زیر ۱۹' }, { v: 32, label: '۱۹ تا ۵۹' }, { v: 60, label: '۶۰ به بالا' }]} />
         </Field>
       </div>
 
@@ -140,9 +226,9 @@ export default function Eligibility({ only }: { only?: string }) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reduced ? { duration: 0 } : { duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-5"
+            className={rule ? 'grid grid-cols-1 gap-5' : ''}
           >
-            {results.map((r) => <Result key={r.rule.key} a={r} />)}
+            {rule ? results.map((r) => <Result key={r.rule.key} a={r} />) : <ResultList results={results} />}
           </motion.div>
         )}
       </AnimatePresence>

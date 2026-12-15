@@ -12,6 +12,7 @@
 // ============================================================================
 import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { ArrowLeft, RotateCcw, Send, SlidersHorizontal } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { toUsdExact, fromUsd } from '@/lib/fx';
 import { OPTIONS, PERSONAS, SKIP, bookingHrefFromFinder, type FinderRoute, type Persona } from '@/lib/fa/route-finder';
 import { MAP_FILTERS, filtersFromHash, findMapLever, mapFormFields, mapHash, runMap, setCount, type MapFilter, type MapFilters, type MapRow, type MapStatus } from '@/lib/fa/route-map';
@@ -220,6 +221,7 @@ export default function SrRouteMap({ routes, fxDate, teamCountries = [] }: { rou
   const [leadState, setLeadState] = useState<'idle' | 'done' | 'error'>('idle');
   const [errors, setErrors] = useState<WhichPathLeadErrors>({});
   const [pending, startTransition] = useTransition();
+  const reduced = useReducedMotion();
   const nameRef = useRef<HTMLInputElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
@@ -375,7 +377,7 @@ export default function SrRouteMap({ routes, fxDate, teamCountries = [] }: { rou
           body={
             <>
               <p>{ui.lead.body}</p>
-              <p className="mt-2">{M.leadIntro}</p>
+              <LeadSteps steps={ui.lead.steps} />
             </>
           }
           postage={
@@ -383,7 +385,15 @@ export default function SrRouteMap({ routes, fxDate, teamCountries = [] }: { rou
               <svg viewBox="0 0 24 24" className="size-7" fill="none">
                 <path d="M5 12.5 10 17l9-10" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="stroke-sr-mulberry motion-safe:animate-sr-tick" />
               </svg>
-            ) : null
+            ) : (
+              <motion.span
+                className="grid place-items-center text-sr-gold-ink"
+                animate={reduced ? undefined : { x: [0, -3, 0], y: [0, -3, 0], rotate: [0, -6, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <Send className="size-6" />
+              </motion.span>
+            )
           }
         >
           {leadState === 'done' ? (
@@ -423,5 +433,29 @@ export default function SrRouteMap({ routes, fxDate, teamCountries = [] }: { rou
         <p className="mt-4 text-[12.5px] leading-[1.8] text-sr-ink-muted">{ui.disclaimer}</p>
       </div>
     </>
+  );
+}
+
+/** The lead card's three "what happens next" steps, drawn in one after another (15 Dec 2026). */
+function LeadSteps({ steps }: { steps: string[] }) {
+  const reduced = useReducedMotion();
+  return (
+    <ol className="mt-5 grid list-none gap-2.5 p-0">
+      {steps.map((t, i) => (
+        <motion.li
+          key={t}
+          className="flex items-center gap-3 text-[14px] font-bold text-sr-mulberry"
+          initial={{ opacity: 0, x: 14 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={reduced ? { duration: 0 } : { duration: 0.45, delay: 0.15 + i * 0.18, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-sr-saffron text-[12.5px] font-black text-sr-mulberry-deep">
+            {fa(i + 1)}
+          </span>
+          {t}
+        </motion.li>
+      ))}
+    </ol>
   );
 }
