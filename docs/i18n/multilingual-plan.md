@@ -1,0 +1,188 @@
+# visaroads.com in more languages — plan
+
+Status: **draft, waiting for Farjad's decisions** (section 7). Nothing gets built until he approves.
+Written 15 Dec 2026, from branch `myca/next-languages-7f53fc` (base `8624530`).
+
+Order: **English on v2 → Chinese (zh) → Turkish (tr) → French (fr) → Arabic (ar)**, one language at a time.
+Each language goes through two gates before it deploys: design QA (`web-design-qa`) and SEO parity (`seo-parity-guard`). It deploys only when Farjad says so.
+
+---
+
+## 1. What exists today
+
+| Area | Where | What it does now | What has to change |
+|---|---|---|---|
+| Locale list | `routing.ts` (`locales: ['en','fa']`, `alternateLinks: false`), `lib/seo.ts` (`LOCALES`), `i18n/request.ts` | Two locales. `en` is the default. | One locale registry (`lib/i18n/locales.ts`) that every other file reads |
+| URLs | `app/[locale]/(public)/…`: 89 pages | Every page is under `/en/…` or `/fa/…`, with English slugs in both | Same pattern for `/zh`, `/tr`, `/fr`, `/ar` |
+| What exists in Persian | `lib/fa/paths.ts` (`FA_PATHS`, `FA_PAIRED`, `faTwinOf`, `FA_NOINDEX`, v2-only paths) | The allowlist that answers "does this page exist in Persian?" Sitemap, hreflang, middleware and the autopilot link inventory all read it | Generalise it into one allowlist per locale. `/fa` keeps its current behaviour |
+| Missing pages | `middleware.ts` → `lib/fa/redirects.ts` (`faRedirectTarget`) | A `/fa` path with no Persian page gets a 301 to `/en` | The same rule for every new locale, so no English text renders inside a Chinese page |
+| hreflang / canonical | `lib/seo.ts`: `buildAlternates`, `selfLocalizedAlternates`, `localizedArchiveAlternates` | Every page is self-canonical. hreflang lists only real twins. `x-default` is `en` | List every locale where the page really exists |
+| Sitemap | `app/sitemap.ts` | Static pages per locale, articles in their own locale, categories once they have enough articles (`MIN_INDEXABLE_CATEGORY_ARTICLES`), case studies paired by `groupKey` | Loop over the registry. Leave out pages that are not reviewed yet |
+| JSON-LD / OG | `lib/seo.ts`: `ogLocale`, `schemaLanguage` (only `fa_IR` / `en_US`), `availableLanguage: ['English','Persian']` | Two locales only | Add tags for each new locale. Add a language to `availableLanguage` **only if we really support it** (see decision 7) |
+| UI strings | `messages/en.json` (10.7 KB), `messages/fa.json` (14.3 KB), next-intl | Two catalogues | One catalogue per locale |
+| Hard-coded locale checks | 262 places with `=== 'fa'` and 9 regexes with `(en|fa)` | Anything that is not `fa` gets the English/LTR branch | Fine for zh/tr/fr. **Wrong for Arabic**: Arabic needs the RTL branch. Before `ar` we replace these with `isRtl(locale)` / `scriptOf(locale)` |
+| Website v2 switch | `lib/silk-road/site-v2.ts`: `siteV2For(locale) = locale === 'fa' && NEXT_PUBLIC_SITE_V2 === '1'` | v2 (Silk Road) is Persian only. `/en` still renders v1 | A per-locale switch, `NEXT_PUBLIC_SITE_V2_LOCALES=fa,en,…`, so each language can be switched on alone and rolled back alone |
+| v2 fonts | `lib/silk-road/fonts.ts`: Vazirmatn (arabic + latin subsets, self-hosted in `public/fonts/silk-road`) and Fraunces (latin, 600/800) | Built for Persian | English needs a Latin body face. Turkish and French need the latin-ext glyphs (ğ ş ı İ, é è ç œ). Chinese needs a CJK stack. Arabic needs a glyph check |
+| Articles | Prisma `Article` (`locale` en/fa, `slug` **unique across all locales**, no link between translations) | About 144 en and 91 fa published (prod). Blog hreflang is self-only (`selfLocalizedAlternates`) | Add `translationOf` (source article id) and `reviewStatus`, so hreflang pairs only true translations |
+| Case studies | Prisma `CaseStudy` (`groupKey`, `locale`) | Already grouped en↔fa | Add more locales to the same `groupKey` |
+| AI code | Autopilot: `lib/autopilot/pipeline.ts` runs on **OpenAI** (`AUTOPILOT_MODEL` default `gpt-4.1`). There is **no `@anthropic-ai/sdk`** in the repo. The only Claude client is `scripts/case-studies/lib/anthropic.ts` (raw `fetch`, structured output, prompt caching, Opus/Sonnet/Haiku 5.5) | There is no translation pipeline anywhere | Build the translator on the case-studies Claude client, plus Batch API support. Reuse the autopilot checks: `inventedNumbers`, `wordCountHtml` (`lib/autopilot/text.ts`), `quality.ts`, `official-sources.ts` |
+| Mobile app | `mobile/src/i18n/messages/{en,fa,fr,zh,ar}.ts` (~850 lines each), `locales.ts` | The app already ships fr, zh and ar UI text, script tokens (`latin`/`arabic`/`han`) and RTL handling | Use these as the **terminology glossary** for the site, so app and site say the same thing |
+
+---
+
+## 2. Step 0: the shared foundation (before any new language)
+
+No visible change. Tests prove that `/en` and `/fa` output is byte-for-byte the same.
+
+1. `lib/i18n/locales.ts`: code, `hreflang` tag, `ogLocale`, `schemaLanguage`, `dir`, script, digits, font stack, `launched` / `indexable` flags.
+2. `lib/i18n/paths.ts`: one allowlist per locale, built from `lib/fa/paths.ts` (which stays as the `fa` entry). It has three states per path: *absent* (301 to `/en`), *live-noindex* (built but not reviewed), *live-indexed*.
+3. `buildAlternates`, the sitemap and the middleware read only from that registry. The `(en|fa)` regexes (admin guard, `normalizePath`) come from it.
+4. A language switcher that lists only the locales where the current page exists.
+5. A per-locale v2 switch.
+6. `seo-parity-guard` baseline for `/en` and `/fa`, before and after. The result must be zero diff.
+
+Shared files touched: `middleware.ts`, `lib/seo.ts`, `app/sitemap.ts`, `routing.ts`. **Coordinate with the `live-site-fixes` session before merging.** `lib/booking/*` stays with the main session; booking pages only read from it.
+
+---
+
+## 3. Order and scope per language
+
+### 3.1 English on v2 (first, and the biggest)
+
+- `/en` holds the English rankings the site has today (the Search Console baseline is 44 clicks per 90 days; the split between /en and /fa gets checked before we start). The rule is **zero SEO loss**: `seo-parity-guard` takes a baseline of every `/en` template first, then compares each rebuilt template.
+- We move one template at a time, using the same 24 specs in `design/silk-road/specs/`. Each spec needs an LTR/Latin pass: mirroring, numerals, line length, a Latin text face next to Fraunces.
+- `/en` has pages that `/fa` does not, which need a template mapping: `/usa/eb1`, `/usa/eb5`, `/pnp/ontario`, `/pnp/saskatchewan`, `/pnp/newfoundland`, `/country/*`, `/c10-work-permit`, `/startupworkpermit`, `/landing/*`, `/startup-visa-canada/*` (legacy). Some of these are candidates to retire or 301 instead of rebuild. That is a list for Farjad to approve, not something I decide.
+- Booking: `/en/book-meeting` uses the main session's booking code. We restyle the page; the logic stays where it is.
+
+### 3.2 New languages: which pages, in which wave
+
+Every new language starts with **wave 1 only**. A page that is not translated does not exist in that language: it gets a 301 to `/en`, never an English page inside a Chinese shell.
+
+| Wave | Pages | Notes |
+|---|---|---|
+| 1, core (launch) | Home, routes index (`/destinations`), `/pricing`, `/contact`, `/book-meeting`, `/about`, `/faq`, `/mentorship` or `/services`, `/privacy`, `/terms` | Legal pages: translated, with a line saying the English version governs (needs a legal check) |
+| 1, guides | The 5–8 route guides that matter most **to that language's readers** (list below is a proposal; `market-intel` confirms it with search demand) | Only guides that were fact-checked recently (see the `route-guides-verified` / `pnp-guides-verified` / Belgium memories) |
+| 2 | The remaining route guides, tools (`/tools`, Express Entry CRS, settlement funds) | Tools need number/currency formatting per locale |
+| 3 | Articles and case studies (section 4) | Only after wave 1 has held up in Search Console for a few weeks |
+
+Proposed wave-1 guides (to be confirmed with data, not final):
+
+- **zh**: USA (O-1A, EB-2 NIW, E-2 is *not* open to PRC nationals, so check treaty eligibility before writing about it), UK Innovator Founder, Canada PNP entrepreneur streams, Netherlands, Spain, Estonia.
+- **tr**: Netherlands (the Turkish-Dutch self-employment route must be checked against `ind.nl` before anything is said), UK Innovator Founder, Spain, Estonia, USA E-2 (Türkiye is a treaty country, to be verified), Canada PNP. **Not** `/turkey-tech-visa`: Turkish readers are not moving to Türkiye.
+- **fr**: Belgium (we already have a verified guide), Canada PNP, Netherlands, Spain, Finland, Estonia. French register: decision 3.
+- **ar**: UK Innovator Founder, Netherlands, Canada PNP, Spain, Estonia, Italy.
+
+### 3.3 Pages that are never translated
+
+- **Canada Start-up Visa** (`/canada-startup-visa/*`, `/startup-visa-canada/*`, `/startupworkpermit`): the program has been paused since 30 Jun 2026 (`lib/canada-suv.ts`). It stays in en/fa only, and is not translated.
+- **Persian-only pages**: `/webinar` (meetup), the Telegram/Persian community flows, `/landing/pnp-landing/pnp-farsi`, and Persian-only articles about Iranian banking or documents.
+- Admin, login, unsubscribe.
+
+### 3.4 Script, direction, fonts
+
+| Locale | Dir | Text face (proposal) | Note |
+|---|---|---|---|
+| en | LTR | Fraunces for headings, plus a Latin text face to choose (decision 5). Not Inter or Arial | Vazirmatn's Latin is made to sit next to Persian, not to carry a whole English page |
+| zh | LTR | **System CJK stack**: `PingFang SC`, `Hiragino Sans GB`, `Microsoft YaHei`, `Noto Sans SC`. No web-font download, because a CJK font is several MB and would kill LCP | Line height ~1.8, no italics, no letter-spacing, full-width punctuation, `word-break` rules. Simplified script (decision 2) |
+| tr | LTR | The same Latin faces, **with the latin-ext subset** | Check that ğ ş ı İ render in every weight. `toUpperCase` must use `tr` rules (i → İ) |
+| fr | LTR | The same, with latin-ext | Non-breaking space before `: ; ? !`, « guillemets » |
+| ar | RTL | Reuse the Persian RTL layout. Font to test: Vazirmatn (it covers Arabic), or IBM Plex Sans Arabic / Noto Naskh Arabic | Arabic glyphs ي ك (not Persian ی ک), Western digits (as in the app's `proseDigits: 'latin'`), Arabic punctuation. **No Islamic, mosque or religious motifs anywhere**: imagery and patterns stay the Silk Road geometry already approved |
+
+### 3.5 Slugs
+
+Recommendation: **English slugs in every language** (`/zh/europe/finland`), as `/fa` already does.
+Why: one allowlist and one hreflang map for all locales; links are not broken by a translated slug; native-script slugs (`/zh/欧洲/芬兰`) become percent-encoded, unreadable URLs when shared, and give a small ranking signal at most. Titles, H1s and descriptions carry the keywords in the language.
+Articles: the slug is unique across the table, so a translation gets `<source-slug>-zh` or a native-language transliterated slug. Decision 4.
+
+---
+
+## 4. Translating articles
+
+### 4.1 What to translate first
+
+1. **Pillar guides** (wave 1/2 above): these are TS content files in `content/en/*.ts` (~400 KB in all), not database articles.
+2. **The strongest articles**: chosen by Search Console clicks and impressions, AI-citation hits (`ai-visibility-tracker`), and relevance to that language's readers. Start with 20–30 per language, not all 144.
+3. **Case studies**: only those that have a Persian/English twin and are relevant to that language's routes.
+4. Source language: **English** for everything (the larger, fact-checked corpus). Persian-only articles are not a source.
+
+### 4.2 The pipeline
+
+`scripts/i18n/translate.ts`, built on `scripts/case-studies/lib/anthropic.ts`:
+
+1. **Glossary pass**: terms are fixed per language (program names stay official, e.g. "Innovator Founder visa"; the brand stays "VisaRoads"). The source for those terms is the mobile app's fr/zh/ar catalogues.
+2. **Translate**: Sonnet 5.5, structured output (title, excerpt, HTML body, keyTakeaway, FAQ), prompt-cached system prompt + glossary. It localises the meaning, not word by word. Currency stays in the original (CAD, EUR) with no conversion.
+3. **Automatic checks** (code, no model): every number, date, fee and URL in the translation must appear in the source (`inventedNumbers` in both directions). Same set of links. HTML structure equal. Length within the expected ratio for that language.
+4. **Model review**: a second call (Sonnet, or Opus for pillar guides) reads source + translation and lists errors of meaning, register and terminology.
+5. **Fact gate**: any figure whose re-check date has passed (`fact-checker`, Notion Fact Checks DB) is re-verified against the official source **before** translation. Translating a stale figure into four languages is four times the damage.
+6. **Native-quality review by a person**: until that happens, the page is `noindex`, left out of the sitemap, and has no hreflang pointing to it. After review: `reviewStatus = REVIEWED`, indexable, hreflang added.
+7. **hreflang only between true equivalents**: a translation links to its source and its sibling translations through `translationOf`. A Persian article on the same topic written separately is **not** paired.
+
+### 4.3 Token cost (estimate, ±50%)
+
+Assumptions: an average English article ≈ 2,000 words ≈ 4,500 tokens with HTML, FAQ and takeaway. Output length ratio vs. English: fr ≈1.2, zh ≈1.1, tr ≈1.4, ar ≈1.5 (avg ≈1.3). Adaptive thinking included.
+
+Per article, per language, three calls (translate + review + fixing about half of them):
+
+| | Input tokens | Output tokens |
+|---|---|---|
+| Translate | ~7,500 | ~8,000 |
+| Review | ~13,000 | ~3,000 |
+| Fix (×0.5) | ~4,000 | ~3,000 |
+| **Total** | **~24,500** | **~14,000** |
+
+| Model | Per article | Batch API (−50%) | 30 articles (wave 3 start) | All 144 articles | Static pages + UI (per language) |
+|---|---|---|---|---|---|
+| `claude-sonnet-5-5` ($2 / $10) | ≈ $0.19 | ≈ $0.10 | ≈ $6 (batch $3) | ≈ $27 (batch $14) | ≈ $2–3 |
+| `claude-opus-5-5` ($4 / $20) | ≈ $0.38 | ≈ $0.19 | ≈ $11 (batch $6) | ≈ $54 (batch $27) | ≈ $5 |
+
+All four new languages, every article, Sonnet with Batch: **under $100 in tokens**.
+Recommendation: Sonnet + Batch for articles; Opus (no batch) for the pillar guides and legal pages, where an error costs more.
+**The real cost is human review**, not tokens: a native reviewer reading a 2,000-word article. That price depends on who Farjad finds (decision 6). I do not put a figure on it.
+
+---
+
+## 5. SEO risk
+
+- **Google's scaled-content-abuse policy** targets pages made in bulk, by any method, mainly to rank and with little value to readers. Machine translation is not banned in itself; translation published without review, in bulk, is the pattern that gets hit (and it can drag down the whole domain, including `/en` and `/fa`).
+- How we stay clear of it:
+  1. Small waves (10–20 pages per language at launch), not 144 × 4 on one day.
+  2. `noindex` until a person has reviewed it. A reviewed page is indexable; an unreviewed one does not exist for Google.
+  3. Localised content, not word for word: each language's guides lead with the routes and the questions that matter to that audience (e.g. treaty eligibility for E-2 by nationality).
+  4. No empty shells: a locale is not indexed until it has enough real pages. Category/archive pages keep the existing `MIN_INDEXABLE_CATEGORY_ARTICLES` rule.
+  5. Each page is self-canonical. Never a canonical from `/zh/x` to `/en/x` (that would tell Google the Chinese page is a duplicate).
+  6. hreflang must be reciprocal and only between real equivalents. `x-default` = English.
+  7. Missing page = 301 to `/en`, never English text inside another language's layout.
+  8. JSON-LD `inLanguage` per page; `availableLanguage` in Organization only for languages where we really answer.
+  9. Watch Search Console per locale folder (`/zh/` etc.) for 2–4 weeks after each wave before the next one.
+- Risks specific to the v2 move of `/en`: titles, H1s, internal links, FAQ JSON-LD and body text must not be lost. `seo-parity-guard` blocks anything that changes those without a reason.
+
+---
+
+## 6. Step-by-step delivery
+
+| Step | Done when | Gate |
+|---|---|---|
+| 0 Foundation | Registry, generalised paths/hreflang/sitemap/middleware, per-locale v2 switch; `/en` and `/fa` output unchanged | tsc + vitest + parity zero-diff |
+| 1 English v2 | Every `/en` template on v2, one PR per template group | `web-design-qa` + `seo-parity-guard` per group |
+| 2 zh | Wave 1 live and reviewed, CJK typography | design QA + SEO parity + native review |
+| 3 tr | Same | same |
+| 4 fr | Same | same |
+| 5 RTL generalisation, then ar | `=== 'fa'` → `isRtl()`, Arabic font check, wave 1 | same |
+| 6 Translation pipeline + waves 2–3 | `scripts/i18n/translate.ts`, `translationOf` / `reviewStatus` migration | Postgres + SQLite schemas both; `npm ci` with npm 10 if the lockfile changes |
+
+Each step is pushed only when Farjad says so (pushing `main` deploys production).
+
+---
+
+## 7. What Farjad decides
+
+1. **Language order**: keep zh → tr → fr → ar, or **French first** as a pilot (Latin script, LTR, no font risk, and we have the Belgium guide). That tests the machinery cheaply before Chinese.
+2. **Chinese**: Simplified only (`zh-Hans`, mainland/Singapore/Malaysia), or Traditional (`zh-Hant`, Taiwan/Hong Kong) as well?
+3. **French**: neutral international French, or Canadian French (`fr-CA`)?
+4. **Slugs**: English slugs in every language (recommended), or native slugs?
+5. **Fonts**: a Latin text face for v2 English (I bring 2–3 options to choose from); Arabic font test (Vazirmatn vs. IBM Plex Sans Arabic).
+6. **Native reviewers**: who reviews zh / tr / fr / ar? With no reviewer, that language's pages stay `noindex`.
+7. **Consultation language**: on `/zh/book-meeting` etc., are sessions held in English (with that said clearly on the page), or do we have speakers of the language? We must not imply that we speak a language we don't.
+8. **Model**: Sonnet + Batch for articles and Opus for pillar/legal pages (recommended), or Opus everywhere.
+9. **English pages with no v2 template** (`/usa/eb1`, `/usa/eb5`, `/country/*`, `/landing/*`, legacy `/startup-visa-canada/*`…): rebuild, merge, or 301?
+10. **Wave-1 guides per language**: approve the proposal in 3.2, or let `market-intel` bring a ranked list from demand data first.
