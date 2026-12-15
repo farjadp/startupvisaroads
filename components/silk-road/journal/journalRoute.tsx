@@ -1,7 +1,8 @@
 // ============================================================================
 // components/silk-road/journal/journalRoute.tsx
 // /fa/blog with website v2 on: the magazine home (template 09) for the bare
-// URL and the archive (template 10) for every other state. Called from
+// URL, the search results (template 16) for any ?q=, and the archive
+// (template 10) for every other state. Called from
 // app/[locale]/(public)/blog/page.tsx before the live render; returns null
 // for a state v2 does not draw, so the live page renders it unchanged.
 // The JSON-LD is the live page's, same builders and inputs.
@@ -14,7 +15,11 @@ import { blogJsonLd, collectionPageJsonLd, SITE_URL } from '@/lib/seo';
 import { getBlogIndexData } from '@/lib/blog';
 import { buildAtlas } from '@/lib/silk-road/atlas';
 import { faCategoryLabel } from '@/lib/fa/categories';
-import { categoryItems, isFilteredState, isMagazineHome, parseArchiveState, toJournalArticle, totalPagesFor, JOURNAL_PAGE_SIZE } from '@/lib/silk-road/journal';
+import { categoryItems, isFilteredState, isMagazineHome, isSearchState, parseArchiveState, quickTopics, toJournalArticle, totalPagesFor, JOURNAL_PAGE_SIZE, type ArchiveState } from '@/lib/silk-road/journal';
+import { searchGuides } from '@/lib/silk-road/guide-index';
+import { NAV } from '@/lib/nav';
+import { v2Nav } from '@/lib/silk-road/nav';
+import SrJournalSearch from './SrJournalSearch';
 import { journalArchive, journalCounts } from '@/lib/silk-road/journal-data';
 import SrJournalHome from './SrJournalHome';
 import SrJournalArchive from './SrJournalArchive';
@@ -42,6 +47,7 @@ export async function renderJournalV2(locale: string, sp: Record<string, string 
   // NaN, 0 and negative pages read as page 1 (the live page computed NaN); spec 10 §5a.
   const state = parseArchiveState(sp);
   if (isMagazineHome(state)) return renderHome(locale);
+  if (isSearchState(state)) return renderSearch(locale, state);
 
   const [index, { counts, total: allCount }, { total: liveTotal }] = await Promise.all([
     journalArchive(locale, state),
@@ -73,6 +79,45 @@ export async function renderJournalV2(locale: string, sp: Record<string, string 
         liveTotal={liveTotal}
         totalPages={totalPages}
         view={view}
+      />
+    </>
+  );
+}
+
+/** Template 16 (spec 16 §1): the same three queries as the archive, plus the static guide index. */
+async function renderSearch(locale: string, state: ArchiveState): Promise<React.ReactElement> {
+  const [index, { counts, total: allCount }, { counts: liveCounts, tags }] = await Promise.all([
+    journalArchive(locale, state),
+    journalCounts(locale, state.q),
+    journalCounts(locale),
+  ]);
+  const totalPages = totalPagesFor(index.totalCount, true);
+  if (index.totalCount > 0 && state.page > totalPages) notFound();
+  if (index.totalCount === 0 && state.page > 1) notFound();
+
+  const known = index.categories.find((c) => c.slug === state.category);
+  // Guides belong to page 1 and have no category (spec 16 §5d).
+  const guides = state.page === 1 && !state.category ? searchGuides(state.q) : { hits: [], total: 0 };
+  const cats = categoryItems(index.categories, counts).filter((c) => (liveCounts[c.slug] ?? 0) > 0 || c.slug === state.category);
+  // The route box: the v2 header's own which-path copy (lib/silk-road/nav v2Nav), not new words.
+  const quiz = v2Nav(NAV.fa).start.quiz;
+
+  return (
+    <>
+      {journalJsonLd(locale)}
+      <SrJournalSearch
+        state={state}
+        articles={index.gridArticles.map(toJournalArticle)}
+        guideHits={guides.hits}
+        guideTotal={guides.total}
+        categories={cats}
+        categoryLabel={state.category ? (known ? faCategoryLabel(known.slug, known.name) : state.category) : null}
+        categoryKnown={!state.category || Boolean(known)}
+        totalCount={index.totalCount}
+        allCount={allCount}
+        totalPages={totalPages}
+        topics={quickTopics(tags, state.q)}
+        routeBox={quiz}
       />
     </>
   );
