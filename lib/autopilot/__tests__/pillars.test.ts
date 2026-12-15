@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PILLAR_SHARE, classifyPillar, linksForPillar, pillarForToday, pillarOf, type Pillar } from '../pillars';
+import { PILLAR_SHARE, classifyPillar, linksForPillar, pillarForToday, pillarOf, pillarsByNeed, type Pillar } from '../pillars';
 import { EN_KEYWORDS_BY_PILLAR } from '@/content/en/keywords';
 import { keywordPillar } from '@/content/keywords';
 
@@ -78,5 +78,24 @@ describe('linksForPillar', () => {
 
   it('keeps a brief linkable when business pages were all it had', () => {
     expect(linksForPillar('life', ['/europe/denmark'])).toEqual(['/europe/denmark']);
+  });
+});
+
+describe('pillarsByNeed', () => {
+  it('ranks every planned pillar, most needed first, and agrees with pillarForToday', () => {
+    const recent: Pillar[] = ['work', 'work', 'business', 'work', 'study', 'business', 'work', 'news'];
+    const ranked = pillarsByNeed(recent);
+    expect(ranked[0]).toBe(pillarForToday(recent));
+    expect(new Set(ranked).size).toBe(ranked.length);
+    expect(ranked).not.toContain('news');
+  });
+
+  it('offers a second pillar when the first keeps failing (the Dec 2026 "life" deadlock)', () => {
+    // Nothing on life gets published, so life stays the most needed every day.
+    const recent: Pillar[] = ['work', 'business', 'study', 'work', 'business', 'study', 'work', 'business'];
+    const ranked = pillarsByNeed(recent);
+    expect(ranked[0]).toBe('life');
+    expect(ranked[1]).toBeDefined();
+    expect(ranked[1]).not.toBe('life');
   });
 });

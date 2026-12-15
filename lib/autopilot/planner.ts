@@ -6,7 +6,8 @@
 // and link to, not from a list of generic search terms.
 // ============================================================================
 import type { Locale } from '@/lib/seo';
-import { BRAND_FACTS, linkBlock, type Inventory } from './inventory';
+import { BRAND_FACTS, linkBlock, titlesToAvoid, type Inventory } from './inventory';
+import { dropRepeats } from './repeats';
 import { pickTopics, topicToBrief } from '@/content/fa/topics';
 import { diverseKeywordsForToday } from '@/content/keywords';
 import { classify, diversityPrompt, isDestination, isFamily, pickDiverse, planDiversity, violates, type Destination, type Family } from './diversity';
@@ -92,31 +93,78 @@ function coerce(raw: RawBrief, inv: Inventory): Brief | null {
 }
 
 /** Plan `n` briefs for today. Categories least recently covered come first. */
-export async function planBriefs(n: number, inv: Inventory): Promise<Brief[]> {
+export async function planBriefs(n: number, inv: Inventory, pillarOverride?: Pillar): Promise<Brief[]> {
   // Persian draws from the human-picked backlog first. Left to itself the
   // planner writes about whatever the site already covers — in practice,
   // Canada — while the questions that justify a Persian magazine at all are
   // the ones no English article here will ever answer. When the backlog is
   // exhausted the model plans the remainder as before, so the lane never
   // stops for want of a topic.
-  const pillar = pillarForToday(inv.recentPillars);
-  console.log(`autopilot/planner: today's pillar is ${pillar}`);
+  const pillar = pillarOverride ?? pillarForToday(inv.recentPillars);
+  console.log(`autopilot/planner: ${pillarOverride ? 'fallback' : "today's"} pillar is ${pillar}`);
+  const avoid = titlesToAvoid(inv);
   if (inv.locale === 'fa') {
-    const picked = pickTopics(n, inv.recentTitles, inv.recentTopicSlugs, inv.recentTags, pillar).map(topicToBrief);
+    // The backlog is matched against published titles and topic ids already;
+    // drafts and refusals are checked here, so a topic held as a DRAFT under a
+    // rewritten title is not handed out again.
+    const { kept: picked, dropped } = dropRepeats(pickTopics(n, inv.recentTitles, inv.recentTopicSlugs, inv.recentTags, pillar).map(topicToBrief), avoid);
+    logDropped(dropped);
     if (picked.length >= n) {
       console.log(`autopilot/planner: ${picked.length}/${n} briefs from the Persian backlog`);
       return picked.slice(0, n);
     }
     if (picked.length) {
       console.log(`autopilot/planner: ${picked.length} from the Persian backlog, ${n - picked.length} to plan`);
-      const rest = await planBriefsWithModel(n - picked.length, inv, pillar);
+      const rest = await planBriefsWithModel(n - picked.length, inv, pillar, [...avoid, ...picked.map((p) => p.workingTitle)]);
       return [...picked, ...rest].slice(0, n);
     }
+    console.log('autopilot/planner: the Persian backlog has nothing left for today; planning with the model');
   }
-  return planBriefsWithModel(n, inv, pillar);
+  return planBriefsWithModel(n, inv, pillar, avoid);
 }
 
-async function planBriefsWithModel(n: number, inv: Inventory, pillar: Pillar): Promise<Brief[]> {
+function logDropped(dropped: { brief: { workingTitle: string }; of: string }[]): void {
+  for (const d of dropped) console.warn(`autopilot/planner: dropped before writing, repeats "${d.of}": "${d.brief.workingTitle}"`);
+}
+
+/** Extra candidates the model is asked for, so dropping repeats still leaves the day's briefs. */
+const MODEL_HEADROOM = 3;
+
+/**
+ * Ask the model, drop what the repeat check would refuse, and ask once more
+ * with the refusals named when too little survives. A brief dropped here costs
+ * a line in the plan; the same brief refused after writing cost a full draft.
+ */
+async function planBriefsWithModel(n: number, inv: Inventory, pillar: Pillar, avoid: string[]): Promise<Brief[]> {
+  const out: Brief[] = [];
+  const rejected: string[] = [];
+  for (let round = 0; round < 2 && out.length < n; round++) {
+    const planned = await planBriefsOnce(n - out.length + MODEL_HEADROOM, inv, pillar, rejected);
+    const { kept, dropped } = dropRepeats(planned, [...avoid, ...out.map((b) => b.workingTitle)]);
+    logDropped(dropped);
+    rejected.push(...dropped.map((d) => d.brief.workingTitle));
+    out.push(...kept);
+  }
+  if (out.length < n) console.warn(`autopilot/planner: only ${out.length}/${n} briefs survived the repeat check`);
+  // At most one deep guide per run, whatever the model marked, across rounds.
+  let deepSeen = false;
+  for (const b of out) {
+    if (b.depth === 'deep') {
+      if (deepSeen) b.depth = 'standard';
+      deepSeen = true;
+    }
+  }
+  return out.slice(0, n);
+}
+
+/** Drafts and refusals, which the "already written" list does not show. */
+function heldBlock(inv: Inventory, rejected: string[]): string {
+  const held = [...(inv.heldTitles ?? []), ...(inv.refusedTitles ?? []), ...rejected];
+  if (!held.length) return '';
+  return `Also planned lately and held back or refused as repeats — the same rule applies, do not plan these subjects again:\n${[...new Set(held)].slice(0, 60).map((t) => `- ${t}`).join('\n')}`;
+}
+
+async function planBriefsOnce(n: number, inv: Inventory, pillar: Pillar, rejected: string[] = []): Promise<Brief[]> {
   const counts = new Map<string, number>();
   for (const c of inv.categories) counts.set(c.name, 0);
   for (const c of inv.recentCategories) if (counts.has(c)) counts.set(c, (counts.get(c) ?? 0) + 1);
@@ -174,10 +222,12 @@ ${linkBlock(inv)}
 
 Already written in ${lang} (do not repeat, do not paraphrase, do not write the same topic from a slightly different angle):
 ${inv.recentTitles.map((t) => `- ${t}`).join('\n') || '(nothing yet)'}
+${heldBlock(inv, rejected)}
 
 Rules:
 - workingTitle: a statement or how-to, not a rhetorical question, ≤ 70 characters, specific (a programme, a province or a document in it). In ${lang}.
 - Each brief has a distinct angle; no two briefs about the same programme, family or destination.
+- A brief is refused as a repeat when its title shares most of its subject words with any title listed above — whatever the country. So never take a subject already written for one country and re-run it for another (spouse work rights in Finland when Denmark-and-Finland is written; family life in Tallinn when family living costs in Türkiye is written). Choose a different QUESTION, not a different place for the same question.
 - A calendar hook may inform one brief, but only where it fits the VARIETY rules; never force one. When planning more than one brief, make one of them a comparison piece, again only where the rules allow its family.
 - depth: "deep" for a core pathway guide (EB-2 NIW evidence, active PNP comparison) — 2000–2800 words; "standard" otherwise — 1100–1500 words. At most one "deep" per day.
 - imageScenes: two sentences for an editorial photograph, cover then inline — a concrete object, workspace or place, no people's faces, no text, no flags.

@@ -74,7 +74,7 @@ export type OfficialSource = {
 };
 
 export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
-  { id: 'canada-ircc', authority: 'Immigration, Refugees and Citizenship Canada (IRCC)', url: 'https://www.canada.ca/', programmePaths: ['/startup-visa-canada', '/canada-startup-visa', '/high-impact-startup-pilot', '/pnp', '/tools/express-entry', '/country/canada'], keywords: ['canada', 'ircc', 'express entry', 'start-up visa', 'startup visa', 'high impact start-up pilot', 'high impact startup pilot', 'pnp'] },
+  { id: 'canada-ircc', authority: 'Immigration, Refugees and Citizenship Canada (IRCC)', url: 'https://www.canada.ca/', programmePaths: ['/startup-visa-canada', '/canada-startup-visa', '/high-impact-startup-pilot', '/pnp', '/tools/express-entry', '/country/canada'], keywords: ['canada', 'ircc', 'express entry', 'start-up visa', 'startup visa', 'high impact start-up pilot', 'high impact startup pilot', 'pnp', 'کانادا', 'آیرسی‌سی', 'اکسپرس انتری'] },
   { id: 'canada-gazette', authority: 'Canada Gazette (Government of Canada) — Ministerial Instructions and regulations', url: 'https://gazette.gc.ca/', programmePaths: ['/startup-visa-canada', '/canada-startup-visa', '/high-impact-startup-pilot'], keywords: ['canada gazette', 'ministerial instructions', 'start-up business class', 'self-employed persons class'] },
   { id: 'canada-federal-court', authority: 'Federal Court of Canada — published decisions', url: 'https://decisions.fct-cf.gc.ca/', programmePaths: ['/case-studies'], keywords: ['federal court', 'judicial review', 'fc decision'] },
   { id: 'canada-ontario', authority: 'Government of Ontario', url: 'https://www.ontario.ca/', programmePaths: ['/pnp/ontario'], keywords: ['ontario', 'oinp'] },
@@ -86,13 +86,13 @@ export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
   { id: 'canada-newfoundland-labrador', authority: 'Government of Newfoundland and Labrador', url: 'https://www.gov.nl.ca/', programmePaths: ['/pnp/newfoundland'], keywords: ['newfoundland', 'labrador', 'nlpnp'] },
   { id: 'canada-nova-scotia', authority: 'Government of Nova Scotia', url: 'https://novascotia.ca/', programmePaths: ['/pnp/nova-scotia'], keywords: ['nova scotia', 'nsnp'] },
   { id: 'canada-prince-edward-island', authority: 'Government of Prince Edward Island', url: 'https://www.princeedwardisland.ca/', programmePaths: ['/pnp/pei'], keywords: ['prince edward island', 'pei pnp'] },
-  { id: 'usa-uscis', authority: 'U.S. Citizenship and Immigration Services (USCIS)', url: 'https://www.uscis.gov/', programmePaths: ['/usa/', '/usa-eb2-niw', '/country/usa'], keywords: ['united states', 'usa', 'uscis', 'eb-1', 'eb-2', 'niw', 'eb-5'] },
-  { id: 'finland-migri', authority: 'Finnish Immigration Service (Migri)', url: 'https://migri.fi/', programmePaths: ['/europe/finland', '/country/finland'], keywords: ['finland', 'migri'] },
+  { id: 'usa-uscis', authority: 'U.S. Citizenship and Immigration Services (USCIS)', url: 'https://www.uscis.gov/', programmePaths: ['/usa/', '/usa-eb2-niw', '/country/usa'], keywords: ['united states', 'usa', 'uscis', 'eb-1', 'eb-2', 'niw', 'eb-5', 'آمریکا', 'ایالات متحده'] },
+  { id: 'finland-migri', authority: 'Finnish Immigration Service (Migri)', url: 'https://migri.fi/', programmePaths: ['/europe/finland', '/country/finland'], keywords: ['finland', 'migri', 'فنلاند', 'میگری'] },
   { id: 'finland-business-finland', authority: 'Business Finland', url: 'https://www.businessfinland.fi/', programmePaths: ['/europe/finland', '/country/finland'], keywords: ['finland', 'business finland'] },
-  { id: 'denmark-nyidanmark', authority: 'New to Denmark (SIRI)', url: 'https://www.nyidanmark.dk/', programmePaths: ['/europe/denmark', '/country/denmark'], keywords: ['denmark', 'nyidanmark', 'siri'] },
+  { id: 'denmark-nyidanmark', authority: 'New to Denmark (SIRI)', url: 'https://www.nyidanmark.dk/', programmePaths: ['/europe/denmark', '/country/denmark'], keywords: ['denmark', 'nyidanmark', 'siri', 'دانمارک'] },
   { id: 'denmark-business-authority', authority: 'Danish Business Authority', url: 'https://danishbusinessauthority.dk/', programmePaths: ['/europe/denmark', '/country/denmark'], keywords: ['denmark', 'danish business authority'] },
   { id: 'estonia-startup-estonia', authority: 'Startup Estonia', url: 'https://startupestonia.ee/', programmePaths: ['/europe/estonia'], keywords: ['estonia', 'startup estonia'] },
-  { id: 'netherlands-ind', authority: 'Immigration and Naturalisation Service (IND)', url: 'https://ind.nl/', programmePaths: ['/europe/netherlands'], keywords: ['netherlands', 'dutch', 'ind'] },
+  { id: 'netherlands-ind', authority: 'Immigration and Naturalisation Service (IND)', url: 'https://ind.nl/', programmePaths: ['/europe/netherlands'], keywords: ['netherlands', 'dutch', 'ind', 'هلند'] },
   { id: 'italy-mimit-isv', authority: 'Italia Startup Visa, Ministry of Enterprises and Made in Italy (MIMIT)', url: 'https://italiastartupvisa.mise.gov.it/', programmePaths: ['/europe/italy', '/country/italy'], keywords: ['italy', 'italia', 'startup visa', 'nulla osta', 'mimit'] },
   { id: 'italy-registro-imprese', authority: 'Registro delle Imprese — special section for innovative startups', url: 'https://startup.registroimprese.it/', programmePaths: ['/europe/italy', '/country/italy'], keywords: ['italy', 'italia', 'registro imprese', 'innovative startup', 'certified incubator'] },
   { id: 'spain-uge', authority: 'Unidad de Grandes Empresas y Colectivos Estratégicos (UGE), Ministerio de Inclusión, Seguridad Social y Migraciones', url: 'https://www.inclusion.gob.es/web/unidadgrandesempresas/emprendedores', programmePaths: ['/europe/spain'], keywords: ['spain', 'españa', 'emprendedor', 'uge', 'ley 14/2013'] },
@@ -111,7 +111,7 @@ export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
   { id: 'turkiye-tech-visa', authority: 'Türkiye Tech Visa, Ministry of Industry and Technology', url: 'https://turkiyetechvisa.gov.tr/', programmePaths: ['/turkey-tech-visa', '/country/turkey'], keywords: ['turkey', 'türkiye', 'tech visa', 'technopark'] },
   { id: 'israel-innovation-authority', authority: 'Israel Innovation Authority', url: 'https://innovationisrael.org.il/', programmePaths: ['/country/israel', '/israel'], keywords: ['israel', 'innovation authority', 'innovation visa', 'tnufa'] },
   { id: 'israel-piba', authority: 'Population and Immigration Authority (PIBA), Israel', url: 'https://www.gov.il/', programmePaths: ['/country/israel', '/israel'], keywords: ['israel', 'piba', 'population and immigration'] },
-  { id: 'australia-home-affairs', authority: 'Australian Department of Home Affairs', url: 'https://immi.homeaffairs.gov.au/', programmePaths: ['/australia/', '/australia', '/country/australia'], keywords: ['australia', 'home affairs', 'national innovation visa', '858'] },
+  { id: 'australia-home-affairs', authority: 'Australian Department of Home Affairs', url: 'https://immi.homeaffairs.gov.au/', programmePaths: ['/australia/', '/australia', '/country/australia'], keywords: ['australia', 'home affairs', 'national innovation visa', '858', 'استرالیا'] },
   { id: 'uae-government', authority: 'Official Portal of the UAE Government', url: 'https://u.ae/', programmePaths: ['/uae/', '/country/uae'], keywords: ['uae', 'united arab emirates', 'golden visa'] },
 
   // ── Study, life and work authorities (30 Oct 2026) ─────────────────────
@@ -132,7 +132,7 @@ export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
   { id: 'denmark-life-in-denmark', authority: 'Life in Denmark (Danish Agency for Digital Government, borger.dk)', url: 'https://lifeindenmark.borger.dk/', programmePaths: ['/europe/denmark', '/country/denmark'], keywords: ['denmark', 'danish', 'copenhagen', 'دانمارک', 'کپنهاگ'], citationHosts: ['borger.dk', 'skat.dk'] },
   { id: 'denmark-study-in-denmark', authority: 'Study in Denmark (Danish Ministry of Higher Education and Science)', url: 'https://studyindenmark.dk/', programmePaths: [], keywords: ['study in denmark', 'danish university', 'denmark student'] },
   { id: 'italy-universitaly', authority: 'Universitaly (Italian Ministry of University and Research)', url: 'https://www.universitaly.it/', programmePaths: [], keywords: ['study in italy', 'italian university', 'universitaly', 'تحصیل در ایتالیا'] },
-  { id: 'italy-visa-mfa', authority: 'Visto per l\'Italia, Italian Ministry of Foreign Affairs', url: 'https://vistoperitalia.esteri.it/', programmePaths: [], keywords: ['italy visa', 'italian visa', 'italy study visa', 'ویزای تحصیلی ایتالیا'], citationHosts: ['esteri.it'] },
+  { id: 'italy-visa-mfa', authority: 'Visto per l\'Italia, Italian Ministry of Foreign Affairs', url: 'https://vistoperitalia.esteri.it/', programmePaths: [], keywords: ['italy visa', 'italian visa', 'italy study visa', 'ویزای تحصیلی ایتالیا', 'ایتالیا'], citationHosts: ['esteri.it'] },
   { id: 'uk-gov', authority: 'GOV.UK (UK Visas and Immigration and other UK government departments)', url: 'https://www.gov.uk/', programmePaths: ['/uk/'], keywords: ['uk', 'united kingdom', 'britain', 'england', 'skilled worker visa', 'graduate visa', 'innovator founder', 'انگلیس', 'بریتانیا'] },
   { id: 'australia-study-australia', authority: 'Study Australia (Australian Government)', url: 'https://www.studyaustralia.gov.au/', programmePaths: [], keywords: ['study in australia', 'australia student', 'تحصیلی استرالیا'] },
   { id: 'australia-ato', authority: 'Australian Taxation Office', url: 'https://www.ato.gov.au/', programmePaths: [], keywords: ['australia tax', 'australian tax'] },
@@ -142,11 +142,13 @@ export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
   { id: 'turkiye-study-in-turkiye', authority: 'Study in Türkiye (Council of Higher Education)', url: 'https://www.studyinturkiye.gov.tr/', programmePaths: [], keywords: ['study in turkey', 'study in türkiye', 'turkish university'], citationHosts: ['yok.gov.tr'] },
   { id: 'estonia-study-in-estonia', authority: 'Study in Estonia (Education and Youth Board of Estonia)', url: 'https://www.studyinestonia.ee/', programmePaths: [], keywords: ['study in estonia', 'estonian university'] },
   { id: 'estonia-work-in-estonia', authority: 'Work in Estonia (Enterprise and Innovation Foundation, Estonian government)', url: 'https://www.workinestonia.com/', programmePaths: ['/europe/estonia'], keywords: ['estonia', 'tallinn', 'استونی', 'تالین'] },
-  { id: 'estonia-police', authority: 'Police and Border Guard Board of Estonia', url: 'https://www.politsei.ee/', programmePaths: ['/europe/estonia'], keywords: ['estonia', 'estonian residence permit', 'd-visa'] },
+  { id: 'estonia-police', authority: 'Police and Border Guard Board of Estonia', url: 'https://www.politsei.ee/', programmePaths: ['/europe/estonia'], keywords: ['estonia', 'estonian residence permit', 'd-visa', 'استونی', 'تالین'] },
 ];
 
 export type OfficialSourceBrief = {
   workingTitle: string;
+  /** The English search a Persian brief is built on; it names the country when the Persian title does not use a listed word. */
+  searchQueryEn?: string;
   angle: string;
   primaryKeyword: string;
   secondaryKeywords: string[];
@@ -159,7 +161,7 @@ function containsKeyword(text: string, keyword: string): boolean {
 }
 
 export function officialSourcesForBrief(brief: OfficialSourceBrief): OfficialSource[] {
-  const text = [brief.workingTitle, brief.angle, brief.primaryKeyword, ...brief.secondaryKeywords].join(' ');
+  const text = [brief.workingTitle, brief.angle, brief.primaryKeyword, brief.searchQueryEn ?? '', ...brief.secondaryKeywords].join(' ');
   return OFFICIAL_SOURCES.filter((source) =>
     source.programmePaths.some((prefix) => brief.mustLink.some((path) => path === prefix || path.startsWith(prefix)))
     || source.keywords.some((keyword) => containsKeyword(text, keyword)),
@@ -214,4 +216,9 @@ export function officialCitationUrl(href: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Hosts of the authorities a brief is about, for retrieval to prefer (lib/knowledge/retrieve.ts). */
+export function officialHostsForBrief(brief: OfficialSourceBrief): string[] {
+  return [...new Set(officialSourcesForBrief(brief).flatMap((source) => [stripWww(new URL(source.url).hostname), ...(source.citationHosts ?? []).map(stripWww)]))];
 }
