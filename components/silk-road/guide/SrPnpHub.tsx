@@ -234,9 +234,12 @@ export default function SrPnpHub() {
       </section>
 
       {/* Live status board and net-worth gate, unchanged in content. */}
+      {/* Inside the page's own column (wrap): drawn full-bleed, they stretched edge to edge on wide screens. */}
       <div className={`${PNP_REMAP} bg-sr-blush`}>
-        <PnpStatusBoard lang="fa" />
-        <NetWorthGate lang="fa" fill={srTokens.color.saffron.$value} />
+        <div className={`${wrap} [&>section]:px-0 [&>section:first-child]:border-t-0`}>
+          <PnpStatusBoard lang="fa" />
+          <NetWorthGate lang="fa" fill={srTokens.color.saffron.$value} />
+        </div>
       </div>
 
       {/* PROVINCES */}
