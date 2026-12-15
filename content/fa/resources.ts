@@ -43,7 +43,7 @@ export const resourcesLabels = {
   cardDetail: 'جزئیات منبع',
   cardGuide: (destination: string) => `در راهنمای ${destination}`,
   download: (format: string, size?: string) => (size ? `دانلود ${format} · ${size}` : `دانلود ${format}`),
-  downloadFa: (format: string) => `دانلود نسخه‌ی فارسی (${format})`,
+  downloadFa: (format: string) => `دانلود نسخه‌ی فارسی · ${format}`,
   versionsMore: (n: string) => `و ${n} نسخه‌ی دیگر در صفحه‌ی منبع`,
   provenanceTitle: 'این فایل‌ها از کجا می‌آیند',
   provenanceBody:
@@ -71,7 +71,7 @@ export const resourceLabels = {
   copyFailed: 'کپی نشد؛ لینک را نگه دارید',
   readerTitle: 'در این فایل چه می‌بینید؟',
   sample: 'نمونه‌ای از خود فایل',
-  openFull: (format: string) => `باز کردن نسخه‌ی کامل (${format})`,
+  openFull: (format: string) => `باز کردن نسخه‌ی کامل · ${format}`,
   newTab: '(در زبانه‌ی تازه)',
   sideTitle: 'برای چه کسی مناسب است؟',
   prerequisite: 'پیش‌نیاز',

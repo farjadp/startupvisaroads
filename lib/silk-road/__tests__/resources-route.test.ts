@@ -69,7 +69,7 @@ describe('/fa/resources (template 17)', () => {
     }
     // Size on the button, only where meta states it.
     expect(text(out)).toContain('دانلود PDF · ۱۵ مگابایت');
-    expect(text(out)).toContain('دانلود نسخه‌ی فارسی (PDF)');
+    expect(text(out)).toContain('دانلود نسخه‌ی فارسی · PDF');
     // Provenance links once per guide.
     expect(out.match(/href="\/fa\/europe\/finland#sources"/g)).toHaveLength(1);
     // No filters with four resources (spec 17 §5.3).

@@ -80,9 +80,9 @@ export default function SrResourceSections({ sections }: { sections: ResourceDet
               ref={(el) => {
                 panels.current[i] = el;
               }}
-              className="px-4 pb-4 md:pe-4 md:ps-10"
             >
-              <div className={isOpen ? 'motion-safe:animate-sr-panel' : ''}>
+              {/* Padding lives inside: hidden="until-found" keeps the box (content-visibility), not its padding. */}
+              <div className={`px-4 pb-4 md:ps-10 ${isOpen ? 'motion-safe:animate-sr-panel' : ''}`}>
                 <p className="text-sm leading-[1.9] text-sr-mulberry-ink">
                   <SrLatin text={s.body} />
                 </p>

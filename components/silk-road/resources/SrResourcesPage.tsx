@@ -80,7 +80,7 @@ export default function SrResourcesPage({ list }: { list: Resource[] }) {
               <h2 id="fa-resources-grid" className="sr-only">
                 {L.gridHeading}
               </h2>
-              <ul role="list" className="grid gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
+              <ul role="list" className="grid gap-[18px] sm:grid-cols-2">
                 {list.map((r, i) => (
                   <Reveal as="li" key={r.slug} delay={i * 0.08}>
                     <SrResourceCard resource={r} />

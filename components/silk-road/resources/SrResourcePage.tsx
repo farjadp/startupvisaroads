@@ -96,16 +96,15 @@ export default function SrResourcePage({ resource: r }: { resource: Resource }) 
             <SrTrackedLink href={RESOURCES_PATH} area="page" className={outlinePill}>
               {R.back}
             </SrTrackedLink>
-          </>
-        }
-        meta={
-          <>
-            <p className="font-bold">{R.boundary}</p>
+            {/* Spec 18 §5.2: every version sits under the main download, on every width. */}
             {r.files.length > 1 && (
-              <SrResourceVersions headingId="fa-resource-versions" rows={r.files.map((f) => ({ title: f.title, href: f.href, meta: f.meta }))} />
+              <div className="w-full">
+                <SrResourceVersions headingId="fa-resource-versions" rows={r.files.map((f) => ({ title: f.title, href: f.href, meta: f.meta }))} />
+              </div>
             )}
           </>
         }
+        meta={<p className="font-bold">{R.boundary}</p>}
         aside={
           <figure className="rounded-sr-ticket bg-sr-mulberry p-6 shadow-sr-sheet">
             <SrResourceCover kind={r.kind} size="hero" />

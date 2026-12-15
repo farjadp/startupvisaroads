@@ -73,7 +73,7 @@ function Row({ v }: { v: VersionRow }) {
 
 export default function SrResourceVersions({ rows, headingId }: { rows: VersionRow[]; headingId: string }) {
   return (
-    <section aria-labelledby={headingId} className="mt-5 rounded-sr-card border border-sr-line-light bg-sr-blush-tint px-4 py-2">
+    <section aria-labelledby={headingId} className="mt-2 rounded-sr-card border border-sr-line-light bg-sr-blush-tint px-4 py-2">
       <h2 id={headingId} className="pt-2 text-sm font-black text-sr-mulberry">
         {L.versions}
       </h2>
