@@ -59,8 +59,8 @@ describe('assess', () => {
   });
 
   it('scales per-founder settlement funds with the size of the team', () => {
-    const one = assess(rule('estonia'), { ...base, founders: 1, investableCad: 16_000, venture: 'mvp' });
-    const two = assess(rule('estonia'), { ...base, founders: 2, investableCad: 16_000, venture: 'mvp' });
+    const one = assess(rule('estonia'), { ...base, founders: 1, investableCad: 17_000, venture: 'mvp' });
+    const two = assess(rule('estonia'), { ...base, founders: 2, investableCad: 17_000, venture: 'mvp' });
     expect(one.checks.find((c) => c.label === 'تمکن مالی یک سال')?.status).toBe('pass');
     expect(two.checks.find((c) => c.label === 'تمکن مالی یک سال')?.status).toBe('fail');
   });

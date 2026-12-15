@@ -15,11 +15,13 @@
 // today; it does not tell them they will be accepted.
 // ============================================================================
 
-export type Currency = 'CAD' | 'DKK' | 'EUR' | 'TRY';
+export type Currency = 'CAD' | 'DKK' | 'EUR' | 'TRY' | 'USD';
 
 /**
  * Indicative rates, only for showing a reader roughly where they stand
- * against a threshold quoted in another currency. Reviewed 2026-09-08.
+ * against a threshold quoted in another currency. DKK and TRY reviewed
+ * 2026-09-08; EUR and USD are the Bank of Canada daily average for
+ * 2026-12-14 (FXEURCAD, FXUSDCAD) — see RATES_DATE.
  * Never used for anything that has to be exact, and always shown as
  * approximate in the UI.
  *
@@ -31,9 +33,17 @@ export type Currency = 'CAD' | 'DKK' | 'EUR' | 'TRY';
 export const RATES_TO_CAD: Record<Currency, number> = {
   CAD: 1,
   DKK: 0.2,
-  EUR: 1.5,
+  EUR: 1.5506,
   TRY: 0.033,
+  USD: 1.4428,
 };
+
+/** When the EUR and USD rates were taken (Bank of Canada daily average). */
+export const RATES_DATE = '2026-12-14';
+
+/** Currencies a reader may type their money in. */
+export const INPUT_CURRENCIES = ['CAD', 'USD', 'EUR'] as const satisfies readonly Currency[];
+export type InputCurrency = (typeof INPUT_CURRENCIES)[number];
 
 export type Rule = {
   key: string;
@@ -284,7 +294,13 @@ export type Applicant = {
 };
 
 export type CheckStatus = 'pass' | 'fail';
-export type Check = { label: string; status: CheckStatus; detail?: string };
+export type Check = {
+  label: string;
+  status: CheckStatus;
+  detail?: string;
+  /** Money checks only, in Canadian dollars: what the reader has and what the route asks. */
+  money?: { have: number; need: number };
+};
 export type Verdict = 'clears' | 'close' | 'not-yet';
 export type Assessment = {
   rule: Rule;
@@ -321,6 +337,7 @@ export function assess(rule: Rule, a: Applicant): Assessment {
       label: 'دارایی خالص',
       status: a.netWorthCad >= need ? 'pass' : 'fail',
       detail: `دست‌کم ${need.toLocaleString('en-US')} دلار کانادا`,
+      money: { have: a.netWorthCad, need },
     });
   }
   if (rule.investment) {
@@ -329,6 +346,7 @@ export function assess(rule: Rule, a: Applicant): Assessment {
       label: 'سرمایه‌گذاری',
       status: a.investableCad >= need ? 'pass' : 'fail',
       detail: `دست‌کم ${need.toLocaleString('en-US')} دلار کانادا`,
+      money: { have: a.investableCad, need },
     });
   }
   if (rule.yearlyFunds) {
@@ -338,6 +356,7 @@ export function assess(rule: Rule, a: Applicant): Assessment {
       label: 'تمکن مالی یک سال',
       status: a.investableCad >= need ? 'pass' : 'fail',
       detail: `حدود ${need.toLocaleString('en-US')} دلار کانادا${rule.yearlyFunds.note ? ` — ${rule.yearlyFunds.note}` : ''}`,
+      money: { have: a.investableCad, need },
     });
   }
   if (rule.age) {
