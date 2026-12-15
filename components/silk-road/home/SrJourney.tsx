@@ -172,6 +172,12 @@ export default function SrJourney({ steps, labels, cta }: Props) {
                   style={{ pathLength: stage.scrollYProgress }}
                 />
               </svg>
+              {/* The marker rides the tip of the drawn line, under the stops so it never covers a number (QA home-v4). */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sr-saffron shadow-[0_0_0_6px_theme(colors.sr.saffron/0.25)]"
+                style={pct(mark)}
+              />
               {nodes.map((p, i) => (
                 <button
                   key={steps[i].title}
@@ -195,12 +201,6 @@ export default function SrJourney({ steps, labels, cta }: Props) {
                   </span>
                 </button>
               ))}
-              {/* The marker rides the tip of the drawn line. */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sr-saffron shadow-[0_0_0_6px_theme(colors.sr.saffron/0.25)]"
-                style={pct(mark)}
-              />
             </div>
           )}
 
