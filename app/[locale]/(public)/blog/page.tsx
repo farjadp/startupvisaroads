@@ -24,7 +24,9 @@ export async function generateMetadata({ params, searchParams }: {
   const T = blogType(isRtl);
   // v2 adds one state, ?sort=oldest (spec 10 §5b): noindex like every other query variant.
   const isQueryVariant = Boolean(query.category || query.q || (query.page && query.page !== '1') || (siteV2For(locale) && query.sort));
-  const canonicalPath = query.category ? `/blog/category/${query.category}` : '/blog';
+  // v2 search results (spec 16 §10): every ?q= state canonicalises to /blog, even with a category.
+  const categoryCanonical = Boolean(query.category) && !(siteV2For(locale) && query.q);
+  const canonicalPath = categoryCanonical ? `/blog/category/${query.category}` : '/blog';
   const metadata = buildMetadata({
     locale,
     path: canonicalPath,
@@ -35,7 +37,7 @@ export async function generateMetadata({ params, searchParams }: {
     noindex: isQueryVariant,
     nofollow: false,
   });
-  return query.category
+  return categoryCanonical
     ? { ...metadata, alternates: selfLocalizedAlternates(canonicalPath, locale) }
     : metadata;
 }
