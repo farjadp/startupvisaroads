@@ -8,15 +8,14 @@
 // ============================================================================
 'use client';
 
-import { destinationsLabels } from '@/content/fa/silk-road-labels';
+import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { Link } from '@/navigation';
 import Flag from '@/components/fa/Flag';
-import { flagFor } from '@/lib/fa/flags';
+import { flagForLocale, sharedFlagForLocale } from '@/lib/fa/flags';
 import { trackNav } from '@/lib/analytics';
 import type { NavCopy } from '@/lib/nav';
-import { sharedFlag } from '@/components/nav/DestinationsPanel';
 import { SrStatusTag } from './SrDestinationsPanel';
 
 type Props = {
@@ -26,13 +25,17 @@ type Props = {
   nav: NavCopy;
   pathname: string;
   langHref: string;
+  locale?: ShellLocale;
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langHref }: Props) {
-  const locale = 'fa';
-  const otherLocale = 'en';
+export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langHref, locale = 'fa' }: Props) {
+  const otherLocale: ShellLocale = locale === 'fa' ? 'en' : 'fa';
+  const copy = shellCopy(locale);
+  const all = copy.allDestinations;
+  // Flag names are Persian («پرچم کانادا»); beside an English label the flag is decoration only.
+  const flagWrap = (el: React.ReactNode) => (copy.dir === 'rtl' ? el : <span aria-hidden="true" className="flex shrink-0">{el}</span>);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [section, setSection] = useState<string | null>(null);
@@ -180,7 +183,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
                       {nav.regions.map((r) => {
                         const rOpen = region === r.key;
                         const rId = `${subId}-${r.key}`;
-                        const flag = sharedFlag(r.links);
+                        const flag = sharedFlagForLocale(r.links, locale);
                         return (
                           <li key={r.key}>
                             <button
@@ -191,17 +194,17 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
                               className={`${subLink} flex min-h-[44px] w-full items-center justify-between ps-3 text-start focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold ${rOpen ? 'text-sr-gold' : 'text-white/90'}`}
                             >
                               <span className="flex items-center gap-2">
-                                {flag && <Flag code={flag} className="h-3 w-auto shrink-0 text-white" />}
+                                {flag && flagWrap(<Flag code={flag} className="h-3 w-auto shrink-0 text-white" />)}
                                 {r.title}
                               </span>
                               <span className="flex items-center gap-2 text-white/60">
-                                <span aria-hidden="true">{r.links.length.toLocaleString('fa-IR')}</span>
+                                <span aria-hidden="true">{r.links.length.toLocaleString(copy.numberLocale)}</span>
                                 <ChevronDown className={`h-4 w-4 transition-transform motion-reduce:transition-none ${rOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                               </span>
                             </button>
                             <ul id={rId} hidden={!rOpen} className={`mb-2 ms-3 flex-col border-s border-white/15 ps-4 ${rOpen ? 'flex' : 'hidden'}`}>
                               {r.links.map((l) => {
-                                const own = !flag ? flagFor(l.href) : null;
+                                const own = !flag ? flagForLocale(l.href, locale) : null;
                                 return (
                                   <li key={l.href}>
                                     <Link
@@ -212,7 +215,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
                                         l.isNew || pathname === l.href ? 'text-sr-gold' : 'text-white/85'
                                       }`}
                                     >
-                                      {own && <Flag code={own} className="h-4 w-auto shrink-0 text-white" />}
+                                      {own && flagWrap(<Flag code={own} className="h-4 w-auto shrink-0 text-white" />)}
                                       <span>
                                         {l.label}
                                         {l.status && <SrStatusTag status={l.status} />}
@@ -225,15 +228,17 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
                           </li>
                         );
                       })}
-                      <li>
-                        <Link
-                          href="/destinations"
-                          onClick={() => go(destinationsLabels.navAll, '/destinations')}
-                          className={`${subLink} flex min-h-[44px] items-center ps-3 font-bold text-white transition-colors hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold`}
-                        >
-                          {destinationsLabels.navAll}
-                        </Link>
-                      </li>
+                      {all && (
+                        <li>
+                          <Link
+                            href={all.href}
+                            onClick={() => go(all.menuLabel, all.href)}
+                            className={`${subLink} flex min-h-[44px] items-center ps-3 font-bold text-white transition-colors hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold`}
+                          >
+                            {all.menuLabel}
+                          </Link>
+                        </li>
+                      )}
                       {nav.start.links.map((l) => (
                         <li key={l.href}>
                           <Link
@@ -294,7 +299,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
               hrefLang={otherLocale}
               lang={otherLocale}
               onClick={() => go(nav.ui.otherLanguage, langHref)}
-              className="py-2 font-sans text-white/80 hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold"
+              className={`py-2 ${otherLocale === 'en' ? 'font-sans' : 'font-sr'} text-white/80 hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold`}
             >
               {nav.ui.otherLanguage}
             </Link>

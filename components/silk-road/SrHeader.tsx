@@ -1,6 +1,6 @@
 // ============================================================================
 // Component: components/silk-road/SrHeader.tsx
-// Website v2 (C04 Silk Road) header for the Persian site. Same data and
+// Website v2 (C04 Silk Road) header, Persian (RTL) and English (LTR). Same data and
 // behaviour as components/Header.tsx — lib/nav.ts links, the Destinations
 // panel with status tags, the About menu, the language switch through
 // localeSwitchTarget, trackNav on every click, the mobile drawer — drawn in
@@ -14,13 +14,13 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, Menu } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, usePathname } from '@/navigation';
 import { localeSwitchTarget } from '@/lib/fa/paths';
 import { NAV } from '@/lib/nav';
 import { trackNav } from '@/lib/analytics';
-import { ui } from '@/content/fa/silk-road';
+import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
 import SrDestinationsPanel from './SrDestinationsPanel';
 import SrMobileDrawer from './SrMobileDrawer';
 import { v2Nav } from '@/lib/silk-road/nav';
@@ -28,12 +28,15 @@ import { v2Nav } from '@/lib/silk-road/nav';
 const HOVER_CLOSE_MS = 160;
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 
-export default function SrHeader() {
-  // v2 adds /services to the about menu (lib/silk-road/nav.ts); NAV.fa stays as the old header reads it.
-  const nav = useMemo(
-    () => v2Nav(NAV.fa),
-    [],
-  );
+export default function SrHeader({ locale = 'fa' }: { locale?: ShellLocale }) {
+  // Persian: v2 adds /services and «ابزارها» (lib/silk-road/nav.ts); NAV.fa stays as the old header reads it.
+  // English: NAV.en exactly as the live English header has it, so no link is lost or added.
+  const nav = useMemo(() => (locale === 'fa' ? v2Nav(NAV.fa) : NAV.en), [locale]);
+  const copy = shellCopy(locale);
+  const otherLocale: ShellLocale = locale === 'fa' ? 'en' : 'fa';
+  const rtl = copy.dir === 'rtl';
+  const Arrow = rtl ? ArrowLeft : ArrowRight;
+  const nudge = rtl ? 'motion-safe:group-hover:-translate-x-0.5' : 'motion-safe:group-hover:translate-x-0.5';
   const pathname = usePathname();
   const reduced = useReducedMotion();
 
@@ -47,7 +50,7 @@ export default function SrHeader() {
   const barRef = useRef<HTMLElement>(null);
 
   // /fa and /en are different sites: the paired page, or the other home.
-  const langHref = localeSwitchTarget(pathname, 'en') || '/';
+  const langHref = localeSwitchTarget(pathname, otherLocale) || '/';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -119,13 +122,16 @@ export default function SrHeader() {
     setTimeout(() => menuButtonRef.current?.focus(), 0);
   }, []);
 
-  const click = (label: string, href: string, area: 'header' | 'cta' = 'header') => trackNav({ locale: 'fa', area, label, href });
+  const click = (label: string, href: string, area: 'header' | 'cta' = 'header') => trackNav({ locale, area, label, href });
 
   // Stitch .sr-nav-links: 13px / 700, colour to saffron on hover (200 ms).
   const navText = 'text-[13px] font-bold text-white transition-colors duration-200 hover:text-sr-saffron';
   // On the home page (and programme pages) the bar sits on the hero photograph,
   // transparent with a hairline (Stitch .sr-nav), until the reader scrolls or opens a menu.
-  const overHero = (pathname === '/' || heroPage) && !scrolled && !drawerOpen && openMenu === null;
+  // Only the Persian home has that photograph: another locale's home is still its
+  // light v1 page, where a transparent bar would leave white links on parchment.
+  const homeHero = pathname === '/' && locale === 'fa';
+  const overHero = (homeHero || heroPage) && !scrolled && !drawerOpen && openMenu === null;
 
   return (
     <>
@@ -134,7 +140,7 @@ export default function SrHeader() {
         href="#main-content"
         className="fixed start-4 top-3 z-[60] -translate-y-[200%] rounded-full bg-sr-gold px-5 py-3 font-sr text-sm font-bold text-sr-navy shadow-lg transition-transform duration-150 focus:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
       >
-        {ui.skipToContent}
+        {copy.ui.skipToContent}
       </a>
       <header
         ref={barRef}
@@ -214,7 +220,7 @@ export default function SrHeader() {
                     </button>
                     <div className={`absolute top-full z-20 pt-3 ${expanded ? 'block' : 'hidden'} ${wide ? 'inset-x-5 sm:inset-x-8' : 'end-0 w-max min-w-[240px]'}`}>
                       {item.kind === 'destinations' ? (
-                        <SrDestinationsPanel id={panelId} nav={nav} pathname={pathname} onNavigate={() => setOpenMenu(null)} />
+                        <SrDestinationsPanel id={panelId} nav={nav} pathname={pathname} onNavigate={() => setOpenMenu(null)} locale={locale} />
                       ) : (
                         <ul id={panelId} className="flex flex-col gap-1 rounded-sr-card border-t-2 border-sr-gold bg-sr-navy p-5 shadow-2xl">
                           {item.links.map((l) => (
@@ -223,7 +229,7 @@ export default function SrHeader() {
                                 href={l.href}
                                 aria-current={pathname === l.href ? 'page' : undefined}
                                 onClick={() => {
-                                  trackNav({ locale: 'fa', area: 'header', label: l.label, href: l.href });
+                                  trackNav({ locale, area: 'header', label: l.label, href: l.href });
                                   setOpenMenu(null);
                                 }}
                                 className={`block py-1.5 text-[15px] transition-colors duration-150 hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold ${
@@ -246,11 +252,11 @@ export default function SrHeader() {
           <div className="flex items-center gap-3">
             <Link
               href={langHref}
-              locale="en"
-              hrefLang="en"
-              lang="en"
+              locale={otherLocale}
+              hrefLang={otherLocale}
+              lang={otherLocale}
               onClick={() => click(nav.ui.otherLanguage, langHref)}
-              className={`hidden min-h-11 items-center rounded-full border border-sr-saffron/45 px-[14px] font-sr-num text-xs font-semibold tracking-[0.06em] text-sr-saffron transition-colors duration-200 hover:border-sr-saffron lg:inline-flex ${focusRing}`}
+              className={`hidden min-h-11 items-center rounded-full border border-sr-saffron/45 px-[14px] ${otherLocale === 'en' ? 'font-sr-num tracking-[0.06em]' : 'font-sr'} text-xs font-semibold text-sr-saffron transition-colors duration-200 hover:border-sr-saffron lg:inline-flex ${focusRing}`}
             >
               {nav.ui.otherLanguage}
             </Link>
@@ -269,7 +275,7 @@ export default function SrHeader() {
               className={`group hidden min-h-11 items-center gap-2 rounded-full bg-sr-saffron px-6 text-[13px] font-black text-sr-mulberry-deep transition-colors duration-200 hover:bg-sr-saffron-soft lg:inline-flex ${focusRing}`}
             >
               {nav.cta.label}
-              <ArrowLeft className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" aria-hidden="true" />
+              <Arrow className={`h-4 w-4 transition-transform duration-150 ${nudge}`} aria-hidden="true" />
             </Link>
             <button
               ref={menuButtonRef}
@@ -286,7 +292,7 @@ export default function SrHeader() {
         </div>
       </header>
 
-      <SrMobileDrawer id="sr-mobile-drawer" open={drawerOpen} onClose={closeDrawer} nav={nav} pathname={pathname} langHref={langHref} />
+      <SrMobileDrawer id="sr-mobile-drawer" open={drawerOpen} onClose={closeDrawer} nav={nav} pathname={pathname} langHref={langHref} locale={locale} />
     </>
   );
 }

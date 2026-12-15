@@ -77,6 +77,34 @@ export function flagFor(path: string): FlagCode | null {
   return BY_PATH[path] ?? null;
 }
 
+/**
+ * The English twins of the paths above, for the English v2 menus only
+ * (content/silk-road/shell.ts). Same countries, same artwork: nothing new is
+ * drawn. Kept apart so the live English (v1) menu, which reads flagFor, does
+ * not change.
+ */
+const EN_TWINS: Record<string, FlagCode> = {
+  '/country/denmark': 'dk',
+  '/country/finland': 'fi',
+  '/country/italy': 'it',
+  '/country/australia': 'au',
+  '/country/turkey': 'tr',
+  '/c10-work-permit': 'ca',
+  '/startup-visa-canada': 'ca',
+};
+
+/** flagFor, plus the English twins when the menu is English. */
+export function flagForLocale(path: string, locale: 'en' | 'fa'): FlagCode | null {
+  return (locale === 'en' ? EN_TWINS[path] : undefined) ?? flagFor(path);
+}
+
+/** The one flag every link in a group shares (drawn once, on the heading), or null. */
+export function sharedFlagForLocale(links: { href: string }[], locale: 'en' | 'fa'): FlagCode | null {
+  if (links.length < 2) return null;
+  const first = flagForLocale(links[0].href, locale);
+  return first && links.every((l) => flagForLocale(l.href, locale) === first) ? first : null;
+}
+
 /** Persian name of the country, for the flag's accessible label. */
 export const FLAG_NAME: Record<FlagCode, string> = {
   dk: 'دانمارک',

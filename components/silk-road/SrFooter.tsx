@@ -23,13 +23,12 @@
 // ============================================================================
 import React from 'react';
 import { getTranslations } from 'next-intl/server';
-import { ArrowUpLeft, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Play, Send, Youtube } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Play, Send, Twitter, Youtube } from 'lucide-react';
 import { CONTACT } from '@/content/fa/home';
-import { ui } from '@/content/fa/silk-road';
+import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
 import { MAIN_CONTACT } from '@/content/contact';
 import { APP_STORE_LINKS } from '@/lib/app-links';
 import { footerColumns } from '@/lib/nav';
-import { destinationsLabels } from '@/content/fa/silk-road-labels';
 import { SERVICES_LINK, TOOLS_LINK, withServicesLink, withToolsLink, withoutFooterHidden } from '@/lib/silk-road/nav';
 import { toPersianDigits } from '@/lib/fa/format';
 import { Link } from '@/navigation';
@@ -39,29 +38,46 @@ import AppleMark from '@/components/AppleMark';
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 const quietLink = `transition-colors duration-150 hover:text-sr-gold ${focusRing}`;
 
-export default async function SrFooter() {
-  const t = await getTranslations({ locale: 'fa', namespace: 'Footer' });
-  // «همه‌ی مقصدها» heads the start column (the column with /which-path). It is
-  // v2 only, so it is added here and not in lib/nav.ts, which the old footer shares.
-  const columns = footerColumns('fa').map((c) =>
-    c.groups[0]?.links.some((l) => l.href === '/which-path')
-      ? { ...c, groups: [{ ...c.groups[0], links: [{ href: '/destinations', label: destinationsLabels.footerAll }, ...c.groups[0].links] }, ...c.groups.slice(1)] }
-      : c,
-  ).map((c) => ({
-    ...c,
-    // A group left empty by withoutFooterHidden would print a bare heading, so it goes too.
-    groups: c.groups
-      .map((g) => ({ ...g, links: withoutFooterHidden(withToolsLink(withServicesLink(g.links, SERVICES_LINK), TOOLS_LINK)) }))
-      .filter((g) => g.links.length > 0),
-  }));
-  const year = toPersianDigits(new Date().getFullYear());
+export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale }) {
+  const fa = locale === 'fa';
+  const copy = shellCopy(locale);
+  const { ui } = copy;
+  const t = await getTranslations({ locale, namespace: 'Footer' });
+  const all = copy.allDestinations;
+  // Persian: «همه‌ی مقصدها» heads the start column (the column with /which-path),
+  // plus /services and «ابزارها»; v2 only, so added here and not in lib/nav.ts,
+  // which the old footer shares. English: the live English footer's columns, unchanged.
+  const columns = fa
+    ? footerColumns('fa').map((c) =>
+        all && c.groups[0]?.links.some((l) => l.href === '/which-path')
+          ? { ...c, groups: [{ ...c.groups[0], links: [{ href: all.href, label: all.footerLabel }, ...c.groups[0].links] }, ...c.groups.slice(1)] }
+          : c,
+      ).map((c) => ({
+        ...c,
+        // A group left empty by withoutFooterHidden would print a bare heading, so it goes too.
+        groups: c.groups
+          .map((g) => ({ ...g, links: withoutFooterHidden(withToolsLink(withServicesLink(g.links, SERVICES_LINK), TOOLS_LINK)) }))
+          .filter((g) => g.links.length > 0),
+      }))
+    : footerColumns('en');
+  const year = fa ? toPersianDigits(new Date().getFullYear()) : String(new Date().getFullYear());
+  const OutArrow = fa ? ArrowUpLeft : ArrowUpRight;
 
-  const socials = [
-    { Icon: Youtube, href: MAIN_CONTACT.youtube, label: 'YouTube' },
-    { Icon: Instagram, href: CONTACT.instagram, label: 'Instagram' },
-    { Icon: Linkedin, href: CONTACT.linkedin, label: 'LinkedIn' },
-    { Icon: MessageCircle, href: MAIN_CONTACT.whatsapp, label: 'WhatsApp' },
-  ];
+  // The same profiles each live footer links to (components/Footer.tsx).
+  const socials = fa
+    ? [
+        { Icon: Youtube, href: MAIN_CONTACT.youtube, label: 'YouTube' },
+        { Icon: Instagram, href: CONTACT.instagram, label: 'Instagram' },
+        { Icon: Linkedin, href: CONTACT.linkedin, label: 'LinkedIn' },
+        { Icon: MessageCircle, href: MAIN_CONTACT.whatsapp, label: 'WhatsApp' },
+      ]
+    : [
+        { Icon: Linkedin, href: 'https://www.linkedin.com/company/ashavid/', label: 'LinkedIn' },
+        { Icon: Twitter, href: 'https://x.com/ashavidgroup', label: 'X (Twitter)' },
+        { Icon: Instagram, href: 'https://www.instagram.com/ashavidgroup/', label: 'Instagram' },
+        { Icon: Youtube, href: MAIN_CONTACT.youtube, label: 'YouTube' },
+        { Icon: MessageCircle, href: MAIN_CONTACT.whatsapp, label: 'WhatsApp' },
+      ];
   const badge = `inline-flex min-h-12 items-center gap-3 rounded-sr-card border border-white/20 px-5 py-2.5 transition-colors duration-150 hover:border-sr-gold hover:bg-sr-gold hover:text-sr-navy ${focusRing}`;
   const contactLabel = 'mb-2 flex items-center gap-2 text-xs font-bold text-sr-gold';
 
@@ -74,7 +90,7 @@ export default async function SrFooter() {
           <div className="max-w-md">
             <Link href="/" className={`group mb-4 inline-block ${focusRing}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- brand SVG, fixed size */}
-              <img src="/brand/visaroads-horizontal-fa-reverse.svg" alt="ویزارود" className="h-12 w-auto opacity-95 transition-opacity duration-200 group-hover:opacity-100" />
+              <img src={copy.logo.footer} alt={copy.logo.alt} className="h-12 w-auto opacity-95 transition-opacity duration-200 group-hover:opacity-100" />
             </Link>
             <p className="text-sm leading-7 text-white/75">
               {t('tagline_1')} {t('tagline_2')}
@@ -99,20 +115,20 @@ export default async function SrFooter() {
             </ul>
             <div className="flex flex-wrap gap-3" role="group" aria-label={ui.footerAppsLabel}>
               {APP_STORE_LINKS.appStore ? (
-                <a href={APP_STORE_LINKS.appStore} target="_blank" rel="noopener noreferrer" aria-label="دانلود اپ VisaRoads از اپ استور" className={badge}>
+                <a href={APP_STORE_LINKS.appStore} target="_blank" rel="noopener noreferrer" aria-label={ui.appStore.aria} className={badge}>
                   <AppleMark className="h-[18px] w-[18px]" />
                   <span className="flex flex-col leading-tight">
-                    <span className="text-[11px] opacity-75">دانلود از</span>
-                    <span className="text-sm font-bold">اپ استور</span>
+                    <span className="text-[11px] opacity-75">{ui.appStore.small}</span>
+                    <span className="text-sm font-bold">{ui.appStore.big}</span>
                   </span>
                 </a>
               ) : null}
               {APP_STORE_LINKS.googlePlay ? (
-                <a href={APP_STORE_LINKS.googlePlay} target="_blank" rel="noopener noreferrer" aria-label="دانلود اپ VisaRoads از گوگل پلی" className={badge}>
+                <a href={APP_STORE_LINKS.googlePlay} target="_blank" rel="noopener noreferrer" aria-label={ui.googlePlay.aria} className={badge}>
                   <Play size={18} className="fill-current" aria-hidden="true" />
                   <span className="flex flex-col leading-tight">
-                    <span className="text-[11px] opacity-75">دانلود از</span>
-                    <span className="text-sm font-bold">گوگل پلی</span>
+                    <span className="text-[11px] opacity-75">{ui.googlePlay.small}</span>
+                    <span className="text-sm font-bold">{ui.googlePlay.big}</span>
                   </span>
                 </a>
               ) : null}
@@ -135,7 +151,7 @@ export default async function SrFooter() {
                       <li key={l.href}>
                         <FooterLink
                           href={l.href}
-                          locale="fa"
+                          locale={locale}
                           className={`inline-flex min-h-8 min-w-6 items-center text-[15px] leading-snug text-white/80 ${quietLink}`}
                         >
                           {l.status ? `${l.label} (${l.status})` : l.label}
@@ -202,11 +218,11 @@ export default async function SrFooter() {
             </address>
             <FooterLink
               href="/book-meeting"
-              locale="fa"
+              locale={locale}
               label={t('schedule_audit')}
               className={`inline-flex min-h-12 items-center justify-center gap-2 self-start whitespace-nowrap rounded-full bg-sr-gold px-6 text-sm font-bold text-sr-navy transition-colors duration-150 hover:bg-sr-saffron ${focusRing}`}
             >
-              {t('schedule_audit')} <ArrowUpLeft size={16} aria-hidden="true" />
+              {t('schedule_audit')} <OutArrow size={16} aria-hidden="true" />
             </FooterLink>
           </div>
         </section>
@@ -227,7 +243,7 @@ export default async function SrFooter() {
                 © {year} <bdi dir="ltr">VisaRoads Inc.</bdi>
               </span>
               <span aria-hidden="true" className="mx-2 text-white/35">·</span>
-              {ownership()}
+              {ownership(ui.footerOwnership)}
             </p>
             <nav aria-label={ui.footerLegalLabel} className="flex items-center gap-6">
               <Link href="/privacy" className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}>
@@ -249,8 +265,8 @@ export default async function SrFooter() {
 }
 
 /** «از شرکت‌های ‹Ashavid Inc.› است و …» with the Latin name isolated. */
-function ownership() {
-  const [before, after] = ui.footerOwnership.split('Ashavid Inc.');
+function ownership(line: string) {
+  const [before, after] = line.split('Ashavid Inc.');
   return (
     <>
       {before}

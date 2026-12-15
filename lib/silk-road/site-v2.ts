@@ -3,7 +3,8 @@
 // The website v2 (C04 Silk Road) switches, one per locale.
 //   · Persian: NEXT_PUBLIC_SITE_V2 === "1" (live since 15 Dec 2026).
 //   · Any other locale: listed in NEXT_PUBLIC_SITE_V2_LOCALES, comma-separated
-//     (e.g. "en"). Empty or unset: that locale keeps the current design.
+//     (e.g. "en"), gets the v2 shell (siteV2ShellFor); its pages move one
+//     template at a time. Empty or unset: that locale keeps the current design.
 // Each language can be switched on, and rolled back, on its own
 // (docs/i18n/multilingual-plan.md). isSiteV2() stays the Persian switch: its
 // callers ask about the Persian site. See .env.example.
@@ -24,10 +25,24 @@ export function siteV2Locales(env: Env = process.env): string[] {
     .filter((item) => item && item !== 'fa');
 }
 
-/** Does this locale get the Silk Road shell and pages? */
-export function siteV2For(locale: string, env: Env = process.env): boolean {
+/**
+ * Does this locale get the v2 shell (header, gold band, footer)? Persian on
+ * its switch; another locale when NEXT_PUBLIC_SITE_V2_LOCALES lists it. Only
+ * the (public) layout asks this: the pages keep their own design until their
+ * v2 template exists in that language.
+ */
+export function siteV2ShellFor(locale: string, env: Env = process.env): boolean {
   if (locale === 'fa') return isSiteV2(env);
   return siteV2Locales(env).includes(locale);
+}
+
+/**
+ * Does this locale get the v2 page templates? Persian only: the templates
+ * carry Persian copy. An English template is switched on by its own check
+ * when it is built, not here, so listing "en" never puts Persian on /en.
+ */
+export function siteV2For(locale: string, env: Env = process.env): boolean {
+  return locale === 'fa' && isSiteV2(env);
 }
 
 /** /destinations (template 01) exists only in Persian, only with the switch on; otherwise 404. */

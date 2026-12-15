@@ -6,14 +6,13 @@
 // ============================================================================
 'use client';
 
-import { destinationsLabels } from '@/content/fa/silk-road-labels';
+import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/navigation';
 import Flag from '@/components/fa/Flag';
-import { flagFor } from '@/lib/fa/flags';
+import { flagForLocale, sharedFlagForLocale } from '@/lib/fa/flags';
 import { trackNav } from '@/lib/analytics';
-import { sharedFlag } from '@/components/nav/DestinationsPanel';
 import type { NavCopy } from '@/lib/nav';
 
 export function SrStatusTag({ status }: { status: string }) {
@@ -29,14 +28,21 @@ type Props = {
   nav: NavCopy;
   pathname: string;
   onNavigate: () => void;
+  locale?: ShellLocale;
 };
 
 const linkFocus =
   'focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold';
 
-export default function SrDestinationsPanel({ id, nav, pathname, onNavigate }: Props) {
+export default function SrDestinationsPanel({ id, nav, pathname, onNavigate, locale = 'fa' }: Props) {
+  const copy = shellCopy(locale);
+  const rtl = copy.dir === 'rtl';
+  const Arrow = rtl ? ArrowLeft : ArrowRight;
+  const all = copy.allDestinations;
+  // Flag names are Persian («پرچم کانادا»); beside an English label the flag is decoration only.
+  const flagWrap = (el: React.ReactNode) => (rtl ? el : <span aria-hidden="true" className="flex shrink-0">{el}</span>);
   const click = (label: string, href: string, area: 'mega' | 'cta' = 'mega') => {
-    trackNav({ locale: 'fa', area, label, href });
+    trackNav({ locale, area, label, href });
     onNavigate();
   };
 
@@ -44,19 +50,19 @@ export default function SrDestinationsPanel({ id, nav, pathname, onNavigate }: P
     <div id={id} className="rounded-sr-card border-t-2 border-sr-gold bg-sr-navy p-7 text-white shadow-2xl">
       <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.2fr)] gap-7">
         {nav.regions.map((region) => {
-          const flag = sharedFlag(region.links);
+          const flag = sharedFlagForLocale(region.links, locale);
           return (
             <div key={region.key} className="min-w-0">
               <p id={`${id}-${region.key}`} className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs font-bold text-sr-gold">
                 <span className="flex items-center gap-2">
-                  {flag && <Flag code={flag} className="h-3 w-auto shrink-0 text-white" />}
+                  {flag && flagWrap(<Flag code={flag} className="h-3 w-auto shrink-0 text-white" />)}
                   {region.title}
                 </span>
-                <span className="text-white/60" aria-hidden="true">{region.links.length.toLocaleString('fa-IR')}</span>
+                <span className="text-white/60" aria-hidden="true">{region.links.length.toLocaleString(copy.numberLocale)}</span>
               </p>
               <ul aria-labelledby={`${id}-${region.key}`} className="flex flex-col gap-2">
                 {region.links.map((l) => {
-                  const own = !flag ? flagFor(l.href) : null;
+                  const own = !flag ? flagForLocale(l.href, locale) : null;
                   const current = pathname === l.href;
                   return (
                     <li key={l.href}>
@@ -68,7 +74,7 @@ export default function SrDestinationsPanel({ id, nav, pathname, onNavigate }: P
                           l.isNew || current ? 'text-sr-gold' : 'text-white/85'
                         }`}
                       >
-                        {own && <Flag code={own} className="mt-[0.2em] h-4 w-auto shrink-0 text-white" />}
+                        {own && flagWrap(<Flag code={own} className="mt-[0.2em] h-4 w-auto shrink-0 text-white" />)}
                         <span>
                           {l.label}
                           {l.status && <SrStatusTag status={l.status} />}
@@ -93,16 +99,18 @@ export default function SrDestinationsPanel({ id, nav, pathname, onNavigate }: P
               className="group inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-sr-gold px-5 py-2.5 text-sm font-bold text-sr-navy transition-colors duration-150 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold"
             >
               {nav.start.quiz.action}
-              <ArrowLeft className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" aria-hidden="true" />
+              <Arrow className={`h-4 w-4 transition-transform duration-150 ${rtl ? 'motion-safe:group-hover:-translate-x-0.5' : 'motion-safe:group-hover:translate-x-0.5'}`} aria-hidden="true" />
             </Link>
           </div>
           <ul className="flex flex-col gap-2">
             {/* /destinations is v2 only, so it is added here, not in lib/nav.ts (shared with the old header). */}
-            <li>
-              <Link href="/destinations" onClick={() => click(destinationsLabels.navAll, '/destinations')} className={`text-[15px] font-bold text-white transition-colors duration-150 hover:text-sr-gold ${linkFocus}`}>
-                {destinationsLabels.navAll}
-              </Link>
-            </li>
+            {all && (
+              <li>
+                <Link href={all.href} onClick={() => click(all.menuLabel, all.href)} className={`text-[15px] font-bold text-white transition-colors duration-150 hover:text-sr-gold ${linkFocus}`}>
+                  {all.menuLabel}
+                </Link>
+              </li>
+            )}
             {nav.start.links.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} onClick={() => click(l.label, l.href)} className={`text-[15px] text-white/85 transition-colors duration-150 hover:text-sr-gold ${linkFocus}`}>

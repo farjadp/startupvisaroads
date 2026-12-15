@@ -16,6 +16,7 @@ export default function SrTrackedLink({
   label,
   className,
   children,
+  locale = 'fa',
 }: {
   href: string;
   area: 'header' | 'footer' | 'cta' | 'page';
@@ -23,6 +24,8 @@ export default function SrTrackedLink({
   label?: string;
   className?: string;
   children: React.ReactNode;
+  /** Analytics locale; the Persian site by default. */
+  locale?: 'en' | 'fa';
 }) {
   // next-intl's Link adds the locale; never let a caller's /fa or /en double it.
   const path = localeless(href);
@@ -30,7 +33,7 @@ export default function SrTrackedLink({
     <Link
       href={path}
       className={className}
-      onClick={() => trackNav({ locale: 'fa', area, label: label ?? (typeof children === 'string' ? children : path), href: path })}
+      onClick={() => trackNav({ locale, area, label: label ?? (typeof children === 'string' ? children : path), href: path })}
     >
       {children}
     </Link>

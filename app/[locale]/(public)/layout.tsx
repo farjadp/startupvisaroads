@@ -7,7 +7,7 @@ import AppBar from "@/components/AppBar";
 import { appBarCopy } from "@/content/app-card";
 import { ROUTES_V2 } from "@/lib/routes-v2";
 import { setRequestLocale } from 'next-intl/server';
-import { siteV2For } from "@/lib/silk-road/site-v2";
+import { siteV2ShellFor } from "@/lib/silk-road/site-v2";
 import SrHeader from "@/components/silk-road/SrHeader";
 import SrCtaBand from "@/components/silk-road/SrCtaBand";
 import SrFooter from "@/components/silk-road/SrFooter";
@@ -23,24 +23,26 @@ export default async function PublicLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // Website v2 (C04 Silk Road): Persian only, behind NEXT_PUBLIC_SITE_V2. The
+  // Website v2 (C04 Silk Road): Persian behind NEXT_PUBLIC_SITE_V2, other
+  // locales behind NEXT_PUBLIC_SITE_V2_LOCALES (lib/silk-road/site-v2.ts). The
   // old inner-page contact box (ContactCTA) is not rendered: its booking
   // link, phone, WhatsApp, Telegram and emails are in the gold band, and its
   // YouTube link and the Telegram channel in the footer — no action is lost.
   // data-sr-shell marks the v2 shell (globals.css: focus ring, selection) and
   // carries its two fonts (lib/silk-road/fonts.ts) and the 15px / 1.85 body.
-  if (siteV2For(locale)) {
+  if (siteV2ShellFor(locale)) {
+    const shellLocale = locale === 'fa' ? 'fa' : 'en';
     preloadSrFonts();
     return (
       <div data-sr-shell="" className={`flex min-h-screen flex-grow flex-col bg-sr-parchment text-sr-mulberry ${srShellFontClass}`}>
         <PageTracker />
-        <SrHeader />
+        <SrHeader locale={shellLocale} />
         <main id="main-content" tabIndex={-1} className="flex-grow pt-20 focus:outline-none">
           {children}
         </main>
-        <SrCtaBand />
-        <SrFooter />
-        <AppBar locale="fa" copy={appBarCopy('fa', ROUTES_V2.length)} />
+        <SrCtaBand locale={shellLocale} />
+        <SrFooter locale={shellLocale} />
+        <AppBar locale={shellLocale} copy={appBarCopy(shellLocale, ROUTES_V2.length)} />
       </div>
     );
   }

@@ -1,7 +1,8 @@
 // ============================================================================
 // Component: components/silk-road/SrCtaBand.tsx
-// The gold call-to-action band above the footer on every Persian page when
-// website v2 is on. Copy: content/fa/silk-road.ts (approved 13 Dec 2026).
+// The gold call-to-action band above the footer on every v2 page. Copy:
+// content/silk-road/shell.ts (Persian approved 13 Dec 2026; English from the
+// live ContactCTA it replaces). The home-page swap below is Persian only.
 // On the home page it takes the place of the old closing «گفت‌وگو کنیم»,
 // which pointed at /contact — the second button keeps that path.
 //
@@ -18,8 +19,8 @@
 // section up (the home's five channels) and in the footer.
 // ============================================================================
 import React from 'react';
-import { ArrowLeft, Mail, MessageCircle, Phone, Send } from 'lucide-react';
-import { ctaBand, ui } from '@/content/fa/silk-road';
+import { ArrowLeft, ArrowRight, Mail, MessageCircle, Phone, Send } from 'lucide-react';
+import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
 import { MAIN_CONTACT } from '@/content/contact';
 import SrTrackedLink from './SrTrackedLink';
 import SrUnlessHere from './SrUnlessHere';
@@ -30,9 +31,11 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 const rowLink = `inline-flex min-h-11 items-center gap-2 rounded-sm font-bold underline-offset-4 transition-colors duration-150 hover:underline ${focusRing}`;
 
-export default function SrCtaBand() {
-  return (
-    <SrOnHome home={<SrHomeClosing />}>
+export default function SrCtaBand({ locale = 'fa' }: { locale?: ShellLocale }) {
+  const { ctaBand, ui, dir } = shellCopy(locale);
+  const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
+  const nudge = dir === 'rtl' ? 'motion-safe:group-hover:-translate-x-1' : 'motion-safe:group-hover:translate-x-1';
+  const band = (
     <section aria-labelledby="sr-cta-band-title" className="bg-sr-saffron px-[5.5%] pb-[52px] pt-20 font-sr text-[15px] leading-[1.85] text-sr-mulberry-deep">
       {/* Stitch .sr-closing-cta */}
       <div className="mx-auto flex max-w-[1180px] flex-col items-start gap-8 md:flex-row md:flex-wrap md:items-center md:justify-between">
@@ -76,17 +79,19 @@ export default function SrCtaBand() {
           <SrTrackedLink
             href={ctaBand.primary.href}
             area="cta"
+            locale={locale}
             className={`group inline-flex min-h-[52px] items-center justify-center gap-3 rounded-full bg-sr-mulberry-deep px-7 py-3 text-[15px] font-black text-sr-parchment transition-colors duration-200 hover:bg-sr-mulberry ${focusRing}`}
             label={ctaBand.primary.label}
           >
             {ctaBand.primary.label}
-            <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+            <Arrow aria-hidden="true" className={`h-4 w-4 transition-transform duration-150 ${nudge}`} />
           </SrTrackedLink>
           </SrUnlessHere>
           <SrUnlessHere href={ctaBand.secondary.href}>
           <SrTrackedLink
             href={ctaBand.secondary.href}
             area="cta"
+            locale={locale}
             className={`inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-sr-mulberry-deep px-6 py-3 text-[15px] font-extrabold text-sr-mulberry-deep transition-colors duration-200 hover:bg-sr-mulberry-deep hover:text-sr-parchment ${focusRing}`}
           >
             {ctaBand.secondary.label}
@@ -95,6 +100,7 @@ export default function SrCtaBand() {
         </div>
       </div>
     </section>
-    </SrOnHome>
   );
+  // The Persian home has its own closing band (SrHomeClosing); the English home is not on v2 yet.
+  return locale === 'fa' ? <SrOnHome home={<SrHomeClosing />}>{band}</SrOnHome> : band;
 }
