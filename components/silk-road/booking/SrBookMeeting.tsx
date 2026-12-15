@@ -7,9 +7,10 @@
 // CTA band and the footer.
 //
 // Booking: when own booking is on (spec 19-1 phase 2, lib/booking/config
-// bookingMode), the desk's white pane is our own flow (SrOwnBooking), with
-// this workspace and Google's click-to-load frame kept as its automatic
-// fallback. When it is off, the pane is Google's frame, exactly as before.
+// bookingMode), the desk's white pane is our own flow (SrOwnBooking). When it
+// is off, or the calendar fails at run time, the pane is SrBookingUnavailable
+// (Telegram and WhatsApp). Google's appointment frame is no longer offered
+// (15 Dec 2026).
 // ============================================================================
 import React from 'react';
 import JsonLd from '@/components/JsonLd';
@@ -18,10 +19,9 @@ import { breadcrumbJsonLd } from '@/lib/fa/content';
 import { MAIN_CONTACT } from '@/content/contact';
 import { bookingLabels as L } from '@/content/fa/silk-road-labels';
 import { ctaBand } from '@/content/fa/silk-road';
-import { BOOKING_EMBED_URL, BOOKING_PAGE_URL } from '@/lib/silk-road/booking';
 import SrDesk from '../SrDesk';
 import SrBookingBar from './SrBookingBar';
-import SrBookingWorkspace from './SrBookingWorkspace';
+import SrBookingUnavailable from './SrBookingUnavailable';
 import SrBookingAside from './SrBookingAside';
 import SrAfterBookingTicket from './SrAfterBookingTicket';
 import SrBookingRules from './SrBookingRules';
@@ -51,42 +51,19 @@ export default function SrBookMeeting({ title, description, image }: { title: st
     ]),
   ];
 
-  const workspace = (
-      <SrBookingWorkspace
-        title={L.workspaceTitle}
-        embedUrl={BOOKING_EMBED_URL}
-        pageUrl={BOOKING_PAGE_URL}
-        telegramUrl={MAIN_CONTACT.telegram}
-        whatsappUrl={MAIN_CONTACT.whatsapp}
-        frameCopy={{
-          frameTitle: L.frameTitle,
-          open: L.open,
-          opening: L.opening,
-          tag: L.tag,
-          thirdParty: L.thirdParty,
-          slow: L.slow,
-          newTab: L.newTab,
-          newWindow: L.newWindow,
-          skipFrame: L.skipFrame,
-          telegram: L.telegram,
-        }}
-        clocks={{ zones: L.zones, label: L.clocksLabel, workingHours: L.workingHours, note: L.clockNote }}
-        alternatives={L.alternatives}
-        whatsappLabel={L.whatsapp}
-      />
-  );
+  const unavailable = <SrBookingUnavailable newWindow={L.newWindow} />;
   const own = bookingMode() !== 'off';
   const main = own ? (
     <>
       <noscript>
         <p className="mx-[18px] mt-6 rounded-sr-card bg-sr-blush-tint px-4 py-3 text-[13.5px] leading-[1.8] text-sr-mulberry-ink sm:mx-7 lg:mx-9">
           {flow.noscript}{' '}
-          <a href={BOOKING_PAGE_URL} className="font-bold underline underline-offset-4">
-            {L.newTab}
-          </a>
-          {' · '}
           <a href={MAIN_CONTACT.telegram} className="font-bold underline underline-offset-4">
             {L.telegram}
+          </a>
+          {' · '}
+          <a href={MAIN_CONTACT.whatsapp} className="font-bold underline underline-offset-4">
+            {L.whatsapp}
           </a>
         </p>
       </noscript>
@@ -96,20 +73,20 @@ export default function SrBookMeeting({ title, description, image }: { title: st
         retentionMonths={retentionMonths()}
         privacyHref="/en/privacy"
         telegramUrl={MAIN_CONTACT.telegram}
-        fallback={workspace}
+        fallback={unavailable}
         create={createBookingAction}
         view={viewBookingAction}
         cancel={cancelBookingAction}
       />
     </>
   ) : (
-    workspace
+    unavailable
   );
 
   return (
     <div className="w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink">
       <JsonLd data={ld} />
-      <SrBookingBar title={L.h1} steps={own ? [] : L.steps} stepsLabel={L.stepsLabel} crumbs={[{ label: L.crumbHome, href: '/' }, { label: L.crumb }]} />
+      <SrBookingBar title={L.h1} steps={[]} stepsLabel={L.stepsLabel} crumbs={[{ label: L.crumbHome, href: '/' }, { label: L.crumb }]} />
 
       <div className="px-4 pb-[38px] pt-7 md:px-[5.5%]">
         <div className="mx-auto max-w-sr-desk">
