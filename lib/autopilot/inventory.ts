@@ -14,6 +14,7 @@ import type { Locale } from '@/lib/seo';
 import { tagsOf, type Tagged } from './diversity';
 import { pillarOf, type Pillar } from './pillars';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
+import { REFUSED_MEMORY_DAYS, refusedAsRepeat } from './repeats';
 
 export type LinkTarget = {
   path: string; // locale-agnostic, e.g. /pnp/ontario
@@ -25,6 +26,15 @@ export type Inventory = {
   locale: Locale;
   targets: LinkTarget[];
   recentTitles: string[];
+  /**
+   * Every published title read for this run (up to 400), for the repeat
+   * check on planned briefs. recentTitles stays the 60 the prompt can carry.
+   */
+  publishedTitles?: string[];
+  /** Titles held as a DRAFT in the last 30 days: not published, but not to be planned again either. */
+  heldTitles?: string[];
+  /** Titles refused as a repeat in the last REFUSED_MEMORY_DAYS (repeats.ts), so a refused subject is not planned again tomorrow. */
+  refusedTitles?: string[];
   /** Backlog topic ids already published, or held as a DRAFT in the last 30 days, read back off the articles themselves. */
   recentTopicSlugs: string[];
   /** Keywords already spent, so the planner is never handed one twice. */
@@ -153,7 +163,7 @@ const HELD_TOPIC_DAYS = 30;
 
 export async function buildInventory(locale: Locale): Promise<Inventory> {
   await ensureDefaultCategories();
-  const [cats, recent, held] = await Promise.all([
+  const [cats, recent, held, refusedRuns] = await Promise.all([
     prisma.category.findMany({ select: { name: true, slug: true }, orderBy: { name: 'asc' } }),
     prisma.article.findMany({
       where: { status: 'PUBLISHED', locale, AND: [NOT_WITHDRAWN] },
@@ -168,10 +178,21 @@ export async function buildInventory(locale: Locale): Promise<Inventory> {
     // may still publish them — but not to be picked again tomorrow either:
     // the Persian lane drafted the same military-service topic nine mornings
     // running (8–16 Oct 2026) because only PUBLISHED rows marked it written.
+    // Every draft of the last 30 days, not only backlog ones: the topicSeed
+    // filter is applied below for the slugs, while the titles of all of them
+    // feed the repeat check. A planner subject held as a DRAFT (no official
+    // citation) was planned again the next morning, four times for Tallinn.
     prisma.article.findMany({
-      where: { status: 'DRAFT', locale, topicSeed: { contains: '[topic:' }, createdAt: { gte: new Date(Date.now() - HELD_TOPIC_DAYS * 86_400_000) } },
-      select: { topicSeed: true },
+      where: { status: 'DRAFT', locale, createdAt: { gte: new Date(Date.now() - HELD_TOPIC_DAYS * 86_400_000) } },
+      select: { title: true, topicSeed: true },
+      orderBy: { createdAt: 'desc' },
       take: 100,
+    }),
+    prisma.autopilotRun.findMany({
+      where: { locale, skipped: { not: null }, startedAt: { gte: new Date(Date.now() - REFUSED_MEMORY_DAYS * 86_400_000) } },
+      select: { skipped: true },
+      orderBy: { startedAt: 'desc' },
+      take: 60,
     }),
   ]);
   const topicSlug = (a: { topicSeed: string | null }) => /\[topic:([a-z0-9-]+)\]/.exec(a.topicSeed ?? '')?.[1];
@@ -186,7 +207,10 @@ export async function buildInventory(locale: Locale): Promise<Inventory> {
     locale,
     targets,
     recentTitles: recent.slice(0, 60).map((a) => a.title),
-    recentTopicSlugs: [...recent, ...held].map(topicSlug).filter((s): s is string => Boolean(s)),
+    publishedTitles: recent.map((a) => a.title),
+    heldTitles: held.map((a) => a.title),
+    refusedTitles: [...new Set(refusedRuns.flatMap((r) => refusedAsRepeat(r.skipped)))],
+    recentTopicSlugs: [...recent, ...held.filter((a) => a.topicSeed?.includes('[topic:'))].map(topicSlug).filter((s): s is string => Boolean(s)),
     usedKeywords: recent
       .map((a) => /\[kw:([^\]]+)\]/.exec(a.topicSeed ?? '')?.[1])
       .filter((s): s is string => Boolean(s)),
@@ -195,6 +219,11 @@ export async function buildInventory(locale: Locale): Promise<Inventory> {
     recentPillars: recent.slice(0, 30).map((a) => pillarOf(a)),
     categories: cats,
   };
+}
+
+/** Every title a planned brief must not repeat: published, held as a draft, or refused as a repeat lately. */
+export function titlesToAvoid(inv: Pick<Inventory, 'recentTitles' | 'publishedTitles' | 'heldTitles' | 'refusedTitles'>): string[] {
+  return [...new Set([...(inv.publishedTitles ?? inv.recentTitles), ...(inv.heldTitles ?? []), ...(inv.refusedTitles ?? [])])];
 }
 
 /** The inventory block every writer prompt pastes verbatim. */

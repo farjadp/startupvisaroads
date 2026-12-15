@@ -353,7 +353,12 @@ export async function runPlanned(n: number, locale: Locale, opts: RunOpts = {}):
     const fallback = pillarsByNeed(inv.recentPillars)[1];
     if (fallback) {
       try {
-        const extra = await planBriefs(n + 1, inv, fallback);
+        // Whatever this run already wrote or refused counts as written: the
+        // backlog hands its leftovers to every pillar, so without this the
+        // fallback on 15 Dec 2026 re-wrote the two briefs it had just refused.
+        const tried = briefs.map((b) => b.workingTitle);
+        const fallbackInv = { ...inv, heldTitles: [...(inv.heldTitles ?? []), ...tried, ...result.created.map((c) => c.title), ...result.skipped.map((s) => s.title)] };
+        const extra = (await planBriefs(n + 1, fallbackInv, fallback)).filter((b) => !tried.includes(b.workingTitle));
         result.warnings.push({ warning: `fell back to pillar ${fallback}: every brief for ${pillarForToday(inv.recentPillars)} was refused` });
         for (const brief of extra) {
           if (quotaCount(result, publish) >= n) break;
