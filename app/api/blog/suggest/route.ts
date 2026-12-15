@@ -1,14 +1,15 @@
 // ============================================================================
 // GET /api/blog/suggest?q=… — the v2 magazine's search suggestions (spec 09
-// §5b). Read-only. Same filter as getBlogIndexData's search (Persian,
-// PUBLISHED, not withdrawn, title + excerpt, case-insensitive), newest
-// first, at most six, so a suggestion is always on the results page too.
+// §5b). Read-only. Same matcher as the v2 results page (Persian, PUBLISHED,
+// not withdrawn, every normalised word in title + excerpt: matchesSearch,
+// spec 16 open question 1), newest first, at most six, so a suggestion is
+// always on the results page too.
 // Returns JSON only; /api/ is disallowed in robots.ts.
 // ============================================================================
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
-import { JOURNAL_QUERY_MAX, matchesLiveSearch, readingMinutes } from '@/lib/silk-road/journal';
+import { JOURNAL_QUERY_MAX, matchesSearch, readingMinutes } from '@/lib/silk-road/journal';
 import { normaliseFa } from '@/lib/silk-road/destinations';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 
@@ -27,7 +28,7 @@ export async function GET(req: Request) {
       select: { slug: true, title: true, excerpt: true, content: true },
     });
     const items = rows
-      .filter((r) => matchesLiveSearch(r, q))
+      .filter((r) => matchesSearch(r, q))
       .slice(0, MAX)
       .map((r) => ({ slug: r.slug, title: r.title, minutes: readingMinutes(r.content) }));
     return NextResponse.json({ items }, { headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=60' } });

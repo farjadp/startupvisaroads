@@ -81,10 +81,11 @@ describe('journal: archive URL state (spec 10 §5a)', () => {
   it('builds the live href strings for page ≥ 2 and drops page 1', () => {
     const s = { q: '', category: '', sort: 'newest' as const };
     for (const p of [2, 3, 14]) expect(archiveHref(s, { page: p })).toBe(buildBlogPageHref(p, {}));
-    expect(archiveHref({ q: 'ENISA', category: 'canada', sort: 'newest' }, { page: 2 })).toBe(buildBlogPageHref(2, { category: 'canada', q: 'ENISA' }));
+    // A search's default order (relevance, spec 16) keeps the live string.
+    expect(archiveHref({ q: 'ENISA', category: 'canada', sort: 'relevant' }, { page: 2 })).toBe(buildBlogPageHref(2, { category: 'canada', q: 'ENISA' }));
     expect(archiveHref(s, { page: 1 })).toBe('/blog');
     expect(archiveHref({ ...s, sort: 'oldest' }, { page: 2 })).toBe('/blog?page=2&sort=oldest');
-    expect(archiveHref({ q: 'ویزا', category: '', sort: 'newest' })).toBe('/blog?q=%D9%88%DB%8C%D8%B2%D8%A7');
+    expect(archiveHref({ q: 'ویزا', category: '', sort: 'relevant' })).toBe('/blog?q=%D9%88%DB%8C%D8%B2%D8%A7');
   });
 
   it('windows page numbers around the current one', () => {

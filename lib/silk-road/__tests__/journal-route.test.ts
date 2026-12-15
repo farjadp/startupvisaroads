@@ -24,6 +24,12 @@ describe('/api/blog/suggest (spec 09 §5b)', () => {
     expect(res.headers.get('Cache-Control')).toContain('s-maxage=600');
   });
 
+  it('matches normalised words in any order, as the results page does (spec 16 open question 1)', async () => {
+    const { GET } = await import('@/app/api/blog/suggest/route');
+    const res = await GET(new Request(`http://x/api/blog/suggest?q=${encodeURIComponent('استارتاپ ويزاي')}`));
+    expect((await res.json()).items.map((i: { slug: string }) => i.slug)).toEqual(['b']);
+  });
+
   it('needs two characters, and answers 404 with v2 off', async () => {
     const { GET } = await import('@/app/api/blog/suggest/route');
     expect(await (await GET(new Request('http://x/api/blog/suggest?q=a'))).json()).toEqual({ items: [] });

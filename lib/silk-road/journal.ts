@@ -88,7 +88,12 @@ export function homeSlots<T>(featured: T | null, grid: T[]): { lead: T | null; b
 // 10: archive URL state (spec 10 §5a). The query string is the only state.
 // ---------------------------------------------------------------------------
 
-export type JournalSort = 'newest' | 'oldest';
+/**
+ * `relevant` is the default of a search (spec 16 §5e, open question 2) and
+ * never appears in a URL; `newest` is the archive's default and appears in a
+ * URL only on a search (`sort=newest`), so every URL 10 emits keeps its string.
+ */
+export type JournalSort = 'newest' | 'oldest' | 'relevant';
 
 export type ArchiveState = {
   page: number;
@@ -110,7 +115,9 @@ export function parseArchiveState(sp: Params): ArchiveState {
   const page = rawPage !== '' && pageValid ? parsed : 1;
   const q = one(sp.q).trim().slice(0, JOURNAL_QUERY_MAX).trim();
   const category = one(sp.category).trim();
-  const sort: JournalSort = one(sp.sort) === 'oldest' ? 'oldest' : 'newest';
+  const rawSort = one(sp.sort);
+  // A search reads absent as relevance and accepts sort=newest; without a search newest is the default.
+  const sort: JournalSort = rawSort === 'oldest' ? 'oldest' : q && rawSort !== 'newest' ? 'relevant' : 'newest';
   return { page, pageValid, q, category, sort };
 }
 
@@ -139,6 +146,7 @@ export function archiveHref(state: Pick<ArchiveState, 'q' | 'category' | 'sort'>
   if (s.q) params.set('q', s.q);
   if (s.page && s.page > 1) params.set('page', String(s.page));
   if (s.sort === 'oldest') params.set('sort', 'oldest');
+  else if (s.sort === 'newest' && s.q) params.set('sort', 'newest');
   const qs = params.toString();
   return qs ? `/blog?${qs}` : '/blog';
 }
@@ -365,3 +373,137 @@ export function readFraction(top: number, height: number, vh: number): number {
 
 /** The TOC rail's «٪» label: whole percent in Persian digits. */
 export const readPercentLabel = (f: number) => `${toPersianDigits(Math.round(Math.min(1, Math.max(0, f)) * 100))}٪`;
+
+// --- 16: search results (spec 16 §5) -----------------------------------------
+
+/** A search state (template 16): any `q`, with or without category, sort or page. */
+export const isSearchState = (s: Pick<ArchiveState, 'q'>) => Boolean(s.q);
+
+/** Longest list of words a search keeps (spec 16 §4). */
+export const SEARCH_TOKENS_MAX = 8;
+
+/** The normalised words of a query, each once, at most eight. */
+export function searchTokens(q: string): string[] {
+  return [...new Set(normaliseFa(q).split(' ').filter(Boolean))].slice(0, SEARCH_TOKENS_MAX);
+}
+
+/**
+ * Does an article match a search (spec 16 open question 1)? Every normalised
+ * word of the query somewhere in the normalised title + excerpt, so word order,
+ * ي/ك, ZWNJ, hyphens and Persian/Latin digits no longer break a match.
+ */
+export function matchesSearch(a: { title: string; excerpt: string | null }, q: string): boolean {
+  const tokens = searchTokens(q);
+  if (!tokens.length) return true;
+  const hay = normaliseFa(`${a.title} ${a.excerpt ?? ''}`);
+  return tokens.every((t) => hay.includes(t));
+}
+
+/** «مرتبط‌ترین» (spec 16 §5e): 3 every word in the title, 2 some, 1 only in the excerpt. */
+export function relevanceScore(a: { title: string }, tokens: string[]): number {
+  const title = normaliseFa(a.title);
+  const inTitle = tokens.filter((t) => title.includes(t)).length;
+  if (tokens.length && inTitle === tokens.length) return 3;
+  return inTitle > 0 ? 2 : 1;
+}
+
+/** Rows in the order a sort asks for; relevance ties fall back to newest first. */
+export function orderResults<T extends { title: string; createdAt: Date | string }>(rows: T[], sort: JournalSort, q: string): T[] {
+  const time = (r: T) => new Date(r.createdAt).getTime();
+  if (sort === 'oldest') return [...rows].sort((a, b) => time(a) - time(b));
+  if (sort === 'newest') return [...rows].sort((a, b) => time(b) - time(a));
+  const tokens = searchTokens(q);
+  return rows
+    .map((r) => ({ r, s: relevanceScore(r, tokens) }))
+    .sort((a, b) => b.s - a.s || time(b.r) - time(a.r))
+    .map((x) => x.r);
+}
+
+export type HighlightRun = { text: string; hit: boolean };
+
+/** Most marks one title or excerpt carries (spec 16 creative 1). */
+export const HIGHLIGHT_MAX = 6;
+
+/**
+ * The text cut into runs, the query's words marked (spec 16 creative 1).
+ * Matching runs on the normalised text with an index map back to the
+ * original, so a ZWNJ, an Arabic ي/ك or a Persian digit inside a word still
+ * marks the right span. One-letter words are not marked. The runs joined are
+ * the original text, unchanged.
+ */
+export function highlightRuns(text: string, q: string, max = HIGHLIGHT_MAX): HighlightRun[] {
+  const tokens = searchTokens(q).filter((t) => t.length >= 2);
+  if (!text || !tokens.length) return text ? [{ text, hit: false }] : [];
+  // Normalise one code point at a time, remembering where each output character came from.
+  let norm = '';
+  const from: number[] = [];
+  const to: number[] = [];
+  let i = 0;
+  for (const ch of text) {
+    const out = /\s/.test(ch) ? ' ' : normaliseFa(ch);
+    for (const c of out) {
+      norm += c;
+      from.push(i);
+      to.push(i + ch.length);
+    }
+    i += ch.length;
+  }
+  const ranges: [number, number][] = [];
+  for (const t of tokens) {
+    for (let at = norm.indexOf(t); at >= 0; at = norm.indexOf(t, at + t.length)) ranges.push([from[at], to[at + t.length - 1]]);
+  }
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged: [number, number][] = [];
+  for (const r of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+    else merged.push([...r]);
+  }
+  const runs: HighlightRun[] = [];
+  let pos = 0;
+  for (const [a, b] of merged.slice(0, max)) {
+    if (a > pos) runs.push({ text: text.slice(pos, a), hit: false });
+    runs.push({ text: text.slice(a, b), hit: true });
+    pos = b;
+  }
+  if (pos < text.length) runs.push({ text: text.slice(pos), hit: false });
+  return runs;
+}
+
+/**
+ * The status line of a search (spec 16 §5e), as three parts so the query can
+ * sit in its own <bdi>: «‹n› مقاله برای «» + q + «»[ در ‹category›][، ‹g› راهنما][ · صفحه‌ی N از T]».
+ */
+export function searchStatus(
+  state: Pick<ArchiveState, 'q' | 'page'>,
+  total: number,
+  guides: number,
+  categoryLabel: string | null,
+  totalPages = 1,
+): [string, string, string] {
+  const tail = [
+    '»',
+    categoryLabel ? ` در ${categoryLabel}` : '',
+    guides > 0 ? `، ${toPersianDigits(guides)} راهنما` : '',
+    state.page > 1 ? ` · صفحه‌ی ${toPersianDigits(state.page)} از ${toPersianDigits(totalPages)}` : '',
+  ].join('');
+  return [`${toPersianDigits(total)} مقاله برای «`, state.q, tail];
+}
+
+export type QuickTopic = { key: string; name: string; count: number };
+
+/**
+ * «موضوعات سریع» (spec 16 §5f): computed, never chosen. Live articles per
+ * country from their tags (countriesOfTags), the top four by count among
+ * countries the query does not already name; none when fewer than two resolve.
+ */
+export function quickTopics(tagRows: string[][], q: string, take = 4): QuickTopic[] {
+  const tokens = searchTokens(q);
+  const counts = new Map<string, number>();
+  for (const tags of tagRows) for (const k of countriesOfTags(tags)) counts.set(k, (counts.get(k) ?? 0) + 1);
+  const topics = COUNTRY_LEXICON.filter((c) => counts.has(c.key) && !c.words.some((w) => tokens.includes(w)))
+    .map((c) => ({ key: c.key, name: c.name, count: counts.get(c.key) ?? 0 }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'fa'))
+    .slice(0, take);
+  return topics.length >= 2 ? topics : [];
+}

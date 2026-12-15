@@ -133,7 +133,7 @@ export default function SrJournalArchive({
                 )}
               </div>
               <div className="flex items-center gap-3 max-md:w-full max-md:justify-end">
-                <SrSortSelect value={state.sort} hidden={{ q: state.q, category: state.category }} />
+                <SrSortSelect value={state.sort === 'oldest' ? 'oldest' : 'newest'} hidden={{ q: state.q, category: state.category }} />
                 <SrViewToggle initial={view} targetId="archive-list" />
               </div>
             </div>
