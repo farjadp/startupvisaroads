@@ -1,19 +1,20 @@
 // ============================================================================
 // Component: components/silk-road/contact/SrContactPage.tsx
-// Template 22, /fa/contact in v2 (spec 22). Pale hero with the live
-// disclaimer in the boundary card; the six live channels as cards (channel
-// ۰۴ goes to /book-meeting, as 08 set); the live form beside its live intro;
-// the team's direct lines; the free session opens with our own booking's
-// step 1 (its first question; each answer continues on /book-meeting with
-// that answer filled in). No Google calendar on this page: the visitor
-// answers our questions first, then sees our calendar (spec 19-1). Copy is
-// content/fa/contact.ts, content/fa/booking.ts and ./words.ts. Not built until Farjad approves
-// the copy (spec 22 §6 Missing content): the expect card, context list,
-// aside FAQ, follow-up strip, privacy notice and message hint.
+// Template 22, /fa/contact in v2 (spec 22), laid out as 22-1 (spec 22-1,
+// folded in: no new route). Pale hero with the live disclaimer in the
+// boundary card; the direct channels (main line featured with call and
+// WhatsApp, general email, B2B email, Telegram); the route chooser
+// (assessment, free session, webinar, partnership — live channel copy)
+// beside the live form; the team's direct lines; the free session opens with
+// our own booking's step 1 (spec 19-1). Copy is content/fa/contact.ts,
+// content/fa/booking.ts, content/partners.ts and ./words.ts. Not built until
+// Farjad approves the copy: 22's expect card, context list, aside FAQ,
+// follow-up strip, privacy notice, message hint; 22-1's FAQ, brand panel
+// and context strip.
 // ============================================================================
 import React from 'react';
 import Image from 'next/image';
-import { ArrowLeft, CalendarDays, Clock, Compass, Handshake, Mail, MapPin, MessageCircle, Phone, Presentation, Send, Video } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, Mail, MapPin, MessageCircle, Phone, Send, Video } from 'lucide-react';
 import { Link } from '@/navigation';
 import { contact } from '@/content/fa/contact';
 import { MAIN_CONTACT } from '@/content/contact';
@@ -32,16 +33,25 @@ import SrBoundaryCard from '../SrBoundaryCard';
 import { CARD, OFF } from '../SrChoiceCard';
 import SrLatin from '../guide/SrLatin';
 import { goldPill, outlinePill, textLink } from '../buttons';
-import SrContactForm from './SrContactForm';
 import SrPhotoStack from './SrPhotoStack';
 import SrStickyBook from './SrStickyBook';
 import { contactWords as cw } from './words';
 import { contactJsonLd } from '@/lib/silk-road/contact-json-ld';
+import { chooserOptions } from '@/lib/silk-road/contact-chooser';
+import { PARTNER_COPY } from '@/content/partners';
+import SrContactDesk from './SrContactDesk';
 
 const H2 = 'text-[26px] font-black leading-[1.45] text-sr-mulberry md:text-[30px]';
 const BAND = 'px-4 md:px-[5.5%]';
 const FA_DIGITS = ['۱', '۲', '۳', '۴'];
 const NEW_TAB = <span className="sr-only"> (در پنجره‌ی تازه)</span>;
+const CARD_BASE = 'flex flex-col rounded-sr-panel border-[1.5px] p-6 transition-[border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none';
+const CARD_SOFT = 'border-sr-line-light bg-sr-blush-tint hover:border-sr-gold-dark hover:bg-white hover:shadow-sr-card';
+const LABEL = 'text-[12.5px] font-extrabold text-sr-gold-ink';
+const VALUE =
+  'mt-1 self-start rounded-sm font-sr-num text-[19px] font-bold text-sr-mulberry underline decoration-sr-saffron decoration-1 underline-offset-[6px] hover:text-sr-gold-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry';
+const NAVY_PILL =
+  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-sr-mulberry px-6 py-2 text-sm font-black text-white transition-[background-color,transform] duration-150 hover:bg-sr-mulberry-deep active:translate-y-px sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry';
 
 function ChannelLink({ href, label, primary }: { href: string; label: string; primary: boolean }) {
   const cls = primary ? `${textLink} text-[15px]` : `${textLink} text-[13.5px]`;
@@ -75,14 +85,18 @@ function ChannelLink({ href, label, primary }: { href: string; label: string; pr
   );
 }
 
-/** One icon per channel, in content order (Telegram, phone, assessment, session, webinar, B2B). */
-const CHANNEL_ICON = [Send, Phone, Compass, CalendarDays, Presentation, Handshake];
 
 export default function SrContactPage({ moments, team }: { moments: Moment[]; team: TeamMember[] }) {
   const c = contact;
   const callPhoto = moments.find((m) => m.url.includes('call')) ?? moments[0];
   const channels = contactChannelsV2(c.channels, assessmentLabels.contactQuizFix);
   const routes = splitRoutes(ROUTE_OPTIONS);
+  const byHref = (h: string) => channels.find((ch) => ch.cta.href.startsWith(h));
+  const main = byHref(MAIN_CONTACT.whatsapp);
+  const b2b = byHref(`mailto:${MAIN_CONTACT.b2bEmail}`);
+  const tg = byHref(MAIN_CONTACT.telegram);
+  const p = PARTNER_COPY.fa;
+  const options = chooserOptions(channels, { title: b2b?.title ?? p.eyebrow, sub: p.eyebrow, cta: p.ctaHow });
   return (
     <article className="font-sr">
       <JsonLd data={contactJsonLd()} />
@@ -177,62 +191,86 @@ export default function SrContactPage({ moments, team }: { moments: Moment[]; te
         </div>
       </section>
 
-      {/* Six ways, live order. */}
-      <section aria-labelledby="ct-channels" className={`bg-white py-12 lg:py-16 ${BAND}`}>
-        <h2 id="ct-channels" className="sr-only">
-          {cw.channelsHeading}
-        </h2>
-        <ul className="mx-auto grid max-w-sr-wide gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {channels.map((ch, i) => (
-            <Reveal
-              as="li"
-              key={ch.n}
-              delay={i * 0.05}
-              className="group flex flex-col rounded-sr-panel border-[1.5px] border-sr-line-light bg-white p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-sr-gold-dark hover:shadow-sr-card motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            >
-              <div className="flex items-center justify-between">
-                <span aria-hidden="true" className="grid size-12 place-items-center rounded-2xl bg-sr-blush text-sr-mulberry transition-[transform,background-color,color] duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-sr-mulberry group-hover:text-sr-saffron motion-reduce:transition-none motion-reduce:group-hover:transform-none">
-                  {React.createElement(CHANNEL_ICON[i] ?? Mail, { className: 'h-[22px] w-[22px]' })}
-                </span>
-                <span aria-hidden="true" className="text-xs font-black text-sr-ink-muted">{ch.n}</span>
-              </div>
-              <h3 className="mt-4 text-lg font-black text-sr-mulberry">{ch.title}</h3>
-              <p className="mt-1.5 flex-1 text-[14.5px] leading-[1.9] text-sr-ink">
-                <SrLatin text={ch.body} />
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5">
-                <ChannelLink href={ch.cta.href} label={ch.cta.label} primary />
-                {'secondary' in ch && ch.secondary && <ChannelLink href={ch.secondary.href} label={ch.secondary.label} primary={false} />}
-              </div>
+      {/* 22-1: direct channels first (main line featured), then the chooser beside the form. */}
+      <section aria-labelledby="ct-channels" className={`bg-sr-blush-tint pb-10 ${BAND}`}>
+        <div className="mx-auto max-w-sr-wide">
+          <h2 id="ct-channels" className="mb-5 text-xl font-black text-sr-mulberry">
+            {cw.directHeading}
+          </h2>
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {main && (
+              <Reveal as="li" className={`${CARD_BASE} border-sr-saffron bg-white md:col-span-full md:flex-row md:items-center md:justify-between md:gap-8`}>
+                <div className="min-w-0 flex-1">
+                  <h3 className={LABEL}>{main.title}</h3>
+                  <p className="mt-1 font-sr-num text-[23px] font-bold text-sr-mulberry">
+                    <bdi dir="ltr">{MAIN_CONTACT.phone}</bdi>
+                  </p>
+                  <p className="mt-2 text-[14.5px] leading-[1.9] text-sr-ink">
+                    <SrLatin text={main.body} />
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row md:mt-0 md:shrink-0">
+                  <a href={MAIN_CONTACT.tel} className={NAVY_PILL}>
+                    <Phone aria-hidden="true" className="h-4 w-4" />
+                    {cw.call}
+                  </a>
+                  <a href={MAIN_CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className={goldPill}>
+                    <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                    {cw.whatsapp}
+                    {NEW_TAB}
+                  </a>
+                </div>
+              </Reveal>
+            )}
+            <Reveal as="li" delay={0.05} className={`${CARD_BASE} ${CARD_SOFT}`}>
+              <h3 className={LABEL}>{cw.generalEmail}</h3>
+              <a href={`mailto:${MAIN_CONTACT.email}`} className={VALUE}>
+                <bdi dir="ltr">{MAIN_CONTACT.email}</bdi>
+              </a>
             </Reveal>
-          ))}
-        </ul>
-        <div className="mx-auto mt-6 max-w-sr-wide">
-          <SrBoundaryCard id="ct-boundary" headingLevel="p" kicker={cw.boundaryTag} title={<SrLatin text={c.disclaimer} />} />
+            {b2b && (
+              <Reveal as="li" delay={0.1} className={`${CARD_BASE} ${CARD_SOFT}`}>
+                <h3 className={LABEL}>{b2b.title}</h3>
+                <a href={b2b.cta.href} className={VALUE}>
+                  <bdi dir="ltr">{b2b.cta.label}</bdi>
+                </a>
+                <p className="mt-2 flex-1 text-[14px] leading-[1.85] text-sr-ink">
+                  <SrLatin text={b2b.body} />
+                </p>
+                {b2b.secondary && (
+                  <div className="mt-3 border-t border-sr-line-light pt-2">
+                    <ChannelLink href={b2b.secondary.href} label={b2b.secondary.label} primary={false} />
+                  </div>
+                )}
+              </Reveal>
+            )}
+            {tg && (
+              <Reveal as="li" delay={0.15} className={`${CARD_BASE} ${CARD_SOFT} md:col-span-2 lg:col-span-1`}>
+                <h3 className={LABEL}>{tg.title}</h3>
+                <a href={tg.cta.href} target="_blank" rel="noopener noreferrer" className={VALUE}>
+                  <bdi dir="ltr">{tg.cta.label}</bdi>
+                  {NEW_TAB}
+                </a>
+                <p className="mt-2 flex-1 text-[14px] leading-[1.85] text-sr-ink">
+                  <SrLatin text={tg.body} />
+                </p>
+                {tg.secondary && (
+                  <div className="mt-3 border-t border-sr-line-light pt-2">
+                    <ChannelLink href={tg.secondary.href} label={tg.secondary.label} primary={false} />
+                  </div>
+                )}
+              </Reveal>
+            )}
+          </ul>
+          <div className="mt-6">
+            <SrBoundaryCard id="ct-boundary" headingLevel="p" kicker={cw.boundaryTag} title={<SrLatin text={c.disclaimer} />} />
+          </div>
         </div>
       </section>
 
-      {/* The live form, its live intro beside it. */}
-      <section id="form" aria-labelledby="ct-form" className={`scroll-mt-28 border-t border-sr-line-light bg-sr-blush-tint py-12 lg:py-16 ${BAND}`}>
-        <div className="mx-auto grid max-w-sr-wide gap-8 lg:grid-cols-12">
-          <div className="rounded-sr-ticket border border-sr-line-light bg-white p-5 shadow-sr-card md:p-8 lg:col-span-8">
-            <h2 id="ct-form" className={H2}>
-              {c.form.heading}
-            </h2>
-            <p className="mb-6 mt-2 text-[15px] leading-[1.9] text-sr-ink">{c.form.body}</p>
-            <SrContactForm />
-          </div>
-          <aside aria-label={c.teamSection.heading} className="self-start rounded-sr-panel bg-sr-mulberry p-6 text-white lg:col-span-4">
-            <p className="text-[15px] font-bold leading-[1.9]">
-              <SrLatin text={c.channels[0].body} />
-            </p>
-            <a href={MAIN_CONTACT.telegram} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 font-extrabold text-sr-saffron underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-saffron">
-              <Send aria-hidden="true" className="h-4 w-4 -scale-x-100" />
-              <bdi dir="ltr">{MAIN_CONTACT.telegramHandle}</bdi>
-              {NEW_TAB}
-            </a>
-          </aside>
-        </div>
+      {/* The route chooser beside the live form (spec 22-1 §5). */}
+      <section id="form" aria-labelledby="ct-form" className={`scroll-mt-28 bg-white py-12 lg:py-16 ${BAND}`}>
+        <SrContactDesk options={options} objectives={c.form.objectives} formHeading={c.form.heading} formBody={c.form.body} />
       </section>
 
       {/* Team direct lines (live). */}
