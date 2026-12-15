@@ -100,8 +100,8 @@ export const proofEn = {
     { value: 30, prefix: 'about ', suffix: '', label: 'more teams, in startup mentorship only' },
     { value: 300, prefix: 'about ', suffix: '', label: 'founders in these teams' },
     { value: 5000, prefix: '', suffix: '+', label: 'online sessions in the last four years; 99% of our sessions are online' },
-    // Persian: «حدود ۵ میلیون دلار» — the currency is "dollars", as in the Persian.
-    { value: 5, prefix: 'about $', suffix: ' million', label: 'raised by our teams' },
+    // Persian: «حدود ۵ میلیون دلار» — Canadian dollars, confirmed by Farjad on 15 Dec 2026.
+    { value: 5, prefix: 'about CA$', suffix: ' million', label: 'raised by our teams' },
   ],
   declined: { value: 300, text: 'We have turned down close to 300 teams. We focus on quality and on real teams.' },
 };
