@@ -79,8 +79,17 @@ const problems = [];
 // ---- 2. head ---------------------------------------------------------------
 const meta = (sel) => { const v = $(sel).first().attr('content'); return v === undefined ? null : v; };
 const head = {
-  title: norm($('head title').first().text()) || null,
+  // Next.js streams metadata into <body> when it resolves late (dynamic
+  // routes, non-"limited" bots); React hoists it into <head> on hydration.
+  // Record the value wherever it is, and where it sat in the raw HTML.
+  title: norm($('head title').first().text()) || norm($('title').first().text()) || null,
   titleCount: $('title').length,
+  metadataPlacement: {
+    title: $('head title').length ? 'head' : ($('title').length ? 'body' : 'missing'),
+    description: $('head meta[name="description"]').length ? 'head' : ($('meta[name="description"]').length ? 'body' : 'missing'),
+    canonical: $('head link[rel="canonical"]').length ? 'head' : ($('link[rel="canonical"]').length ? 'body' : 'missing'),
+    hreflang: $('head link[rel="alternate"][hreflang]').length ? 'head' : ($('link[rel="alternate"][hreflang]').length ? 'body' : 'missing'),
+  },
   description: meta('meta[name="description"]'),
   canonical: $('link[rel="canonical"]').attr('href') || null,
   canonicalCount: $('link[rel="canonical"]').length,
@@ -260,6 +269,7 @@ if (routePath === '/fa' || routePath.startsWith('/fa/')) {
 
 // ---- 6. sanity flags --------------------------------------------------------
 if (!head.canonical) problems.push('no canonical');
+for (const [k, v] of Object.entries(head.metadataPlacement)) if (v === 'body') problems.push(`${k} rendered in <body> (streamed metadata), not <head>`);
 if (head.canonicalCount > 1) problems.push(`${head.canonicalCount} canonical links`);
 if (head.titleCount > 1) problems.push(`${head.titleCount} <title> elements`);
 if (!head.description) problems.push('no meta description');
@@ -272,7 +282,7 @@ if (dupAnchors.__empty) problems.push(`${dupAnchors.__empty} internal links with
 if (!head.hreflang.some((h) => h.hreflang === 'x-default')) problems.push('no x-default hreflang');
 
 const out = {
-  extractor: 'scripts/seo-parity-extract.mjs v1',
+  extractor: 'scripts/seo-parity-extract.mjs v1.1',
   capturedAt: new Date().toISOString(),
   requestedUrl: targetUrl,
   finalUrl,
