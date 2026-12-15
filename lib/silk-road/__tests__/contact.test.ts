@@ -15,6 +15,10 @@ vi.mock('@/app/[locale]/(public)/contact/ContactEn', () => ({ default: () => Rea
 
 import { contactTopic, contactErrors } from '@/lib/silk-road/contact-topic';
 import { contact } from '@/content/fa/contact';
+import { chooserObjective, chooserOptions, objectiveLabel } from '@/lib/silk-road/contact-chooser';
+import { contactChannelsV2 } from '@/lib/silk-road/booking';
+import { assessmentLabels } from '@/content/fa/silk-road-labels';
+import { MAIN_CONTACT } from '@/content/contact';
 
 const norm = (h: string) => h.replace(/_R_[a-z0-9]+_|«r[a-z0-9]+»|:r[a-z0-9]+:/gi, 'ID');
 
@@ -31,6 +35,26 @@ describe('contactTopic / contactErrors (spec 22 §5.3–5.4)', () => {
     expect(contactErrors('', '')).toEqual({ name: true, email: true });
     expect(contactErrors(' علی ', 'a@b')).toEqual({ email: true });
     expect(contactErrors('علی', ' a@b.co ')).toEqual({});
+  });
+});
+
+describe('contact chooser (spec 22-1 §5)', () => {
+  const channels = contactChannelsV2(contact.channels, assessmentLabels.contactQuizFix);
+  const opts = chooserOptions(channels, { title: 'همکاری B2B', sub: 's', cta: 'c' });
+  it('builds four options from live channels, assessment first', () => {
+    expect(opts.map((o) => o.key)).toEqual(['assess', 'session', 'webinar', 'partner']);
+    expect(opts.map((o) => o.href)).toEqual(['/which-path', '/book-meeting', '/webinar', '/partners']);
+    expect(opts[0].title).toBe(contact.channels[2].title);
+    expect(opts[2].sub).toBe(contact.channels[4].body);
+  });
+  it('only «همکاری» sets the objective, and only to a live option', () => {
+    expect(chooserObjective('partner', contact.form.objectives)).toBe('همکاری B2B (سازمان‌ها و شرکا)');
+    expect(chooserObjective('session', contact.form.objectives)).toBeNull();
+    expect(chooserObjective('partner', ['هنوز نمی‌دانم'])).toBeNull();
+  });
+  it('relabels the paused Canada SUV option without changing its value', () => {
+    expect(objectiveLabel('ویزای استارتاپ کانادا', 'X (متوقف)')).toBe('X (متوقف)');
+    expect(objectiveLabel('EB-2 NIW آمریکا', 'X')).toBe('EB-2 NIW آمریکا');
   });
 });
 
@@ -69,6 +93,25 @@ describe('/fa/contact route', () => {
     // QA 14 Dec: before hydration a native submit must never GET the PII into the URL.
     expect(out).toMatch(/<form[^>]*method="post"/);
     expect(out).toMatch(/<button type="submit" disabled=""/);
+  });
+
+  it('v2 on (22-1): direct channels, chooser radiogroup, live Telegram handle, paused SUV label', async () => {
+    process.env.NEXT_PUBLIC_SITE_V2 = '1';
+    const out = await render();
+    expect(out).toContain(`href="${MAIN_CONTACT.tel}"`);
+    expect(out).toContain(`href="${MAIN_CONTACT.whatsapp}"`);
+    expect(out).toContain(`href="mailto:${MAIN_CONTACT.email}"`);
+    expect(out).toContain('href="mailto:mohsen@visaroads.com?subject=B2B%20partnership"');
+    expect(out).toContain('@ashavidsupport');
+    // The founder's own handle stays in the team lines and JSON-LD, never as a company channel.
+    expect(out.slice(out.indexOf('id="ct-channels"'), out.indexOf('id="ct-team"'))).not.toContain('farjadtalks');
+    expect(out).toContain('role="radiogroup"');
+    expect(out.match(/role="radio"/g)).toHaveLength(4);
+    expect(out).toMatch(/role="radio" aria-checked="true"[^>]*>[\s\S]*?ارزیابی رایگان مسیر/);
+    expect(out).toContain('href="/which-path"');
+    expect(out).toContain('<option value="ویزای استارتاپ کانادا">ویزای استارتاپ کانادا (متوقف)</option>');
+    // Nothing from the frame's placeholders.
+    expect(out).not.toMatch(/CONTACT-2026|\/fa\/consultation|consultation/);
   });
 
   it('v2 on: the free session opens with our step 1, never Google Calendar (spec 19-1)', async () => {
