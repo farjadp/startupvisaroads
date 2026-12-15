@@ -85,6 +85,15 @@ export function trackPricing(
 }
 
 /**
+ * The v2 FAQ hub (spec 23 §8): a search's result count (never the query
+ * text, which can carry personal detail), an opened answer, a copied link.
+ */
+export function trackFaq(event: 'faq_search' | 'faq_open' | 'faq_copy_link', params: { results?: number; id?: string }): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
+  window.gtag('event', event, { ...params, locale: 'fa', page_type: 'faq' });
+}
+
+/**
  * A click on a header, drawer or footer link. GA4 enhanced measurement only
  * sees outbound links, so internal menu use was invisible before this.
  */
