@@ -507,3 +507,11 @@ export function quickTopics(tagRows: string[][], q: string, take = 4): QuickTopi
     .slice(0, take);
   return topics.length >= 2 ? topics : [];
 }
+
+/** Names and flags of the countries an article's tags name, at most `take` (spec 16 §5g result row). */
+export function countriesOfArticle(tags: string[], take = 2): { name: string; flag: FlagCode | null }[] {
+  const keys = countriesOfTags(tags);
+  return COUNTRY_LEXICON.filter((c) => keys.includes(c.key))
+    .slice(0, take)
+    .map((c) => ({ name: c.name, flag: c.flag }));
+}

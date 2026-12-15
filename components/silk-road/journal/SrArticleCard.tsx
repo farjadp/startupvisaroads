@@ -13,11 +13,14 @@
 //   grid  (10) archive cards; the list view is CSS on the parent's
 //         data-view (group/view), so the HTML is the same in both views.
 //         Below 480px every card is a list row (spec 10 §7).
+//   result (16) a framed search row: thumb at the start, chip, countries,
+//         reading time, title and two-line excerpt with the query's words
+//         ink-marked (highlightRuns), date stamp and a decorative arrow.
 // ============================================================================
 import React from 'react';
 import { Link } from '@/navigation';
 import type { JournalArticle } from '@/lib/silk-road/journal';
-import { minutesLabel } from '@/lib/silk-road/journal';
+import { countriesOfArticle, highlightRuns, minutesLabel } from '@/lib/silk-road/journal';
 import SrLatin from '@/components/silk-road/guide/SrLatin';
 import Flag from '@/components/fa/Flag';
 import type { FlagCode } from '@/lib/fa/flags';
@@ -25,7 +28,28 @@ import SrCover from './SrCover';
 import SrDateStamp from './SrDateStamp';
 import { journalWords as w, stretched } from './ui';
 
-type Variant = 'lead' | 'brief' | 'row' | 'grid';
+type Variant = 'lead' | 'brief' | 'row' | 'grid' | 'result';
+
+/**
+ * Text with the query's words marked (spec 16 creative 1): a thin gold-ink
+ * underline drawn like a pen mark, not a colour fill, so the cue is the line.
+ */
+function Marked({ text, q }: { text: string; q?: string }) {
+  if (!q) return <SrLatin text={text} />;
+  return (
+    <>
+      {highlightRuns(text, q).map((r, i) =>
+        r.hit ? (
+          <mark key={i} className="bg-transparent bg-[linear-gradient(theme(colors.sr.gold-ink),theme(colors.sr.gold-ink))] bg-[length:100%_1.5px] bg-bottom bg-no-repeat pb-px text-inherit">
+            <SrLatin text={r.text} />
+          </mark>
+        ) : (
+          <SrLatin key={i} text={r.text} />
+        ),
+      )}
+    </>
+  );
+}
 
 const titleLink = (light: boolean) =>
   `${stretched} ${light ? 'focus-visible:after:outline-sr-saffron' : 'focus-visible:after:outline-sr-navy'} transition-colors duration-150`;
@@ -61,6 +85,7 @@ export default function SrArticleCard({
   size = 'md',
   thumb,
   countries,
+  highlight,
 }: {
   article: JournalArticle;
   variant: Variant;
@@ -73,6 +98,8 @@ export default function SrArticleCard({
   thumb?: 'related';
   /** row only: countries in place of the category label (spec 11 §5e). */
   countries?: CardCountry[];
+  /** result only: the search whose words are marked in the title and excerpt. */
+  highlight?: string;
 }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
   const href = `/blog/${a.slug}`;
@@ -176,6 +203,45 @@ export default function SrArticleCard({
         </div>
       </article>
     );
+
+  if (variant === 'result') {
+    const places = countriesOfArticle(a.tags);
+    return (
+      <article className="group relative grid gap-3.5 rounded-sr-strip border border-sr-line-light bg-white p-4 transition-[border-color,box-shadow] duration-150 hover:border-sr-gold-dark hover:shadow-sr-card sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-[18px] lg:grid-cols-[184px_minmax(0,1fr)]">
+        <div className="aspect-[16/9] self-start overflow-hidden rounded-sr-row bg-sr-mist sm:aspect-auto sm:h-[110px] lg:h-[126px] [&_img]:transition-transform [&_img]:duration-500 motion-safe:group-hover:[&_img]:scale-[1.03]">
+          {cover('(min-width:1024px) 184px, (min-width:640px) 160px, 100vw')}
+        </div>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {a.category && <span className="rounded-full bg-sr-blush-tint px-2.5 py-0.5 text-[11.5px] font-extrabold text-sr-gold-ink">{a.category.label}</span>}
+            {places.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sr-navy">
+                {places.map((c) => c.flag && <Flag key={c.name} code={c.flag} className="h-3 w-[18px] rounded-[2px]" />)}
+                {places.map((c) => c.name).join(' و ')}
+              </span>
+            )}
+            <span className="text-xs font-bold text-sr-ink-muted">{w.minutesRead(minutesLabel(a.minutes).replace(' دقیقه', ''))}</span>
+          </p>
+          <H className="text-base font-black leading-[1.45] text-sr-navy sm:text-[17.5px]">
+            <Link href={href} className={`${titleLink(false)} group-hover:text-sr-gold-ink`}>
+              <Marked text={a.title} q={highlight} />
+            </Link>
+          </H>
+          {a.excerpt && (
+            <p className="line-clamp-2 text-[13.5px] leading-[1.7] text-sr-ink">
+              <Marked text={a.excerpt} q={highlight} />
+            </p>
+          )}
+          <p className="mt-auto flex items-center justify-between gap-3 border-t border-sr-mist pt-1.5 text-[12.5px]">
+            <SrDateStamp date={a.date} iso={a.iso} />
+            <span aria-hidden="true" className="text-base text-sr-navy transition-transform duration-150 motion-safe:group-hover:-translate-x-1">
+              ←
+            </span>
+          </p>
+        </div>
+      </article>
+    );
+  }
 
   // grid (10): a list row below 480px; from 480 a grid card unless the parent's view is list.
   const asList = 'group-data-[view=list]/view:grid group-data-[view=list]/view:grid-cols-[160px_minmax(0,1fr)] group-data-[view=list]/view:gap-5 lg:group-data-[view=list]/view:grid-cols-[200px_minmax(0,1fr)] group-data-[view=list]/view:border-b group-data-[view=list]/view:py-[18px]';
