@@ -15,11 +15,14 @@
 // once when the band scrolls into view; under reduced motion it appears drawn,
 // with no transition. It is
 // decorative (aria-hidden). Copy: content/fa/silk-road-home.ts → homeClosing.
+// locale="en": content/silk-road/home-en.ts → closingEn (the second button is
+// WhatsApp, not Telegram), arrows that point right. Persian is the default.
 // ============================================================================
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, CalendarCheck, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarCheck, MessageCircle, Send } from 'lucide-react';
 import { homeClosing } from '@/content/fa/silk-road-home';
+import { closingEn } from '@/content/silk-road/home-en';
 import { trackNav } from '@/lib/analytics';
 import SrTrackedLink from '../SrTrackedLink';
 
@@ -31,9 +34,12 @@ const STOPS = [
   { cx: 190, cy: 62 },
 ];
 
-export default function SrHomeClosing() {
+export default function SrHomeClosing({ locale = 'fa' }: { locale?: 'fa' | 'en' }) {
   const reduced = useReducedMotion() === true;
-  const c = homeClosing;
+  const en = locale === 'en';
+  const c = en ? closingEn : homeClosing;
+  const Arrow = en ? ArrowRight : ArrowLeft;
+  const SecondaryIcon = en ? MessageCircle : Send;
   const t = (d = 0) => (reduced ? { duration: 0 } : { duration: 1.8, delay: d, ease: [0.22, 1, 0.36, 1] as const });
 
   return (
@@ -69,7 +75,15 @@ export default function SrHomeClosing() {
         ))}
       </svg>
 
-      <div className="mx-auto flex max-w-[1180px] flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
+      {/* English labels are longer: side by side only from lg, or at 768 the text column
+          shrinks to one word a line beside the two buttons (QA 15 Dec). Persian unchanged. */}
+      <div
+        className={
+          en
+            ? 'mx-auto flex max-w-[1180px] flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between'
+            : 'mx-auto flex max-w-[1180px] flex-col items-start gap-8 md:flex-row md:items-end md:justify-between'
+        }
+      >
         <div className="max-w-[46rem]">
           <p className="mb-3 text-sm font-extrabold text-sr-saffron">{c.kicker}</p>
           <h2 id="sr-home-closing-title" className="text-[clamp(32px,4.2vw,54px)] font-black leading-[1.25] [text-wrap:balance]">
@@ -82,20 +96,24 @@ export default function SrHomeClosing() {
             href={c.primary.href}
             area="cta"
             label={c.primary.label}
+            {...(en ? { locale: 'en' as const } : {})}
             className={`group inline-flex min-h-[52px] items-center justify-center gap-3 rounded-full bg-sr-saffron px-7 py-3 text-[15px] font-black text-sr-mulberry-deep transition-colors duration-200 hover:bg-sr-saffron-soft ${focusRing}`}
           >
             <CalendarCheck aria-hidden="true" className="h-5 w-5" />
             {c.primary.label}
-            <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+            <Arrow
+              aria-hidden="true"
+              className={`h-4 w-4 transition-transform duration-150 ${en ? 'motion-safe:group-hover:translate-x-1' : 'motion-safe:group-hover:-translate-x-1'}`}
+            />
           </SrTrackedLink>
           <a
             href={c.secondary.href}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackNav({ locale: 'fa', area: 'cta', label: c.secondary.label, href: c.secondary.href })}
+            onClick={() => trackNav({ locale, area: 'cta', label: c.secondary.label, href: c.secondary.href })}
             className={`inline-flex min-h-[52px] items-center justify-center gap-3 rounded-full border-2 border-white/40 px-6 py-3 text-[15px] font-extrabold text-sr-parchment transition-colors duration-200 hover:border-sr-saffron hover:text-sr-saffron ${focusRing}`}
           >
-            <Send aria-hidden="true" className="h-5 w-5" />
+            <SecondaryIcon aria-hidden="true" className="h-5 w-5" />
             {c.secondary.label}
           </a>
         </div>

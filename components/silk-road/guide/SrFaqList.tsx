@@ -13,7 +13,22 @@ import type { FaFaq } from '@/lib/fa/content';
 import Faq from '@/components/fa/motion/Faq';
 import { useRoute } from '@/components/route/RouteProgress';
 
-export default function SrFaqList({ items, idPrefix, headingLevel, defaultOpen }: { items: FaFaq[]; idPrefix: string; headingLevel: 'h3' | 'h4'; defaultOpen?: number | null }) {
+export default function SrFaqList({
+  items,
+  idPrefix,
+  headingLevel,
+  defaultOpen,
+  done = 'خواندید: سؤالات متداول',
+  dir = 'rtl',
+}: {
+  items: FaFaq[];
+  idPrefix: string;
+  headingLevel: 'h3' | 'h4';
+  defaultOpen?: number | null;
+  /** The toast when the FAQ stop completes (content/silk-road/guide.ts faq.done). */
+  done?: string;
+  dir?: 'rtl' | 'ltr';
+}) {
   const { complete } = useRoute();
   return (
     <Faq
@@ -22,7 +37,8 @@ export default function SrFaqList({ items, idPrefix, headingLevel, defaultOpen }
       idPrefix={idPrefix}
       headingLevel={headingLevel}
       defaultOpen={defaultOpen ?? null}
-      onOpen={() => complete('faq', 'خواندید: سؤالات متداول')}
+      onOpen={() => complete('faq', done)}
+      dir={dir}
     />
   );
 }

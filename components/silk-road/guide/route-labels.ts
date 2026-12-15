@@ -17,8 +17,14 @@ export const SR_ROUTE_LABELS: Partial<RouteLabels> = {
   font: 'font-sr',
 };
 
+/**
+ * The English v2 guide: the live English route labels (RouteProgress's
+ * defaults) in the Silk font. Only the font is set; the words are the defaults.
+ */
+export const SR_ROUTE_LABELS_EN: Partial<RouteLabels> = { font: 'font-sr' };
+
 /** The header's status tag for this route (lib/nav.ts), the stamp's first choice. */
-export function navStatusFor(path: string): string | undefined {
-  for (const r of NAV.fa.regions) for (const l of r.links) if (l.href === path && l.status) return l.status;
+export function navStatusFor(path: string, locale: 'fa' | 'en' = 'fa'): string | undefined {
+  for (const r of NAV[locale].regions) for (const l of r.links) if (l.href === path && l.status) return l.status;
   return undefined;
 }

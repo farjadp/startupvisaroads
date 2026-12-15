@@ -19,7 +19,7 @@
 // ============================================================================
 import React from 'react';
 import { BadgeCheck, FileText } from 'lucide-react';
-import { toPersianDigits as fa } from '@/lib/fa/format';
+import { guideNum, type GuideLocale } from '@/content/silk-road/guide';
 import SrStamp from '../SrStamp';
 import SrInView from './SrInView';
 import SrLatin from './SrLatin';
@@ -44,6 +44,7 @@ export default function SrJourney({
   caption,
   surface,
   inactive,
+  locale = 'fa',
 }: {
   steps: Step[];
   caption?: string;
@@ -51,13 +52,19 @@ export default function SrJourney({
   surface: 'white' | 'mist';
   /** Paused or closed programme: the drawn-out, dashed state and its stamp. */
   inactive?: { stamp: string; tone: 'paused' | 'closed' };
+  /** English (LTR): Latin digits, the rule drawn from the left, «Step n». */
+  locale?: GuideLocale;
 }) {
+  const en = locale === 'en';
+  const fa = (v: number | string) => guideNum(v, locale);
   const n = steps.length;
   const cards = n <= 4;
   const cardBg = surface === 'white' ? 'bg-sr-blush-tint' : 'bg-white';
   const ruleH = inactive
     ? 'border-t-2 border-dashed border-sr-ink-muted'
-    : 'h-0.5 bg-gradient-to-l from-sr-saffron to-sr-saffron-soft origin-right group-data-[inview=true]/inview:animate-sr-route-x motion-reduce:!animate-none';
+    : en
+      ? 'h-0.5 bg-gradient-to-r from-sr-saffron to-sr-saffron-soft origin-left group-data-[inview=true]/inview:animate-sr-route-x motion-reduce:!animate-none'
+      : 'h-0.5 bg-gradient-to-l from-sr-saffron to-sr-saffron-soft origin-right group-data-[inview=true]/inview:animate-sr-route-x motion-reduce:!animate-none';
   const ruleV = inactive
     ? 'border-s-2 border-dashed border-sr-ink-muted'
     : 'w-0.5 bg-gradient-to-b from-sr-saffron to-sr-saffron-soft origin-top group-data-[inview=true]/inview:animate-sr-route-y motion-reduce:!animate-none';
@@ -113,18 +120,18 @@ export default function SrJourney({
                     </span>
                   </div>
                 )}
-                <span className="sr-only">مرحله‌ی {fa(i + 1)}: </span>
+                {en ? <span className="sr-only">{`Step ${i + 1}: `}</span> : <span className="sr-only">مرحله‌ی {fa(i + 1)}: </span>}
                 <p className={`font-black leading-[1.5] text-sr-mulberry ${cards ? 'text-lg lg:text-[21px]' : 'text-base lg:text-sm lg:font-extrabold'}`}>
-                  <SrLatin text={s.label} />
+                  <SrLatin text={s.label} locale={locale} />
                 </p>
                 {s.who && (
                   <p className={`leading-[1.75] ${cards ? 'text-sm text-sr-mulberry-ink' : 'text-[13px] text-sr-mulberry-ink lg:text-xs lg:text-sr-ink-muted'}`}>
-                    <SrLatin text={s.who} />
+                    <SrLatin text={s.who} locale={locale} />
                   </p>
                 )}
                 {s.chip && (
                   <span className="mt-0.5 w-fit rounded-full bg-sr-saffron/[0.22] px-2.5 py-0.5 text-xs font-extrabold leading-[1.8] text-sr-mulberry">
-                    <SrLatin text={s.chip} />
+                    <SrLatin text={s.chip} locale={locale} />
                   </span>
                 )}
               </div>

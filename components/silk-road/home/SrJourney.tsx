@@ -22,10 +22,12 @@
 // HTML once. Positions that follow the scroll are motion values (style);
 // everything else is Tailwind. Arithmetic: lib/silk-road/journey-road.ts.
 // Copy: content/fa/silk-road-home.ts → journey.
+// locale="en" (the English home, content/silk-road/home-en.ts): Latin step
+// numbers, arrows and nudges that point right. Persian is the default.
 // ============================================================================
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/navigation';
 import { toPersianDigits } from '@/lib/fa/format';
 import { reachedIndex, scrollTargetFor, stopAt, stopThresholds } from '@/lib/silk-road/journey-road';
@@ -44,6 +46,8 @@ type Props = {
   steps: JourneyStep[];
   labels: { bring: string; get: string; list: string; stepOf: string };
   cta: FaCta;
+  /** Digits and arrow direction; Persian when omitted. */
+  locale?: 'fa' | 'en';
 };
 
 type Mode = 'static' | 'stage' | 'road';
@@ -68,7 +72,11 @@ function useMode(): Mode {
 
 const pct = (p: Pt) => ({ left: `${p.x}%`, top: `${p.y}%` });
 
-export default function SrJourney({ steps, labels, cta }: Props) {
+export default function SrJourney({ steps, labels, cta, locale = 'fa' }: Props) {
+  const en = locale === 'en';
+  const digits = (v: string) => (en ? v : toPersianDigits(v));
+  const Arrow = en ? ArrowRight : ArrowLeft;
+  const nudge = en ? 'motion-safe:group-hover:translate-x-1' : 'motion-safe:group-hover:-translate-x-1';
   const mode = useMode();
   const n = steps.length;
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -197,7 +205,7 @@ export default function SrJourney({ steps, labels, cta }: Props) {
                           : 'border-sr-mulberry/25 bg-sr-blush text-sr-mulberry/75 group-hover:border-sr-mulberry/60'
                     }`}
                   >
-                    {toPersianDigits(String(i + 1))}
+                    {digits(String(i + 1))}
                   </span>
                 </button>
               ))}
@@ -241,12 +249,12 @@ export default function SrJourney({ steps, labels, cta }: Props) {
                         lit ? 'border-sr-saffron bg-sr-mulberry text-sr-saffron' : 'border-sr-mulberry/20 bg-sr-blush text-sr-mulberry/45'
                       }`}
                     >
-                      {toPersianDigits(String(i + 1))}
+                      {digits(String(i + 1))}
                     </span>
                   )}
                   <div className={`flex min-w-0 flex-col ${isStage ? 'gap-4' : 'gap-2 pt-1.5'}`}>
                     <p className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-0.5 text-xs font-extrabold ${lit ? 'bg-white text-sr-gold-ink' : 'bg-white/60 text-sr-ink-muted'}`}>
-                      {isStage && <span className="text-sr-mulberry/55">{toPersianDigits(labels.stepOf.replace('{i}', String(i + 1)).replace('{n}', String(n)))}</span>}
+                      {isStage && <span className="text-sr-mulberry/55">{digits(labels.stepOf.replace('{i}', String(i + 1)).replace('{n}', String(n)))}</span>}
                       {s.when}
                     </p>
                     <h3
@@ -275,7 +283,7 @@ export default function SrJourney({ steps, labels, cta }: Props) {
                             className={`group mt-3 inline-flex min-h-11 w-fit items-center gap-2 border-b border-sr-mulberry text-sm font-bold text-sr-mulberry transition-colors duration-200 hover:border-sr-saffron ${focusNavy}`}
                           >
                             {s.link.label}
-                            <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+                            <Arrow aria-hidden="true" className={`h-4 w-4 transition-transform duration-150 ${nudge}`} />
                           </Link>
                         )}
                       </div>
@@ -295,7 +303,7 @@ export default function SrJourney({ steps, labels, cta }: Props) {
           className={`group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-sr-mulberry px-7 font-black text-sr-parchment transition-colors duration-200 hover:bg-sr-mulberry-deep ${focusNavy}`}
         >
           {cta.label}
-          <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+          <Arrow aria-hidden="true" className={`h-4 w-4 transition-transform duration-150 ${nudge}`} />
         </Link>
       </div>
     </div>

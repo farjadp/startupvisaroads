@@ -5,6 +5,7 @@
 // his own figures. Each number counts up once when the band scrolls into
 // view; the server HTML and reduced motion show the final figure, so crawlers
 // and screen readers always read the real number.
+// numberLocale="en-US" (the English home) counts in Latin digits with commas.
 // ============================================================================
 import React, { useEffect, useRef } from 'react';
 import { animate, motion, useInView, useReducedMotion } from 'motion/react';
@@ -12,21 +13,22 @@ import { ShieldCheck } from 'lucide-react';
 
 type Stat = { value: number; prefix: string; suffix: string; label: string };
 
-const fa = (n: number) => Math.round(n).toLocaleString('fa-IR');
+/** A figure in the page's digits: Persian by default. */
+export const formatStat = (n: number, numberLocale = 'fa-IR') => Math.round(n).toLocaleString(numberLocale);
 
-function Count({ stat, start }: { stat: Stat; start: boolean }) {
+function Count({ stat, start, numberLocale }: { stat: Stat; start: boolean; numberLocale?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
     if (!start || reduced || !ref.current) return;
     const el = ref.current;
-    const c = animate(0, stat.value, { duration: 1.4, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => (el.textContent = fa(v)) });
+    const c = animate(0, stat.value, { duration: 1.4, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => (el.textContent = formatStat(v, numberLocale)) });
     return () => c.stop();
-  }, [start, reduced, stat.value]);
+  }, [start, reduced, stat.value, numberLocale]);
   return (
     <span className="tabular-nums">
       {stat.prefix && <span className="text-[0.55em] font-bold text-sr-saffron-soft">{stat.prefix}</span>}
-      <span ref={ref}>{fa(stat.value)}</span>
+      <span ref={ref}>{formatStat(stat.value, numberLocale)}</span>
       {stat.suffix && <span className="text-[0.55em] font-bold">{stat.suffix}</span>}
     </span>
   );
@@ -38,12 +40,15 @@ export default function SrProofBand({
   lead,
   stats,
   declined,
+  numberLocale,
 }: {
   eyebrow: string;
   heading: string;
   lead: string;
   stats: Stat[];
   declined: { text: string };
+  /** Digits of the figures; Persian when omitted. */
+  numberLocale?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-15% 0px' });
@@ -72,7 +77,7 @@ export default function SrProofBand({
               transition={{ duration: 0.5, delay: 0.07 * i, ease: [0.16, 1, 0.3, 1] }}
             >
               <span className="text-[clamp(30px,3vw,40px)] font-black leading-none text-sr-saffron">
-                <Count stat={s} start={inView} />
+                <Count stat={s} start={inView} numberLocale={numberLocale} />
               </span>
               <span className="text-[13px] leading-[1.8] text-white/80">{s.label}</span>
             </motion.li>

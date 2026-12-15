@@ -16,7 +16,8 @@ import prisma from '@/lib/prisma';
 import FaHome from '@/components/fa/FaHome';
 import SrHome from '@/components/silk-road/home/SrHome';
 import { loadChannelVideos } from '@/lib/silk-road/youtube-feed';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { HOME_FAQ_EN } from '@/content/silk-road/home-en';
 import { home as faHome } from '@/content/fa/home';
 import { faImageUrl } from '@/lib/fa/content';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
@@ -45,12 +46,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 // Rendered on the page and emitted as FAQPage, so both say the same thing.
 // No VisaRoads figure appears here, by rule: thresholds are the authorities'.
-const HOME_FAQ = [
-   { q: "What is the minimum capital required?", a: "Each programme sets its own thresholds, and the official figures are on the authority's own site. Our route guides quote them with the source beside each number: Alberta's Rural Entrepreneur Stream, for example, asks for CAD 300,000 of net worth, Manitoba's Entrepreneur Pathway for CAD 500,000." },
-   { q: "Do you guarantee success?", a: "No one ethically can. We audit your case before applying, and we turn down files we do not think are ready. We do not quote odds." },
-   { q: "Can I bring my co-founders?", a: "Often, yes, but each programme sets its own rules on team size and on who counts as a founder. Each route guide says what that programme's authority allows." },
-   { q: "How long is the process?", a: "It depends entirely on the route, and we will not invent a number. Where an authority publishes a processing time we will show you theirs; where it does not — as is the case for Canada's Start-up Visa, which is paused — there is no figure to give." },
-];
+// The live text, moved unchanged to content/silk-road/home-en.ts so the v1 and
+// v2 English homes show and emit the same four questions.
+const HOME_FAQ = HOME_FAQ_EN;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
    const { locale } = await params;
@@ -77,14 +75,30 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       return siteV2For(locale) ? <SrHome articles={latestArticles} videos={await loadChannelVideos()} /> : <FaHome articles={latestArticles} />;
    }
 
+   // The /en home's JSON-LD, the same nodes for v1 and v2.
+   const enJsonLd = (
+      <JsonLd
+         data={[
+            webPageJsonLd({ title: 'Startup Visa mentorship', description: t('subtitle'), url: `${SITE_URL}/en`, locale: 'en' }),
+            faqJsonLd(HOME_FAQ.map((f) => ({ question: f.q, answer: f.a })), 'en'),
+         ]}
+      />
+   );
+
+   // Website v2 for English, one template at a time (lib/silk-road/site-v2.ts →
+   // EN_V2_TEMPLATES). Off: the v1 page below, exactly as before.
+   if (siteV2TemplateFor(locale, 'home')) {
+      return (
+         <>
+            {enJsonLd}
+            <SrHome articles={latestArticles} locale="en" />
+         </>
+      );
+   }
+
    return (
       <div className="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto bg-[#F2F0E9]">
-         <JsonLd
-            data={[
-               webPageJsonLd({ title: 'Startup Visa mentorship', description: t('subtitle'), url: `${SITE_URL}/en`, locale: 'en' }),
-               faqJsonLd(HOME_FAQ.map((f) => ({ question: f.q, answer: f.a })), 'en'),
-            ]}
-         />
+         {enJsonLd}
 
          {/* =========================================
           1. HERO: Big & Bold (No Images)

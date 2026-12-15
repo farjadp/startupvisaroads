@@ -28,7 +28,14 @@ import { v2Nav } from '@/lib/silk-road/nav';
 const HOVER_CLOSE_MS = 160;
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 
-export default function SrHeader({ locale = 'fa' }: { locale?: ShellLocale }) {
+export default function SrHeader({
+  locale = 'fa',
+  enHomeHero = false,
+}: {
+  locale?: ShellLocale;
+  /** The English home renders the v2 hero (siteV2TemplateFor('en', 'home'), decided by the layout on the server). */
+  enHomeHero?: boolean;
+}) {
   // Persian: v2 adds /services and «ابزارها» (lib/silk-road/nav.ts); NAV.fa stays as the old header reads it.
   // English: NAV.en exactly as the live English header has it, so no link is lost or added.
   const nav = useMemo(() => (locale === 'fa' ? v2Nav(NAV.fa) : NAV.en), [locale]);
@@ -128,9 +135,10 @@ export default function SrHeader({ locale = 'fa' }: { locale?: ShellLocale }) {
   const navText = 'text-[13px] font-bold text-white transition-colors duration-200 hover:text-sr-saffron';
   // On the home page (and programme pages) the bar sits on the hero photograph,
   // transparent with a hairline (Stitch .sr-nav), until the reader scrolls or opens a menu.
-  // Only the Persian home has that photograph: another locale's home is still its
-  // light v1 page, where a transparent bar would leave white links on parchment.
-  const homeHero = pathname === '/' && locale === 'fa';
+  // Only a home with the v2 hero has that photograph: Persian, and English once its
+  // v2 home is on; otherwise the home is its light v1 page, where a transparent
+  // bar would leave white links on parchment.
+  const homeHero = pathname === '/' && (locale === 'fa' || (locale === 'en' && enHomeHero));
   const overHero = (homeHero || heroPage) && !scrolled && !drawerOpen && openMenu === null;
 
   return (

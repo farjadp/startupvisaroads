@@ -72,8 +72,9 @@ export function toLatinDigits(input: string): string {
   return input.replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)));
 }
 
-/** Render a number the way the author grouped it, in Persian digits. */
-export function formatNumeral(value: number, group?: string): string {
+/** Render a number the way the author grouped it, in Persian digits (Latin with `latin`, for English text). */
+export function formatNumeral(value: number, group?: string, latin = false): string {
   const s = String(Math.round(value));
-  return toPersianDigits(group ? s.replace(/\B(?=(\d{3})+(?!\d))/g, group) : s);
+  const grouped = group ? s.replace(/\B(?=(\d{3})+(?!\d))/g, group) : s;
+  return latin ? grouped : toPersianDigits(grouped);
 }

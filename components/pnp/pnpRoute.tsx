@@ -12,7 +12,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import { faMeta, type FaPage } from '@/lib/fa/content';
 import FaPageLayout from '@/components/fa/FaPageLayout';
-import EnGuideLayout from '@/components/guide/EnGuideLayout';
+import EnGuide from '@/components/guide/EnGuide';
 import ProvinceRail from '@/components/fa/pnp/ProvinceRail';
 import ProvinceCards from '@/components/fa/pnp/ProvinceCards';
 
@@ -66,7 +66,7 @@ export function pnpRoute(opts: {
           }
         />
       )
-      : <EnGuideLayout page={page} trail={trail} />;
+      : <EnGuide page={page} trail={trail} />;
   }
 
   return { generateMetadata, Page };

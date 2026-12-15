@@ -5,26 +5,32 @@
 // host it lives on; a round date stamp, rotated, carries the review date.
 // The heading, eyebrow and sentence are the live ones; the list stays an
 // ordered list of links in the same order, so the citations are unchanged.
+// Words per locale: content/silk-road/guide.ts.
 // ============================================================================
 import React from 'react';
 import type { FaSource } from '@/lib/fa/content';
-import { faDate, isoDate } from '@/lib/fa/format';
+import { isoDate } from '@/lib/fa/format';
 import { domainOf } from '@/lib/silk-road/guide';
-import { programmeLabels } from '@/content/fa/silk-road-labels';
+import { guideCopy, guideDate, type GuideLocale } from '@/content/silk-road/guide';
 
-export default function SrSources({ sources, updated }: { sources: FaSource[]; updated: string }) {
+export default function SrSources({ sources, updated, locale = 'fa' }: { sources: FaSource[]; updated: string; locale?: GuideLocale }) {
   if (sources.length === 0) return null;
+  const c = guideCopy(locale).sources;
+  const { newWindow } = guideCopy(locale);
+  const date = guideDate(updated, locale);
   return (
     <section id="sources" aria-labelledby="sources-h" className="border-b border-sr-line-light bg-sr-blush px-5 py-14 md:px-8 md:py-[72px] lg:px-[5.5%]">
       <div className="mx-auto max-w-sr-programme">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <p className="text-xs font-extrabold text-sr-ink-muted">این ارقام از کجا آمده‌اند</p>
+            <p className="text-xs font-extrabold text-sr-ink-muted">{c.eyebrow}</p>
             <h2 id="sources-h" className="mt-2 text-[clamp(26px,3.4vw,42px)] font-black leading-[1.35] text-sr-mulberry">
-              منابع رسمی
+              {c.heading}
             </h2>
             <p className="mt-2 max-w-[68ch] text-sm leading-[1.9] text-sr-mulberry-ink">
-              همه‌ی ارقام این صفحه در تاریخ <time dateTime={isoDate(updated)}>{faDate(updated)}</time> با این صفحه‌ها تطبیق داده شده است. پیش از هر تصمیم، منبع را خودتان ببینید.
+              {c.sentence[0]}
+              <time dateTime={isoDate(updated)}>{date}</time>
+              {c.sentence[1]}
             </p>
           </div>
           {/* The date stamp (decorative; the date is in the sentence above). */}
@@ -33,8 +39,8 @@ export default function SrSources({ sources, updated }: { sources: FaSource[]; u
             className="grid h-[104px] w-[104px] shrink-0 -rotate-6 place-items-center rounded-full border-2 border-dashed border-sr-mulberry/60 p-2 text-center text-sr-mulberry"
           >
             <span className="grid gap-0.5">
-              <span className="text-[10px] font-extrabold">{programmeLabels.sourcesStamp}</span>
-              <span className="text-xs font-black leading-tight">{faDate(updated)}</span>
+              <span className="text-[10px] font-extrabold">{c.stamp}</span>
+              <span className="text-xs font-black leading-tight">{date}</span>
             </span>
           </div>
         </div>
@@ -57,7 +63,7 @@ export default function SrSources({ sources, updated }: { sources: FaSource[]; u
                   {s.label}
                 </span>
                 <span className="text-xs text-sr-ink-muted">{domainOf(s.url)}</span>
-                <span className="sr-only"> {programmeLabels.newWindow}</span>
+                <span className="sr-only"> {newWindow}</span>
               </a>
             </li>
           ))}

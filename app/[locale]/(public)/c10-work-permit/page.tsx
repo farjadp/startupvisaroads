@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
-import EnGuideLayout from '@/components/guide/EnGuideLayout';
+import EnGuide from '@/components/guide/EnGuide';
 import { page } from '@/content/en/c10-work-permit';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -19,5 +19,5 @@ export default async function C10Page({ params }: Props) {
   const { locale } = await params;
   if (locale !== 'en') notFound();
   setRequestLocale(locale);
-  return <EnGuideLayout page={page} trail={[{ name: 'Canada', path: '/country/canada' }, { name: 'C10 work permit', path: page.path }]} />;
+  return <EnGuide page={page} trail={[{ name: 'Canada', path: '/country/canada' }, { name: 'C10 work permit', path: page.path }]} />;
 }

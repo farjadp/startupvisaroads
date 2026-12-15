@@ -182,20 +182,33 @@ export function FaSteps({ stopId, steps }: { stopId: string; steps: FaStep[] }) 
   );
 }
 
-/** `silk`: the website v2 closing band (44px target, saffron focus ring); default unchanged. */
-export function FaCopy({ value, variant = 'ink' }: { value: string; variant?: 'ink' | 'silk' | 'silk-light' }) {
-  const [label, setLabel] = useState('کپی');
+const COPY_LABELS = { idle: 'کپی', done: 'کپی شد', failed: 'کپی نشد' };
+
+/**
+ * `silk`: the website v2 closing band (44px target, saffron focus ring); default unchanged.
+ * `labels`: the button's words in another language (the English v2 guide); Persian by default.
+ */
+export function FaCopy({
+  value,
+  variant = 'ink',
+  labels = COPY_LABELS,
+}: {
+  value: string;
+  variant?: 'ink' | 'silk' | 'silk-light';
+  labels?: { idle: string; done: string; failed: string };
+}) {
+  const [label, setLabel] = useState(labels.idle);
   return (
     <button
       type="button"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
-          setLabel('کپی شد');
+          setLabel(labels.done);
         } catch {
-          setLabel('کپی نشد');
+          setLabel(labels.failed);
         }
-        setTimeout(() => setLabel('کپی'), 1800);
+        setTimeout(() => setLabel(labels.idle), 1800);
       }}
       aria-live={variant !== 'ink' ? 'polite' : undefined}
       className={

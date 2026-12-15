@@ -112,27 +112,27 @@ export function Timeline({ timeline }: { timeline: FaTimeline }) {
   );
 }
 
-/** The visual a section opens with, drawn by the shared guide visual kit. */
-export function Lead({ lead, surface = 'paper' }: { lead: FaLead; surface?: Surface }) {
+/** The visual a section opens with, drawn by the shared guide visual kit. `lang="en"`: the English v2 guide. */
+export function Lead({ lead, surface = 'paper', lang = 'fa' }: { lead: FaLead; surface?: Surface; lang?: 'fa' | 'en' }) {
   switch (lead.type) {
     case 'tiles':
-      return <NumberTiles lang="fa" surface={surface} label={lead.label} tiles={lead.tiles} />;
+      return <NumberTiles lang={lang} surface={surface} label={lead.label} tiles={lead.tiles} />;
     case 'steps':
-      return <StepLine lang="fa" caption={lead.caption} steps={lead.steps} />;
+      return <StepLine lang={lang} caption={lead.caption} steps={lead.steps} />;
     case 'money':
-      return <MoneyBar lang="fa" surface={surface} caption={lead.caption} note={lead.note} legend={lead.legend} rows={lead.rows} />;
+      return <MoneyBar lang={lang} surface={surface} caption={lead.caption} note={lead.note} legend={lead.legend} rows={lead.rows} />;
     case 'checks':
-      return <CheckRows lang="fa" surface={surface} label={lead.label} icon={lead.icon} columns={lead.columns} items={lead.items} />;
+      return <CheckRows lang={lang} surface={surface} label={lead.label} icon={lead.icon} columns={lead.columns} items={lead.items} />;
     case 'whyWatch':
-      return <WhyWatch lang="fa" why={lead.why} watch={lead.watch} />;
+      return <WhyWatch lang={lang} why={lead.why} watch={lead.watch} />;
     case 'years':
-      return <YearsLine lang="fa" surface={surface} caption={lead.caption} milestones={lead.milestones} />;
+      return <YearsLine lang={lang} surface={surface} caption={lead.caption} milestones={lead.milestones} />;
     case 'tracks':
-      return <TrackCards lang="fa" surface={surface} caption={lead.caption} legend={lead.legend} tracks={lead.tracks} />;
+      return <TrackCards lang={lang} surface={surface} caption={lead.caption} legend={lead.legend} tracks={lead.tracks} />;
     case 'compare':
       return (
         <CompareCards
-          lang="fa"
+          lang={lang}
           surface={surface}
           caption={lead.caption}
           heads={lead.heads}

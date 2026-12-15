@@ -19,7 +19,8 @@ const DURATION = 900;
 // Same decelerating curve as the reveals, so the panel reads as one gesture.
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-export default function CountUp({ text, className }: { text: string; className?: string }) {
+/** `digits="latin"`: the English v2 guide counts in Latin digits; Persian by default. */
+export default function CountUp({ text, className, digits = 'persian' }: { text: string; className?: string; digits?: 'persian' | 'latin' }) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const [tokens, setTokens] = useState<NumeralToken[] | null>(null);
@@ -63,7 +64,7 @@ export default function CountUp({ text, className }: { text: string; className?:
         tok.value === undefined ? (
           <React.Fragment key={i}>{tok.text}</React.Fragment>
         ) : (
-          <span key={i} className="tabular-nums">{formatNumeral(tok.value * t, tok.group)}</span>
+          <span key={i} className="tabular-nums">{formatNumeral(tok.value * t, tok.group, digits === 'latin')}</span>
         ),
       )}
     </span>

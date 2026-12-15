@@ -11,7 +11,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import { faMeta } from '@/lib/fa/content';
 import FaPageLayout from '@/components/fa/FaPageLayout';
-import EnGuideLayout from '@/components/guide/EnGuideLayout';
+import EnGuide from '@/components/guide/EnGuide';
 import ProvinceRail from '@/components/fa/pnp/ProvinceRail';
 import { fgesWidgets } from '@/components/pnp/fges';
 import { page as fa } from '@/content/fa/pnp-alberta-fges';
@@ -54,7 +54,7 @@ export default async function AlbertaForeignGraduate({ params }: Props) {
     );
   }
   return (
-    <EnGuideLayout
+    <EnGuide
       page={en}
       trail={[
         { name: 'Provincial Nominee Programs', path: '/pnp' },

@@ -7,7 +7,7 @@
 // one column, hairlines, a Fraunces + rotating to × (transform only). The default ("ink") renders exactly as before.
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { Link } from '@/navigation';
 import type { FaCta, FaFaq } from '@/lib/fa/content';
 
@@ -22,6 +22,7 @@ export default function Faq({
   defaultOpen = null,
   onOpen,
   look = 'list',
+  dir = 'rtl',
 }: {
   items: Item[];
   idPrefix?: string;
@@ -34,6 +35,8 @@ export default function Faq({
   onOpen?: () => void;
   /** Silk only: `cards` (article page, spec 12 §3) sizes in em so it follows the text-size control. */
   look?: 'list' | 'cards';
+  /** Silk only: `ltr` (the English v2 guide) points the «more» arrow right. */
+  dir?: 'rtl' | 'ltr';
 }) {
   const [open, setOpen] = useState<number | null>(variant === 'silk' ? defaultOpen : null);
   const reduced = useReducedMotion();
@@ -50,6 +53,7 @@ export default function Faq({
         reduced={reduced === true}
         Heading={headingLevel}
         cards={look === 'cards'}
+        ltr={dir === 'ltr'}
       />
     );
   return (
@@ -112,8 +116,10 @@ function SilkFaq({
   reduced,
   Heading,
   cards,
+  ltr,
 }: {
   cards: boolean;
+  ltr: boolean;
   items: Item[];
   idPrefix: string;
   open: number | null;
@@ -176,7 +182,11 @@ function SilkFaq({
                     className="group mb-[18px] inline-flex min-h-11 items-center gap-2 border-b border-sr-mulberry text-sm font-bold text-sr-mulberry transition-colors duration-200 hover:border-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
                   >
                     {f.more.label}
-                    <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+                    {ltr ? (
+                      <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:translate-x-1" />
+                    ) : (
+                      <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+                    )}
                   </Link>
                 )}
               </div>

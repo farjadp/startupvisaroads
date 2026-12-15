@@ -53,7 +53,7 @@ export type SrTemplate = 'guide' | 'home';
  * A template is added here, in code, only after both gates; until then the
  * English page keeps its current body inside the v2 shell.
  */
-export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>([]);
+export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>(['guide', 'home']);
 
 /**
  * Does this page render its v2 template in this locale? Persian: the Persian

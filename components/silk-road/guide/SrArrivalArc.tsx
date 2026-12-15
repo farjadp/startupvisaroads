@@ -27,10 +27,16 @@ import { ARC, ARC_TIMING, arcD, arcPoint, toPercent, travelEase } from '@/lib/si
 const D = arcD(ARC);
 const dot = 'absolute -translate-x-1/2 -translate-y-1/2 rounded-full';
 
-export default function SrArrivalArc({ destination }: { destination?: string }) {
+/**
+ * `mirror` (the English v2 guide, left to right): the same arc flipped, so the
+ * traveller leaves from the left and lands on the right, the way the line reads.
+ */
+export default function SrArrivalArc({ destination, mirror = false }: { destination?: string; mirror?: boolean }) {
   const mask = useId().replace(/:/g, '');
   const mover = useRef<HTMLSpanElement>(null);
   const [landed, setLanded] = useState(false);
+  // The destination: (240, 46) → 16.67% from the left; mirrored, 83.33%.
+  const at = mirror ? 'left-[83.33%]' : 'left-[16.67%]';
 
   useEffect(() => {
     const el = mover.current;
@@ -38,7 +44,7 @@ export default function SrArrivalArc({ destination }: { destination?: string }) 
     const travel = window.matchMedia('(min-width: 768px)').matches ? ARC_TIMING.travel : ARC_TIMING.travelPhone;
     const place = (t: number) => {
       const p = toPercent(arcPoint(ARC, t));
-      el.style.left = `${p.left}%`;
+      el.style.left = `${mirror ? 100 - p.left : p.left}%`;
       el.style.top = `${p.top}%`;
     };
     place(0);
@@ -59,11 +65,16 @@ export default function SrArrivalArc({ destination }: { destination?: string }) 
       cancelAnimationFrame(raf);
       place(1);
     };
-  }, []);
+  }, [mirror]);
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-3 z-0 h-16 md:bottom-[22px] md:h-[88px] lg:h-[108px]">
-      <svg viewBox="0 0 1440 108" preserveAspectRatio="none" focusable="false" className="absolute inset-0 h-full w-full overflow-visible">
+      <svg
+        viewBox="0 0 1440 108"
+        preserveAspectRatio="none"
+        focusable="false"
+        className={`absolute inset-0 h-full w-full overflow-visible${mirror ? ' -scale-x-100' : ''}`}
+      >
         <defs>
           <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="-20" width="1440" height="148">
             {/* Grows from the origin once: pathLength 1, dash offset 1 → 0. */}
@@ -83,20 +94,20 @@ export default function SrArrivalArc({ destination }: { destination?: string }) 
       </svg>
 
       {/* Origin: white, never labelled. (1180, 84) → 81.94%, 77.78% */}
-      <span className={`${dot} left-[81.94%] top-[77.78%] h-[9px] w-[9px] bg-white`} />
+      <span className={`${dot} ${mirror ? 'left-[18.06%]' : 'left-[81.94%]'} top-[77.78%] h-[9px] w-[9px] bg-white`} />
 
       {/* Destination (240, 46) → 16.67%, 42.59%: gold dot, its halo, the landing ring and the place name. */}
-      <span className={`${dot} left-[16.67%] top-[42.59%] h-[26px] w-[26px] border-[1.5px] border-sr-saffron/35`} />
-      {landed && <span className={`${dot} left-[16.67%] top-[42.59%] h-[26px] w-[26px] animate-sr-halo border-[1.5px] border-sr-saffron`} />}
-      <span className={`${dot} left-[16.67%] top-[42.59%] h-[11px] w-[11px] bg-sr-saffron`} />
+      <span className={`${dot} ${at} top-[42.59%] h-[26px] w-[26px] border-[1.5px] border-sr-saffron/35`} />
+      {landed && <span className={`${dot} ${at} top-[42.59%] h-[26px] w-[26px] animate-sr-halo border-[1.5px] border-sr-saffron`} />}
+      <span className={`${dot} ${at} top-[42.59%] h-[11px] w-[11px] bg-sr-saffron`} />
       {destination && (
-        <span className="absolute left-[16.67%] top-[42.59%] hidden -translate-x-1/2 -translate-y-[calc(100%+16px)] whitespace-nowrap text-xs font-bold text-sr-saffron-soft md:block">
+        <span className={`absolute ${at} top-[42.59%] hidden -translate-x-1/2 -translate-y-[calc(100%+16px)] whitespace-nowrap text-xs font-bold text-sr-saffron-soft md:block`}>
           {destination}
         </span>
       )}
 
       {/* The traveller: rests on the destination until the script flies it. */}
-      <span ref={mover} className={`${dot} left-[16.67%] top-[42.59%] h-3 w-3 bg-sr-saffron shadow-[0_0_14px_theme(colors.sr.saffron/70%)]`} />
+      <span ref={mover} className={`${dot} ${at} top-[42.59%] h-3 w-3 bg-sr-saffron shadow-[0_0_14px_theme(colors.sr.saffron/70%)]`} />
     </div>
   );
 }

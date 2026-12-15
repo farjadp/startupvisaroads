@@ -9,7 +9,7 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import FaPageLayout from '@/components/fa/FaPageLayout';
-import EnGuideLayout from '@/components/guide/EnGuideLayout';
+import EnGuide from '@/components/guide/EnGuide';
 import { page as fa } from '@/content/fa/europe-belgium';
 import { page as en } from '@/content/en/europe-belgium';
 import { faMeta } from '@/lib/fa/content';
@@ -37,5 +37,5 @@ export default async function BelgiumEurope({ params }: Props) {
   if (locale !== 'fa' && locale !== 'en') notFound();
   setRequestLocale(locale);
   if (locale === 'fa') return <FaPageLayout page={fa} trail={[{ name: 'بلژیک', path: fa.path }]} />;
-  return <EnGuideLayout page={en} trail={[{ name: 'Belgium', path: en.path }]} />;
+  return <EnGuide page={en} trail={[{ name: 'Belgium', path: en.path }]} />;
 }

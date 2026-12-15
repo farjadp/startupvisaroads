@@ -12,19 +12,19 @@ export default function UsaCluster({ locale, current, variant = 'ink' }: { local
   const fa = locale === 'fa';
   const items = USA_CLUSTER.filter((i) => (fa ? i.faPath : i.enPath) !== current);
   if (variant === 'silk') {
-    // Website v2 (C04 Silk Road): white tiles on the blush band, navy text, the muted ink for notes (AA).
+    // Website v2 (C04 Silk Road), both locales: white tiles on the blush band, navy text, the muted ink for notes (AA).
     return (
-      <nav aria-label="راهنماهای آمریکا" className="border-t border-sr-line-light pt-8">
-        <h2 className="mb-6 text-[clamp(24px,3vw,34px)] font-black leading-[1.35] text-sr-mulberry">بقیه‌ی راهنماهای آمریکا</h2>
+      <nav aria-label={fa ? 'راهنماهای آمریکا' : 'US guides'} className="border-t border-sr-line-light pt-8">
+        <h2 className="mb-6 text-[clamp(24px,3vw,34px)] font-black leading-[1.35] text-sr-mulberry">{fa ? 'بقیه‌ی راهنماهای آمریکا' : 'The rest of the US guides'}</h2>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((i) => (
             <li key={i.enPath}>
               <Link
-                href={i.faPath}
+                href={fa ? i.faPath : i.enPath}
                 className="group flex h-full min-h-11 flex-col rounded-sr-card border border-sr-line-light bg-white p-5 transition-[border-color,transform] duration-150 hover:border-sr-saffron motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
               >
-                <span className="block font-extrabold text-sr-mulberry">{i.fa}</span>
-                <span className="mt-1 block text-sm leading-[1.8] text-sr-ink-muted">{i.faNote}</span>
+                <span className="block font-extrabold text-sr-mulberry">{fa ? i.fa : i.en}</span>
+                <span className={`mt-1 block text-sm ${fa ? 'leading-[1.8]' : 'leading-[1.6]'} text-sr-ink-muted`}>{fa ? i.faNote : i.enNote}</span>
               </Link>
             </li>
           ))}

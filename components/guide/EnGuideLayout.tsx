@@ -201,6 +201,20 @@ function webPageJsonLd(page: FaPage) {
   };
 }
 
+/**
+ * The guide's three JSON-LD blocks (WebPage with the facts as PropertyValue,
+ * FAQPage, BreadcrumbList). Shared with the English v2 template
+ * (components/silk-road/guide/SrGuideLayout.tsx), so both emit the same data.
+ */
+export function enGuideJsonLd(page: FaPage, trail: { name: string; path: string }[]) {
+  const crumbs = [{ name: 'Home', path: '' }, ...trail];
+  return [
+    webPageJsonLd(page),
+    ...(page.faqs.length ? [faqJsonLd(page.faqs.map((f) => ({ question: f.q, answer: f.a })), 'en')] : []),
+    breadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, url: `${SITE_URL}/en${c.path}` }))),
+  ];
+}
+
 const longDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -245,13 +259,7 @@ export default function EnGuideLayout({
   );
   return (
     <article className="w-full bg-[#F2F0E9] text-[#1a1a1a]" style={vars}>
-      <JsonLd
-        data={[
-          webPageJsonLd(page),
-          ...(page.faqs.length ? [faqJsonLd(page.faqs.map((f) => ({ question: f.q, answer: f.a })), 'en')] : []),
-          breadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, url: `${SITE_URL}/en${c.path}` }))),
-        ]}
-      />
+      <JsonLd data={enGuideJsonLd(page, trail)} />
 
       <header className="bg-[#1a1a1a] text-[#F2F0E9]">
         <div className="px-4 md:px-8 max-w-[1400px] mx-auto">

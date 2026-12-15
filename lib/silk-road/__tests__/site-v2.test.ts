@@ -61,7 +61,7 @@ describe('v2 templates per locale', () => {
     expect(siteV2TemplateFor('en', 'guide', on, guide)).toBe(true);
     expect(siteV2TemplateFor('en', 'home', on, guide)).toBe(false);
     expect(siteV2TemplateFor('en', 'guide', { NEXT_PUBLIC_SITE_V2: '1' }, guide)).toBe(false);
-    expect(siteV2TemplateFor('en', 'guide', on)).toBe(false);
+    expect(siteV2TemplateFor('en', 'guide', on, new Set())).toBe(false);
   });
   it('never applies to a locale with no templates', () => {
     expect(siteV2TemplateFor('ar', 'guide', { NEXT_PUBLIC_SITE_V2_LOCALES: 'ar' }, guide)).toBe(false);

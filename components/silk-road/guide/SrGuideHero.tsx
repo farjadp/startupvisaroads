@@ -21,10 +21,10 @@ import React from 'react';
 import Image from 'next/image';
 import { Link } from '@/navigation';
 import type { FaPage } from '@/lib/fa/content';
-import { faDate, isoDate, toPersianDigits as fa } from '@/lib/fa/format';
+import { isoDate } from '@/lib/fa/format';
+import { guideCopy, guideDate, guideNum, type GuideLocale } from '@/content/silk-road/guide';
 import { FLAG_NAME, type FlagCode } from '@/lib/fa/flags';
 import { isClosed, shortLabel, splitHeadline, stampLabel } from '@/lib/silk-road/guide';
-import { programmeLabels } from '@/content/fa/silk-road-labels';
 import Flag from '@/components/fa/Flag';
 import QuizEcho from '@/components/fa/QuizEcho';
 import SrStamp from '../SrStamp';
@@ -41,6 +41,7 @@ export default function SrGuideHero({
   ghost,
   ghostLabel,
   navStatus,
+  locale = 'fa',
 }: {
   page: FaPage;
   trail: { name: string; path: string }[];
@@ -51,7 +52,12 @@ export default function SrGuideHero({
   ghostLabel?: string;
   /** The header's status label for this route (lib/nav.ts), if any. */
   navStatus?: string;
+  /** English (LTR): its words, Latin digits, the scrim and the arc mirrored, no Persian-only parts. */
+  locale?: GuideLocale;
 }) {
+  const en = locale === 'en';
+  const c = guideCopy(locale);
+  const fa = (n: number) => guideNum(n, locale);
   const img = page.image ? `/fa/img/${page.image}.webp` : null;
   const { lead, rest } = splitHeadline(page.hero.headline);
   const status = page.status;
@@ -78,7 +84,7 @@ export default function SrGuideHero({
             />
           </div>
           {/* .fi-hero-scrim, physical 270°; phones add a solid foot so the text sits on ground. */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-sr-programme-scrim" />
+          <div aria-hidden="true" className={`absolute inset-0 -z-10 bg-sr-programme-scrim${en ? ' -scale-x-100' : ''}`} />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-sr-mulberry-deep/40 to-sr-mulberry-deep/95 md:hidden" />
         </>
       )}
@@ -87,7 +93,7 @@ export default function SrGuideHero({
           title makes the hero taller than the viewport, and the destination dot
           must still land where it is seen (QA 03, BC at 1280×800). */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[min(100%,100svh)]">
-        <SrArrivalArc destination={flag ? FLAG_NAME[flag] : undefined} />
+        {en ? <SrArrivalArc destination={page.entity?.country} mirror /> : <SrArrivalArc destination={flag ? FLAG_NAME[flag] : undefined} />}
       </div>
 
       {/* .fi-hero-inner */}
@@ -99,7 +105,7 @@ export default function SrGuideHero({
             <ol className="flex flex-wrap items-center gap-2">
               <li>
                 <Link href="/" className={`rounded-sm transition-colors duration-150 hover:text-white hover:underline ${focusGold}`}>
-                  خانه
+                  {c.home}
                 </Link>
               </li>
               {trail.map((t) => (
@@ -124,14 +130,22 @@ export default function SrGuideHero({
           {/* .fi-flag-pill + the status stamp (§12.2) */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-sr-saffron/45 bg-sr-mulberry-deep/[0.78] px-3 py-1 text-xs font-bold leading-[1.7] text-white">
-              {flag && <Flag code={flag} className="h-[13px] w-auto shrink-0" />}
+              {flag &&
+                (en ? (
+                  // The flag's own label is Persian: hidden in English, where the eyebrow names the route.
+                  <span aria-hidden="true" className="inline-flex shrink-0">
+                    <Flag code={flag} className="h-[13px] w-auto shrink-0" />
+                  </span>
+                ) : (
+                  <Flag code={flag} className="h-[13px] w-auto shrink-0" />
+                ))}
               <span className="min-w-0">
-                <SrLatin text={page.hero.eyebrow} />
+                <SrLatin text={page.hero.eyebrow} locale={locale} />
               </span>
             </p>
             {status && (
               <SrStamp tone={status.tone} press className="whitespace-nowrap">
-                {stampLabel(status, programmeLabels.stamp, navStatus)}
+                {stampLabel(status, c.stamp, navStatus)}
               </SrStamp>
             )}
           </div>
@@ -141,22 +155,23 @@ export default function SrGuideHero({
             <span className="block animate-sr-rise motion-reduce:animate-none">
               {lead && (
                 <span className="text-sr-saffron">
-                  <SrLatin text={lead} />
+                  <SrLatin text={lead} locale={locale} />
                 </span>
               )}
-              <SrLatin text={rest} />
+              <SrLatin text={rest} locale={locale} />
             </span>
           </h1>
 
           {/* .fi-hero-lead — the live sub, whole. */}
           <p className="max-w-[58ch] text-[15px] leading-[1.9] text-white/[0.92] md:text-base">
-            <SrLatin text={page.hero.sub} />
+            <SrLatin text={page.hero.sub} locale={locale} />
           </p>
 
           {/* .fi-hero-actions */}
           <div className="mt-1 flex w-full flex-col gap-[14px] sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <SrGuideCta
               cta={page.hero.cta}
+              locale={locale}
               className={`inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-sr-saffron px-[26px] py-2.5 text-[15px] font-black text-sr-mulberry-deep transition-[transform,background-color] duration-200 hover:bg-sr-saffron-soft active:translate-y-0 motion-safe:hover:-translate-y-0.5 ${focusGold}`}
             />
             {ghost && (
@@ -164,7 +179,7 @@ export default function SrGuideHero({
                 href={`#${ghost}`}
                 className={`inline-flex min-h-[50px] items-center justify-center rounded-full border-[1.5px] border-white/[0.48] bg-sr-mulberry-deep/[0.65] px-[22px] py-2.5 text-sm font-extrabold text-white transition-colors duration-200 hover:border-sr-saffron hover:text-sr-saffron ${focusGold}`}
               >
-                {ghostLabel ?? programmeLabels.seeSteps}
+                {ghostLabel ?? c.seeSteps}
               </a>
             )}
           </div>
@@ -178,21 +193,27 @@ export default function SrGuideHero({
               }`}
             >
               <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-sm [&::-webkit-details-marker]:hidden ${focusGold}`}>
-                <strong className="min-w-0 text-white">
-                  <SrLatin text={status.title} />
-                </strong>
+                {en ? (
+                  // The live English guide gives the status its own h2 (heading parity).
+                  <h2 className="min-w-0 text-sm font-bold text-white">{status.title}</h2>
+                ) : (
+                  <strong className="min-w-0 text-white">
+                    <SrLatin text={status.title} />
+                  </strong>
+                )}
                 <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-sr-saffron/60 text-sr-saffron transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none">
                   +
                 </span>
               </summary>
               <p className="pb-1 pt-1">
-                <SrLatin text={status.body} />
+                <SrLatin text={status.body} locale={locale} />
                 {status.cta && (
                   <>
                     {' '}
                     <SrGuideCta
                       cta={status.cta}
                       icon={false}
+                      locale={locale}
                       className={`inline font-bold text-sr-saffron-soft underline underline-offset-4 transition-colors duration-150 hover:text-white ${focusGold}`}
                     />
                   </>
@@ -203,21 +224,35 @@ export default function SrGuideHero({
 
           {/* Byline (live, E-E-A-T). */}
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-[1.85] text-white/[0.72]">
+            {c.byline && (
+              <span>
+                {c.byline.by}
+                <span className="text-white">{c.byline.author}</span>
+              </span>
+            )}
             <span>
-              نوشته‌ی <span className="text-white">فرجاد پ.د</span>
-            </span>
-            <span>
-              آخرین بازبینی{' '}
+              {c.reviewed}{' '}
               <time dateTime={isoDate(page.updated)} className="text-white">
-                {faDate(page.updated)}
+                {guideDate(page.updated, locale)}
               </time>
             </span>
-            {page.sources && page.sources.length > 0 && <span>ارقام با منابع رسمی تطبیق داده شده</span>}
+            {page.sources && page.sources.length > 0 &&
+              (en ? (
+                // English: a link to the sources (the live English guide's «Official sources» jump).
+                <a href="#sources" className={`inline-flex min-h-6 items-center rounded-sm underline decoration-white/40 underline-offset-4 transition-colors duration-150 hover:text-white ${focusGold}`}>
+                  {c.checked}
+                </a>
+              ) : (
+                <span>{c.checked}</span>
+              ))}
           </p>
 
-          <div className="w-full empty:hidden">
-            <QuizEcho pagePath={page.path} variant="silk" />
-          </div>
+          {/* The quiz echo is Persian (the /fa finder); English has none. */}
+          {!en && (
+            <div className="w-full empty:hidden">
+              <QuizEcho pagePath={page.path} variant="silk" />
+            </div>
+          )}
         </div>
 
         {/* «مسیر شما در این صفحه» (live card, kept): an itinerary of the first five stops on a dotted gold line. */}
@@ -227,7 +262,7 @@ export default function SrGuideHero({
             className="w-full max-w-[400px] self-start justify-self-start rounded-sr-card border border-white/15 bg-sr-mulberry-deep/60 p-5 backdrop-blur-sm lg:mt-10 lg:justify-self-end"
           >
             <p id="sr-itinerary-h" className="text-xs font-bold text-sr-saffron-soft">
-              مسیر شما در این صفحه
+              {c.itinerary}
             </p>
             <ol className="relative mt-3">
               <span aria-hidden="true" className="absolute bottom-3 start-[5px] top-3 border-s-2 border-dotted border-sr-saffron/70" />
@@ -240,7 +275,7 @@ export default function SrGuideHero({
                     <span aria-hidden="true" className="relative h-3 w-3 shrink-0 rounded-full border-2 border-sr-saffron bg-sr-mulberry-deep transition-colors duration-150 group-hover:bg-sr-saffron" />
                     <span className="text-xs font-black text-sr-saffron-soft">{fa(i + 1)}</span>
                     <span className="min-w-0">
-                      <SrLatin text={shortLabel(s.heading)} />
+                      <SrLatin text={shortLabel(s.heading)} locale={locale} />
                     </span>
                   </a>
                 </li>

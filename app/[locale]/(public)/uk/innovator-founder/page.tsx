@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
-import EnGuideLayout from '@/components/guide/EnGuideLayout';
+import EnGuide from '@/components/guide/EnGuide';
 import FaPageLayout from '@/components/fa/FaPageLayout';
 import { faMeta } from '@/lib/fa/content';
 import { page } from '@/content/en/uk-innovator-founder';
@@ -26,5 +26,5 @@ export default async function UkInnovatorFounderPage({ params }: Props) {
   if (locale === 'fa') {
     return <FaPageLayout page={faPage} trail={[{ name: 'ویزای استارتاپ انگلیس', path: faPage.path }]} />;
   }
-  return <EnGuideLayout page={page} trail={[{ name: 'Destinations', path: '/country' }, { name: 'UK Innovator Founder', path: page.path }]} />;
+  return <EnGuide page={page} trail={[{ name: 'Destinations', path: '/country' }, { name: 'UK Innovator Founder', path: page.path }]} />;
 }

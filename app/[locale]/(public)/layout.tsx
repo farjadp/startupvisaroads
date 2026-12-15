@@ -7,7 +7,7 @@ import AppBar from "@/components/AppBar";
 import { appBarCopy } from "@/content/app-card";
 import { ROUTES_V2 } from "@/lib/routes-v2";
 import { setRequestLocale } from 'next-intl/server';
-import { siteV2ShellFor } from "@/lib/silk-road/site-v2";
+import { siteV2ShellFor, siteV2TemplateFor } from "@/lib/silk-road/site-v2";
 import SrHeader from "@/components/silk-road/SrHeader";
 import SrCtaBand from "@/components/silk-road/SrCtaBand";
 import SrFooter from "@/components/silk-road/SrFooter";
@@ -36,7 +36,8 @@ export default async function PublicLayout({
     return (
       <div data-sr-shell="" className={`flex min-h-screen flex-grow flex-col bg-sr-parchment text-sr-mulberry ${srShellFontClass}`}>
         <PageTracker />
-        <SrHeader locale={shellLocale} />
+        {/* English: the bar is transparent over the home's v2 hero only when that template is on. The Persian call is unchanged. */}
+        {shellLocale === 'en' ? <SrHeader locale="en" {...(siteV2TemplateFor('en', 'home') ? { enHomeHero: true } : {})} /> : <SrHeader locale={shellLocale} />}
         <main id="main-content" tabIndex={-1} className="flex-grow pt-20 focus:outline-none">
           {children}
         </main>

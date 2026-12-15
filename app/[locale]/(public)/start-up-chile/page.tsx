@@ -10,7 +10,7 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import FaPageLayout from '@/components/fa/FaPageLayout';
-import EnGuideLayout from '@/components/guide/EnGuideLayout';
+import EnGuide from '@/components/guide/EnGuide';
 import { page as fa } from '@/content/fa/start-up-chile';
 import { page as en } from '@/content/en/start-up-chile';
 import { faMeta } from '@/lib/fa/content';
@@ -38,5 +38,5 @@ export default async function StartUpChile({ params }: Props) {
   if (locale !== 'fa' && locale !== 'en') notFound();
   setRequestLocale(locale);
   if (locale === 'fa') return <FaPageLayout page={fa} trail={[{ name: 'استارتاپ شیلی', path: fa.path }]} />;
-  return <EnGuideLayout page={en} trail={[{ name: 'Start-Up Chile', path: en.path }]} />;
+  return <EnGuide page={en} trail={[{ name: 'Start-Up Chile', path: en.path }]} />;
 }

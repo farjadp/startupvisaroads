@@ -15,7 +15,8 @@
 //
 // On the home page (/) the band gives way to the home's own closing band,
 // SrHomeClosing (Farjad's review, 14 Dec 2026): book the free session or
-// ask in Telegram. The phone, WhatsApp and emails of the row below stay one
+// ask in Telegram. The English home does the same when its v2 template is on
+// (siteV2TemplateFor('en', 'home')), with the English closing band. The phone, WhatsApp and emails of the row below stay one
 // section up (the home's five channels) and in the footer.
 // ============================================================================
 import React from 'react';
@@ -26,6 +27,7 @@ import SrTrackedLink from './SrTrackedLink';
 import SrUnlessHere from './SrUnlessHere';
 import SrOnHome from './SrOnHome';
 import SrHomeClosing from './home/SrHomeClosing';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-mulberry-deep';
 
@@ -101,6 +103,7 @@ export default function SrCtaBand({ locale = 'fa' }: { locale?: ShellLocale }) {
       </div>
     </section>
   );
-  // The Persian home has its own closing band (SrHomeClosing); the English home is not on v2 yet.
-  return locale === 'fa' ? <SrOnHome home={<SrHomeClosing />}>{band}</SrOnHome> : band;
+  // The Persian home has its own closing band (SrHomeClosing); so has the English home once its v2 template is on.
+  if (locale === 'fa') return <SrOnHome home={<SrHomeClosing />}>{band}</SrOnHome>;
+  return siteV2TemplateFor(locale, 'home') ? <SrOnHome home={<SrHomeClosing locale="en" />}>{band}</SrOnHome> : band;
 }

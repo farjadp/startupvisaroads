@@ -6,9 +6,10 @@
 // mist ground (inner pages). The whole band is one link.
 // `size="rail"` (spec 16 §5f): the compact navy route box of a sidebar,
 // h3 + body + one gold action; the action is the only link.
+// `dir="ltr"` (the English home): the action's arrow points right.
 // ============================================================================
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/navigation';
 import Reveal from '@/components/fa/motion/Reveal';
 
@@ -24,12 +25,17 @@ export default function SrQuizBand({
   action,
   tone,
   size = 'band',
+  dir = 'rtl',
 }: {
   card: Card;
   action: string;
   tone: 'dark' | 'light';
   size?: 'band' | 'rail';
+  /** Reading direction of the arrow; right to left when omitted. */
+  dir?: 'rtl' | 'ltr';
 }) {
+  const Arrow = dir === 'ltr' ? ArrowRight : ArrowLeft;
+  const nudge = dir === 'ltr' ? 'motion-safe:group-hover:translate-x-1' : 'motion-safe:group-hover:-translate-x-1';
   if (size === 'rail')
     return (
       <div className="flex flex-col gap-2.5 rounded-sr-panel bg-sr-navy p-5 text-white">
@@ -40,7 +46,7 @@ export default function SrQuizBand({
           className="group mt-1 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-sr-saffron px-5 text-[13px] font-black text-sr-deep transition-colors duration-150 hover:bg-sr-saffron-soft md:min-h-[42px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-saffron"
         >
           {action}
-          <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+          <Arrow aria-hidden="true" className={`h-4 w-4 transition-transform duration-150 ${nudge}`} />
         </Link>
       </div>
     );
@@ -69,7 +75,7 @@ export default function SrQuizBand({
           }`}
         >
           {action}
-          <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+          <Arrow aria-hidden="true" className={`h-4 w-4 transition-transform duration-150 ${nudge}`} />
         </span>
       </Link>
     </Reveal>

@@ -20,6 +20,9 @@
 // Below md the three stations stack down the start side on a dashed line
 // and the SVG is hidden (no frame for phones in the design).
 // Copy: content/fa/home.ts → hero.roadmap.steps (live), passed in.
+//
+// dir="ltr" (the English home): the same route, travelled left to right —
+// the first station is the left one and the dot runs the path forwards.
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { Compass, FileText, Mic, Pause, Play } from 'lucide-react';
@@ -36,17 +39,30 @@ const STATIONS = [
 ];
 /** Icon tops (md+) so each 34px icon sits centred on its station's point: y − 17. */
 const ICON_TOP = ['md:mt-[31px]', 'md:mt-[39px]', 'md:mt-[49px]'];
+/** Left to right: the same points, first station on the left; the icons stay with their step. */
+const STATIONS_LTR = [
+  { x: 190, y: 66, Icon: Compass },
+  { x: 590, y: 56, Icon: FileText },
+  { x: 990, y: 48, Icon: Mic },
+];
+const ICON_TOP_LTR = ['md:mt-[49px]', 'md:mt-[39px]', 'md:mt-[31px]'];
 
 export default function SrFlightPath({
   steps,
   labels,
   head,
+  dir = 'rtl',
 }: {
   steps: Step[];
   labels: { pause: string; resume: string };
   /** The roadmap heading and intro (server-rendered), opposite the pause button. */
   head: React.ReactNode;
+  /** Reading direction: ltr runs the route left to right. */
+  dir?: 'rtl' | 'ltr';
 }) {
+  const ltr = dir === 'ltr';
+  const stations = ltr ? STATIONS_LTR : STATIONS;
+  const iconTop = ltr ? ICON_TOP_LTR : ICON_TOP;
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<SVGPathElement>(null);
   const dot = useRef<SVGCircleElement>(null);
@@ -84,7 +100,7 @@ export default function SrFlightPath({
       if (!start) start = ts - elapsed.current;
       elapsed.current = (ts - start) % FLIGHT_MS;
       const t = elapsed.current / FLIGHT_MS;
-      const pt = path.getPointAtLength(total * (1 - t));
+      const pt = path.getPointAtLength(total * (ltr ? t : 1 - t));
       circle.setAttribute('cx', pt.x.toFixed(1));
       circle.setAttribute('cy', pt.y.toFixed(1));
       const stop = flightStop(t);
@@ -96,7 +112,7 @@ export default function SrFlightPath({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [paused]);
+  }, [paused, ltr]);
 
   const PauseIcon = paused ? Play : Pause;
 
@@ -136,10 +152,10 @@ export default function SrFlightPath({
           </defs>
           <path ref={track} d={PATH} fill="none" strokeWidth="2" className="stroke-sr-saffron/[0.28]" />
           <path d={PATH} fill="none" strokeWidth="2.5" strokeDasharray="0.1 10" strokeLinecap="round" className="stroke-sr-saffron" />
-          {STATIONS.map((s) => (
+          {stations.map((s) => (
             <circle key={s.x} cx={s.x} cy={s.y} r="5" className="fill-sr-saffron" />
           ))}
-          <circle ref={dot} cx={STATIONS[0].x} cy={STATIONS[0].y} r="8" filter="url(#sr-saffron-glow)" className="fill-sr-saffron" />
+          <circle ref={dot} cx={stations[0].x} cy={stations[0].y} r="8" filter="url(#sr-saffron-glow)" className="fill-sr-saffron" />
         </svg>
         {/* Below md the route runs down the start side, through the icons. */}
         <div aria-hidden="true" className="absolute bottom-6 start-[17px] top-6 border-s-2 border-dashed border-sr-saffron/60 md:hidden" />
@@ -147,13 +163,13 @@ export default function SrFlightPath({
         {/* .sr-flight-stops */}
         <ol className="relative z-[2] grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-6">
           {steps.map((s, i) => {
-            const Icon = STATIONS[i]?.Icon ?? Compass;
+            const Icon = stations[i]?.Icon ?? Compass;
             const on = i === active;
             return (
               <li key={s.n} className="flex items-start gap-4 md:flex-col md:items-center md:gap-1 md:text-center">
                 <span
                   aria-hidden="true"
-                  className={`mb-1 grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full border border-sr-saffron/55 bg-sr-mulberry-deep/[0.85] text-sr-saffron ${ICON_TOP[i] ?? ''}`}
+                  className={`mb-1 grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full border border-sr-saffron/55 bg-sr-mulberry-deep/[0.85] text-sr-saffron ${iconTop[i] ?? ''}`}
                 >
                   <Icon className="h-4 w-4" strokeWidth={2.2} />
                 </span>

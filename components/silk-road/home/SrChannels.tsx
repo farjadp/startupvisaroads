@@ -6,14 +6,18 @@
 // (Reveal) and lift a little on hover; reduced motion keeps them still.
 // The whole card is the link, so the button is its visible label, not a
 // second link. Copy: content/fa/silk-road-home.ts → channels.
+// locale="en": content/silk-road/home-en.ts → channelsEn (adds an email card,
+// a plain mailto: link), arrows and nudges that point right.
 // ============================================================================
 import React from 'react';
-import { ArrowLeft, ArrowUpLeft, CalendarCheck, Map, Phone, Presentation, Send, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, CalendarCheck, Mail, Map, Phone, Presentation, Send, type LucideIcon } from 'lucide-react';
 import { Link } from '@/navigation';
 import Reveal from '@/components/fa/motion/Reveal';
 import type { HomeChannel } from '@/content/fa/silk-road-home';
+import type { EnChannel } from '@/content/silk-road/home-en';
 
-const ICONS: Record<HomeChannel['icon'], LucideIcon> = {
+const ICONS: Record<HomeChannel['icon'] | EnChannel['icon'], LucideIcon> = {
+  email: Mail,
   telegram: Send,
   phone: Phone,
   map: Map,
@@ -24,12 +28,14 @@ const ICONS: Record<HomeChannel['icon'], LucideIcon> = {
 const card =
   'group flex h-full min-h-[17rem] flex-col rounded-sr-card border border-sr-line-light bg-sr-blush-tint p-6 shadow-sr-card transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out hover:border-sr-saffron hover:bg-white hover:shadow-sr-card-hover motion-safe:hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-navy';
 
-export default function SrChannels({ items }: { items: HomeChannel[] }) {
+export default function SrChannels({ items, locale = 'fa' }: { items: (HomeChannel | EnChannel)[]; locale?: 'fa' | 'en' }) {
+  const en = locale === 'en';
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {items.map((c, i) => {
         const Icon = ICONS[c.icon];
-        const Arrow = c.external ? ArrowUpLeft : ArrowLeft;
+        const Arrow = en ? (c.external ? ArrowUpRight : ArrowRight) : c.external ? ArrowUpLeft : ArrowLeft;
+        const mail = c.cta.href.startsWith('mailto:');
         const inner = (
           <>
             {/* The mark: a navy rounded square with a thin gold hairline, the icon in saffron. */}
@@ -42,14 +48,21 @@ export default function SrChannels({ items }: { items: HomeChannel[] }) {
               <span className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-sr-mulberry px-4 text-sm font-extrabold text-sr-mulberry transition-colors duration-200 group-hover:border-sr-saffron group-hover:bg-sr-saffron group-hover:text-sr-mulberry-deep">
                 {/* A phone number has no strong direction of its own; keep it left to right. */}
                 <bdi dir={c.icon === 'phone' ? 'ltr' : undefined}>{c.cta.label}</bdi>
-                <Arrow aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1" />
+                <Arrow
+                  aria-hidden="true"
+                  className={`h-4 w-4 transition-transform duration-150 ${en ? 'motion-safe:group-hover:translate-x-1' : 'motion-safe:group-hover:-translate-x-1'}`}
+                />
               </span>
             </span>
           </>
         );
         return (
           <Reveal key={c.title} as="li" delay={i * 0.08}>
-            {c.external ? (
+            {mail ? (
+              <a href={c.cta.href} className={card}>
+                {inner}
+              </a>
+            ) : c.external ? (
               <a href={c.cta.href} target="_blank" rel="noopener noreferrer" className={card}>
                 {inner}
               </a>

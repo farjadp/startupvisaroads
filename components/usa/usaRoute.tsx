@@ -12,12 +12,12 @@ import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import { faMeta, type FaPage } from '@/lib/fa/content';
 import FaPageLayout from '@/components/fa/FaPageLayout';
-import EnGuideLayout from '@/components/guide/EnGuideLayout';
+import EnGuide from '@/components/guide/EnGuide';
 import UsaCluster from './UsaCluster';
 import UsaAssessment from './UsaAssessment';
 import SrUsaDesk from '@/components/silk-road/assessment/SrUsaDesk';
 import SrUsaAssessmentPage from '@/components/silk-road/assessment/SrUsaAssessmentPage';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import UsaRoutesOverview from '@/components/silk-road/guide/UsaRoutesOverview';
 import { specialistLabels } from '@/content/fa/silk-road-labels';
 
@@ -63,7 +63,7 @@ export function usaRoute(opts: {
       <>
         {/* Website v2, template 07: the Persian form in the Silk Road desk (same fields, action and verdict). */}
         {opts.withAssessment && (lang === 'fa' && siteV2For('fa') ? <SrUsaDesk /> : <UsaAssessment locale={lang} />)}
-        {!v2Hub && <UsaCluster locale={lang} current={page.path} variant={siteV2For(lang) ? 'silk' : 'ink'} />}
+        {!v2Hub && <UsaCluster locale={lang} current={page.path} variant={siteV2TemplateFor(lang, 'guide') ? 'silk' : 'ink'} />}
       </>
     );
     const overview = v2Hub ? { id: 'routes', label: specialistLabels.country.seeRoutes, node: <UsaRoutesOverview current={page.path} /> } : undefined;
@@ -74,7 +74,7 @@ export function usaRoute(opts: {
     return lang === 'fa' ? (
       <FaPageLayout page={page} trail={trail} extra={extra} overview={overview} />
     ) : (
-      <EnGuideLayout page={page} trail={trail} extra={extra} />
+      <EnGuide page={page} trail={trail} extra={extra} />
     );
   }
 

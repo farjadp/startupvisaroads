@@ -29,10 +29,15 @@
 // destination preselected (spec 01 §8‌ج, added with template 01).
 // Photos: content/fa/silk-road.ts → atlasDestinations[].image (13 licensed
 // guide photos); a strip without one keeps a mulberry gradient.
+//
+// locale="en" (the English home, lib/silk-road/atlas-en.ts): left to right —
+// keys, scroll arrows, edge fades and link arrows mirror; flags are
+// decorative (aria-hidden, their labels are Persian); no compare link,
+// because /en/destinations does not exist. Persian is the default.
 // ============================================================================
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, ArrowUpLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { Link } from '@/navigation';
 import { compareHref } from '@/lib/silk-road/destinations';
@@ -51,7 +56,26 @@ const FADE = {
   both: '[mask-image:linear-gradient(to_right,transparent,black_56px,black_calc(100%-56px),transparent)]',
 } as const;
 
-export default function SrAtlas({ entries, label, scrollLabels }: { entries: AtlasEntry[]; label: string; scrollLabels: { back: string; more: string } }) {
+/** Left to right, the start edge is the left one. */
+const FADE_LTR = { ...FADE, start: FADE.end, end: FADE.start } as const;
+
+export default function SrAtlas({
+  entries,
+  label,
+  scrollLabels,
+  locale = 'fa',
+}: {
+  entries: AtlasEntry[];
+  label: string;
+  scrollLabels: { back: string; more: string };
+  /** Direction, flags and the compare link; Persian when omitted. */
+  locale?: 'fa' | 'en';
+}) {
+  const en = locale === 'en';
+  const fades = en ? FADE_LTR : FADE;
+  const BackIcon = en ? ArrowLeft : ArrowRight;
+  const MoreIcon = en ? ArrowRight : ArrowLeft;
+  const GuideIcon = en ? ArrowUpRight : ArrowUpLeft;
   const [open, setOpen] = useState<number | null>(0);
   const reduced = useReducedMotion();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -78,11 +102,11 @@ export default function SrAtlas({ entries, label, scrollLabels }: { entries: Atl
   }, [measure]);
 
   /** One step towards the end (left in RTL) or back towards the start. */
-  const nudge = (dir: 1 | -1) => scroller.current?.scrollBy({ left: -dir * 320, behavior: reduced ? 'auto' : 'smooth' });
-  const fade = more.start && more.end ? FADE.both : more.start ? FADE.start : more.end ? FADE.end : FADE.none;
+  const nudge = (dir: 1 | -1) => scroller.current?.scrollBy({ left: (en ? dir : -dir) * 320, behavior: reduced ? 'auto' : 'smooth' });
+  const fade = more.start && more.end ? fades.both : more.start ? fades.start : more.end ? fades.end : fades.none;
 
   const onKeyDown = (i: number) => (e: React.KeyboardEvent) => {
-    const next = nextIndex(i, e.key, entries.length, 'rtl');
+    const next = nextIndex(i, e.key, entries.length, en ? 'ltr' : 'rtl');
     if (next === null) return;
     e.preventDefault();
     buttons.current[next]?.focus();
@@ -107,7 +131,7 @@ export default function SrAtlas({ entries, label, scrollLabels }: { entries: Atl
             aria-label={scrollLabels.back}
             className={`grid size-11 place-items-center rounded-full border border-white/30 text-sr-parchment transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron disabled:opacity-35 disabled:hover:border-white/30 disabled:hover:text-sr-parchment ${focusGold} focus-visible:outline-offset-2`}
           >
-            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            <BackIcon aria-hidden="true" className="h-4 w-4" />
           </button>
           <button
             type="button"
@@ -116,7 +140,7 @@ export default function SrAtlas({ entries, label, scrollLabels }: { entries: Atl
             aria-label={scrollLabels.more}
             className={`grid size-11 place-items-center rounded-full border border-white/30 text-sr-parchment transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron disabled:opacity-35 disabled:hover:border-white/30 disabled:hover:text-sr-parchment ${focusGold} focus-visible:outline-offset-2`}
           >
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            <MoreIcon aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
       )}
@@ -171,7 +195,17 @@ export default function SrAtlas({ entries, label, scrollLabels }: { entries: Atl
                       'lg:relative lg:z-[2] lg:h-full lg:flex-col lg:items-center lg:justify-between lg:px-1 lg:py-[18px]'
                 }`}
               >
-                {d.flag && <Flag code={d.flag} className="h-4 w-auto shrink-0" />}
+                {d.flag &&
+                  (en ? (
+                    // The flag's own label is Persian; the name beside it says the country.
+                    <span aria-hidden="true" className="flex shrink-0">
+                      <Flag code={d.flag} className="h-4 w-auto shrink-0" />
+                    </span>
+                  ) : (
+                    <Flag code={d.flag} className="h-4 w-auto shrink-0" />
+                  ))}
+                {/* No flag (Israel, English only): hold the flag's place so the vertical name sits mid-strip like the others. */}
+                {en && !d.flag && !isOpen && <span aria-hidden="true" className="hidden h-4 lg:block" />}
                 <span
                   className={
                     isOpen
@@ -207,9 +241,13 @@ export default function SrAtlas({ entries, label, scrollLabels }: { entries: Atl
                       className={`group inline-flex min-h-11 items-center gap-2 rounded-full bg-sr-saffron px-[18px] py-2 text-[13px] font-black text-sr-mulberry-deep transition-colors duration-200 hover:bg-sr-saffron-soft focus-visible:outline-offset-2 ${focusGold}`}
                     >
                       {d.linkText}
-                      <ArrowUpLeft aria-hidden="true" className="h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+                      <GuideIcon
+                        aria-hidden="true"
+                        className={`h-4 w-4 transition-transform duration-150 ${en ? 'motion-safe:group-hover:translate-x-0.5' : 'motion-safe:group-hover:-translate-x-0.5'} motion-safe:group-hover:-translate-y-0.5`}
+                      />
                     </Link>
                     {/* Opens /destinations with this destination in the compare panel (spec 01 §8‌ج). */}
+                    {!en && (
                     <Link
                       href={compareHref(d.key)}
                       className={`inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-white/[0.48] px-[18px] py-2 text-[13px] font-black text-white transition-colors duration-200 hover:border-sr-saffron hover:text-sr-saffron ${focusGold}`}
@@ -220,6 +258,7 @@ export default function SrAtlas({ entries, label, scrollLabels }: { entries: Atl
                       {destinationsLabels.compareStart}
                       <span className="sr-only"> — {d.name}</span>
                     </Link>
+                    )}
                   </div>
                 </div>
               </div>

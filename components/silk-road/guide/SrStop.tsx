@@ -18,7 +18,7 @@
 // ============================================================================
 import React from 'react';
 import type { FaPage, FaSection } from '@/lib/fa/content';
-import { toPersianDigits as fa } from '@/lib/fa/format';
+import { guideCopy, guideNum, type GuideLocale } from '@/content/silk-road/guide';
 import { isCheckStop, isRoleStop, shortLabel, stepsOf, words } from '@/lib/silk-road/guide';
 import { FaStop, FaTick, FaSteps } from '@/components/fa/FaRoute';
 import { KeyFacts, FigureBlock, Terms, Choice, Timeline, Lead } from '@/components/fa/Blocks';
@@ -66,6 +66,7 @@ export default function SrStop({
   widget,
   counter = true,
   bulletList,
+  locale = 'fa',
 }: {
   s: FaSection;
   i: number;
@@ -77,9 +78,19 @@ export default function SrStop({
   counter?: boolean;
   /** Renders the bullets instead of the plain list (the cost list, spec 04 §5.6); same words. */
   bulletList?: (bullets: string[]) => React.ReactNode;
+  /**
+   * English (the English v2 guide): its words from content/silk-road/guide.ts,
+   * Latin digits, the English blocks; numbered bullets stay a list, as on the
+   * live English guide (the step walker is Persian).
+   */
+  locale?: GuideLocale;
 }) {
+  const en = locale === 'en';
+  const c = guideCopy(locale).stop;
+  const fa = (n: number | string) => guideNum(n, locale);
+  const lang = en ? ({ lang: 'en' } as const) : {};
   const id = `s${i + 1}`;
-  const steps = stepsOf(s);
+  const steps = en ? null : stepsOf(s);
   const [lead, ...rest] = s.body;
   const check = mode.check !== null;
   const bullets = !steps && !check && s.bullets ? s.bullets : [];
@@ -87,7 +98,7 @@ export default function SrStop({
   // A cost list is itself a fold (each item opens), so it is not folded again…
   // …nor is a section with no lead paragraph: folding it would leave only its heading.
   const fold = restWords > 60 && !bulletList && !!lead;
-  const task = s.lead || widget ? 'این بخش را ببینید' : check ? 'شرایط را با خودتان بسنجید' : steps ? 'مراحل را تا آخر مرور کنید' : 'این بخش را بخوانید';
+  const task = s.lead || widget ? c.task.visual : check ? c.task.check : steps ? c.task.steps : c.task.read;
   const white = i % 2 === 1;
   const surface = white ? 'silk' : 'paper';
   const paper = mode.check === 'paper' && s.bullets ? <SrPaperCheck stopId={id} items={s.bullets} headingId={`${id}-paper`} /> : null;
@@ -101,7 +112,7 @@ export default function SrStop({
     <div className={PROSE}>
       {rest.map((p, j) => (
         <p key={j}>
-          <SrLatin text={p} />
+          <SrLatin text={p} locale={locale} />
         </p>
       ))}
       {bullets.length > 0 && bulletList && bulletList(bullets)}
@@ -111,7 +122,7 @@ export default function SrStop({
             <li key={j} className="flex gap-3">
               <span className="mt-[0.8em] h-1.5 w-1.5 shrink-0 rounded-full bg-sr-saffron" aria-hidden="true" />
               <span>
-                <SrLatin text={b} />
+                <SrLatin text={b} locale={locale} />
               </span>
             </li>
           ))}
@@ -122,14 +133,14 @@ export default function SrStop({
 
   const leadP = lead && (
     <p className="mb-8 max-w-[68ch] border-s-[3px] border-sr-saffron ps-4 text-[1.0625rem] leading-[1.95] text-sr-mulberry md:text-[1.1rem]">
-      <SrLatin text={lead} />
+      <SrLatin text={lead} locale={locale} />
     </p>
   );
 
   const callout = s.callout && (
     <aside className="mt-6 max-w-[68ch] rounded-sr-panel bg-sr-mulberry-deep p-6 text-sr-parchment md:p-7">
       <p className="text-lg font-bold leading-[1.85] [text-wrap:pretty] md:text-xl">
-        <SrLatin text={s.callout} />
+        <SrLatin text={s.callout} locale={locale} />
       </p>
     </aside>
   );
@@ -145,12 +156,12 @@ export default function SrStop({
       )}
       {s.choice && (
         <div className="mt-6">
-          <Choice choice={s.choice} />
+          <Choice choice={s.choice} {...lang} />
         </div>
       )}
       {s.checklist && (
         <div className="mt-6 max-w-[68ch]">
-          <Checklist list={s.checklist} storageKey={`fa-checklist:${pagePath}:${s.checklist.title}`} />
+          <Checklist list={s.checklist} storageKey={`${en ? 'en' : 'fa'}-checklist:${pagePath}:${s.checklist.title}`} {...lang} />
         </div>
       )}
     </>
@@ -160,9 +171,9 @@ export default function SrStop({
     widget ??
     (s.lead ? (
       s.lead.type === 'steps' ? (
-        <SrJourney steps={s.lead.steps} caption={s.lead.caption} surface={white ? 'white' : 'mist'} inactive={mode.inactive} />
+        <SrJourney steps={s.lead.steps} caption={s.lead.caption} surface={white ? 'white' : 'mist'} inactive={mode.inactive} {...(en ? { locale } : {})} />
       ) : (
-        <Lead lead={s.lead} surface={surface} />
+        <Lead lead={s.lead} surface={surface} {...lang} />
       )
     ) : null);
 
@@ -171,17 +182,17 @@ export default function SrStop({
       <div className="mb-8">{leadVisual}</div>
       {leadP}
       {(rest.length > 0 || bullets.length > 0 || steps || inlineCheck || s.keyFacts || s.figure || s.visual || s.table || s.terms || s.timeline || s.choice || s.checklist || s.callout) && (
-        <Detail lang="fa" minutes={(restWords + words(s.callout ?? '')) / 200}>
+        <Detail lang={locale} minutes={(restWords + words(s.callout ?? '')) / 200}>
           {s.keyFacts && (
             <div className="max-w-[68ch]">
-              <KeyFacts facts={s.keyFacts} />
+              <KeyFacts facts={s.keyFacts} {...lang} />
             </div>
           )}
           {s.figure && <FigureBlock figure={s.figure} />}
-          {s.visual && <Visual visual={s.visual} />}
+          {s.visual && <Visual visual={s.visual} {...lang} />}
           {s.table && (
             <div className="mb-8 max-w-[68ch]">
-              <DataTable table={s.table} />
+              <DataTable table={s.table} {...lang} />
             </div>
           )}
           {s.terms && (
@@ -199,15 +210,15 @@ export default function SrStop({
     <>
       {s.keyFacts && (
         <div className="max-w-[68ch]">
-          <KeyFacts facts={s.keyFacts} />
+          <KeyFacts facts={s.keyFacts} {...lang} />
         </div>
       )}
       {leadP}
       {s.figure && <FigureBlock figure={s.figure} />}
-      {s.visual && <Visual visual={s.visual} />}
+      {s.visual && <Visual visual={s.visual} {...lang} />}
       {s.table && (
         <div className="mb-8 max-w-[68ch]">
-          <DataTable table={s.table} />
+          <DataTable table={s.table} {...lang} />
         </div>
       )}
       {s.terms && (
@@ -225,8 +236,12 @@ export default function SrStop({
               >
                 +
               </span>
-              <span className="group-open:hidden">ادامه‌ی این بخش · حدود {fa(Math.max(1, Math.round(restWords / 200)))} دقیقه</span>
-              <span className="hidden group-open:inline">بستن</span>
+              <span className="group-open:hidden">
+                {c.more[0]}
+                {fa(Math.max(1, Math.round(restWords / 200)))}
+                {c.more[1]}
+              </span>
+              <span className="hidden group-open:inline">{c.close}</span>
             </summary>
             <div className="pt-5">{detail}</div>
           </details>
@@ -242,7 +257,7 @@ export default function SrStop({
   return (
     <FaStop
       id={id}
-      message={`خواندید: ${shortLabel(s.heading)}`}
+      message={c.donePrefix === null ? c.doneMessage : `${c.donePrefix}${shortLabel(s.heading)}`}
       className={`scroll-mt-[136px] border-b border-sr-line-light px-5 py-14 md:px-8 md:py-[72px] lg:px-[5.5%] ${white ? 'bg-white' : 'bg-sr-blush'}`}
     >
       <div className="mx-auto max-w-sr-programme">
@@ -257,12 +272,15 @@ export default function SrStop({
                 {fa(String(i + 1).padStart(2, '0'))}
               </span>
               <span className="text-xs font-extrabold text-sr-ink-muted">
-                بخش {fa(i + 1)} از {fa(total)}
+                {c.counter[0]}
+                {fa(i + 1)}
+                {c.counter[1]}
+                {fa(total)}
               </span>
             </>
           )}
           <h2 id={`${id}-q`} className="max-w-4xl text-[clamp(26px,3.4vw,42px)] font-black leading-[1.35] text-sr-mulberry [text-wrap:balance]">
-            <SrLatin text={s.heading} />
+            <SrLatin text={s.heading} locale={locale} />
           </h2>
           <span className="inline-flex items-center gap-2 text-xs text-sr-ink-muted">
             <FaTick id={id} />

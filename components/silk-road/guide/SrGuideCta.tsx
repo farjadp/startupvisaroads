@@ -6,21 +6,24 @@
 // with a hidden «(در پنجره‌ی تازه)». Same rule as the live guide's Cta.
 // ============================================================================
 import React from 'react';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Send } from 'lucide-react';
 import type { FaCta } from '@/lib/fa/content';
-import { programmeLabels } from '@/content/fa/silk-road-labels';
+import { guideCopy, type GuideLocale } from '@/content/silk-road/guide';
 import SrTrackedLink from '../SrTrackedLink';
 
 const isExternal = (href: string) => /^https?:\/\//.test(href) || href.startsWith('/en/');
 
-export default function SrGuideCta({ cta, className, icon = true }: { cta: FaCta; className: string; icon?: boolean }) {
+export default function SrGuideCta({ cta, className, icon = true, locale = 'fa' }: { cta: FaCta; className: string; icon?: boolean; locale?: GuideLocale }) {
   const web = /^https?:/.test(cta.href);
-  const Icon = web ? Send : ArrowLeft;
+  const en = locale === 'en';
+  // The arrow points the way the line reads: left in Persian, right in English.
+  const Icon = web ? Send : en ? ArrowRight : ArrowLeft;
+  const nudge = en ? 'motion-safe:group-hover:translate-x-0.5' : 'motion-safe:group-hover:-translate-x-0.5';
   const inner = (
     <>
       <span>{cta.label}</span>
-      {icon && <Icon aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5" />}
-      {web && <span className="sr-only"> {programmeLabels.newWindow}</span>}
+      {icon && <Icon aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform duration-150 ${nudge}`} />}
+      {web && <span className="sr-only"> {guideCopy(locale).newWindow}</span>}
     </>
   );
   if (isExternal(cta.href)) {
@@ -31,7 +34,7 @@ export default function SrGuideCta({ cta, className, icon = true }: { cta: FaCta
     );
   }
   return (
-    <SrTrackedLink href={cta.href} area="cta" label={cta.label} className={`group ${className}`}>
+    <SrTrackedLink href={cta.href} area="cta" label={cta.label} className={`group ${className}`} {...(en ? { locale } : {})}>
       {inner}
     </SrTrackedLink>
   );
