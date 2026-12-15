@@ -28,6 +28,8 @@ export type BookingRow = {
   phone: string;
   whatsapp: string;
   telegram: string | null;
+  /** Other people the visitor invited: emails, comma separated (≤ 5). */
+  guests: string | null;
   route: string;
   stage: string;
   horizon: string;

@@ -8,6 +8,7 @@
 // ============================================================================
 import { z } from 'zod';
 import { isValidZone } from './time';
+import { isDisposableEmail } from './email-check';
 
 /** The real destinations (content/fa/silk-road.ts atlas keys) and «not sure yet». */
 export const ROUTE_KEYS = [
@@ -40,6 +41,8 @@ export type HorizonKey = (typeof HORIZON_KEYS)[number];
 export type ErrorCode =
   | 'name'
   | 'email'
+  | 'emailFake'
+  | 'guests'
   | 'phone'
   | 'whatsapp'
   | 'telegram'
@@ -108,6 +111,11 @@ export function calendarName(name: string): string {
   return (words.length > 1 ? `${words[0]} ${words[words.length - 1]}` : (words[0] ?? '')).slice(0, NAME_MAX);
 }
 
+/** Other people the visitor invites to the same meeting (15 Dec 2026): at most five emails. */
+export const MAX_GUESTS = 5;
+const EMAIL_SHAPE = z.email();
+const cleanEmail = (s: string) => s.trim().toLowerCase();
+
 const phone = (code: ErrorCode) => z.string().transform(normalisePhone).pipe(z.string().regex(PHONE_RE, code));
 
 export const intakeSchema = z.object({
@@ -120,7 +128,21 @@ export const intakeSchema = z.object({
 export const detailsSchema = z
   .object({
     name: z.string().transform(normaliseName).refine(isPersonName, 'name'),
-    email: z.string().trim().toLowerCase().max(200, 'email').pipe(z.email('email')),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(200, 'email')
+      .pipe(z.email('email'))
+      .refine((v) => !isDisposableEmail(v), 'emailFake'),
+    guests: z
+      .array(z.string().max(200, 'guests'))
+      .max(MAX_GUESTS, 'guests')
+      .optional()
+      .default([])
+      .transform((list) => list.map(cleanEmail).filter(Boolean))
+      .refine((list) => list.every((g) => EMAIL_SHAPE.safeParse(g).success && !isDisposableEmail(g)), 'guests')
+      .refine((list) => new Set(list).size === list.length, 'guests'),
     phone: phone('phone'),
     whatsappSame: z.boolean(),
     whatsapp: z.string().optional().default(''),
@@ -136,6 +158,10 @@ export const detailsSchema = z
     const whatsapp = v.whatsappSame ? v.phone : normalisePhone(v.whatsapp);
     if (!PHONE_RE.test(whatsapp)) {
       ctx.addIssue({ code: 'custom', message: 'whatsapp', path: ['whatsapp'] });
+      return z.NEVER;
+    }
+    if (v.guests.includes(v.email)) {
+      ctx.addIssue({ code: 'custom', message: 'guests', path: ['guests'] });
       return z.NEVER;
     }
     return { ...v, whatsapp };

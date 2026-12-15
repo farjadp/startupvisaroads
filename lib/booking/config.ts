@@ -144,3 +144,17 @@ export function retentionMonths(env: Env = process.env): number {
 
 /** Version of the consent text the visitor agreed to; bump when the wording changes. */
 export const CONSENT_VERSION = 'fa-2026-12-14b';
+
+/**
+ * The team members invited to every booked meeting (15 Dec 2026, Farjad):
+ * BOOKING_TEAM_GUESTS, comma-separated emails, kept in the environment so
+ * personal addresses never sit in this public repository. At most eight.
+ */
+export function teamGuests(env: Env = process.env): string[] {
+  return String(env.BOOKING_TEAM_GUESTS ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(e))
+    .filter((e, i, all) => all.indexOf(e) === i)
+    .slice(0, 8);
+}

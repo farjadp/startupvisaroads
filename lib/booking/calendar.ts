@@ -13,9 +13,10 @@
 //    and never sends anything.
 //
 // What reaches Google: a fixed title with the reference, a fixed
-// description with the reference and the manage link, and one guest — the
-// visitor's email with a display name cut to the first and last word of a
-// validated name (lib/booking/schema.ts isPersonName / calendarName). The
+// description with the reference and the manage link, the visitor's email
+// with a display name cut to the first and last word of a validated name
+// (lib/booking/schema.ts isPersonName / calendarName), and as more guests
+// the emails the visitor invited and the team's (BOOKING_TEAM_GUESTS). The
 // intake answers, the note, phone, WhatsApp and Telegram never leave our
 // database.
 // ============================================================================
@@ -30,6 +31,8 @@ export type CreateInput = {
   description: string;
   guestEmail: string;
   guestName: string;
+  /** More guests on the same event: the visitor's invitees and the team (emails only, no names). */
+  extraGuests?: string[];
   /** Same value on a retry: the bridge returns the event it already made. */
   requestId: string;
 };
@@ -134,6 +137,7 @@ export function bridgeAdapter(url: string, secret: string, fetchImpl: typeof fet
           description: input.description,
           email: input.guestEmail,
           name: input.guestName,
+          guests: input.extraGuests ?? [],
           requestId: input.requestId,
         }, CREATE_TIMEOUT_MS);
         if (data.status === 'taken') return { status: 'taken' };

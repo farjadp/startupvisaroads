@@ -3,7 +3,8 @@
  *
  * The site (lib/booking/calendar.ts) calls this web app with three actions:
  *   freebusy  { from, to }                    → { ok, busy: [{ start, end }] }
- *   create    { start, end, title, description, email, name, requestId }
+ *   create    { start, end, title, description, email, name, guests?, requestId }
+ *             guests: more emails on the same event (the visitor's invitees and the team), at most 13
  *                                             → { ok, status: 'created' | 'exists' | 'taken', eventId, meetUrl }
  *   cancel    { eventId }                     → { ok, status: 'cancelled' | 'gone' }
  *   purge     { eventId }                     → { ok, status: 'purged' | 'gone' }   (no emails)
@@ -136,7 +137,7 @@ function create_(b) {
         description: String(b.description || '').slice(0, 2000),
         start: { dateTime: start.toISOString() },
         end: { dateTime: end.toISOString() },
-        attendees: [{ email: email, displayName: cleanName_(b.name) || undefined }],
+        attendees: [{ email: email, displayName: cleanName_(b.name) || undefined }].concat(extraGuests_(b.guests, email)),
         guestsCanSeeOtherGuests: false,
         guestsCanInviteOthers: false,
         guestsCanModify: false,
@@ -151,6 +152,21 @@ function create_(b) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** More guests (15 Dec 2026): valid, distinct emails only, never the visitor twice, at most 13. */
+function extraGuests_(list, visitor) {
+  if (!Array.isArray(list)) return [];
+  var seen = {};
+  seen[visitor] = true;
+  var out = [];
+  for (var i = 0; i < list.length && out.length < 13; i++) {
+    var g = String(list[i] || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g) || seen[g]) continue;
+    seen[g] = true;
+    out.push({ email: g });
+  }
+  return out;
 }
 
 /** Letters, marks, spaces and . ' - only, first and last word, 80 characters: the site already checks; this is the second lock. */

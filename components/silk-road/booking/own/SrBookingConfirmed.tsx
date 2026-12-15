@@ -21,8 +21,8 @@ import { GOLD, QUIET, RING, STEP_H2 } from './ui';
 
 export type Confirmed = { ref: string; start: string; end: string; tz: string; manageUrl: string; telegramUrl?: string | null };
 
-const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; zoneName: string; businessZone: string; telegramUrl: string; onDownload?: () => void }>(
-  function SrBookingConfirmed({ booking, zoneName, businessZone, telegramUrl, onDownload }, ref) {
+const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; zoneName: string; businessZone: string; telegramUrl: string; telegramHandle?: string; onDownload?: () => void }>(
+  function SrBookingConfirmed({ booking, zoneName, businessZone, telegramUrl, telegramHandle, onDownload }, ref) {
     const t = Date.parse(booking.start);
     const tz = booking.tz;
 
@@ -135,8 +135,9 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
         <SrMeetApps newWindow="(در پنجره‌ی تازه)" />
 
         {booking.telegramUrl ? (
-          <div className="flex flex-col items-start gap-2 rounded-sr-panel border border-sr-line-light bg-white p-4">
-            <p className="text-[13px] leading-[1.9] text-sr-mulberry-ink">{C.telegram.hint}</p>
+          <div className={`flex flex-col items-start gap-2 rounded-sr-panel border p-4 ${telegramHandle ? 'border-sr-saffron bg-sr-saffron/[0.08]' : 'border-sr-line-light bg-white'}`}>
+            {telegramHandle && <p className="text-[14.5px] font-black text-sr-mulberry">{C.telegram.checklistTitle}</p>}
+            <p className="text-[13px] leading-[1.9] text-sr-mulberry-ink">{telegramHandle ? C.telegram.checklistFor(telegramHandle) : C.telegram.hint}</p>
             <a href={booking.telegramUrl} target="_blank" rel="noopener noreferrer" className={GOLD}>
               <Send aria-hidden="true" className="size-4 -scale-x-100" />
               {C.telegram.button}

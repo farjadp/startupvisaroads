@@ -17,7 +17,8 @@
 // ============================================================================
 import { createHash } from 'crypto';
 import type { Env, Rules } from './config';
-import { CONSENT_VERSION, readLimits, retentionMonths } from './config';
+import { CONSENT_VERSION, readLimits, retentionMonths, teamGuests } from './config';
+import { domainReceivesMail } from './email-mx';
 import { errorCode, type CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
 import { calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
@@ -43,6 +44,8 @@ export type Deps = {
   now?: () => Date;
   notify?: Notifier;
   env?: Env;
+  /** Does this email's domain take mail? Default: a DNS check in production, always yes elsewhere (no network in dev and tests). */
+  mailCheck?: (email: string) => Promise<boolean>;
 };
 
 export type Confirmation = {
@@ -148,6 +151,16 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
     return { ok: false, code: 'failed' };
   }
 
+  // A domain that receives no mail cannot get Google's invitation: refuse it before anything is stored.
+  const mailCheck = deps.mailCheck ?? ((env.NODE_ENV ?? process.env.NODE_ENV) === 'production' ? domainReceivesMail : async () => true);
+  const [mainOk, ...guestsOk] = await Promise.all([req.details.email, ...req.details.guests].map((e) => mailCheck(e)));
+  if (!mainOk || guestsOk.some((ok) => !ok)) {
+    const fields: Partial<Record<string, ErrorCode>> = {};
+    if (!mainOk) fields.email = 'emailFake';
+    if (guestsOk.some((ok) => !ok)) fields.guests = 'guests';
+    return { ok: false, code: 'invalid', fields };
+  }
+
   // Per-IP daily limit in the database: holds across Cloud Run instances (the in-memory limit above does not).
   const dayAgo = new Date(now.getTime() - 86_400_000);
   const limits = readLimits(env);
@@ -196,6 +209,7 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
         phone: req.details.phone,
         whatsapp: req.details.whatsapp,
         telegram: req.details.telegram || null,
+        guests: req.details.guests.length ? req.details.guests.join(',') : null,
         route: req.intake.route,
         stage: req.intake.stage,
         horizon: req.intake.horizon,
@@ -254,6 +268,8 @@ async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> 
       `Cancel or rebook: ${link}`,
     ].join('\n'),
     guestEmail: row.email,
+    // The visitor's own invitees, then the team (BOOKING_TEAM_GUESTS): Google invites them all to the same Meet.
+    extraGuests: [...(row.guests ? row.guests.split(',').filter(Boolean) : []), ...teamGuests(env)],
     // Google sees the reference, the manage link, the email and a first + last name: no other visitor text.
     guestName: calendarName(row.name),
     requestId: row.idempotencyKey,

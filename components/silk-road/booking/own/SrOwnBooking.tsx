@@ -22,7 +22,7 @@ import { recall, isFresh } from '@/lib/fa/quiz-memory';
 import { isValidZone } from '@/lib/booking/time';
 import type { Interval, Slot } from '@/lib/booking/slots';
 import type { CancelOutcome, CreateResult, ManageView } from '@/lib/booking/service';
-import type { ErrorCode } from '@/lib/booking/schema';
+import { normaliseTelegram, type ErrorCode } from '@/lib/booking/schema';
 import SrStepRail from '../../SrStepRail';
 import SrIntakeStep, { type IntakeOptions } from './SrIntakeStep';
 import SrTimeStep, { type SlotsState } from './SrTimeStep';
@@ -415,7 +415,7 @@ export default function SrOwnBooking({
           )}
 
           {s.view === 'done' && booked ? (
-            <SrBookingConfirmed ref={doneHeading} booking={booked} zoneName={zoneName(booked.tz)} businessZone={businessZone} telegramUrl={telegramUrl} />
+            <SrBookingConfirmed ref={doneHeading} booking={booked} zoneName={zoneName(booked.tz)} businessZone={businessZone} telegramUrl={telegramUrl} telegramHandle={normaliseTelegram(s.details.telegram) || undefined} />
           ) : (
             <section aria-labelledby="booking-step-title" className="flex flex-col gap-5">
               {s.step > 0 && (

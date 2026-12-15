@@ -7,16 +7,26 @@
 // zod schema the server uses; on submit the error summary (role="alert")
 // takes focus and links to each field. Two columns from md, one on phones.
 // A honeypot field sits off-screen (people never reach it, not even by Tab).
+// 15 Dec 2026 (Farjad): the phone has a country picker (Iran first), the
+// Telegram id a fixed «@», throwaway emails are refused (and the server asks
+// DNS whether the domain takes mail), a typo hint offers «gmail.com» for
+// «gmial.com», up to five companions can be invited, and a notice says the
+// meeting is recorded and never shared without everyone's permission.
 // ============================================================================
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
+import { Video } from 'lucide-react';
 import { flow as C } from '@/content/fa/booking';
 import { NAME_MAX, detailsErrors, type ErrorCode } from '@/lib/booking/schema';
 import type { DetailsDraft } from '@/lib/booking/flow';
+import { emailTypoSuggestion } from '@/lib/booking/email-check';
 import SrField from '../../SrField';
+import SrPhoneField from './SrPhoneField';
+import SrTelegramField from './SrTelegramField';
+import SrGuestsField from './SrGuestsField';
 import { PRIMARY, RING } from './ui';
 
-const FIELD_ORDER = ['name', 'email', 'phone', 'whatsapp', 'telegram', 'consent'] as const;
+const FIELD_ORDER = ['name', 'email', 'phone', 'whatsapp', 'telegram', 'guests', 'consent'] as const;
 type FieldKey = (typeof FIELD_ORDER)[number];
 
 export default function SrDetailsStep({
@@ -69,6 +79,7 @@ export default function SrDetailsStep({
 
   const err = (k: FieldKey) => (shown[k] ? C.errors[shown[k] as keyof typeof C.errors] : undefined);
   const req = { required: true, requiredLabel: C.details.required } as const;
+  const typo = emailTypoSuggestion(details.email);
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-5">
@@ -103,21 +114,15 @@ export default function SrDetailsStep({
           maxLength={200}
           {...req}
         />
-        <SrField
-          id="booking-phone"
-          label={C.details.phone}
-          type="tel"
-          dir="ltr"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="+98 912 123 4567"
-          value={details.phone}
-          onChange={(e) => set({ phone: e.target.value })}
-          hint={C.details.phoneHint}
-          error={err('phone')}
-          maxLength={24}
-          {...req}
-        />
+        {typo && (
+          <p className="-mt-2 flex flex-wrap items-center gap-2 text-[13px] font-bold text-sr-gold-ink md:col-span-2" aria-live="polite">
+            {C.details.emailTypo(typo)}
+            <button type="button" onClick={() => set({ email: typo })} className={`rounded-full border border-sr-mulberry/40 px-3 py-1 text-[12.5px] text-sr-mulberry hover:bg-sr-blush-tint ${RING}`}>
+              {C.details.emailTypoUse}
+            </button>
+          </p>
+        )}
+        <SrPhoneField id="booking-phone" label={C.details.phone} value={details.phone} onChange={(v) => set({ phone: v })} hint={C.details.phoneHint} error={err('phone')} requiredLabel={C.details.required} />
         <div className="flex flex-col gap-3">
           <label className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-sr-card px-1 text-[14px] font-bold text-sr-mulberry-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sr-mulberry`}>
             <input
@@ -131,20 +136,7 @@ export default function SrDetailsStep({
           </label>
           <div id="booking-whatsapp-wrap" hidden={details.whatsappSame}>
             {!details.whatsappSame && (
-              <SrField
-                id="booking-whatsapp"
-                label={C.details.whatsapp}
-                type="tel"
-                dir="ltr"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="+98 912 123 4567"
-                value={details.whatsapp}
-                onChange={(e) => set({ whatsapp: e.target.value })}
-                error={err('whatsapp')}
-                maxLength={24}
-                {...req}
-              />
+              <SrPhoneField id="booking-whatsapp" label={C.details.whatsapp} value={details.whatsapp} onChange={(v) => set({ whatsapp: v })} error={err('whatsapp')} requiredLabel={C.details.required} />
             )}
           </div>
           {details.whatsappSame && shown.whatsapp && (
@@ -153,20 +145,24 @@ export default function SrDetailsStep({
             </p>
           )}
         </div>
-        <SrField
+        <SrTelegramField
           id="booking-telegram"
           label={`${C.details.telegram} (${C.intake.optional})`}
-          dir="ltr"
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder="@username"
           value={details.telegram}
-          onChange={(e) => set({ telegram: e.target.value })}
+          onChange={(v) => set({ telegram: v })}
           hint={C.details.telegramHint}
           error={err('telegram')}
-          maxLength={40}
         />
+      </div>
+
+      <SrGuestsField value={details.guests ?? []} onChange={(v) => set({ guests: v })} error={err('guests')} />
+
+      <div className="flex items-start gap-3 rounded-sr-panel border border-sr-saffron/50 bg-sr-saffron/[0.08] p-4">
+        <Video aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-sr-gold-ink" />
+        <div>
+          <p className="text-[14px] font-black text-sr-mulberry">{C.details.recordingTitle}</p>
+          <p className="mt-1 text-[13px] leading-[1.9] text-sr-mulberry-ink">{C.details.recording}</p>
+        </div>
       </div>
 
       {/* Honeypot: off-screen, out of the tab order, hidden from assistive tech. */}

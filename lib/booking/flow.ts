@@ -29,6 +29,8 @@ export type DetailsDraft = {
   whatsappSame: boolean;
   whatsapp: string;
   telegram: string;
+  /** Other people joining the meeting (emails, at most five). */
+  guests: string[];
   consent: boolean;
 };
 
@@ -62,7 +64,7 @@ export type FlowAction =
   | { type: 'done' }
   | { type: 'restart' };
 
-export const emptyDetails: DetailsDraft = { name: '', email: '', phone: '', whatsappSame: true, whatsapp: '', telegram: '', consent: false };
+export const emptyDetails: DetailsDraft = { name: '', email: '', phone: '', whatsappSame: true, whatsapp: '', telegram: '', guests: [], consent: false };
 
 export function initialFlow(prefill: Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> = {}): FlowState {
   const complete = Boolean(prefill.route && prefill.stage && prefill.horizon);

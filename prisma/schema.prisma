@@ -626,6 +626,8 @@ model Booking {
   phone            String
   whatsapp         String
   telegram         String?
+  /// Other people the visitor invited (≤ 5 emails, comma separated); sent to Google as guests
+  guests           String?
   /// Intake answers (lib/booking/schema.ts keys), not free text
   route            String
   stage            String

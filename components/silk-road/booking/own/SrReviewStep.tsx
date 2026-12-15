@@ -44,6 +44,7 @@ export default function SrReviewStep({
   const phone = normalisePhone(details.phone);
   const wa = details.whatsappSame ? phone : normalisePhone(details.whatsapp);
   const tg = normaliseTelegram(details.telegram);
+  const guests = (details.guests ?? []).map((g) => g.trim().toLowerCase()).filter(Boolean);
 
   const Row = ({ k, v, ltr = false }: { k: string; v: string; ltr?: boolean }) => (
     <div className="flex min-w-0 flex-col-reverse gap-0.5">
@@ -105,6 +106,7 @@ export default function SrReviewStep({
             <Row k={C.review.phone} v={phone} ltr />
             <Row k={C.review.whatsapp} v={wa} ltr />
             <Row k={C.review.telegram} v={tg ? `@${tg}` : C.review.none} ltr={Boolean(tg)} />
+            <Row k={C.review.guests} v={guests.length ? guests.join('، ') : C.review.none} ltr={guests.length > 0} />
           </Section>
           <div aria-hidden="true" className="border-t border-sr-line-light" />
           <Section title={C.steps[0]} step={0} edit={C.review.changeAnswers}>
