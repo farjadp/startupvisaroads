@@ -12,10 +12,11 @@ export const MAIN_CONTACT = {
   phoneE164: '+16135150727',
   tel: 'tel:+16135150727',
   whatsapp: 'https://wa.me/16135150727',
-  emails: ['farjad@visaroads.com', 'mohsen@visaroads.com'] as const,
-  email: 'farjad@visaroads.com',
-  /** Partnerships and account questions go to the COO. */
-  b2bEmail: 'mohsen@visaroads.com',
+  /** Since 15 Dec 2026 (Farjad): the organisation's address only; personal addresses are not published. */
+  emails: ['info@visaroads.com'] as const,
+  email: 'info@visaroads.com',
+  /** Partnerships (B2B). */
+  b2bEmail: 'b2b@visaroads.com',
   telegram: 'https://t.me/ashavidsupport',
   telegramHandle: '@ashavidsupport',
   telegramChannel: 'https://t.me/visaroads',

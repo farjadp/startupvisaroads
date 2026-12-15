@@ -709,3 +709,21 @@ model TeamMatchRequest {
   @@index([ipHash, createdAt])
   @@index([createdAt])
 }
+
+/// «همکاران» in admin (15 Dec 2026): photos Farjad uploads of the team.
+/// `portrait` rows replace a member's static photo (content/team.ts);
+/// `moment` rows (meetings, events) feed the pages that need real photos
+/// (contact, booking). memberId is a content/team.ts id, or "team" for a group photo.
+model TeamPhoto {
+  id        String   @id @default(cuid())
+  memberId  String
+  kind      String   @default("portrait")
+  url       String
+  caption   String?
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([memberId, kind])
+  @@index([kind, active])
+}

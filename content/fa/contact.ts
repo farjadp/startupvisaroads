@@ -36,7 +36,7 @@ export const contact = {
     {
       n: '۰۲',
       title: 'تلفن، واتساپ و ایمیل',
-      body: 'شماره‌ی اصلی هم برای تماس تلفنی و هم واتساپ فعال است؛ برای فرستادن مدارک هم مناسب است. ایمیل برای گفت‌وگوی مکتوب: farjad@visaroads.com یا mohsen@visaroads.com.',
+      body: 'یک شماره برای تماس تلفنی و واتساپ؛ مدارک را هم می‌توانید همین‌جا بفرستید. برای نامه‌ی رسمی، ایمیل بزنید.',
       cta: { label: MAIN_CONTACT.phone, href: MAIN_CONTACT.whatsapp },
       secondary: { label: MAIN_CONTACT.email, href: `mailto:${MAIN_CONTACT.email}` },
     },

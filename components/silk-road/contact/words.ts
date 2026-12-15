@@ -13,4 +13,8 @@ export const contactWords = {
   boundaryTag: 'مرز روشن خدمات',
   /** new (spec 22 §5.6): link under the calendar to the full booking page. */
   fullBooking: 'صفحه‌ی کامل رزرو',
+  /** new (15 Dec 2026, awaiting Farjad's approval): the booking spotlight under the hero. */
+  bookingKicker: 'پیشنهاد ما برای شروع',
+  bookingFacts: ['۶۰ دقیقه، رایگان', 'آنلاین در Google Meet', 'زمان را خودتان انتخاب می‌کنید'],
+  bookingCta: 'انتخاب زمان جلسه',
 } as const;

@@ -7,6 +7,10 @@ vi.mock('@/navigation', () => ({
 }));
 vi.mock('next-intl/server', () => ({ setRequestLocale: vi.fn() }));
 vi.mock('@/app/[locale]/(public)/contact/actions', () => ({ sendContactForm: vi.fn() }));
+vi.mock('@/lib/team-photos', async () => {
+  const { TEAM_MEMBERS } = await import('@/content/team');
+  return { getMoments: async () => [{ url: '/img/moments/team-call.webp', caption: 'جلسه' }], getTeamWithPhotos: async () => TEAM_MEMBERS };
+});
 vi.mock('@/app/[locale]/(public)/contact/ContactEn', () => ({ default: () => React.createElement('div', null, 'EN') }));
 
 import { contactTopic, contactErrors } from '@/lib/silk-road/contact-topic';

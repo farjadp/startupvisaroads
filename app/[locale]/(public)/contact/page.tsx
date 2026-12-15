@@ -13,6 +13,7 @@ import FaContact from '@/components/fa/FaContact';
 import { contact } from '@/content/fa/contact';
 import SrContactPage from '@/components/silk-road/contact/SrContactPage';
 import { siteV2For } from '@/lib/silk-road/site-v2';
+import { getMoments, getTeamWithPhotos } from '@/lib/team-photos';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -26,5 +27,8 @@ export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   if (locale !== 'fa') return <ContactEn />;
-  return siteV2For(locale) ? <SrContactPage /> : <FaContact />;
+  if (!siteV2For(locale)) return <FaContact />;
+  // Photos from admin «همکاران» (or the shipped set); reads never throw.
+  const [moments, team] = await Promise.all([getMoments(8), getTeamWithPhotos()]);
+  return <SrContactPage moments={moments} team={team} />;
 }
