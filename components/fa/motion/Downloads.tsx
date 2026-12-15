@@ -127,7 +127,20 @@ function Card({ item, lang, variant }: { item: FaDownload; lang: Lang; variant: 
   );
 }
 
-export default function Downloads({ items, intro, lang = 'fa', variant = 'ink' }: { items: FaDownload[]; intro?: string; lang?: Lang; variant?: Variant }) {
+export default function Downloads({
+  items,
+  intro,
+  lang = 'fa',
+  variant = 'ink',
+  library,
+}: {
+  items: FaDownload[];
+  intro?: string;
+  lang?: Lang;
+  variant?: Variant;
+  /** v2 guides only (spec 17 §4): a link under the grid to the resource library. Absent = unchanged. */
+  library?: { href: string; label: string };
+}) {
   const c = S[variant];
   if (items.length === 0) return null;
   return (
@@ -137,6 +150,16 @@ export default function Downloads({ items, intro, lang = 'fa', variant = 'ink' }
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {items.map((item) => <Card key={item.file} item={item} lang={lang} variant={variant} />)}
       </div>
+      {library && (
+        <p className="mt-6">
+          <a
+            href={library.href}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm font-extrabold text-sr-mulberry underline decoration-sr-saffron underline-offset-4 hover:text-sr-gold-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry"
+          >
+            {library.label} ←
+          </a>
+        </p>
+      )}
     </section>
   );
 }

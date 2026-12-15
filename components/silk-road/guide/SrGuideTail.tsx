@@ -12,6 +12,8 @@ import VideoRail from '@/components/fa/VideoRail';
 import Downloads from '@/components/fa/motion/Downloads';
 import SrSources from './SrSources';
 import { guideCopy, type GuideLocale } from '@/content/silk-road/guide';
+import { RESOURCES_PATH } from '@/lib/fa/resource-paths';
+import { resourcesLabels } from '@/content/fa/resources';
 
 /**
  * The downloads rail, or null when the page has none. English renders it
@@ -29,7 +31,7 @@ export function guideDownloads(page: FaPage, locale: GuideLocale = 'fa'): React.
           variant="silk"
           items={page.downloads}
           intro={page.downloadsIntro ?? c.downloadsIntro ?? undefined}
-          {...(en ? { lang: 'en' as const } : {})}
+          {...(en ? { lang: 'en' as const } : { library: { href: `/fa${RESOURCES_PATH}`, label: resourcesLabels.libraryLink } })}
         />
       </div>
     </div>
