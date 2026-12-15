@@ -18,7 +18,7 @@ import SrPerforation from '../../SrPerforation';
 import { withLatinRuns } from '../SrAfterBookingTicket';
 import { GOLD, QUIET, RING, STEP_H2 } from './ui';
 
-export type Confirmed = { ref: string; start: string; end: string; tz: string; manageUrl: string };
+export type Confirmed = { ref: string; start: string; end: string; tz: string; manageUrl: string; telegramUrl?: string | null };
 
 const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; zoneName: string; businessZone: string; telegramUrl: string; onDownload?: () => void }>(
   function SrBookingConfirmed({ booking, zoneName, businessZone, telegramUrl, onDownload }, ref) {
@@ -32,7 +32,7 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
           start: booking.start,
           end: booking.end,
           title: C.eventTitle(booking.ref),
-          description: `${C.done.meet}\n${booking.manageUrl}`,
+          description: [C.done.meet, booking.manageUrl, booking.telegramUrl ? `${C.telegram.icsLine} ${booking.telegramUrl}` : ''].filter(Boolean).join('\n'),
           url: booking.manageUrl,
         });
         const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
@@ -130,6 +130,16 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
             <p className="text-[12.5px] font-bold text-white/85">{C.done.stub}</p>
           </div>
         </div>
+
+        {booking.telegramUrl ? (
+          <div className="flex flex-col items-start gap-2 rounded-sr-panel border border-sr-line-light bg-white p-4">
+            <p className="text-[13px] leading-[1.9] text-sr-mulberry-ink">{C.telegram.hint}</p>
+            <a href={booking.telegramUrl} target="_blank" rel="noopener noreferrer" className={GOLD}>
+              <Send aria-hidden="true" className="size-4 -scale-x-100" />
+              {C.telegram.button}
+            </a>
+          </div>
+        ) : null}
 
         <div className="rounded-sr-panel border border-sr-line-light bg-white p-4">
           <p className="text-[14px] font-black text-sr-mulberry">{C.done.manage}</p>

@@ -2,10 +2,10 @@
 // ============================================================================
 // Component: components/silk-road/booking/own/SrOwnBooking.tsx
 // Our own booking, in the desk's white pane (spec 19-1 phase 2): questions →
-// time → details → review → boarding pass, with a step rail. Replaces
-// Google's frame when the backend is on; Google's frame (the `fallback`
-// node, template 08's workspace) comes back by itself when the slots cannot
-// be read or the server says booking is off. Never a dead end.
+// time → details → review → boarding pass, with a step rail. When the slots
+// cannot be read or the server says booking is off, the `fallback` node
+// (SrBookingUnavailable: Telegram and WhatsApp) takes its place. Never a
+// dead end.
 //
 // Focus rules (design QA on 08, applied to every step change): nothing is
 // focused on load; after a user action that changes the step, focus goes to
@@ -74,7 +74,7 @@ export default function SrOwnBooking({
   retentionMonths: number;
   privacyHref: string;
   telegramUrl: string;
-  /** Template 08's workspace with Google's frame: shown when our calendar cannot be used. */
+  /** SrBookingUnavailable (Telegram, WhatsApp): shown when our calendar cannot be used. */
   fallback: React.ReactNode;
   create: (payload: unknown) => Promise<CreateResult>;
   view: (token: string) => Promise<ManageView>;
@@ -273,7 +273,7 @@ export default function SrOwnBooking({
     if (!r.ok && !keepKeyAfter(threw ? 'threw' : r.code)) idem.current = '';
     userMoved.current = true;
     if (r.ok) {
-      setBooked({ ref: r.booking.ref, start: r.booking.start, end: r.booking.end, tz: r.booking.tz, manageUrl: r.booking.manageUrl });
+      setBooked({ ref: r.booking.ref, start: r.booking.start, end: r.booking.end, tz: r.booking.tz, manageUrl: r.booking.manageUrl, telegramUrl: r.booking.telegramUrl });
       dispatch({ type: 'done' });
       track('booking_confirmed');
       return;
@@ -338,10 +338,7 @@ export default function SrOwnBooking({
 
   if (useFallback) {
     return (
-      <div ref={fallbackRef} tabIndex={-1} aria-label={C.fallback.title} className="flex h-full flex-col focus:outline-none">
-        <p role="status" className="mx-[18px] mt-6 rounded-sr-card border-s-[3.5px] border-sr-saffron bg-sr-blush-tint px-4 py-3 text-[13.5px] font-bold leading-[1.8] text-sr-mulberry sm:mx-7 lg:mx-9">
-          {C.fallback.lead}
-        </p>
+      <div ref={fallbackRef} tabIndex={-1} role="status" aria-label={C.unavailable.title} className="flex h-full flex-col focus:outline-none">
         {fallback}
       </div>
     );

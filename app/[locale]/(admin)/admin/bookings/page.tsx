@@ -56,14 +56,14 @@ export default async function BookingsPage() {
             </thead>
             <tbody>
               {rows.map((b) => (
-                <tr key={b.id} className={`border-t border-[#1a1a1a]/5 align-top ${b.startsAt.getTime() < now ? 'text-[#1a1a1a]/50' : ''}`}>
+                <tr key={b.id} id={b.ref} className={`scroll-mt-24 border-t border-[#1a1a1a]/5 align-top ${b.startsAt.getTime() < now ? 'text-[#1a1a1a]/50' : ''}`}>
                   <td className="whitespace-nowrap p-3">{fmt(b.startsAt)}<div className="text-xs text-[#1a1a1a]/50">{b.inviteeTz}</div></td>
                   <td className="whitespace-nowrap p-3 font-mono">{b.ref}</td>
                   <td className="p-3">{b.status === 'CANCELLED' ? 'Cancelled' : 'Confirmed'}</td>
                   <td className="p-3" dir="auto">{b.name}</td>
                   <td className="p-3"><a className="underline" href={`mailto:${b.email}`}>{b.email}</a></td>
                   <td className="whitespace-nowrap p-3">{b.phone}{b.whatsapp !== b.phone && <div>WA {b.whatsapp}</div>}</td>
-                  <td className="p-3">{b.telegram ? `@${b.telegram}` : '—'}</td>
+                  <td className="p-3">{b.telegram ? `@${b.telegram}` : '—'}{b.telegramChatId && <div className="text-xs text-[#1a1a1a]/50">Bot reminders on</div>}{b.meetUrl && <div><a className="text-xs underline" href={b.meetUrl}>Meet</a></div>}</td>
                   <td className="p-3" dir="rtl">
                     {labelOf(ROUTE_OPTIONS, b.route)} · {labelOf(STAGE_OPTIONS, b.stage)} · {labelOf(HORIZON_OPTIONS, b.horizon)}
                   </td>

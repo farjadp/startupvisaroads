@@ -63,6 +63,51 @@ export function verifyManageToken(token: unknown, env: Env = process.env): strin
   }
 }
 
+// ─── Telegram start token ──────────────────────────────────────────────────
+// «یادآوری در تلگرام» opens t.me/<bot>?start=<token>; Telegram hands the
+// token back to our webhook as «/start <token>». A start parameter allows
+// only A–Z a–z 0–9 _ - and 64 characters, so the shape is
+// «<booking id>-<first 22 base64url chars of an HMAC>» (cuid ids have no «-»).
+// Same key as the manage token, its own domain string: neither token opens
+// the other's door, and nothing secret is stored.
+
+const START_RE = /^([a-z0-9]{8,40})-([A-Za-z0-9_-]{22})$/;
+
+function startMac(id: string, env: Env): string {
+  return createHmac('sha256', key(env)).update(`visaroads:booking-telegram-start:v1:${id}`).digest('base64url').slice(0, 22);
+}
+
+export function telegramStartToken(bookingId: string, env: Env = process.env): string {
+  return `${bookingId}-${startMac(bookingId, env)}`;
+}
+
+/** The booking id a start token was signed for, or null. */
+export function verifyTelegramStartToken(token: unknown, env: Env = process.env): string | null {
+  if (typeof token !== 'string') return null;
+  const m = START_RE.exec(token);
+  if (!m) return null;
+  try {
+    const expected = Buffer.from(startMac(m[1], env));
+    const given = Buffer.from(m[2]);
+    return expected.length === given.length && timingSafeEqual(expected, given) ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** TELEGRAM_BOT_USERNAME without «@», or null when unset or not a bot name. */
+export function botUsername(env: Env = process.env): string | null {
+  const u = env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, '');
+  return u && /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(u) ? u : null;
+}
+
+/** The «یادآوری در تلگرام» link, or null (no bot name or no signing key: the button hides). */
+export function telegramStartUrl(bookingId: string, env: Env = process.env): string | null {
+  const bot = botUsername(env);
+  if (!bot || !hasSigningKey(env)) return null;
+  return `https://t.me/${bot}?start=${telegramStartToken(bookingId, env)}`;
+}
+
 /** The page that manages a booking. The token rides in the fragment: never sent to a server log or a Referer. */
 export function manageUrl(siteUrl: string, token: string): string {
   return `${siteUrl.replace(/\/$/, '')}/fa/book-meeting#manage=${token}`;

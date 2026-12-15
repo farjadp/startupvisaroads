@@ -23,7 +23,7 @@ import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from '
 import { calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
 import { DuplicateRefError, SlotTakenError, TIMEOUT_MARK, type BookingRow, type BookingStore } from './store';
 export { TIMEOUT_MARK };
-import { manageToken, manageUrl, newReference, verifyManageToken } from './token';
+import { manageToken, manageUrl, newReference, telegramStartUrl, verifyManageToken } from './token';
 import { rateLimit } from '@/lib/rateLimit';
 
 /** A PENDING row older than this has lost its request; its lock no longer counts. */
@@ -52,6 +52,8 @@ export type Confirmation = {
   tz: string;
   durationMin: number;
   manageUrl: string;
+  /** «یادآوری در تلگرام»: t.me/<bot>?start=<token>, or null when TELEGRAM_BOT_USERNAME is unset. */
+  telegramUrl: string | null;
 };
 
 export type CreateResult =
@@ -115,6 +117,7 @@ function confirmation(b: BookingRow, deps: Deps): Confirmation {
     tz: b.inviteeTz,
     durationMin: Math.round((b.endsAt.getTime() - b.startsAt.getTime()) / 60_000),
     manageUrl: manageUrl(deps.siteUrl, manageToken(b.id, deps.env)),
+    telegramUrl: telegramStartUrl(b.id, deps.env ?? process.env),
   };
 }
 
@@ -278,7 +281,7 @@ async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> 
 
   let confirmed: BookingRow;
   try {
-    confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId, error: null });
+    confirmed = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: made.eventId, meetUrl: made.meetUrl ?? null, error: null });
   } catch (e) {
     // Google already sent the invitation but we could not record it: cancel the event (Google tells the guest)
     // so the visitor's «not booked» is true, and free the slot if the database answers.
@@ -330,7 +333,7 @@ export async function reconcilePending(deps: Deps): Promise<{ confirmed: number;
   for (const row of await deps.store.pendingBefore(new Date(now.getTime() - PENDING_TTL_MS))) {
     const found = await deps.calendar.lookupEvent(row.idempotencyKey);
     if (found.status === 'found') {
-      const done = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: found.eventId, error: null });
+      const done = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: found.eventId, meetUrl: found.meetUrl ?? null, error: null });
       await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env))).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
       out.confirmed++;
     } else if (found.status === 'none') {
