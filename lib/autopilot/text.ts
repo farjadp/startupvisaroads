@@ -142,7 +142,7 @@ const STOPWORDS = new Set([
 function subjectWords(title: string): Set<string> {
   return new Set(
     title
-      .replace(/[«»"'’:،.؟?!()\[\]{}\-—–]/g, ' ')
+      .replace(/[«»"'’:،؛.؟?!()\[\]{}\-—–]/g, ' ')
       .replace(/\u200c/g, ' ')
       .split(/\s+/)
       .map((w) => w.trim())
