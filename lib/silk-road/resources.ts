@@ -191,3 +191,11 @@ export { RESOURCE_SLUGS };
 export function mimeOf(f: ResourceFile): string {
   return f.kind === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf';
 }
+
+/** Spec 18 §9: the file's own description, trimmed to about 155 characters at a sentence end. */
+export function metaDescription(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('؛'), cut.lastIndexOf('،'));
+  return end > 60 ? cut.slice(0, end + 1).replace(/[،؛]$/, '.') : `${cut.replace(/\s+\S*$/, '')}…`;
+}

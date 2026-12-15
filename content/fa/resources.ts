@@ -79,7 +79,7 @@ export const resourceLabels = {
   facts: 'مشخصات فایل',
   factFormat: 'قالب',
   factLanguage: 'زبان',
-  factMeta: 'جزئیات',
+  factSize: 'حجم',
   factReviewed: 'تاریخ بررسی',
   guideLink: (destination: string) => `راهنمای کامل ${destination}`,
   sourcesLink: 'منابع رسمی این فایل',
