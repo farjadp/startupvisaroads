@@ -22,6 +22,8 @@ export const page: FaPage = {
     'prince edward island entrepreneur immigration',
   ],
   updated: '2026-11-03',
+  image: 'pei',
+  imageAlt: 'Red sandstone cliffs at Cavendish Beach, Prince Edward Island, beside calm water',
   entity: {
     name: 'PEI Provincial Nominee Program — Business Work Permit Stream',
     provider: 'Government of Prince Edward Island',

@@ -19,6 +19,8 @@ export const page: FaPage = {
     'mpnp bis draw',
   ],
   updated: '2026-10-12',
+  image: 'manitoba',
+  imageAlt: 'The Winnipeg skyline and an old steel railway bridge over the Assiniboine River at sunset',
   entity: {
     name: 'Manitoba Provincial Nominee Program — Business Investor Stream, Entrepreneur Pathway',
     provider: 'Government of Manitoba',

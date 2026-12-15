@@ -19,6 +19,8 @@ export const page: FaPage = {
     'new brunswick business draw',
   ],
   updated: '2026-10-12',
+  image: 'new-brunswick',
+  imageAlt: 'The Hopewell Rocks topped with pine trees in the Bay of Fundy, New Brunswick',
   entity: {
     name: 'New Brunswick Provincial Nominee Program — Business Immigration Stream',
     provider: 'Government of New Brunswick',

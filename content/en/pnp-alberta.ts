@@ -20,6 +20,8 @@ export const page: FaPage = {
     'alberta pnp draw 2026 entrepreneur',
   ],
   updated: '2026-12-02',
+  image: 'alberta',
+  imageAlt: 'An empty road in Alberta running through pine forest towards the snow-capped Rocky Mountains',
   entity: {
     name: 'Alberta Advantage Immigration Program — Rural Entrepreneur Stream',
     provider: 'Government of Alberta',

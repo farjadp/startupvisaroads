@@ -19,6 +19,8 @@ export const page: FaPage = {
     'nova scotia business immigration',
   ],
   updated: '2026-10-12',
+  image: 'nova-scotia',
+  imageAlt: "The white Peggy's Cove lighthouse on granite rocks on Nova Scotia's Atlantic coast",
   entity: {
     name: 'Nova Scotia Nominee Program — Entrepreneur stream',
     provider: 'Government of Nova Scotia',
