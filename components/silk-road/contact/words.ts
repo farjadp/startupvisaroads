@@ -17,4 +17,18 @@ export const contactWords = {
   bookingKicker: 'پیشنهاد ما برای شروع',
   bookingFacts: ['۶۰ دقیقه، رایگان', 'آنلاین در Google Meet', 'زمان را خودتان انتخاب می‌کنید'],
   bookingCta: 'انتخاب زمان جلسه',
+
+  // ---- 22-1 (spec 22-1 §6 Missing content). All «در انتظار تأیید فرشاد». ----
+  /** visible heading over the direct channels (the frame's note under it is dropped). */
+  directHeading: 'راه‌های مستقیم ارتباط',
+  /** featured main-line card: the call button (WhatsApp keeps the live «واتساپ»). */
+  call: 'تماس تلفنی',
+  whatsapp: 'واتساپ',
+  /** short label of the general email card. */
+  generalEmail: 'ایمیل عمومی',
+  /** the chooser beside the form. */
+  chooserHeading: 'کدام مسیر برای شما مناسب است؟',
+  chooserStatus: (title: string) => `مسیر انتخاب‌شده: ${title}`,
+  /** visible label of the live objective value «ویزای استارتاپ کانادا» while the programme is paused; the value sent is unchanged. */
+  suvPaused: 'ویزای استارتاپ کانادا (متوقف)',
 } as const;
