@@ -26,6 +26,10 @@ ARG NEXT_PUBLIC_SITE_URL=https://visaroads.com
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 # GA4 measurement ID (public, baked into the client bundle): the "VisaRoads"
 # property. Empty = no tag.
+# Website v2 (Silk Road). Set to 0 to roll back to the v1 design.
+ARG NEXT_PUBLIC_SITE_V2=1
+ENV NEXT_PUBLIC_SITE_V2=$NEXT_PUBLIC_SITE_V2
+
 ARG NEXT_PUBLIC_GA_ID=G-SZ34QLY2ZV
 ENV NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID
 # OpenAI Ads pixel id (public; also read server-side by the Conversions API).
