@@ -187,7 +187,7 @@ export default function SrFaqBrowser({ groups, telegram, base }: { groups: HubGr
             {[{ key: 'all', short: L.all, n: total }, ...groups.map((g) => ({ key: g.key, short: g.short, n: g.items.length }))].map((c) => (
               <label
                 key={c.key}
-                className={`inline-flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-extrabold transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sr-mulberry motion-reduce:transition-none ${
+                className={`relative inline-flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-extrabold transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sr-mulberry motion-reduce:transition-none ${
                   cat === c.key ? 'border-sr-navy bg-sr-navy text-white' : 'border-sr-control-edge bg-white text-sr-mulberry hover:border-sr-gold-dark'
                 }`}
               >
