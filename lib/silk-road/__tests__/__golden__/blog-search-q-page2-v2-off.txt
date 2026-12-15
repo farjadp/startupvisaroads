@@ -1,0 +1,46 @@
+<div class="container mx-auto px-6 py-12 md:py-20 max-w-5xl" dir="rtl"><script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://visaroads.com/fa/blog#webpage","url":"https://visaroads.com/fa/blog","name":"مجله","description":"آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و به‌روزرسانی قوانین مهاجرتی جهان.","inLanguage":"fa-IR","isPartOf":{"@id":"https://visaroads.com/#website"},"about":{"@id":"https://visaroads.com/#organization"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","@id":"https://visaroads.com/fa/blog#blog","url":"https://visaroads.com/fa/blog","name":"مجله","description":"آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و به‌روزرسانی قوانین مهاجرتی جهان.","inLanguage":"fa-IR","isPartOf":{"@id":"https://visaroads.com/fa/blog#webpage"},"publisher":{"@id":"https://visaroads.com/#organization"}}</script><div class="border-b-4 border-[#1a1a1a] pb-12 mb-12"><h1 class="font-estedad text-5xl md:text-8xl mb-6 text-[#1a1a1a] tracking-tight uppercase">مجله</h1><p class="max-w-2xl text-lg md:text-xl text-[#1a1a1a]/70 leading-relaxed font-vazir">آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و قوانین مهاجرتی روز دنیا.</p></div><div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-16 border-b border-[#1a1a1a]/10 pb-6 sticky top-20 bg-[#F2F0E9] z-10 py-2"><div class="flex flex-wrap gap-3"><a href="/blog" class="px-4 py-2 font-vazir tracking-normal text-xs font-bold rounded-full border-2 border-[#1a1a1a] transition-all duration-200 bg-[#1a1a1a] text-[#CCFF00] shadow-[2px_2px_0px_0px_#1a1a1a]">همه مقالات</a><a href="/blog/category/canada" class="px-4 py-2 font-vazir tracking-normal text-xs font-bold rounded-full border-2 border-[#1a1a1a] transition-all duration-200 bg-transparent text-[#1a1a1a] hover:bg-[#1a1a1a] hover:text-[#CCFF00]">کانادا</a><a href="/blog/category/study-abroad" class="px-4 py-2 font-vazir tracking-normal text-xs font-bold rounded-full border-2 border-[#1a1a1a] transition-all duration-200 bg-transparent text-[#1a1a1a] hover:bg-[#1a1a1a] hover:text-[#CCFF00]">مهاجرت تحصیلی</a></div><form class="relative w-full md:w-auto md:min-w-[300px] shrink-0"><input type="text" placeholder="جستجو در مقالات..." class="w-full py-2 pr-10 pl-4 border-2 border-[#1a1a1a] bg-transparent rounded-full font-sans text-sm outline-none focus:bg-[#1a1a1a] focus:text-[#F2F0E9] transition-colors" value=""/><button type="submit" class="absolute top-1/2 -translate-y-1/2 text-[#1a1a1a] focus:text-[#CCFF00] right-3"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-4 h-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button></form></div></div>
+---
+{
+  "title": {
+    "absolute": "مجله — راهنماها و تحلیل‌های ویزای استارتاپ | VisaRoads"
+  },
+  "description": "آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و به‌روزرسانی قوانین مهاجرتی جهان.",
+  "alternates": {
+    "canonical": "https://visaroads.com/fa/blog",
+    "languages": {
+      "en": "https://visaroads.com/en/blog",
+      "fa": "https://visaroads.com/fa/blog",
+      "x-default": "https://visaroads.com/en/blog"
+    }
+  },
+  "robots": {
+    "index": false,
+    "follow": true
+  },
+  "openGraph": {
+    "type": "website",
+    "url": "https://visaroads.com/fa/blog",
+    "title": "مجله — راهنماها و تحلیل‌های ویزای استارتاپ",
+    "description": "آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و به‌روزرسانی قوانین مهاجرتی جهان.",
+    "siteName": "VisaRoads",
+    "locale": "fa_IR",
+    "images": [
+      {
+        "url": "https://visaroads.com/fa/opengraph-image",
+        "width": 1200,
+        "height": 630,
+        "alt": "مجله — راهنماها و تحلیل‌های ویزای استارتاپ"
+      }
+    ]
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "title": "مجله — راهنماها و تحلیل‌های ویزای استارتاپ",
+    "description": "آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و به‌روزرسانی قوانین مهاجرتی جهان.",
+    "images": [
+      "https://visaroads.com/fa/opengraph-image"
+    ],
+    "site": "@ashavidgroup",
+    "creator": "@ashavidgroup"
+  }
+}
