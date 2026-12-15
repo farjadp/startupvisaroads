@@ -1,12 +1,13 @@
 import { defineRouting } from 'next-intl/routing';
 import { createNavigation } from 'next-intl/navigation';
+import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from './lib/i18n/locales';
 
 export const routing = defineRouting({
-    // A list of all locales that are supported
-    locales: ['en', 'fa'],
+    // The locales the site serves (lib/i18n/locales.ts)
+    locales: SITE_LOCALES,
 
     // Used when no locale matches
-    defaultLocale: 'en',
+    defaultLocale: DEFAULT_SITE_LOCALE,
 
     // next-intl would otherwise send an HTTP Link header claiming every page
     // exists in both locales, with x-default on the unprefixed URL. /fa is not

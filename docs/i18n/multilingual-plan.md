@@ -1,9 +1,9 @@
 # visaroads.com in more languages — plan
 
-Status: **draft, waiting for Farjad's decisions** (section 7). Nothing gets built until he approves.
+Status: **approved 15 Dec 2026**. Farjad's answers and the decisions he left to me are in section 7. Step 0 has started.
 Written 15 Dec 2026, from branch `myca/next-languages-7f53fc` (base `8624530`).
 
-Order: **English on v2 → Chinese (zh) → Turkish (tr) → French (fr) → Arabic (ar)**, one language at a time.
+Order (Farjad, 15 Dec): **English on v2 → Arabic (ar) → French (fr) → Chinese (zh)**, one language at a time. Turkish (tr) was left out of his order, so it is parked.
 Each language goes through two gates before it deploys: design QA (`web-design-qa`) and SEO parity (`seo-parity-guard`). It deploys only when Farjad says so.
 
 ---
@@ -164,25 +164,38 @@ Recommendation: Sonnet + Batch for articles; Opus (no batch) for the pillar guid
 |---|---|---|
 | 0 Foundation | Registry, generalised paths/hreflang/sitemap/middleware, per-locale v2 switch; `/en` and `/fa` output unchanged | tsc + vitest + parity zero-diff |
 | 1 English v2 | Every `/en` template on v2, one PR per template group | `web-design-qa` + `seo-parity-guard` per group |
-| 2 zh | Wave 1 live and reviewed, CJK typography | design QA + SEO parity + native review |
-| 3 tr | Same | same |
-| 4 fr | Same | same |
-| 5 RTL generalisation, then ar | `=== 'fa'` → `isRtl()`, Arabic font check, wave 1 | same |
+| 2 RTL generalisation, then ar | `=== 'fa'` → `isRtl()`, Arabic font check, wave 1 | design QA + SEO parity + automated translation gate (7.2) |
+| 3 fr | Wave 1 live, latin-ext glyphs | same |
+| 4 zh | Wave 1 live, CJK typography | same |
+| (tr) | Parked | — |
 | 6 Translation pipeline + waves 2–3 | `scripts/i18n/translate.ts`, `translationOf` / `reviewStatus` migration | Postgres + SQLite schemas both; `npm ci` with npm 10 if the lockfile changes |
 
 Each step is pushed only when Farjad says so (pushing `main` deploys production).
 
 ---
 
-## 7. What Farjad decides
+## 7. Decisions (15 Dec 2026)
 
-1. **Language order**: keep zh → tr → fr → ar, or **French first** as a pilot (Latin script, LTR, no font risk, and we have the Belgium guide). That tests the machinery cheaply before Chinese.
-2. **Chinese**: Simplified only (`zh-Hans`, mainland/Singapore/Malaysia), or Traditional (`zh-Hant`, Taiwan/Hong Kong) as well?
-3. **French**: neutral international French, or Canadian French (`fr-CA`)?
-4. **Slugs**: English slugs in every language (recommended), or native slugs?
-5. **Fonts**: a Latin text face for v2 English (I bring 2–3 options to choose from); Arabic font test (Vazirmatn vs. IBM Plex Sans Arabic).
-6. **Native reviewers**: who reviews zh / tr / fr / ar? With no reviewer, that language's pages stay `noindex`.
-7. **Consultation language**: on `/zh/book-meeting` etc., are sessions held in English (with that said clearly on the page), or do we have speakers of the language? We must not imply that we speak a language we don't.
-8. **Model**: Sonnet + Batch for articles and Opus for pillar/legal pages (recommended), or Opus everywhere.
-9. **English pages with no v2 template** (`/usa/eb1`, `/usa/eb5`, `/country/*`, `/landing/*`, legacy `/startup-visa-canada/*`…): rebuild, merge, or 301?
-10. **Wave-1 guides per language**: approve the proposal in 3.2, or let `market-intel` bring a ranked list from demand data first.
+### 7.1 Farjad's answers
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Order | English → Arabic → French → Chinese. Turkish parked |
+| 2 | Chinese script | Simplified only (`zh-Hans`) |
+| 3 | French | Neutral international French (`fr`) |
+| 5 | Fonts | Not now. I use defaults and he is not asked again until it matters |
+| 6 | Native reviewers | None yet, but he wants to be seen in those countries |
+| 7 | Consultation language | **All sessions are in English.** Every new-language booking/contact page says so plainly. Advisers who may join country sessions are not mentioned until they actually do |
+| 10 | Wave-1 guide list | No time to review. I pick it from data |
+
+### 7.2 Decisions Farjad left to me
+
+- **Slugs (4)**: English slugs in every language, as `/fa` has. Rule: no live URL changes and no slug ever changes after launch.
+- **Model (8)**: `claude-sonnet-5-5` with the Batch API for articles; `claude-opus-5-5` (no batch) for the core pages, the route guides and the legal pages, plus the review pass on those.
+- **English pages with no v2 template (9)**: **no indexed URL is removed or redirected.** A page with Search Console clicks or impressions in the last 16 months keeps its URL and its content: it gets a v2 template, or keeps rendering in v1 inside the v2 shell. A 301 is allowed only for a page with zero impressions **and** a true equivalent, and every one is listed in the PR. `/startup-visa-canada/*` already 301s; nothing else changes without that evidence.
+- **Fonts (5, defaults)**: English v2 headings in Fraunces (already loaded, latin-ext added for fr) and body in the existing Vazirmatn Latin until Farjad wants to choose. Arabic is tested on Vazirmatn first (already self-hosted); a second face only if it fails the glyph check. Chinese uses the system CJK stack.
+- **Wave-1 guides (10)**: picked by `market-intel` and `seo-strategist` from Search Console and demand data, limited to guides verified in the last 90 days. The list goes into the PR; Farjad is not asked.
+- **Reviewing with no native reviewer (6)**, the trade-off between "be seen" and "don't hurt the site":
+  - **Indexed** without a person: only wave 1 (the ~10 core pages + 5–8 route guides per language), and only after the **automated gate**: Opus translation, a separate Opus review of meaning and terminology, a back-translation spot check, a code check that every number, date, fee and link matches the English source, and a fact gate on stale figures. That is about 15–20 pages per language: small, high-value, and clearly not bulk content.
+  - **`noindex` until a person reviews**: articles and case studies. They can still be published for readers who switch language, and they come out of `noindex` once a native reviewer exists (e.g. the country advisers) or when Search Console shows the language's wave 1 is healthy after 4–6 weeks. Then they go in small batches.
+  - **The stop rule**: if Search Console shows a manual action, a drop in `/en` or `/fa`, or "crawled, not indexed" on most of a locale's pages, that locale goes back to `noindex` at once.

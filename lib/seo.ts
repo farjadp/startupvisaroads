@@ -7,6 +7,7 @@
 import type { Metadata } from 'next';
 import { FA_PAIRED, faTwinOf, isFaPath, type FaPath } from '@/lib/fa/paths';
 import { FOUNDER, MAIN_CONTACT, REVIEWER, REVIEW_LAG_DAYS } from '@/content/contact';
+import { DEFAULT_SITE_LOCALE, SITE_LOCALES, localeMeta } from '@/lib/i18n/locales';
 
 // Resolution order:
 //  1. SITE_URL              — server runtime env (override dynamic routes on
@@ -47,16 +48,16 @@ export const VISAROADS_SAME_AS = [
   'https://www.youtube.com/@ashavidgroup',
 ];
 
-export const LOCALES = ['en', 'fa'] as const;
+export const LOCALES = SITE_LOCALES;
 export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE: Locale = DEFAULT_SITE_LOCALE;
 
 export function ogLocale(locale: string): string {
-  return locale === 'fa' ? 'fa_IR' : 'en_US';
+  return localeMeta(locale).ogLocale;
 }
 
 export function schemaLanguage(locale: string): string {
-  return locale === 'fa' ? 'fa-IR' : 'en-US';
+  return localeMeta(locale).schemaLanguage;
 }
 
 // Dynamically generated branded image (app/[locale]/opengraph-image.tsx).
