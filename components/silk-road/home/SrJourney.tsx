@@ -12,8 +12,9 @@
 //   The stops on the road are buttons that scroll to their card, so the
 //   keyboard reaches every stop.
 //   Mobile: a straight road down the start edge of the list, drawn by scroll,
-//   the marker on its tip; each stop lights and opens its two lines as the
-//   marker reaches it, and stays open.
+//   the marker on its tip; each stop lights as the marker reaches it. Every
+//   row is open from the start at full height, so scrolling never shifts
+//   the page (QA home-v4).
 //   Reduced motion, or before scripts run: every stop shown and open, the
 //   road fully drawn, no stage.
 //
@@ -223,7 +224,6 @@ export default function SrJourney({ steps, labels, cta }: Props) {
             {steps.map((s, i) => {
               const lit = i <= active;
               const shown = isStage ? i === active : true;
-              const open = isRoad ? lit : true;
               return (
                 <li
                   key={s.title}
@@ -251,12 +251,13 @@ export default function SrJourney({ steps, labels, cta }: Props) {
                     </p>
                     <h3
                       className={`font-black transition-colors duration-300 ${isStage ? 'text-[clamp(32px,3.4vw,48px)] leading-[1.28] [text-wrap:balance]' : 'text-[19px] leading-[1.55]'} ${
-                        lit ? 'text-sr-mulberry' : 'text-sr-mulberry/50'
+                        lit ? 'text-sr-mulberry' : 'text-sr-mulberry/60'
                       }`}
                     >
                       {s.title}
                     </h3>
-                    <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                    {/* Always open at full height and contrast (QA home-v4: opening rows in place shifted the page, mobile CLS 0.36). */}
+                    <div className="grid grid-rows-[1fr]">
                       <div className="min-h-0 overflow-hidden">
                         <dl className={`flex flex-col ${isStage ? 'mt-2 max-w-[54ch] gap-5 border-t border-sr-saffron/50 pt-6 text-[17px] leading-[1.9]' : 'gap-2 text-[13.5px] leading-[1.85]'}`}>
                           <div>
