@@ -15,7 +15,7 @@ import { BRAND_FACTS, buildInventory, linkBlock, type Inventory } from './invent
 import { AIO_RULES, FACT_RULES, WRITER_MODEL, chatJson, chatText, expand, houseStyle, humanise, logErrors, quotaCount, type GenerateResult } from './pipeline';
 import { planBriefs, type Brief } from './planner';
 import { officialSourcePromptForBrief } from './official-sources';
-import { PILLAR_READER, classifyPillar, pillarTag } from './pillars';
+import { PILLAR_READER, classifyPillar, pillarForToday, pillarTag, pillarsByNeed } from './pillars';
 import { decidePlannedPublication, enforceLinks, sameSubject, wordCountHtml } from './text';
 import { applyCitations, buildEvidence, gateFigures, recordEvidenceUse, type Evidence } from './evidence';
 import { classify, seedTags } from './diversity';
@@ -345,6 +345,25 @@ export async function runPlanned(n: number, locale: Locale, opts: RunOpts = {}):
     if (quotaCount(result, publish) >= n) break;
     console.log(`autopilot/writer: ${quotaCount(result, publish)}/${n} ${publish ? 'published' : 'written'} — trying the spare "${brief.workingTitle}"`);
     await writeOne(brief, inv, opts, result);
+  }
+  // Every brief for today's pillar refused: move to the next pillar in the
+  // same run, one brief at a time, rather than leaving the day empty and
+  // choosing the same exhausted pillar again tomorrow.
+  if (quotaCount(result, publish) < n) {
+    const fallback = pillarsByNeed(inv.recentPillars)[1];
+    if (fallback) {
+      try {
+        const extra = await planBriefs(n + 1, inv, fallback);
+        result.warnings.push({ warning: `fell back to pillar ${fallback}: every brief for ${pillarForToday(inv.recentPillars)} was refused` });
+        for (const brief of extra) {
+          if (quotaCount(result, publish) >= n) break;
+          console.log(`autopilot/writer: ${quotaCount(result, publish)}/${n} — fallback pillar ${fallback}: "${brief.workingTitle}"`);
+          await writeOne(brief, inv, opts, result);
+        }
+      } catch (e) {
+        result.errors.push({ error: `fallback plan (${fallback}): ${e instanceof Error ? e.message : String(e)}` });
+      }
+    }
   }
   await finish(run.id, result, opts);
   return result;

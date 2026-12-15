@@ -105,8 +105,19 @@ export const PILLAR_WINDOW = 20;
  * do not write it. Ties go to the order of PLANNED_PILLARS.
  */
 export function pillarForToday(recent: Pillar[]): Pillar {
+  return pillarsByNeed(recent)[0];
+}
+
+/**
+ * Every planned pillar, furthest below its share first. The run falls back to
+ * the next one when every brief for the first is refused: a pillar that keeps
+ * failing never gains an article, so it stays the most needed and would
+ * otherwise be chosen, and refused, every day (the Persian lane published
+ * nothing from 11 to 14 Dec 2026 that way, stuck on "life").
+ */
+export function pillarsByNeed(recent: Pillar[]): Pillar[] {
   const window = recent.slice(0, PILLAR_WINDOW);
   const size = Math.max(window.length, 1);
   const deficit = (p: Pillar) => PILLAR_SHARE[p] / 100 - window.filter((r) => r === p).length / size;
-  return [...PLANNED_PILLARS].sort((a, b) => deficit(b) - deficit(a))[0];
+  return [...PLANNED_PILLARS].sort((a, b) => deficit(b) - deficit(a));
 }

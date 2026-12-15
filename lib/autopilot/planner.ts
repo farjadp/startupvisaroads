@@ -92,15 +92,15 @@ function coerce(raw: RawBrief, inv: Inventory): Brief | null {
 }
 
 /** Plan `n` briefs for today. Categories least recently covered come first. */
-export async function planBriefs(n: number, inv: Inventory): Promise<Brief[]> {
+export async function planBriefs(n: number, inv: Inventory, pillarOverride?: Pillar): Promise<Brief[]> {
   // Persian draws from the human-picked backlog first. Left to itself the
   // planner writes about whatever the site already covers — in practice,
   // Canada — while the questions that justify a Persian magazine at all are
   // the ones no English article here will ever answer. When the backlog is
   // exhausted the model plans the remainder as before, so the lane never
   // stops for want of a topic.
-  const pillar = pillarForToday(inv.recentPillars);
-  console.log(`autopilot/planner: today's pillar is ${pillar}`);
+  const pillar = pillarOverride ?? pillarForToday(inv.recentPillars);
+  console.log(`autopilot/planner: ${pillarOverride ? 'fallback' : "today's"} pillar is ${pillar}`);
   if (inv.locale === 'fa') {
     const picked = pickTopics(n, inv.recentTitles, inv.recentTopicSlugs, inv.recentTags, pillar).map(topicToBrief);
     if (picked.length >= n) {
