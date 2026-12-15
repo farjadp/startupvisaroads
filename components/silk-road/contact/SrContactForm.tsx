@@ -8,7 +8,9 @@
 // the first invalid field), a pending state, a focused success block and an
 // error box with Telegram. `?topic=` prefills the route (contactTopic) on
 // mount only, so the server HTML is the empty form. No honeypot or rate
-// limit yet (owner decision pending).
+// limit yet (owner decision pending). 22-1: `picked` (from the chooser) sets
+// the objective; the paused Canada SUV option shows «(متوقف)» in its label
+// while its submitted value stays the live string.
 // ============================================================================
 import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { Send } from 'lucide-react';
@@ -19,13 +21,14 @@ import { assessmentLabels } from '@/content/fa/silk-road-labels';
 import { trackLead } from '@/lib/analytics';
 import { attachLeadSource } from '@/lib/lead-source';
 import { contactErrors, contactTopic } from '@/lib/silk-road/contact-topic';
+import { objectiveLabel } from '@/lib/silk-road/contact-chooser';
 import SrField from '../SrField';
 import { goldPill, outlinePill, textLink } from '../buttons';
 import { contactWords as cw } from './words';
 
 type Errs = { name?: true; email?: true };
 
-export default function SrContactForm() {
+export default function SrContactForm({ picked }: { picked?: { value: string; n: number } | null } = {}) {
   const f = contact.form;
   const E = assessmentLabels.errors;
   const [state, setState] = useState<'idle' | 'done' | 'error'>('idle');
@@ -45,6 +48,10 @@ export default function SrContactForm() {
     const t = contactTopic(new URLSearchParams(window.location.search).get('topic'), f.objectives);
     if (t) setObjective(t);
   }, [f.objectives]);
+
+  useEffect(() => {
+    if (picked && f.objectives.includes(picked.value)) setObjective(picked.value);
+  }, [picked, f.objectives]);
 
   useEffect(() => {
     if (state === 'done') doneRef.current?.focus();
@@ -121,7 +128,7 @@ export default function SrContactForm() {
         <option value="">—</option>
         {f.objectives.map((o) => (
           <option key={o} value={o}>
-            {o}
+            {objectiveLabel(o, cw.suvPaused)}
           </option>
         ))}
       </SrField>
