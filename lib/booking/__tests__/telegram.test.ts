@@ -5,7 +5,7 @@ import { memoryStore, type BookingRow, type BookingStore } from '../store';
 import { cancelBooking, clearSlotCache, createBooking, type Deps } from '../service';
 import { manageToken, telegramStartToken, telegramStartUrl, verifyManageToken, verifyTelegramStartToken } from '../token';
 import { teamNotice } from '../notify';
-import { guestCancelledText, prepareList } from '../telegram';
+import { guestCancelledText, guestSender, prepareList } from '../telegram';
 import { handleTelegramUpdate, webhookAuthorised, type TelegramDeps } from '../telegram-webhook';
 import { sendDueReminders, type ReminderDeps } from '../reminders';
 import type { TelegramSend } from '../telegram';
@@ -257,5 +257,19 @@ describe('notices', () => {
       vi.unstubAllGlobals();
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe('guestSender token', () => {
+  it('uses the booking bot when BOOKING_TELEGRAM_BOT_TOKEN is set, else the shared bot', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => { urls.push(String(u)); return new Response('{}', { status: 200 }); }));
+    try {
+      await guestSender({ NODE_ENV: 'production', TELEGRAM_BOT_TOKEN: 'shared', BOOKING_TELEGRAM_BOT_TOKEN: 'booking' })('1', 'x');
+      await guestSender({ NODE_ENV: 'production', TELEGRAM_BOT_TOKEN: 'shared' })('1', 'x');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(urls).toEqual(['https://api.telegram.org/botbooking/sendMessage', 'https://api.telegram.org/botshared/sendMessage']);
   });
 });

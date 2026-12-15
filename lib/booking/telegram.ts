@@ -40,9 +40,14 @@ export function botApiSend(token: string, fetchImpl: typeof fetch = fetch): Tele
   };
 }
 
-/** The real bot in production; a silent stand-in everywhere else. */
+/**
+ * The real bot in production; a silent stand-in everywhere else. Guests talk
+ * to the public @visaroads_bot (BOOKING_TELEGRAM_BOT_TOKEN, whose webhook is
+ * ours); the team notice stays on TELEGRAM_BOT_TOKEN, whose bot is shared with
+ * other services. Without the booking token, the shared bot is used.
+ */
 export function guestSender(env: Env = process.env): TelegramSend {
-  const token = env.TELEGRAM_BOT_TOKEN;
+  const token = env.BOOKING_TELEGRAM_BOT_TOKEN || env.TELEGRAM_BOT_TOKEN;
   if (env.NODE_ENV === 'production' && token) return botApiSend(token);
   return async () => {
     console.info('[booking] telegram (mock): message not sent');

@@ -46,7 +46,7 @@ A lost calendar answer (timeout after 30 s, network drop, 5xx) is never treated 
 
 ## Telegram
 
-All Telegram messages come from the bot behind `TELEGRAM_BOT_TOKEN` (the same bot that posts the team notice). `TELEGRAM_BOT_USERNAME` must be that bot's username.
+The team notice comes from the bot behind `TELEGRAM_BOT_TOKEN` (shared with the site's other admin alerts; its webhook belongs to another service, so never call setWebhook on it). Guest messages, the webhook and reminders use `BOOKING_TELEGRAM_BOT_TOKEN` (@visaroads_bot) when set, else `TELEGRAM_BOT_TOKEN`. `TELEGRAM_BOT_USERNAME` must be the username of the bot guests talk to (`visaroads_bot`), and setWebhook must be called with that bot's token.
 
 - **Team chat** (`TELEGRAM_CHAT_ID`), on confirm and on cancel: the times in Toronto and in the guest's zone, first name, route, stage, horizon, whether a note exists, the Meet link, and a link to the row at `/en/admin/bookings#<ref>`. No email, phone, WhatsApp, Telegram id or note.
 - **Guest**, only after they open the bot themselves. The success screen, our confirmation email (when Resend is set) and the .ics show «یادآوری در تلگرام» → `https://t.me/<TELEGRAM_BOT_USERNAME>?start=<token>`. The token is `<booking id>-<22-character HMAC>` under `BOOKING_TOKEN_SECRET` with its own domain string, so it cannot be used as a manage token or the other way round. Nothing is stored for it. Without `TELEGRAM_BOT_USERNAME` the button is hidden.
