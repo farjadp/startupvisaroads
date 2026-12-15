@@ -27,12 +27,17 @@ import SrAfterBookingTicket from './SrAfterBookingTicket';
 import SrBookingRules from './SrBookingRules';
 import SrBookingChannels from './SrBookingChannels';
 import SrOwnBooking from './own/SrOwnBooking';
+import SrMomentsStrip from './SrMomentsStrip';
+import type { Moment } from '@/lib/team-photos';
 import { bookingMode, readRules, retentionMonths } from '@/lib/booking/config';
 import { HORIZON_OPTIONS, QUIZ_TITLES, ROUTE_OPTIONS, STAGE_OPTIONS } from '@/content/fa/booking-options';
 import { flow } from '@/content/fa/booking';
 import { createBookingAction, viewBookingAction, cancelBookingAction } from '@/app/[locale]/(public)/book-meeting/actions';
 
-export default function SrBookMeeting({ title, description, image }: { title: string; description: string; image: string }) {
+/** Photos (admin «همکاران» or the shipped set): the first call photo goes in the side panel, five more in the strip. */
+export default function SrBookMeeting({ title, description, image, photos = [] }: { title: string; description: string; image: string; photos?: Moment[] }) {
+  const asidePhoto = photos.find((p) => p.url.includes('call')) ?? photos[0];
+  const strip = photos.filter((p) => p !== asidePhoto);
   const url = `${SITE_URL}/fa/book-meeting`;
   const ld = [
     {
@@ -106,7 +111,7 @@ export default function SrBookMeeting({ title, description, image }: { title: st
                 title={L.asideTitle}
                 lead={L.asideLead}
                 list={L.asideList}
-                photo={{ src: '/fa/img/contact.webp', alt: L.asideAlt }}
+                photo={asidePhoto ? { src: asidePhoto.url, alt: asidePhoto.caption || L.asideAlt } : { src: '/fa/img/contact.webp', alt: L.asideAlt }}
                 foot={{ lead: L.asideFoot, label: ctaBand.primary.label, href: ctaBand.primary.href }}
               />
             }
@@ -133,6 +138,8 @@ export default function SrBookMeeting({ title, description, image }: { title: st
         checklistTitle={L.checklistTitle}
         checklist={L.checklist}
       />
+
+      <SrMomentsStrip heading={L.momentsTitle} lead={L.momentsLead} photos={strip} />
 
       <SrBookingChannels
         title={L.helpTitle}

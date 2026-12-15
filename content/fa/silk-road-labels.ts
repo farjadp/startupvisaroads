@@ -392,6 +392,9 @@ export const bookingLabels = {
   asideList: ['رایگان · ۶۰ دقیقه · آنلاین با Google Meet', 'تمرکز بر آماده‌سازی کسب‌وکار است', 'خدمات حقوقی مهاجرت و ثبت پرونده ارائه نمی‌شود'] as const,
   asideAlt: 'لپ‌تاپ روی لبه‌ی پنجره، رو به خیابانی شهری در روزی ابری',
   asideFoot: 'هنوز نمی‌دانید کدام مسیر؟',
+  /** The photo strip above the help channels (15 Dec 2026). // در انتظار تأیید فرشاد */
+  momentsTitle: 'جلسه‌ها و رویدادهای ما',
+  momentsLead: 'بیشتر کار ما آنلاین است؛ این‌ها چند لحظه از جلسه‌ها با تیم‌ها و رویدادهایی است که در آن‌ها بوده‌ایم.',
 
   /** «After booking» ticket: what Google sends; guidance, never a confirmation. */
   ticketSub: 'پس از رزرو',

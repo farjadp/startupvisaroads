@@ -15,6 +15,7 @@ import { flow as C } from '@/content/fa/booking';
 import { buildIcs } from '@/lib/booking/ics';
 import { faGregorianDate, faJalaliDate, faTime, offsetLabel } from '@/lib/booking/time';
 import SrPerforation from '../../SrPerforation';
+import SrMeetApps from '../SrMeetApps';
 import { withLatinRuns } from '../SrAfterBookingTicket';
 import { GOLD, QUIET, RING, STEP_H2 } from './ui';
 
@@ -130,6 +131,8 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
             <p className="text-[12.5px] font-bold text-white/85">{C.done.stub}</p>
           </div>
         </div>
+
+        <SrMeetApps newWindow="(در پنجره‌ی تازه)" />
 
         {booking.telegramUrl ? (
           <div className="flex flex-col items-start gap-2 rounded-sr-panel border border-sr-line-light bg-white p-4">

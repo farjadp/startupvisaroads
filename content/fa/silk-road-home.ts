@@ -67,14 +67,38 @@ export const journey = {
       get: 'شبیه‌سازی جلسه‌ی ارزیابی با سؤال‌های واقعی، از جمله سؤال‌هایی که فقط از متقاضی ایرانی می‌پرسند.',
     },
     {
-      title: 'سپردن پرونده به وکیل',
+      // 15 Dec 2026 (Farjad): the lawyer hand-off is gone; the focus is Europe, where
+      // the application to the evaluating body is the team's business case. // در انتظار تأیید فرشاد
+      title: 'ارسال به نهاد ارزیاب',
       when: 'هفته‌ی ۸',
-      bring: 'بسته‌ی آماده و نقشه‌ی راه چند ماه بعد.',
-      get: 'معرفی به وکیل مهاجرت یا مشاور رسمی (RCIC) که پرونده را ثبت می‌کند. ثبت پرونده کار ما نیست.',
+      bring: 'بسته‌ی آماده و مدارک تیم.',
+      get: 'درخواست کسب‌وکارتان را با هم برای نهاد ارزیاب مقصد آماده و ارسال می‌کنیم، و نقشه‌ی ورود به بازار در ماه‌های بعد را می‌گیرید.',
     },
   ] as JourneyStep[],
   /** The one action at the end of the line: the live programme link. */
   cta: home.service.cta,
+};
+
+/**
+ * Who we are, in Farjad's own words and figures (15 Dec 2026). He gave these
+ * himself and asked for them on the home page; they replace the hero's
+ * «مسیر کار در برنامه‌ی هشت‌هفته‌ای منتورشیپ». // در انتظار تأیید فرشاد
+ */
+export const heroIntro = 'تیم منتور استارتاپ و استارتاپ ویزا: از ایده تا MVP، و ورود به بازارهای بین‌المللی.';
+
+export const proof = {
+  eyebrow: 'ما که هستیم',
+  heading: 'متخصص استارتاپ، از ایده تا بازار بین‌المللی',
+  lead: 'ما تیم منتور استارتاپ و استارتاپ ویزا هستیم. تیم‌ها را برای ورود به بازارهای بین‌المللی رشد می‌دهیم؛ تخصص‌مان رساندن ایده به MVP است و بازارهای بین‌المللی را از نزدیک می‌شناسیم.',
+  stats: [
+    { value: 5, prefix: '', suffix: ' سال', label: 'حضور در این بازار' },
+    { value: 50, prefix: '', suffix: '+', label: 'تیم استارتاپ ویزا که منتورشان بوده‌ایم' },
+    { value: 30, prefix: 'حدود ', suffix: '', label: 'تیم دیگر، فقط در منتورشیپ استارتاپ' },
+    { value: 300, prefix: 'حدود ', suffix: '', label: 'بنیان‌گذار در این تیم‌ها' },
+    { value: 5000, prefix: '', suffix: '+', label: 'جلسه‌ی آنلاین در چهار سال اخیر؛ ۹۹٪ جلسه‌ها آنلاین بوده' },
+    { value: 5, prefix: 'حدود ', suffix: ' میلیون دلار', label: 'سرمایه‌ای که تیم‌هایمان جذب کرده‌اند' },
+  ],
+  declined: { value: 300, text: 'نزدیک به ۳۰۰ تیم را نپذیرفته‌ایم. تمرکز ما روی کیفیت و تیم‌های واقعی است.' },
 };
 
 /** Atlas head. The live «چهار مسیر اصلی، چهار نهاد ارزیاب.» counted four while the atlas shows fourteen. */

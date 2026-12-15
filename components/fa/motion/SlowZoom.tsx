@@ -37,7 +37,7 @@ export default function SlowZoom({
           opacity: { duration: 1.2, ease: 'easeOut' },
         }}
       >
-        <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
+        <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" unoptimized={!src.startsWith("/")} />
       </motion.div>
     </div>
   );

@@ -291,3 +291,12 @@ export const ZONE_NAMES: Record<string, string> = {
 
 /** Shown first in the select (spec 19-1 §5.6): Tehran, Toronto, Helsinki, then the rest of the common ones. */
 export const COMMON_ZONES = Object.keys(ZONE_NAMES);
+
+/** After booking: get Google Meet ready (15 Dec 2026). // در انتظار تأیید فرشاد */
+export const meetApps = {
+  title: 'Google Meet را از قبل آماده کنید',
+  hint: 'روی گوشی اپ Google Meet لازم است؛ روی کامپیوتر همان مرورگر کافی است.',
+  ios: 'آیفون',
+  android: 'اندروید',
+  web: 'Meet در مرورگر',
+};

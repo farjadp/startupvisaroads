@@ -11,6 +11,7 @@ import { buildMetadata } from '@/lib/seo';
 import { faImageUrl } from '@/lib/fa/content';
 import { bookMeetingAvailable } from '@/lib/silk-road/site-v2';
 import SrBookMeeting from '@/components/silk-road/booking/SrBookMeeting';
+import { getMoments } from '@/lib/team-photos';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
    const { locale } = await params;
@@ -35,7 +36,7 @@ export default async function BookMeetingPage({ params }: { params: Promise<{ lo
     setRequestLocale(locale);
     const copy = pageCopy('/book-meeting', 'fa');
     if (!copy) notFound();
-    return <SrBookMeeting title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} />;
+    return <SrBookMeeting title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} />;
   }
   return <BookMeetingEn />;
 }

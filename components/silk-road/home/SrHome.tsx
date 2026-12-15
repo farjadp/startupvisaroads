@@ -26,7 +26,7 @@ import { home, CONTACT } from '@/content/fa/home';
 import { page as teamPage } from '@/content/fa/team';
 import { TEAM_MEMBERS } from '@/content/team';
 import { videosById } from '@/content/fa/videos';
-import { atlasHead, channels, founderNote, homeFaqs, journey, mapBand, teamPhotoAlt, videoLabels } from '@/content/fa/silk-road-home';
+import { atlasHead, channels, founderNote, homeFaqs, journey, mapBand, proof, teamPhotoAlt, videoLabels } from '@/content/fa/silk-road-home';
 import { liveHome, teamActions, ui } from '@/content/fa/silk-road';
 import { assessmentCard, homeAtlas } from '@/lib/silk-road/atlas';
 import Reveal from '@/components/fa/motion/Reveal';
@@ -35,6 +35,7 @@ import { srBodyClass } from '@/lib/silk-road/fonts';
 import SrHero from './SrHero';
 import SrAtlas from './SrAtlas';
 import SrJourney from './SrJourney';
+import SrProofBand from './SrProofBand';
 import SrChannels from './SrChannels';
 import SrVideoFeature from './SrVideoFeature';
 import type { FeedVideo } from '@/lib/silk-road/youtube-feed';
@@ -112,6 +113,9 @@ export default function SrHome({ articles, videos }: { articles: SrHomeArticle[]
           ))}
         </div>
       </div>
+
+      {/* 2b. WHO WE ARE — Farjad's positioning and figures (15 Dec 2026) */}
+      <SrProofBand eyebrow={proof.eyebrow} heading={proof.heading} lead={proof.lead} stats={proof.stats} declined={proof.declined} />
 
       {/* 3. THE JOURNEY — what we do, as five ordered stops on one road (Farjad's pick, 14 Dec 2026) */}
       <section aria-labelledby="sr-service-heading" className="border-b border-sr-line-light bg-sr-blush px-[5.5%] pb-24 pt-[88px] text-sr-mulberry">

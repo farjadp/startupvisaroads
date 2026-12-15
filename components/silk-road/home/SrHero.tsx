@@ -27,7 +27,7 @@ import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
 import { Link } from '@/navigation';
 import { home } from '@/content/fa/home';
 import { heroSecondary, imageAlt, ui } from '@/content/fa/silk-road';
-import { heroMapNote } from '@/content/fa/silk-road-home';
+import { heroIntro, heroMapNote } from '@/content/fa/silk-road-home';
 import SrFlightPath from './SrFlightPath';
 
 const rise = 'block animate-sr-rise motion-reduce:animate-none';
@@ -100,7 +100,7 @@ export default function SrHero() {
           head={
             <>
               <h2 className="text-sm font-black leading-[1.6] text-sr-parchment">{r.heading}</h2>
-              <p className="text-xs leading-[1.6] text-white/75">{r.intro}</p>
+              <p className="text-xs leading-[1.6] text-white/75">{heroIntro}</p>
             </>
           }
         />

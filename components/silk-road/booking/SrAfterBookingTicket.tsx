@@ -5,9 +5,9 @@
 // booking, so nothing here claims one was made.
 // ============================================================================
 import React from 'react';
-import { CalendarDays, Video } from 'lucide-react';
 import Reveal from '@/components/fa/motion/Reveal';
 import SrPerforation from '../SrPerforation';
+import SrMeetApps, { CalendarMark, MeetMark } from './SrMeetApps';
 
 /** Keep Latin product names («Google Meet», «Google Calendar») on one line inside the Persian text. */
 export function withLatinRuns(text: string): React.ReactNode {
@@ -62,13 +62,16 @@ export default function SrAfterBookingTicket({
               ))}
             </dl>
             <p className="mt-5 rounded-sr-card bg-sr-blush-tint px-4 py-3 text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{notice}</p>
+            <div className="mt-4">
+              <SrMeetApps newWindow="(در پنجره‌ی تازه)" />
+            </div>
           </div>
           <SrPerforation notch="bg-sr-blush" className="md:hidden" />
           <div aria-hidden="true" className="hidden w-px border-s-2 border-dashed border-sr-line-light md:block" />
           <div className="flex items-center justify-center gap-4 p-6 md:flex-col">
-            <span className="flex gap-3 text-sr-mulberry/80">
-              <CalendarDays aria-hidden="true" className="size-7" strokeWidth={1.5} />
-              <Video aria-hidden="true" className="size-7" strokeWidth={1.5} />
+            <span className="flex items-center gap-3">
+              <CalendarMark className="size-9" />
+              <MeetMark className="h-9 w-10" />
             </span>
             <p className="text-center text-[13px] font-bold leading-[1.7] text-sr-ink-muted">{stub}</p>
           </div>

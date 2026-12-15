@@ -22,7 +22,7 @@ const homeHtml = async () => {
 describe('v2 home copy after Farjad’s review (14 Dec 2026)', () => {
   it('the journey has five stops in the programme’s real weeks, and keeps «we do not file»', async () => {
     const { journey } = await import('@/content/fa/silk-road-home');
-    expect(journey.steps.map((s) => s.title)).toEqual(['گفت‌وگوی رایگان', 'انتخاب مسیر', 'بسته‌ی پذیرش', 'تمرین مصاحبه', 'سپردن پرونده به وکیل']);
+    expect(journey.steps.map((s) => s.title)).toEqual(['گفت‌وگوی رایگان', 'انتخاب مسیر', 'بسته‌ی پذیرش', 'تمرین مصاحبه', 'ارسال به نهاد ارزیاب']);
     expect(journey.steps.map((s) => s.when)).toEqual(['پیش از شروع', 'هفته‌ی ۱', 'هفته‌ی ۲ تا ۶', 'هفته‌ی ۷', 'هفته‌ی ۸']);
     expect(journey.steps[0].link?.href).toBe('/book-meeting');
     expect(journey.steps[1].link?.href).toBe('/which-path');
@@ -63,7 +63,9 @@ describe('SrHome (v2 home)', () => {
     const out = await homeHtml();
     expect(out.match(/<h1/g)).toHaveLength(1);
     expect(out).toContain('ما دقیقاً چه کار می‌کنیم؟');
-    expect(out).toContain('سپردن پرونده به وکیل');
+    expect(out).toContain('ارسال به نهاد ارزیاب');
+    expect(out).not.toContain('هشت‌هفته‌ای');
+    expect(out).toContain('نزدیک به ۳۰۰ تیم را نپذیرفته‌ایم');
     expect(out).not.toContain('منتورشیپ، نه مؤسسه');
     expect(out).not.toContain('مخصوص متقاضیان ایرانی');
     expect(out).not.toContain('چهار مسیر اصلی');
