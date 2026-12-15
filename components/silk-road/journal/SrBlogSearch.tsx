@@ -8,9 +8,16 @@
 // combobox: ↓/↑ move (wrapping), Enter opens the active article or submits,
 // Esc closes (second Esc clears), Tab and a click outside close. The count is
 // said politely 400 ms after the last keystroke; nothing is said on load.
+// The form is next/form (spec 16 open question 8): a client navigation with
+// the route's loading UI, still a plain GET with JS off. While it is
+// pending the button says «در حال جست‌وجو…» and a `sr:search-pending` event
+// lets the results mark themselves busy (SrSearchBusy).
+// `size="card"` (16): a visible label, a 48px field and a `meta` row under
+// it (the status line); below 640px the button sits full width under the field.
 // ============================================================================
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Form from 'next/form';
 import { normaliseFa } from '@/lib/silk-road/destinations';
 import { toPersianDigits } from '@/lib/fa/format';
 import { minutesLabel } from '@/lib/silk-road/journal';
@@ -24,15 +31,18 @@ export default function SrBlogSearch({
   size = 'mast',
   placeholder = w.searchPlaceholder,
   hint,
+  meta,
   className = '',
 }: {
   defaultQuery?: string;
   /** Kept through the search (archive toolbar: category, sort). */
   hidden?: Record<string, string>;
-  size?: 'mast' | 'toolbar';
+  size?: 'mast' | 'toolbar' | 'card';
   placeholder?: string;
   /** A visible line under the field (archive: what the search covers). */
   hint?: string;
+  /** card only: the row under the field (16: the status line and the clear link). */
+  meta?: React.ReactNode;
   className?: string;
 }) {
   const router = useRouter();
@@ -46,6 +56,18 @@ export default function SrBlogSearch({
   const [loading, setLoading] = useState(false);
   const [emptyHint, setEmptyHint] = useState(false);
   const [said, setSaid] = useState('');
+  const [pending, setPending] = useState(false);
+
+  // A new page arrives with new props and remounts or re-renders; a search
+  // that lands on the same page (or fails) clears the pending state after 8 s.
+  useEffect(() => {
+    setPending(false);
+  }, [defaultQuery]);
+  useEffect(() => {
+    if (!pending) return;
+    const t = window.setTimeout(() => setPending(false), 8000);
+    return () => window.clearTimeout(t);
+  }, [pending]);
 
   // Suggestions: debounce 150 ms, abort the previous request; errors keep the panel closed.
   useEffect(() => {
@@ -134,19 +156,30 @@ export default function SrBlogSearch({
       inputRef.current?.focus();
       return;
     }
+    if (pending) {
+      e.preventDefault();
+      return;
+    }
     setOpen(false);
-    // The form's own GET carries q and the hidden fields; the trimmed value is what it sends.
+    // The form's own GET carries q and the hidden fields; the server trims what it reads.
     if (q !== value) setValue(q);
+    setPending(true);
+    window.dispatchEvent(new Event('sr:search-pending'));
   };
 
   const mast = size === 'mast';
+  const card = size === 'card';
+  // card: one pill from 640px; below it the field and the button are two full-width pills.
+  const shell = card
+    ? 'flex items-stretch max-sm:flex-col max-sm:gap-2 sm:overflow-hidden sm:rounded-full sm:border sm:border-sr-control-edge sm:bg-white sm:transition-colors sm:duration-150 sm:focus-within:border-sr-navy'
+    : `flex items-stretch overflow-hidden rounded-full border border-sr-control-edge bg-white transition-colors duration-150 focus-within:border-sr-navy ${mast ? 'shadow-sr-card' : ''}`;
   return (
     <div ref={boxRef} className={`relative ${className}`}>
-      <form action="/fa/blog" method="get" role="search" onSubmit={onSubmit} className="flex flex-col gap-1.5">
-        <label htmlFor={`${uid}-q`} className="sr-only">
-          {w.searchLabel}
+      <Form action="/fa/blog" role="search" onSubmit={onSubmit} className="flex flex-col gap-1.5">
+        <label htmlFor={`${uid}-q`} className={card ? 'mb-1 text-[13px] font-extrabold text-sr-navy' : 'sr-only'}>
+          {card ? w.searchCardLabel : w.searchLabel}
         </label>
-        <div className={`flex items-stretch overflow-hidden rounded-full border border-sr-control-edge bg-white transition-colors duration-150 focus-within:border-sr-navy ${mast ? 'shadow-sr-card' : ''}`}>
+        <div className={shell}>
           {Object.entries(hidden).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
           <input
             ref={inputRef}
@@ -171,26 +204,39 @@ export default function SrBlogSearch({
             aria-autocomplete="list"
             aria-activedescendant={open && active >= 0 ? optId(active) : undefined}
             aria-describedby={hint || emptyHint ? hintId : undefined}
-            className="min-h-11 min-w-0 flex-1 bg-transparent px-5 text-[14.5px] text-sr-navy outline-none placeholder:text-sr-ink-muted [&::-webkit-search-cancel-button]:cursor-pointer"
+            className={
+              card
+                ? 'min-h-12 min-w-0 flex-1 bg-transparent px-5 text-[15px] font-bold text-sr-navy outline-none placeholder:font-normal placeholder:text-sr-ink-muted max-sm:rounded-full max-sm:border max-sm:border-sr-control-edge max-sm:bg-white max-sm:focus:border-sr-navy [&::-webkit-search-cancel-button]:cursor-pointer'
+                : 'min-h-11 min-w-0 flex-1 bg-transparent px-5 text-[14.5px] text-sr-navy outline-none placeholder:text-sr-ink-muted [&::-webkit-search-cancel-button]:cursor-pointer'
+            }
           />
           <button
             type="submit"
-            className={`m-0.5 inline-flex min-h-11 shrink-0 items-center rounded-full bg-sr-navy px-5 text-[13.5px] font-extrabold text-white transition-colors duration-150 hover:bg-sr-deep ${focusNavy}`}
+            aria-disabled={pending || undefined}
+            className={`inline-flex shrink-0 items-center justify-center rounded-full bg-sr-navy text-white transition-colors duration-150 hover:bg-sr-deep aria-disabled:cursor-progress ${focusNavy} ${
+              card ? 'min-h-12 px-[22px] text-sm font-extrabold sm:m-0.5 sm:min-h-11 max-sm:w-full' : 'm-0.5 min-h-11 px-5 text-[13.5px] font-extrabold'
+            }`}
           >
-            {w.searchButton}
+            {pending ? w.searchPending : w.searchButton}
           </button>
         </div>
-        <p id={hintId} aria-live="polite" className={`min-h-[1lh] ps-5 text-[12.5px] leading-[1.7] ${emptyHint ? 'font-bold text-sr-danger' : 'text-sr-ink-muted'}`}>
+        {/* Always in the DOM so the empty-submit hint is announced; the card shows it only when there is one. */}
+        <p
+          id={hintId}
+          aria-live="polite"
+          className={`ps-5 text-[12.5px] leading-[1.7] ${card && !emptyHint ? 'sr-only' : 'min-h-[1lh]'} ${emptyHint ? 'font-bold text-sr-danger' : 'text-sr-ink-muted'}`}
+        >
           {emptyHint ? w.searchEmpty : hint ?? ''}
         </p>
-      </form>
+      </Form>
+      {card && meta && <div className="mt-3 min-h-[1lh] border-t border-sr-mist pt-2.5">{meta}</div>}
 
       <div
         id={listId}
         role="listbox"
         aria-label={w.searchLabel}
         hidden={!open}
-        className={`absolute inset-x-0 top-[52px] z-30 max-h-[60vh] overflow-y-auto rounded-[14px] border border-sr-line-light bg-white p-1.5 shadow-sr-popover motion-safe:animate-sr-panel [animation-duration:150ms] ${loading ? 'opacity-60' : ''}`}
+        className={`absolute inset-x-0 ${card ? 'top-[84px] max-sm:top-[64px]' : 'top-[52px]'} z-30 max-h-[60vh] overflow-y-auto rounded-[14px] border border-sr-line-light bg-white p-1.5 shadow-sr-popover motion-safe:animate-sr-panel [animation-duration:150ms] ${loading ? 'opacity-60' : ''}`}
       >
         {list.map((s, i) => (
           <div
