@@ -9,9 +9,10 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/en',
     display: 'standalone',
     background_color: '#F2F0E9',
-    theme_color: '#1a1a1a',
+    theme_color: '#1B2A44',
     icons: [
-      { src: '/icon', sizes: '32x32', type: 'image/png' },
+      { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
   };
 }
