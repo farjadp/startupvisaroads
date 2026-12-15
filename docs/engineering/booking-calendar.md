@@ -4,8 +4,9 @@ Spec: `design/silk-road/specs/19-1-booking-flow.md` (phase 2, option B1).
 Visitors answer three questions, pick a time on our calendar, give their
 details and confirm. The server creates the event in Google Calendar through
 an Apps Script web app. Google sends the invitation with the Meet link. Until
-the steps below are done, the page shows Google's appointment frame
-(template 08), exactly as before.
+the steps below are done, the page shows «رزرو آنلاین موقتاً در دسترس نیست»
+with Telegram (@ashavidsupport) and WhatsApp buttons. Google's appointment
+frame is no longer offered on /fa (15 Dec 2026); /en is unchanged.
 
 ## How it works
 
@@ -20,14 +21,17 @@ the steps below are done, the page shows Google's appointment frame
 | Page | `components/silk-road/booking/own/*`, wired in `SrBookMeeting.tsx` |
 | Admin list | `/admin/bookings` (contact details live only here) |
 | Purge | `GET /api/cron/booking-purge` (Bearer `CRON_SECRET`) |
+| Telegram: guest link + replies | `POST /api/telegram/booking-webhook` → `lib/booking/telegram-webhook.ts`, texts in `lib/booking/telegram.ts` |
+| Telegram: reminders | `GET /api/cron/booking-reminders` (Bearer `CRON_SECRET`) → `lib/booking/reminders.ts` |
+| Fallback panel | `components/silk-road/booking/SrBookingUnavailable.tsx` |
 
 Mode (`bookingMode` in `lib/booking/config.ts`):
 
 - **bridge**: production with `BOOKING_CALENDAR_URL` and `BOOKING_CALENDAR_SECRET` set.
 - **mock**: development and tests. It uses an in-memory calendar, never calls Google, never posts to Telegram and never sends email.
-- **off**: v2 switched off, production without the two values, `BOOKING_DISABLED=1`, or no `BOOKING_TOKEN_SECRET` of at least 16 characters (there is no fallback to other site secrets). The page shows Google's frame.
+- **off**: v2 switched off, production without the two values, `BOOKING_DISABLED=1`, or no `BOOKING_TOKEN_SECRET` of at least 16 characters (there is no fallback to other site secrets). The page shows the «temporarily unavailable» panel with Telegram and WhatsApp.
 
-If the bridge fails at run time, the page offers to retry, Google's frame and Telegram. It never shows a dead end.
+If the bridge fails at run time, the page offers to retry, and then the same panel. It never shows a dead end.
 
 Double booking is prevented four ways:
 
@@ -39,6 +43,53 @@ Double booking is prevented four ways:
 Retries are safe because of the idempotency key (`requestId` → private extended property on the event).
 
 A lost calendar answer (timeout after 30 s, network drop, 5xx) is never treated as a failure: the event may exist. The server asks once more with the same `requestId`; if the answer is still lost, the row stays PENDING (`calendar-timeout`), keeps its slot, and the visitor is told to watch for the invitation. Pressing confirm again, or the maintenance cron (`lookup` by `requestId`), settles it. The script waits at most 8 s for its lock.
+
+## Telegram
+
+All Telegram messages come from the bot behind `TELEGRAM_BOT_TOKEN` (the same bot that posts the team notice). `TELEGRAM_BOT_USERNAME` must be that bot's username.
+
+- **Team chat** (`TELEGRAM_CHAT_ID`), on confirm and on cancel: the times in Toronto and in the guest's zone, first name, route, stage, horizon, whether a note exists, the Meet link, and a link to the row at `/en/admin/bookings#<ref>`. No email, phone, WhatsApp, Telegram id or note.
+- **Guest**, only after they open the bot themselves. The success screen, our confirmation email (when Resend is set) and the .ics show «یادآوری در تلگرام» → `https://t.me/<TELEGRAM_BOT_USERNAME>?start=<token>`. The token is `<booking id>-<22-character HMAC>` under `BOOKING_TOKEN_SECRET` with its own domain string, so it cannot be used as a manage token or the other way round. Nothing is stored for it. Without `TELEGRAM_BOT_USERNAME` the button is hidden.
+- **Webhook**: `POST /api/telegram/booking-webhook` checks `X-Telegram-Bot-Api-Secret-Token` against `TELEGRAM_WEBHOOK_SECRET` (404 when the variable is unset, 401 on a mismatch). On `/start <token>` in a private chat it links the chat to the booking (`telegramChatId`; the first chat wins, and a second account gets a polite refusal) and replies in Persian with: the date and time in the guest's zone, the reference, the Meet link, what to prepare (by stage and route), the manage link and how to reach us. Any other private message gets a short polite answer. Groups and channels are ignored. Repeated `update_id`s are skipped. Limits: 6 messages a minute per chat and 300 a minute per instance.
+- **Reminders**: 24 hours and 1 hour before the start, each sent once (`reminder24SentAt`, `reminder1SentAt`, claimed in the database before sending). Cancelled bookings are skipped. Inside the last hour only the 1-hour reminder is sent. A failure that may pass (network, 429, 5xx) is retried on the next run. A blocked bot is not retried.
+- **Cancel**: a linked guest is told on Telegram too.
+- **Meet link**: `Code.gs` now returns `meetUrl` (`event.hangoutLink`), and the site stores it in `Booking.meetUrl`. **Paste the updated `Code.gs` and deploy a new version of the web app** (Deploy → Manage deployments → Edit → New version; the URL stays the same). Until then, messages say the Meet link is in Google's invitation.
+- Dev, tests and local runs never message anyone: guest messages go through the real API only when `NODE_ENV=production` and a token is set, and the team notice only in bridge mode.
+
+Migration `20261215120000_booking_telegram` adds five nullable columns (`meetUrl`, `telegramChatId`, `telegramLinkedAt`, `reminder24SentAt`, `reminder1SentAt`). It runs at boot. For the local SQLite database, run `npx prisma db push`.
+
+### Switch Telegram on (Farjad)
+
+1. Cloud Run env: `TELEGRAM_BOT_USERNAME` (the bot's username, without `@`) and `TELEGRAM_WEBHOOK_SECRET` (a random string of 1–256 characters from `A-Z a-z 0-9 _ -`).
+2. Register the webhook. This is self-contained; fill in the two values first:
+
+   ```sh
+   TELEGRAM_BOT_TOKEN='paste-the-bot-token'
+   TELEGRAM_WEBHOOK_SECRET='paste-the-same-value-as-on-cloud-run'
+   SITE='https://visaroads.com'
+   curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+     --data-urlencode "url=${SITE}/api/telegram/booking-webhook" \
+     --data-urlencode "secret_token=${TELEGRAM_WEBHOOK_SECRET}" \
+     --data-urlencode 'allowed_updates=["message"]' \
+     --data-urlencode "drop_pending_updates=true"
+   curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getWebhookInfo"
+   ```
+
+   No code in this repo polls `getUpdates` for this bot. If any outside tool does, the webhook will stop it.
+3. Reminders, every 10 minutes (self-contained; fill in `CRON_SECRET`):
+
+   ```sh
+   PROJECT=visaroads-website
+   REGION=europe-west1
+   SITE='https://visaroads.com'
+   CRON_SECRET='paste-the-cron-secret'
+   gcloud scheduler jobs create http booking-reminders \
+     --project="$PROJECT" --location="$REGION" \
+     --schedule="*/10 * * * *" --time-zone="America/Toronto" \
+     --http-method=GET --uri="${SITE}/api/cron/booking-reminders" \
+     --headers="Authorization=Bearer ${CRON_SECRET}" \
+     --attempt-deadline=120s
+   ```
 
 ## Abuse limits
 
@@ -95,13 +146,14 @@ Options not built (owner decision): verify the email before booking (a code or l
    - `/admin/bookings` shows the row;
    - the cancel link in the invitation cancels the event.
 
-To turn it off again, set `BOOKING_DISABLED=1`. Google's frame comes back at once and the data stays.
+To turn it off again, set `BOOKING_DISABLED=1`. The Telegram/WhatsApp panel comes back at once and the data stays.
 
 ## Privacy
 
 - Google receives the email and a first + last name (the guest), both needed for the invitation. The event title and description are fixed text with the reference and the manage link, never the answers, the note or the phone numbers. At the end of retention the event is deleted too.
 - Resend, when configured, receives the name and email for our own confirmation email. The consent note names Google, Telegram and Resend.
 - Logs and the `error` column hold short codes only, never a bridge, Prisma or Resend message.
-- The Telegram notice carries the reference, the times, the first name and the three answers. It says only whether a note exists. It carries no email, phone, WhatsApp or Telegram id.
+- The Telegram team notice carries the reference, the times, the first name, the three answers, the Meet link and the admin link. It says only whether a note exists. It carries no email, phone, WhatsApp or Telegram id.
+- A guest's own Telegram chat gets only their own booking (time, reference, Meet link, manage link) and our contacts. The chat id is kept with the row and deleted with it at the end of retention.
 - Analytics events (`booking_step`, `booking_confirmed`, `booking_failed`, `booking_fallback`, `booking_cancelled`) carry only step numbers and outcomes.
 - The cancel link uses a signed token in the URL fragment (`/fa/book-meeting#manage=…`), not the booking reference, so it never reaches server logs or a Referer. It is a fragment, not `/fa/book-meeting/manage/…`, because new `/fa` paths must be added to `lib/fa/paths.ts`.
