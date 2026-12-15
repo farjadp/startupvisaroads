@@ -9,6 +9,7 @@
 // another. Adding a Persian page means adding it here first.
 // ============================================================================
 import { CRS_TOOL_PATH, FUNDS_TOOL_PATH, TOOLS_HUB_PATH, TOOL_CHECK_PATHS, TOOL_PATHS, type ToolCheckPath } from './tool-paths';
+import { RESOURCES_PATH, RESOURCE_DETAIL_PATHS, RESOURCE_PATHS, type ResourceDetailPath } from './resource-paths';
 
 /** Persian paths, locale-agnostic (no `/fa` prefix). `''` is the home page. */
 export const FA_PATHS = [
@@ -66,6 +67,9 @@ export const FA_PATHS = [
   '/tools/express-entry',
   '/tools/settlement-funds',
   ...TOOL_CHECK_PATHS,
+  // v2 only: the resource library and one page per resource (specs 17, 18). Slugs in lib/fa/resource-paths.ts.
+  RESOURCES_PATH,
+  ...RESOURCE_DETAIL_PATHS,
 ] as const;
 
 export type FaPath = (typeof FA_PATHS)[number];
@@ -78,7 +82,7 @@ const FA_SET: ReadonlySet<string> = new Set(FA_PATHS);
  * switch is off the page itself 404s, and the sitemap, nav and autopilot
  * link inventory leave them out.
  */
-export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', ...TOOL_PATHS]);
+export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', ...TOOL_PATHS, ...RESOURCE_PATHS]);
 
 /** Should this Persian path be advertised (sitemap, links) given the v2 switch? */
 export function isFaListed(path: string, v2: boolean): boolean {
@@ -91,9 +95,11 @@ export function isFaListed(path: string, v2: boolean): boolean {
  * and /book-meeting did this before they joined FA_PATHS (production answers
  * 301 → /en/<path> for both). So do the tools pages: today every /fa/tools
  * URL is 301 → /en/tools…, and with the switch off it stays so. So does
- * /destinations (production: 301 → /en/destinations, 14 Dec 2026).
+ * /destinations (production: 301 → /en/destinations, 14 Dec 2026). So do
+ * the resource pages: production has no /fa/resources and 301s it to
+ * /en/resources like any unknown Persian path.
  */
-export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', ...TOOL_PATHS]);
+export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', ...TOOL_PATHS, ...RESOURCE_PATHS]);
 
 /**
  * Persian pages served with robots noindex,follow and left out of the
@@ -198,6 +204,9 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   // Persian only: no English settlement-funds tool and no English checkers.
   [FUNDS_TOOL_PATH]: null,
   ...(Object.fromEntries(TOOL_CHECK_PATHS.map((p) => [p, null])) as Record<ToolCheckPath, null>),
+  // v2 only, Persian only (specs 17, 18): no English library.
+  [RESOURCES_PATH]: null,
+  ...(Object.fromEntries(RESOURCE_DETAIL_PATHS.map((p) => [p, null])) as Record<ResourceDetailPath, null>),
 };
 
 /** English path -> Persian path, derived from FA_PAIRED so there is one table. */
