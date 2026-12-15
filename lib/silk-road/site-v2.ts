@@ -45,6 +45,31 @@ export function siteV2For(locale: string, env: Env = process.env): boolean {
   return locale === 'fa' && isSiteV2(env);
 }
 
+/** The v2 page templates, by spec (design/silk-road/specs/). */
+export type SrTemplate = 'guide' | 'home';
+
+/**
+ * Templates that have an English build that passed design QA and SEO parity.
+ * A template is added here, in code, only after both gates; until then the
+ * English page keeps its current body inside the v2 shell.
+ */
+export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>([]);
+
+/**
+ * Does this page render its v2 template in this locale? Persian: the Persian
+ * switch. Another locale: its shell is on and the template is in its list.
+ */
+export function siteV2TemplateFor(
+  locale: string,
+  template: SrTemplate,
+  env: Env = process.env,
+  enTemplates: ReadonlySet<SrTemplate> = EN_V2_TEMPLATES,
+): boolean {
+  if (locale === 'fa') return isSiteV2(env);
+  if (locale === 'en') return siteV2ShellFor('en', env) && enTemplates.has(template);
+  return false;
+}
+
 /** /destinations (template 01) exists only in Persian, only with the switch on; otherwise 404. */
 export function destinationsAvailable(locale: string, env: Env = process.env): boolean {
   return locale === 'fa' && isSiteV2(env);

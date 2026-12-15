@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookMeetingAvailable, destinationsAvailable, faServicesAvailable, isSiteV2, siteV2For, siteV2Locales, siteV2ShellFor } from '../site-v2';
+import { bookMeetingAvailable, destinationsAvailable, faServicesAvailable, isSiteV2, siteV2For, siteV2Locales, siteV2ShellFor, siteV2TemplateFor, type SrTemplate } from '../site-v2';
 
 describe('website v2 switch', () => {
   it('is off when unset, empty or anything but "1"', () => {
@@ -47,5 +47,23 @@ describe('website v2 switch per locale', () => {
     expect(siteV2ShellFor('fa', { NEXT_PUBLIC_SITE_V2_LOCALES: 'fa' })).toBe(false);
     expect(siteV2ShellFor('fa', { NEXT_PUBLIC_SITE_V2: '1', NEXT_PUBLIC_SITE_V2_LOCALES: 'en' })).toBe(true);
     expect(siteV2Locales({ NEXT_PUBLIC_SITE_V2_LOCALES: 'fa,en' })).toEqual(['en']);
+  });
+});
+
+describe('v2 templates per locale', () => {
+  const on = { NEXT_PUBLIC_SITE_V2: '1', NEXT_PUBLIC_SITE_V2_LOCALES: 'en' };
+  const guide = new Set<SrTemplate>(['guide']);
+  it('follows the Persian switch in Persian', () => {
+    expect(siteV2TemplateFor('fa', 'guide', on)).toBe(true);
+    expect(siteV2TemplateFor('fa', 'guide', {})).toBe(false);
+  });
+  it('needs both the English shell and the template on the English list', () => {
+    expect(siteV2TemplateFor('en', 'guide', on, guide)).toBe(true);
+    expect(siteV2TemplateFor('en', 'home', on, guide)).toBe(false);
+    expect(siteV2TemplateFor('en', 'guide', { NEXT_PUBLIC_SITE_V2: '1' }, guide)).toBe(false);
+    expect(siteV2TemplateFor('en', 'guide', on)).toBe(false);
+  });
+  it('never applies to a locale with no templates', () => {
+    expect(siteV2TemplateFor('ar', 'guide', { NEXT_PUBLIC_SITE_V2_LOCALES: 'ar' }, guide)).toBe(false);
   });
 });
