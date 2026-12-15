@@ -81,10 +81,11 @@ export default function SrJournalSearch({
   const guidesShown = guideHits.length > 0;
   const nothing = totalCount === 0 && !guidesShown;
   const hidden = { category: state.category, sort: state.sort === 'relevant' ? '' : state.sort };
-  const [pre, q, post] = searchStatus(state, totalCount, guidesShown ? guideTotal : 0, categoryLabel, totalPages);
+  // Guides are counted as listed (spec 16 §6: guideHits.length); more than six end in the /destinations link.
+  const [pre, q, post] = searchStatus(state, totalCount, guideHits.length, categoryLabel, totalPages);
   const clearHref = archiveHref(state, { q: '', page: 1 });
   const pageHref = (p: number) => `${archiveHref(state, { page: p })}#results`;
-  const counts = { articles: totalCount, guides: guidesShown ? guideTotal : 0 };
+  const counts = { articles: totalCount, guides: guideHits.length };
 
   const status = (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
