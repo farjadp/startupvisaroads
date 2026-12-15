@@ -121,11 +121,11 @@ function Card({ item, playLabel }: { item: Item; playLabel: string }) {
   );
 }
 
-export default function SrVideoFeature({ feed, fallback, labels }: { feed: FeedVideo[] | null; fallback: Video[]; labels: VideoLabels }) {
+export default function SrVideoFeature({ feed, fallback = [], labels }: { feed?: FeedVideo[] | null; fallback?: Video[]; labels: VideoLabels }) {
   const [tab, setTab] = useState<'latest' | 'popular'>('latest');
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const live = feed !== null && feed.length > 0;
+  const live = Array.isArray(feed) && feed.length > 0;
   const featured: Item | null = live ? fromFeed(mostViewedFirst(feed)[0], labels) : fallback[0] ? fromStatic(fallback[0]) : null;
   if (!featured) return null;
   const without = (list: FeedVideo[]) =>
