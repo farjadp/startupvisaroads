@@ -12,7 +12,7 @@ import { ArrowRight, FileText, Globe2, PieChart, Target, TrendingUp, Zap } from 
 import { Link } from '@/navigation';
 import Reveal from '@/components/fa/motion/Reveal';
 import SrIceHero from '../SrIceHero';
-import SrBoundaryCard from '../SrBoundaryCard';
+import SrMiniArc from '../guide/SrMiniArc';
 import { goldPill, textLink } from '../buttons';
 import { SR_LTR_LEADING } from '../ltr-leading';
 import { companyWordsEn as w } from './words';
@@ -134,7 +134,18 @@ export default function SrServicesEn() {
       {/* Scope limits. */}
       <section className={`bg-white py-12 lg:py-16 ${BAND}`}>
         <div className="mx-auto grid max-w-sr-wide items-start gap-8 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)] lg:gap-12">
-          <SrBoundaryCard id="services-limits" kicker="What we do NOT do" title="Scope Limits" locale="en" />
+          {/* The navy boundary card's look, as a plain block: the heading labels the list beside it, so it stays in the page's main flow (an aside would take it out). */}
+          <div className="relative self-start overflow-hidden rounded-sr-panel bg-sr-mulberry p-[22px] text-white shadow-sr-panel md:p-7">
+            <h2 id="services-limits" className="text-[21px] font-black leading-[1.5] [text-wrap:balance]">
+              Scope Limits
+            </h2>
+            <p className="mt-3 inline-block rounded-full border border-sr-saffron/50 bg-sr-saffron/20 px-3 py-1 text-[12.5px] font-extrabold text-sr-saffron-soft">
+              What we do NOT do
+            </p>
+            <div aria-hidden="true" className="pointer-events-none relative ms-auto mt-4 aspect-[46/15] w-full max-w-[300px] -scale-x-100 opacity-90">
+              <SrMiniArc />
+            </div>
+          </div>
           <ul className="grid gap-6 md:grid-cols-2">
             {LIMITS.map((l, i) => (
               <li key={l.title}>
