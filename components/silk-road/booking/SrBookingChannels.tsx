@@ -19,12 +19,15 @@ export default function SrBookingChannels({
   title,
   labels,
   webinar,
+  locale = 'fa',
 }: {
   title: string;
   labels: { phone: string; whatsappChat: string; email: string; telegramSupport: string; youtube: string; newWindow: string };
-  webinar: { lead: string; label: string; href: string };
+  /** Omitted where the page's language has no webinar page. */
+  webinar?: { lead: string; label: string; href: string };
+  locale?: string;
 }) {
-  const on = (channel: BookingChannel) => () => trackBooking('booking_contact_click', { locale: 'fa', placement: 'channels', channel });
+  const on = (channel: BookingChannel) => () => trackBooking('booking_contact_click', { locale, placement: 'channels', channel });
   const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
   return (
     <section aria-labelledby="booking-help" className="bg-sr-mulberry px-4 py-16 text-white md:px-[5.5%]">
@@ -71,12 +74,14 @@ export default function SrBookingChannels({
             </a>
           </li>
         </ul>
-        <p className="mt-6 text-[14px] text-white/85">
-          {webinar.lead}{' '}
-          <SrTrackedLink href={webinar.href} area="page" className={`inline-flex min-h-11 items-center rounded-sm font-extrabold text-sr-saffron-soft underline underline-offset-4 hover:text-white ${ringGold}`}>
-            {webinar.label}
-          </SrTrackedLink>
-        </p>
+        {webinar && (
+          <p className="mt-6 text-[14px] text-white/85">
+            {webinar.lead}{' '}
+            <SrTrackedLink href={webinar.href} area="page" className={`inline-flex min-h-11 items-center rounded-sm font-extrabold text-sr-saffron-soft underline underline-offset-4 hover:text-white ${ringGold}`}>
+              {webinar.label}
+            </SrTrackedLink>
+          </p>
+        )}
       </div>
     </section>
   );

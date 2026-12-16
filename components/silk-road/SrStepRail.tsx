@@ -31,6 +31,8 @@ export default function SrStepRail({
   lockedHint,
   doneLabel,
   stepN,
+  digits = FA,
+  ltr = false,
 }: {
   label: string;
   steps: readonly string[];
@@ -45,6 +47,10 @@ export default function SrStepRail({
   doneLabel: string;
   /** «گام ۱»: the kicker over each label on the vertical rail. */
   stepN: (i: number) => string;
+  /** Station numbers (Persian digits by default). */
+  digits?: readonly string[];
+  /** Left-to-right page: the compact strip fills from the left. */
+  ltr?: boolean;
 }) {
   const lockId = React.useId();
   const n = steps.length;
@@ -87,7 +93,7 @@ export default function SrStepRail({
           <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="stroke-current [stroke-dasharray:1] motion-safe:animate-sr-tick" />
         </svg>
       ) : (
-        FA[i]
+        digits[i]
       )}
     </span>
   );
@@ -135,7 +141,7 @@ export default function SrStepRail({
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-[12.5%] top-[21px] h-0.5 border-t-2 border-dashed border-sr-line-light" />
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-[12.5%] top-[21px] h-0.5 origin-right rounded-full bg-sr-saffron transition-transform duration-250 ease-out motion-reduce:transition-none ${FILL_X[third]}`}
+            className={`pointer-events-none absolute inset-x-[12.5%] top-[21px] h-0.5 ${ltr ? 'origin-left' : 'origin-right'} rounded-full bg-sr-saffron transition-transform duration-250 ease-out motion-reduce:transition-none ${FILL_X[third]}`}
           />
           <ol className="relative m-0 grid list-none grid-cols-4 p-0">
             {stations.map((st, i) => (

@@ -44,6 +44,8 @@ export type BookingRow = {
   createdAt: Date;
   /** The event's Google Meet link, when the bridge returned it (older Code.gs deployments do not). */
   meetUrl: string | null;
+  /** The page the booking came from: 'fa' or 'en' (column default 'fa'). Picks the language of the guest's messages and manage link. */
+  locale?: string | null;
   /** The guest's private chat with our bot, set by «/start <token>» (lib/booking/telegram-webhook.ts). */
   telegramChatId: string | null;
   telegramLinkedAt: Date | null;
@@ -114,7 +116,7 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
       }),
     async createPending(b) {
       try {
-        return (await prisma.booking.create({ data: { ...b, status: 'PENDING' } })) as BookingRow;
+        return (await prisma.booking.create({ data: { ...b, locale: b.locale ?? undefined, status: 'PENDING' } })) as BookingRow;
       } catch (e) {
         const err = e as UniqueError;
         if (err?.code === 'P2002') {

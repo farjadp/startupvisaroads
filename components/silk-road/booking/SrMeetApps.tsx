@@ -6,7 +6,7 @@
 // the product; they are not the official logo files. Links only, nothing sent.
 // ============================================================================
 import React from 'react';
-import { meetApps as M } from '@/content/fa/booking';
+import { meetApps as FA_MEET } from '@/content/fa/booking';
 
 export const MEET_LINKS = {
   ios: 'https://apps.apple.com/app/google-meet/id1013231476',
@@ -68,7 +68,7 @@ const pill =
   'inline-flex min-h-11 items-center gap-2 rounded-full border border-sr-line-light bg-white px-4 py-2 text-[13px] font-extrabold text-sr-mulberry transition-[transform,border-color] duration-200 hover:border-sr-mulberry motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry';
 
 /** «Meet را از قبل نصب کنید» with the three links. `tone="ink"` on the white ticket, `tone="plain"` inside cards. */
-export default function SrMeetApps({ newWindow }: { newWindow: string }) {
+export default function SrMeetApps({ newWindow, copy: M = FA_MEET }: { newWindow: string; copy?: { title: string; hint: string; ios: string; android: string; web: string } }) {
   return (
     <div className="flex flex-col gap-3 rounded-sr-panel border border-sr-line-light bg-sr-blush-tint p-4">
       <div className="flex items-center gap-3">

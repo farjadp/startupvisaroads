@@ -109,6 +109,6 @@ export function telegramStartUrl(bookingId: string, env: Env = process.env): str
 }
 
 /** The page that manages a booking. The token rides in the fragment: never sent to a server log or a Referer. */
-export function manageUrl(siteUrl: string, token: string): string {
-  return `${siteUrl.replace(/\/$/, '')}/fa/book-meeting#manage=${token}`;
+export function manageUrl(siteUrl: string, token: string, locale: 'fa' | 'en' = 'fa'): string {
+  return `${siteUrl.replace(/\/$/, '')}/${locale}/book-meeting#manage=${token}`;
 }

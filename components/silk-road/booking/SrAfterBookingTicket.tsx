@@ -28,12 +28,21 @@ export default function SrAfterBookingTicket({
   meta,
   notice,
   stub,
+  newWindow = '(در پنجره‌ی تازه)',
+  meetApps,
+  latinRuns = true,
 }: {
   sub: string;
   title: string;
   meta: readonly { k: string; v: string }[];
   notice: string;
   stub: string;
+  /** Screen-reader note for new-window links (Persian by default). */
+  newWindow?: string;
+  /** The Meet panel's words (Persian by default). */
+  meetApps?: React.ComponentProps<typeof SrMeetApps>['copy'];
+  /** Keep Latin runs on one line inside RTL text; off on English pages. */
+  latinRuns?: boolean;
 }) {
   return (
     <section aria-labelledby="after-booking" className="bg-sr-blush px-4 py-16 md:px-[5.5%]">
@@ -57,13 +66,13 @@ export default function SrAfterBookingTicket({
               {meta.map((m) => (
                 <div key={m.k} className="flex flex-col-reverse">
                   <dt className="text-[12.5px] font-bold text-sr-ink-muted">{m.k}</dt>
-                  <dd className="m-0 text-balance text-[14.5px] font-black leading-[1.6] text-sr-mulberry">{withLatinRuns(m.v)}</dd>
+                  <dd className="m-0 text-balance text-[14.5px] font-black leading-[1.6] text-sr-mulberry">{latinRuns ? withLatinRuns(m.v) : m.v}</dd>
                 </div>
               ))}
             </dl>
             <p className="mt-5 rounded-sr-card bg-sr-blush-tint px-4 py-3 text-[13.5px] leading-[1.8] text-sr-mulberry-ink">{notice}</p>
             <div className="mt-4">
-              <SrMeetApps newWindow="(در پنجره‌ی تازه)" />
+              <SrMeetApps newWindow={newWindow} {...(meetApps ? { copy: meetApps } : {})} />
             </div>
           </div>
           <SrPerforation notch="bg-sr-blush" className="md:hidden" />

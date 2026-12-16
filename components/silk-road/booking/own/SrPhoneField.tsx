@@ -10,7 +10,7 @@
 // ============================================================================
 import React, { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { flow as C } from '@/content/fa/booking';
+import { useBookingCopy } from './copy';
 import { dialOptions, joinPhone, splitPhone } from '@/lib/booking/dial-codes';
 
 const flag = (iso: string) => String.fromCodePoint(...[...iso].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
@@ -32,8 +32,10 @@ export default function SrPhoneField({
   error?: string;
   requiredLabel?: string;
 }) {
-  const options = useMemo(() => dialOptions(), []);
-  const initial = splitPhone(value);
+  const copy = useBookingCopy();
+  const C = copy.flow;
+  const options = useMemo(() => dialOptions(copy.locale), [copy.locale]);
+  const initial = splitPhone(value, copy.phone.preferIso);
   const [iso, setIso] = useState(initial.iso);
   const [local, setLocal] = useState(initial.local);
   const current = options.find((o) => o.iso === iso) ?? options[0];
@@ -79,7 +81,7 @@ export default function SrPhoneField({
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
-          placeholder={iso === 'IR' ? '912 123 4567' : ''}
+          placeholder={iso === copy.phone.preferIso ? copy.phone.placeholder : ''}
           value={local}
           maxLength={20}
           required

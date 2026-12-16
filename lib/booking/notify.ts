@@ -8,7 +8,8 @@
 //    stay in the database and the admin (spec 19-1 §11.4.3).
 //  - the guest on Telegram when the booking is cancelled, if they linked
 //    their chat with «یادآوری در تلگرام» (lib/booking/telegram.ts).
-//  - the visitor, by our own Persian email, only if Resend is already
+//  - the visitor, by our own email (Persian, or English for a booking made
+//    on /en/book-meeting), only if Resend is already
 //    configured (RESEND_API_KEY or the marketing setting, plus
 //    BOOKING_FROM_EMAIL or the marketing sender). Otherwise Google's
 //    invitation is the only email, which is enough: it carries the Meet link
@@ -20,7 +21,8 @@ import { HORIZON_OPTIONS, labelOf, ROUTE_OPTIONS, STAGE_OPTIONS } from '@/conten
 import type { Notifier } from './service';
 import { errorCode } from './calendar';
 import type { BookingRow } from './store';
-import { faGregorianDate, faJalaliDate, faTime } from './time';
+import { enDate, enTime, faGregorianDate, faJalaliDate, faTime } from './time';
+import { emailEn } from '@/content/en/booking-bot';
 import { botApiSend, guestCancelledText } from './telegram';
 import { telegramStartUrl } from './token';
 
@@ -45,6 +47,7 @@ export function teamNotice(b: BookingRow, kind: 'booked' | 'cancelled', siteUrl:
     `🕘 تورنتو: ${when('America/Toronto')}`,
     b.inviteeTz !== 'America/Toronto' ? `🌍 ${b.inviteeTz}: ${when(b.inviteeTz)}` : '',
     `👤 ${first(b.name)}`,
+    b.locale === 'en' ? '🌐 رزرو از سایت انگلیسی؛ جلسه به انگلیسی' : '',
     `🧭 مقصد: ${labelOf(ROUTE_OPTIONS, b.route)}`,
     `💼 وضعیت: ${labelOf(STAGE_OPTIONS, b.stage)}`,
     `⏳ بازه: ${labelOf(HORIZON_OPTIONS, b.horizon)}`,
@@ -58,7 +61,19 @@ export function teamNotice(b: BookingRow, kind: 'booked' | 'cancelled', siteUrl:
     .join('\n');
 }
 
+/** The English email for a booking made on /en/book-meeting. */
+function confirmationEmailEn(b: BookingRow, link: string, telegramUrl: string | null): { subject: string; html: string } {
+  const tz = b.inviteeTz;
+  const E = emailEn;
+  const tg = telegramUrl ? `<p>${esc(E.telegramLine)}<br><a href="${esc(telegramUrl)}">${esc(E.telegramButton)}</a></p>` : '';
+  return {
+    subject: E.subject(b.ref),
+    html: `<div dir="ltr" style="font-family:Arial,sans-serif;line-height:1.7;color:#1B2A44"><p>${esc(E.hello(first(b.name)))}</p><p><strong>${esc(E.ref)}:</strong> ${esc(b.ref)}<br><strong>${esc(E.date)}:</strong> ${esc(enDate(b.startsAt, tz))}<br><strong>${esc(E.time)}:</strong> ${esc(enTime(b.startsAt, tz))} (${esc(tz)})<br><strong>${esc(E.length)}:</strong> ${esc(E.lengthValue)}</p><p>${esc(E.meet)}</p><p><a href="${esc(link)}">${esc(E.manage)}</a></p>${tg}<p style="color:#555">${esc(E.foot)}</p></div>`,
+  };
+}
+
 export function confirmationEmail(b: BookingRow, link: string, telegramUrl: string | null = null): { subject: string; html: string } {
+  if (b.locale === 'en') return confirmationEmailEn(b, link, telegramUrl);
   const tz = b.inviteeTz;
   const tg = telegramUrl ? `<p>${esc(flow.telegram.emailLine)}<br><a href="${esc(telegramUrl)}">${esc(flow.telegram.button)}</a></p>` : '';
   const date = `${faJalaliDate(b.startsAt, tz)} · ${faGregorianDate(b.startsAt, tz)}`;

@@ -32,25 +32,31 @@ const NEAR_TOP = ['CA', 'US', 'TR', 'AE', 'DE', 'NL', 'GB', 'FI', 'DK', 'SE', 'A
 
 export type DialOption = { iso: string; code: string; name: string };
 
-let cached: DialOption[] | null = null;
+const cached: Partial<Record<'fa' | 'en', DialOption[]>> = {};
 
-/** Iran, then the common countries, then the rest by Persian name. */
-export function dialOptions(): DialOption[] {
-  if (cached) return cached;
+/** English list (/en/book-meeting): Canada first, then the same common countries, Iran, then the rest by English name. */
+const EN_TOP = ['CA', 'US', 'GB', 'AE', 'TR', 'DE', 'NL', 'FI', 'DK', 'SE', 'AU', 'IR'];
+
+/** Persian: Iran, then the common countries, then the rest by Persian name. English: EN_TOP, then the rest by English name. */
+export function dialOptions(locale: 'fa' | 'en' = 'fa'): DialOption[] {
+  const hit = cached[locale];
+  if (hit) return hit;
   let names: Intl.DisplayNames | null = null;
   try {
-    names = new Intl.DisplayNames(['fa'], { type: 'region' });
+    names = new Intl.DisplayNames([locale], { type: 'region' });
   } catch {
     names = null;
   }
   const opt = (iso: string): DialOption => ({ iso, code: DIAL_CODES[iso], name: names?.of(iso) ?? iso });
-  const top = ['IR', ...NEAR_TOP].map(opt);
+  const first = locale === 'en' ? EN_TOP : ['IR', ...NEAR_TOP];
+  const top = first.map(opt);
   const rest = Object.keys(DIAL_CODES)
-    .filter((iso) => iso !== 'IR' && !NEAR_TOP.includes(iso))
+    .filter((iso) => !first.includes(iso))
     .map(opt)
-    .sort((a, b) => a.name.localeCompare(b.name, 'fa'));
-  cached = [...top, ...rest];
-  return cached;
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+  const list = [...top, ...rest];
+  cached[locale] = list;
+  return list;
 }
 
 /** «+989121234567» → { iso, local }; the country whose code is the longest prefix wins (Iran for +98). */

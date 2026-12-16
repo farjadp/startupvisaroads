@@ -14,8 +14,7 @@
 // aria-disabled.
 // Analytics: step numbers and outcomes only (lib/analytics.ts).
 // ============================================================================
-import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { flow as C, ZONE_NAMES } from '@/content/fa/booking';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { trackBooking } from '@/lib/analytics';
 import { STEP_COUNT, flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
 import { recall, isFresh } from '@/lib/fa/quiz-memory';
@@ -31,12 +30,11 @@ import SrReviewStep from './SrReviewStep';
 import SrBookingConfirmed, { type Confirmed } from './SrBookingConfirmed';
 import SrManageBooking from './SrManageBooking';
 import { GOLD, QUIET, STEP_H2, STEP_LEAD } from './ui';
+import { useBookingCopy } from './copy';
+import type { BookingLocale } from '@/lib/booking/schema';
 
-const TITLES = [C.intake.title, C.time.title, C.details.title, C.review.title] as const;
-const LEADS = [C.intake.lead, C.time.lead, C.details.lead, C.review.lead] as const;
-
-const track = (event: Parameters<typeof trackBooking>[0], extra: { step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' | 'exists' | 'closed' | 'pending' } = {}) =>
-  trackBooking(event, { locale: 'fa', placement: 'own', ...extra });
+type TrackExtra = { step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' | 'exists' | 'closed' | 'pending' };
+const trackerFor = (locale: BookingLocale) => (event: Parameters<typeof trackBooking>[0], extra: TrackExtra = {}) => trackBooking(event, { locale, placement: 'own', ...extra });
 
 function newKey(): string {
   const b = new Uint8Array(18);
@@ -44,16 +42,14 @@ function newKey(): string {
   return Array.from(b, (x) => x.toString(36).padStart(2, '0')).join('').slice(0, 32);
 }
 
-function deviceZone(): string {
+function deviceZone(fallback: string): string {
   try {
     const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return isValidZone(z) ? z : 'Asia/Tehran';
+    return isValidZone(z) ? z : fallback;
   } catch {
-    return 'Asia/Tehran';
+    return fallback;
   }
 }
-
-const zoneName = (tz: string) => ZONE_NAMES[tz] ?? tz.replace(/_/g, ' ');
 
 /** Smooth scrolling only when the reader has not asked for reduced motion. */
 const scrollBehavior = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -80,6 +76,12 @@ export default function SrOwnBooking({
   view: (token: string) => Promise<ManageView>;
   cancel: (token: string) => Promise<CancelOutcome>;
 }) {
+  const copy = useBookingCopy();
+  const C = copy.flow;
+  const TITLES = [C.intake.title, C.time.title, C.details.title, C.review.title] as const;
+  const LEADS = [C.intake.lead, C.time.lead, C.details.lead, C.review.lead] as const;
+  const track = useMemo(() => trackerFor(copy.locale), [copy.locale]);
+  const zoneName = (tz: string) => copy.zoneNames[tz] ?? tz.replace(/_/g, ' ');
   const [s, dispatch] = useReducer(flowReducer, undefined, () => initialFlow());
   const [slots, setSlots] = useState<SlotsState>({ status: 'loading' });
   const [useFallback, setUseFallback] = useState(false);
@@ -102,10 +104,11 @@ export default function SrOwnBooking({
 
   // ── mount: zone, prefill, manage link ─────────────────────────────────────
   useEffect(() => {
-    dispatch({ type: 'zone', tz: deviceZone() });
+    dispatch({ type: 'zone', tz: deviceZone(copy.fallbackZone) });
     const q = new URLSearchParams(window.location.search);
     const pre = prefillFromQuery(q);
-    const rec = recall();
+    // The remembered quiz result carries a Persian title: only the Persian page greets with it.
+    const rec = copy.rememberQuiz ? recall() : null;
     if (rec && isFresh(rec)) {
       const r = routeFromHref(rec.href);
       if (r && !pre.route) pre.route = r;
@@ -128,6 +131,8 @@ export default function SrOwnBooking({
     readHash();
     window.addEventListener('hashchange', readHash);
     return () => window.removeEventListener('hashchange', readHash);
+    // Mount only (the copy never changes on a page).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── slots ─────────────────────────────────────────────────────────────────
@@ -152,7 +157,7 @@ export default function SrOwnBooking({
       setSlots({ status: 'error' });
       track('booking_fallback', { reason: 'slots' });
     }
-  }, []);
+  }, [track]);
 
   useEffect(() => {
     void loadSlots();
@@ -263,6 +268,7 @@ export default function SrOwnBooking({
         start: s.start,
         tz: s.tz,
         idempotencyKey: idem.current,
+        locale: copy.locale,
         website: honeypot,
       });
     } catch {
@@ -373,7 +379,7 @@ export default function SrOwnBooking({
             </button>
           )}
           <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={QUIET}>
-            تلگرام
+            {copy.telegram}
           </a>
         </div>
       </div>
@@ -411,6 +417,7 @@ export default function SrOwnBooking({
               lockedHint={C.railLocked}
               doneLabel={C.stepDone}
               stepN={C.stepN}
+              {...(copy.dir === 'ltr' ? { digits: copy.stepDigits, ltr: true } : {})}
             />
           )}
 
@@ -420,11 +427,11 @@ export default function SrOwnBooking({
             <section aria-labelledby="booking-step-title" className="flex flex-col gap-5">
               {s.step > 0 && (
                 <button type="button" onClick={() => go((s.step - 1) as Step)} className={`${QUIET} self-start text-[13.5px]`}>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true">{copy.arrowBack}</span>
                   {C.prevStep}
                 </button>
               )}
-              <div key={s.step} className="motion-safe:animate-sr-from-x [--sr-from:-16px]">
+              <div key={s.step} className={copy.dir === 'rtl' ? 'motion-safe:animate-sr-from-x [--sr-from:-16px]' : 'motion-safe:animate-sr-from-x [--sr-from:16px]'}>
                 <p className="mb-1 text-[12.5px] font-extrabold text-sr-gold-ink">{C.stepOf(s.step + 1, STEP_COUNT)}</p>
                 <h2 id="booking-step-title" ref={heading} tabIndex={-1} className={STEP_H2}>
                   {TITLES[s.step]}

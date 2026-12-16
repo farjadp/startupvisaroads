@@ -9,11 +9,11 @@
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { flow as C } from '@/content/fa/booking';
 import { splitRoutes, type Option } from '@/content/fa/booking-options';
 import type { Answers, Question } from '@/lib/booking/flow';
 import { CARD, ON, OFF } from '../../SrChoiceCard';
 import { RING, PRIMARY } from './ui';
+import { useBookingCopy } from './copy';
 
 export type IntakeOptions = {
   route: Option<string>[];
@@ -48,6 +48,8 @@ export default function SrIntakeStep({
   /** Bumped by the parent after a user action that should move focus to the open question. */
   focusQuestion: number;
 }) {
+  const copy = useBookingCopy();
+  const C = copy.flow;
   const qHeading = useRef<HTMLHeadingElement>(null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -92,7 +94,7 @@ export default function SrIntakeStep({
         </div>
       )}
 
-      <div key={question} className="motion-safe:animate-sr-from-x [--sr-from:-14px]">
+      <div key={question} className={copy.dir === 'rtl' ? 'motion-safe:animate-sr-from-x [--sr-from:-14px]' : 'motion-safe:animate-sr-from-x [--sr-from:14px]'}>
         {question !== 3 ? (
           <fieldset className="m-0 min-w-0 border-0 p-0">
             <legend className="contents">
@@ -156,7 +158,7 @@ export default function SrIntakeStep({
             <div>
               <button type="button" onClick={onNext} className={PRIMARY}>
                 {C.intake.next}
-                <span aria-hidden="true">←</span>
+                <span aria-hidden="true">{copy.arrowNext}</span>
               </button>
             </div>
           </div>

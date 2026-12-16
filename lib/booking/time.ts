@@ -159,6 +159,37 @@ export function faGregorianDate(at: Date | number, tz: string, withYear = true):
   return [get('day'), get('month'), withYear ? get('year') : ''].filter(Boolean).join(' ');
 }
 
+// ─── English display (/en/book-meeting) ────────────────────────────────────
+
+/** «9:30 AM» in the zone, 12-hour, Latin digits. */
+export function enTime(at: Date | number, tz: string): string {
+  const w = wallIn(at, tz);
+  const h = w.hh % 12 || 12;
+  return `${h}:${String(w.mm).padStart(2, '0')} ${w.hh < 12 ? 'AM' : 'PM'}`;
+}
+
+/** English date parts in a zone: weekday «Monday», short weekday «Mon», day «14», month «December», short month «Dec», year «2026». */
+export function enParts(at: Date | number, tz: string): { weekday: string; weekdayShort: string; day: string; month: string; monthShort: string; year: string } {
+  const d = typeof at === 'number' ? new Date(at) : at;
+  const long = fmt('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(d);
+  const short = fmt('en-GB', { timeZone: tz, weekday: 'short', month: 'short' }).formatToParts(d);
+  const get = (p: Intl.DateTimeFormatPart[], t: Intl.DateTimeFormatPartTypes) => p.find((x) => x.type === t)?.value ?? '';
+  return {
+    weekday: get(long, 'weekday'),
+    weekdayShort: get(short, 'weekday'),
+    day: get(long, 'day'),
+    month: get(long, 'month'),
+    monthShort: get(short, 'month'),
+    year: get(long, 'year'),
+  };
+}
+
+/** «Monday 14 December 2026» (or without the year). */
+export function enDate(at: Date | number, tz: string, withYear = true): string {
+  const p = enParts(at, tz);
+  return [p.weekday, p.day, p.month, withYear ? p.year : ''].filter(Boolean).join(' ');
+}
+
 /** «GMT+3:30» style offset label, Latin (it goes in a <bdi dir="ltr">). */
 export function offsetLabel(at: Date | number, tz: string): string {
   const off = offsetMinutes(at, tz);
@@ -169,10 +200,10 @@ export function offsetLabel(at: Date | number, tz: string): string {
   return `GMT${sign}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
 }
 
-/** Days laid out in Saturday-first weeks; null pads cells outside the window. */
-export function weekRows(days: string[]): (string | null)[][] {
+/** Days laid out in weeks (Saturday-first for Persian; English passes 1 for Monday-first); null pads cells outside the window. */
+export function weekRows(days: string[], weekStart = 6): (string | null)[][] {
   if (!days.length) return [];
-  const col = (k: string) => (weekdayOf(k) + 1) % 7;
+  const col = (k: string) => (weekdayOf(k) - weekStart + 7) % 7;
   const cells: (string | null)[] = [...Array(col(days[0])).fill(null), ...days];
   while (cells.length % 7) cells.push(null);
   const rows: (string | null)[][] = [];

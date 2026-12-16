@@ -5,7 +5,7 @@
 //  - «/start <token>» in a private chat, token signed for a live booking →
 //    the chat is linked to the booking (first chat wins; another account
 //    gets a polite refusal, never the booking) and the guest gets the
-//    Persian confirmation: time in their zone, Meet link, what to prepare,
+//    confirmation in the booking's language: time in their zone, Meet link, what to prepare,
 //    manage link, how to reach us;
 //  - anything else in a private chat → a short polite answer;
 //  - groups, channels, edits, callbacks → nothing.
@@ -97,11 +97,11 @@ async function answer(chatId: string, text: string, deps: TelegramDeps): Promise
 
   const b = await deps.store.byId(id);
   if (!b || b.status !== 'CONFIRMED' || b.startsAt <= now) {
-    await reply(guestInactiveText(deps.siteUrl));
+    await reply(guestInactiveText(deps.siteUrl, b ? (b.locale ?? null) : undefined));
     return 'inactive';
   }
   if (!(await deps.store.linkTelegram(b.id, chatId, now))) {
-    await reply(guestForeignText());
+    await reply(guestForeignText(b.locale));
     return 'foreign';
   }
 

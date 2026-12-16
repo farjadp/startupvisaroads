@@ -9,7 +9,7 @@ import { connection } from 'next/server';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import { faImageUrl } from '@/lib/fa/content';
-import { bookMeetingAvailable } from '@/lib/silk-road/site-v2';
+import { bookMeetingAvailable, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrBookMeeting from '@/components/silk-road/booking/SrBookMeeting';
 import { getMoments } from '@/lib/team-photos';
 
@@ -31,12 +31,21 @@ export default async function BookMeetingPage({ params }: { params: Promise<{ lo
   if (locale === 'fa') {
     if (!bookMeetingAvailable(locale)) notFound();
     // Own booking (spec 19-1) is switched by runtime env (Cloud Run), not build
-    // env: render /fa/book-meeting per request. /en stays static.
+    // env: render /fa/book-meeting per request. /en is static only while its v2 template is off.
     await connection();
     setRequestLocale(locale);
     const copy = pageCopy('/book-meeting', 'fa');
     if (!copy) notFound();
     return <SrBookMeeting title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} />;
+  }
+  // English v2 (template 08 in English): the same own-booking flow in English, behind
+  // its own template switch; off = the live English page below, unchanged.
+  if (locale === 'en' && siteV2TemplateFor('en', 'bookMeeting')) {
+    await connection();
+    setRequestLocale(locale);
+    const copy = pageCopy('/book-meeting', 'en');
+    if (!copy) notFound();
+    return <SrBookMeeting locale="en" title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} />;
   }
   return <BookMeetingEn />;
 }

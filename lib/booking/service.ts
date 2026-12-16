@@ -21,7 +21,8 @@ import { CONSENT_VERSION, readLimits, retentionMonths, teamGuests } from './conf
 import { domainReceivesMail } from './email-mx';
 import { errorCode, type CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
-import { calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
+import { bookingLocale, calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
+import { eventEn } from '@/content/en/booking-bot';
 import { DuplicateRefError, SlotTakenError, TIMEOUT_MARK, type BookingRow, type BookingStore } from './store';
 export { TIMEOUT_MARK };
 import { manageToken, manageUrl, newReference, telegramStartUrl, verifyManageToken } from './token';
@@ -119,7 +120,7 @@ function confirmation(b: BookingRow, deps: Deps): Confirmation {
     end: b.endsAt.toISOString(),
     tz: b.inviteeTz,
     durationMin: Math.round((b.endsAt.getTime() - b.startsAt.getTime()) / 60_000),
-    manageUrl: manageUrl(deps.siteUrl, manageToken(b.id, deps.env)),
+    manageUrl: manageUrl(deps.siteUrl, manageToken(b.id, deps.env), bookingLocale(b.locale)),
     telegramUrl: telegramStartUrl(b.id, deps.env ?? process.env),
   };
 }
@@ -214,6 +215,7 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
         stage: req.intake.stage,
         horizon: req.intake.horizon,
         note: req.intake.note || null,
+        locale: req.locale,
         consentVersion: CONSENT_VERSION,
         consentAt: now,
         ipHash,
@@ -254,12 +256,13 @@ const safeCode = (s: string) => (/^[a-z0-9-]{1,20}$/.test(s) ? s : 'calendar-fai
  */
 async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> {
   const env = deps.env ?? process.env;
-  const link = manageUrl(deps.siteUrl, manageToken(row.id, env));
+  const en = bookingLocale(row.locale) === 'en';
+  const link = manageUrl(deps.siteUrl, manageToken(row.id, env), en ? 'en' : 'fa');
   const input = {
     start: row.startsAt,
     end: row.endsAt,
-    title: `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
-    description: [
+    title: en ? eventEn.title(row.ref) : `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
+    description: en ? eventEn.description(row.ref, link) : [
       `شماره‌ی رزرو: ${row.ref}`,
       'لینک Google Meet همین دعوت‌نامه است.',
       `لغو یا رزرو دوباره: ${link}`,
@@ -350,7 +353,7 @@ export async function reconcilePending(deps: Deps): Promise<{ confirmed: number;
     const found = await deps.calendar.lookupEvent(row.idempotencyKey);
     if (found.status === 'found') {
       const done = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: found.eventId, meetUrl: found.meetUrl ?? null, error: null });
-      await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env))).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
+      await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env), bookingLocale(done.locale))).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
       out.confirmed++;
     } else if (found.status === 'none') {
       await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'no-event' });

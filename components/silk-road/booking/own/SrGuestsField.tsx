@@ -7,11 +7,12 @@
 // ============================================================================
 import React, { useRef } from 'react';
 import { Plus, UserPlus, X } from 'lucide-react';
-import { flow as C } from '@/content/fa/booking';
 import { MAX_GUESTS } from '@/lib/booking/schema';
 import { RING } from './ui';
+import { useBookingCopy } from './copy';
 
 export default function SrGuestsField({ value, onChange, error }: { value: string[]; onChange: (v: string[]) => void; error?: string }) {
+  const C = useBookingCopy().flow;
   const list = useRef<HTMLUListElement>(null);
   const add = () => {
     if (value.length >= MAX_GUESTS) return;

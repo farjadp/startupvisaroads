@@ -34,6 +34,11 @@ export const STAGE_KEYS = ['revenue', 'mvp', 'idea', 'none', 'investor'] as cons
 /** which-path «horizon» answers. */
 export const HORIZON_KEYS = ['urgent', 'medium', 'long'] as const;
 
+/** Languages the booking flow speaks. */
+export const BOOKING_LOCALES = ['fa', 'en'] as const;
+export type BookingLocale = (typeof BOOKING_LOCALES)[number];
+export const bookingLocale = (v: unknown): BookingLocale => (v === 'en' ? 'en' : 'fa');
+
 export type RouteKey = (typeof ROUTE_KEYS)[number];
 export type StageKey = (typeof STAGE_KEYS)[number];
 export type HorizonKey = (typeof HORIZON_KEYS)[number];
@@ -174,6 +179,8 @@ export const requestSchema = z.object({
   tz: z.string().refine(isValidZone, 'tz'),
   /** One per booking attempt, from the browser: a retry of the same click never books twice. */
   idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
+  /** The page the booking came from: picks the language of the bot's messages and the manage link (16 Dec 2026). */
+  locale: z.enum(BOOKING_LOCALES).optional().default('fa'),
   /** Honeypot: people never see it. */
   website: z.string().max(0).optional().default(''),
 });

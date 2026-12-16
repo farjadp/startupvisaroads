@@ -66,6 +66,7 @@ export type SrTemplate =
   | 'services'
   // Conversion pages
   | 'pricing'
+  | 'bookMeeting'
   | 'whichPath'
   | 'destinations'
   // Tools and hubs
@@ -83,7 +84,7 @@ export type SrTemplate =
  * A template is added here, in code, only after both gates; until then the
  * English page keeps its current body inside the v2 shell.
  */
-export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>(['guide', 'home', 'about', 'team', 'partners', 'app', 'contact', 'mentorship', 'services', 'pricing', 'whichPath', 'tools', 'pnpHub', 'blog', 'cases', 'country']);
+export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>(['guide', 'home', 'about', 'team', 'partners', 'app', 'contact', 'mentorship', 'services', 'pricing', 'whichPath', 'tools', 'pnpHub', 'blog', 'cases', 'country', 'bookMeeting']);
 
 /**
  * Does this page render its v2 template in this locale? Persian: the Persian
@@ -110,7 +111,7 @@ export function faServicesAvailable(locale: string, env: Env = process.env): boo
   return locale === 'fa' && isSiteV2(env);
 }
 
-/** /fa/book-meeting (template 08) exists only with the switch on; off, the middleware 301s it to /en/book-meeting as production does (FA_V2_OFF_TO_EN). /en/book-meeting is unchanged. */
+/** /fa/book-meeting (template 08) exists only with the switch on; off, the middleware 301s it to /en/book-meeting as production does (FA_V2_OFF_TO_EN). /en/book-meeting has its own switch: siteV2TemplateFor('en', 'bookMeeting'). */
 export function bookMeetingAvailable(locale: string, env: Env = process.env): boolean {
   return locale === 'fa' && isSiteV2(env);
 }

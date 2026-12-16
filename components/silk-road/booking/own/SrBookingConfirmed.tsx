@@ -11,20 +11,24 @@
 // ============================================================================
 import React, { forwardRef } from 'react';
 import { CalendarPlus, Send } from 'lucide-react';
-import { flow as C } from '@/content/fa/booking';
 import { buildIcs } from '@/lib/booking/ics';
-import { faGregorianDate, faJalaliDate, faTime, offsetLabel } from '@/lib/booking/time';
+import { offsetLabel } from '@/lib/booking/time';
 import SrPerforation from '../../SrPerforation';
 import SrMeetApps from '../SrMeetApps';
 import { withLatinRuns } from '../SrAfterBookingTicket';
 import { GOLD, QUIET, RING, STEP_H2 } from './ui';
+import { useBookingCopy } from './copy';
 
 export type Confirmed = { ref: string; start: string; end: string; tz: string; manageUrl: string; telegramUrl?: string | null };
 
 const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; zoneName: string; businessZone: string; telegramUrl: string; telegramHandle?: string; onDownload?: () => void }>(
   function SrBookingConfirmed({ booking, zoneName, businessZone, telegramUrl, telegramHandle, onDownload }, ref) {
+    const copy = useBookingCopy();
+    const C = copy.flow;
+    const { fmt } = copy;
     const t = Date.parse(booking.start);
     const tz = booking.tz;
+    const date2 = fmt.date2(t, tz);
 
     const download = () => {
       try {
@@ -74,15 +78,15 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
               <div className="col-span-2 flex flex-col-reverse gap-0.5">
                 <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.date}</dt>
                 <dd className="m-0 text-[15.5px] font-black leading-[1.6] text-sr-mulberry">
-                  {faJalaliDate(t, tz)}
-                  <span className="block text-[12.5px] font-bold text-sr-ink-muted">{faGregorianDate(t, tz)}</span>
+                  {fmt.date(t, tz)}
+                  {date2 !== null && <span className="block text-[12.5px] font-bold text-sr-ink-muted">{date2}</span>}
                 </dd>
               </div>
               <div className="flex flex-col-reverse gap-0.5">
                 <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.time}</dt>
                 <dd className="m-0 text-[18px] font-black leading-[1.4] tabular-nums text-sr-mulberry">
-                  {faTime(t, tz)}
-                  {tz !== businessZone && <span className="block text-[12px] font-bold text-sr-ink-muted">{C.time.toronto(faTime(t, businessZone))}</span>}
+                  {fmt.time(t, tz)}
+                  {tz !== businessZone && <span className="block text-[12px] font-bold text-sr-ink-muted">{C.time.toronto(fmt.time(t, businessZone))}</span>}
                 </dd>
               </div>
               <div className="flex flex-col-reverse gap-0.5">
@@ -96,14 +100,14 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
               </div>
               <div className="col-span-2 flex flex-col-reverse gap-0.5">
                 <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.length}</dt>
-                <dd className="m-0 text-[14.5px] font-extrabold text-sr-mulberry">{withLatinRuns(C.done.lengthValue)}</dd>
+                <dd className="m-0 text-[14.5px] font-extrabold text-sr-mulberry">{copy.dir === 'rtl' ? withLatinRuns(C.done.lengthValue) : C.done.lengthValue}</dd>
               </div>
             </dl>
 
             <p className="text-[13px] leading-[1.9] text-sr-ink-muted">
               {C.done.spam}{' '}
               <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={`${QUIET} !inline !min-h-0`}>
-                <Send aria-hidden="true" className="inline size-3.5" /> تلگرام
+                <Send aria-hidden="true" className="inline size-3.5" /> {copy.telegram}
               </a>
             </p>
           </div>
@@ -132,14 +136,14 @@ const SrBookingConfirmed = forwardRef<HTMLHeadingElement, { booking: Confirmed; 
           </div>
         </div>
 
-        <SrMeetApps newWindow="(در پنجره‌ی تازه)" />
+        <SrMeetApps newWindow={copy.newWindow} copy={copy.meetApps} />
 
         {booking.telegramUrl ? (
           <div className={`flex flex-col items-start gap-2 rounded-sr-panel border p-4 ${telegramHandle ? 'border-sr-saffron bg-sr-saffron/[0.08]' : 'border-sr-line-light bg-white'}`}>
             {telegramHandle && <p className="text-[14.5px] font-black text-sr-mulberry">{C.telegram.checklistTitle}</p>}
             <p className="text-[13px] leading-[1.9] text-sr-mulberry-ink">{telegramHandle ? C.telegram.checklistFor(telegramHandle) : C.telegram.hint}</p>
             <a href={booking.telegramUrl} target="_blank" rel="noopener noreferrer" className={GOLD}>
-              <Send aria-hidden="true" className="size-4 -scale-x-100" />
+              <Send aria-hidden="true" className={copy.dir === 'rtl' ? 'size-4 -scale-x-100' : 'size-4'} />
               {C.telegram.button}
             </a>
           </div>

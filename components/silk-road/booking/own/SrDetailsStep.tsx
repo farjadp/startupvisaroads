@@ -16,7 +16,6 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Video } from 'lucide-react';
-import { flow as C } from '@/content/fa/booking';
 import { NAME_MAX, detailsErrors, type ErrorCode } from '@/lib/booking/schema';
 import type { DetailsDraft } from '@/lib/booking/flow';
 import { emailTypoSuggestion } from '@/lib/booking/email-check';
@@ -25,6 +24,7 @@ import SrPhoneField from './SrPhoneField';
 import SrTelegramField from './SrTelegramField';
 import SrGuestsField from './SrGuestsField';
 import { PRIMARY, RING } from './ui';
+import { useBookingCopy } from './copy';
 
 const FIELD_ORDER = ['name', 'email', 'phone', 'whatsapp', 'telegram', 'guests', 'consent'] as const;
 type FieldKey = (typeof FIELD_ORDER)[number];
@@ -49,6 +49,8 @@ export default function SrDetailsStep({
   onHoneypot: (v: string) => void;
   onNext: () => void;
 }) {
+  const copy = useBookingCopy();
+  const C = copy.flow;
   const [errors, setErrors] = useState<Partial<Record<FieldKey, ErrorCode>>>({});
   const [submitted, setSubmitted] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
@@ -200,7 +202,7 @@ export default function SrDetailsStep({
       <div className="border-t border-sr-line-light pt-4">
         <button type="submit" className={PRIMARY}>
           {C.details.next}
-          <span aria-hidden="true">←</span>
+          <span aria-hidden="true">{copy.arrowNext}</span>
         </button>
       </div>
     </form>

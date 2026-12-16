@@ -9,12 +9,12 @@
 // moves to the question and back), then «رزرو زمان تازه».
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
-import { flow as C } from '@/content/fa/booking';
 import type { ManageView, CancelOutcome } from '@/lib/booking/service';
-import { faGregorianDate, faJalaliDate, faTime, isValidZone, offsetLabel } from '@/lib/booking/time';
+import { isValidZone, offsetLabel } from '@/lib/booking/time';
 import SrPerforation from '../../SrPerforation';
 import { RefBars } from './SrBookingConfirmed';
 import { GOLD, PRIMARY, QUIET, STEP_H2 } from './ui';
+import { useBookingCopy } from './copy';
 
 type Phase = 'loading' | 'ready' | 'asking' | 'cancelling' | 'cancelled' | 'error';
 
@@ -38,6 +38,9 @@ export default function SrManageBooking({
   onRebook: () => void;
   onCancelled?: () => void;
 }) {
+  const copy = useBookingCopy();
+  const C = copy.flow;
+  const { fmt } = copy;
   const [view, setView] = useState<ManageView | null>(null);
   const [phase, setPhase] = useState<Phase>('loading');
   const [problem, setProblem] = useState<string | null>(null);
@@ -119,7 +122,7 @@ export default function SrManageBooking({
               {C.manage.rebook}
             </button>
             <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={QUIET}>
-              تلگرام
+              {copy.telegram}
             </a>
           </div>
         </div>
@@ -139,14 +142,14 @@ export default function SrManageBooking({
                 <div className="col-span-2 flex flex-col-reverse gap-0.5">
                   <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.date}</dt>
                   <dd className="m-0 text-[15.5px] font-black leading-[1.6] text-sr-mulberry">
-                    {faJalaliDate(t, tz)}
-                    <span className="block text-[12.5px] font-bold text-sr-ink-muted">{faGregorianDate(t, tz)}</span>
+                    {fmt.date(t, tz)}
+                    {fmt.date2(t, tz) !== null && <span className="block text-[12.5px] font-bold text-sr-ink-muted">{fmt.date2(t, tz)}</span>}
                   </dd>
                 </div>
                 <div className="flex flex-col-reverse gap-0.5">
                   <dt className="text-[12px] font-bold text-sr-ink-muted">{C.done.time}</dt>
                   <dd className="m-0 text-[18px] font-black leading-[1.4] tabular-nums text-sr-mulberry">
-                    {C.manage.timeRange(faTime(t, tz), faTime(Date.parse(ok.end), tz))}
+                    {C.manage.timeRange(fmt.time(t, tz), fmt.time(Date.parse(ok.end), tz))}
                   </dd>
                 </div>
                 <div className="flex flex-col-reverse gap-0.5">

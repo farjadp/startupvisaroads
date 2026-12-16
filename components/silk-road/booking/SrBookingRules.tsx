@@ -24,6 +24,7 @@ export default function SrBookingRules({
   reminders,
   checklistTitle,
   checklist,
+  lang = 'fa',
 }: {
   welcomeTitle: string;
   welcome: string;
@@ -37,6 +38,8 @@ export default function SrBookingRules({
   reminders: readonly { k: string; v: string }[];
   checklistTitle: string;
   checklist: readonly string[];
+  /** Checklist language (counter, reset) and its storage key. */
+  lang?: 'fa' | 'en';
 }) {
   return (
     <section aria-labelledby="booking-rules" className="bg-white px-4 py-20 md:px-[5.5%]">
@@ -78,7 +81,7 @@ export default function SrBookingRules({
             </ul>
           </div>
           <div className="font-sr [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)]">
-            <Checklist list={{ title: checklistTitle, items: [...checklist] }} storageKey="fa-book-meeting-checklist" />
+            <Checklist list={{ title: checklistTitle, items: [...checklist] }} storageKey={`${lang}-book-meeting-checklist`} lang={lang} />
           </div>
         </div>
       </div>

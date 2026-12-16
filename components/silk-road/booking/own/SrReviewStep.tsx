@@ -7,12 +7,12 @@
 // «در حال رزرو…», never unmounted, so focus stays on it).
 // ============================================================================
 import React from 'react';
-import { flow as C } from '@/content/fa/booking';
 import type { Answers, DetailsDraft } from '@/lib/booking/flow';
 import { normalisePhone, normaliseTelegram } from '@/lib/booking/schema';
-import { faGregorianDate, faJalaliDate, faTime, offsetLabel } from '@/lib/booking/time';
+import { offsetLabel } from '@/lib/booking/time';
 import SrPerforation from '../../SrPerforation';
 import { GOLD, QUIET } from './ui';
+import { useBookingCopy } from './copy';
 
 export default function SrReviewStep({
   answers,
@@ -40,7 +40,11 @@ export default function SrReviewStep({
   onEdit: (step: 0 | 1 | 2) => void;
   onConfirm: () => void;
 }) {
+  const copy = useBookingCopy();
+  const C = copy.flow;
+  const { fmt } = copy;
   const t = Date.parse(start);
+  const date2 = fmt.date2(t, tz);
   const phone = normalisePhone(details.phone);
   const wa = details.whatsappSame ? phone : normalisePhone(details.whatsapp);
   const tg = normaliseTelegram(details.telegram);
@@ -77,14 +81,14 @@ export default function SrReviewStep({
         <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-5 pt-7 sm:px-7">
           <div>
             <p className="text-[12.5px] font-extrabold text-sr-gold-ink">{C.review.when}</p>
-            <p className="mt-1 text-[clamp(19px,2vw,23px)] font-black leading-[1.5] text-sr-mulberry">{faJalaliDate(t, tz)}</p>
-            <p className="text-[13px] font-bold text-sr-ink-muted">{faGregorianDate(t, tz)}</p>
+            <p className="mt-1 text-[clamp(19px,2vw,23px)] font-black leading-[1.5] text-sr-mulberry">{fmt.date(t, tz)}</p>
+            {date2 !== null && <p className="text-[13px] font-bold text-sr-ink-muted">{date2}</p>}
           </div>
           <div className="text-end">
             <p className="text-[clamp(24px,2.6vw,30px)] font-black leading-none tabular-nums text-sr-mulberry">
-              {faTime(t, tz)}
+              {fmt.time(t, tz)}
               <span className="mx-1.5 text-[16px] text-sr-ink-muted">–</span>
-              {faTime(Date.parse(end), tz)}
+              {fmt.time(Date.parse(end), tz)}
             </p>
             <p className="mt-2 text-[12.5px] font-bold text-sr-ink-muted">
               {zoneName} <span dir="ltr">({offsetLabel(t, tz)})</span>
@@ -106,7 +110,7 @@ export default function SrReviewStep({
             <Row k={C.review.phone} v={phone} ltr />
             <Row k={C.review.whatsapp} v={wa} ltr />
             <Row k={C.review.telegram} v={tg ? `@${tg}` : C.review.none} ltr={Boolean(tg)} />
-            <Row k={C.review.guests} v={guests.length ? guests.join('، ') : C.review.none} ltr={guests.length > 0} />
+            <Row k={C.review.guests} v={guests.length ? guests.join(copy.sep) : C.review.none} ltr={guests.length > 0} />
           </Section>
           <div aria-hidden="true" className="border-t border-sr-line-light" />
           <Section title={C.steps[0]} step={0} edit={C.review.changeAnswers}>
