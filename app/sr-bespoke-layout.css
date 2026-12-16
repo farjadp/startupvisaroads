@@ -1,0 +1,16 @@
+/* The hand-built English route pages inside SrBespokeFrame lay out on
+   Tailwind's .container, which grows to 1536px on wide screens: past the
+   v2 header (max-w-[1320px]), so their sections ran wider than the page's
+   own navigation. Inside the frame a bare .container stops at the header's
+   width. A container that sets its own max-w-* keeps it. */
+[data-sr-bespoke] .container:not([class*='max-w-']) {
+  max-width: 1320px;
+}
+
+/* The faint flag drawn behind each hero (Denmark, Finland, the Netherlands,
+   Spain, Bulgaria) came from the country palettes. Recoloured to the Silk
+   one it reads as a stray pale box over the photo, so inside the frame it
+   is not drawn. The flag chip beside the eyebrow still names the country. */
+[data-sr-bespoke] [aria-hidden='true'][class~='-right-24'][class~='-top-12'][class~='opacity-10'] {
+  display: none;
+}

@@ -21,6 +21,7 @@
 // Vitosha Boulevard in Sofia.
 // ============================================================================
 
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 import React from 'react';
 import Image from 'next/image';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
@@ -386,12 +387,12 @@ const related = [
 const label = 'font-sans text-xs font-bold uppercase tracking-[0.18em]';
 const prose = 'font-sans text-[15px] leading-relaxed text-[#1a1a1a]/70';
 
-export default function BulgariaEn() {
+export default function BulgariaEn({ v2 = false }: { v2?: boolean } = {}) {
   return (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={[howToJsonLd, faqJsonLd([...commonFaqs, ...deepFaqs].map((f) => ({ question: f.q, answer: f.a })), 'en')]} />
 
-      <RouteProvider stops={STOPS} flag="bg" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="bg" theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero ── */}
         <header className="relative overflow-hidden bg-[#0B2A21] text-white">
           <Image

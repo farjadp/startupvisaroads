@@ -12,6 +12,7 @@
 // ============================================================================
 import type { ReactNode } from 'react';
 import '@/app/sr-bespoke.css';
+import '@/app/sr-bespoke-layout.css';
 import { SR_LTR_LEADING } from '../ltr-leading';
 
 export default function SrBespokeFrame({ children }: { children: ReactNode }) {

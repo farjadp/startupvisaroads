@@ -70,8 +70,8 @@ export default async function CanadaSUVPage({ params }: { params: Promise<{ loca
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <Image 
-            src="https://images.unsplash.com/photo-1506443350257-252d065f4265?q=80&w=2070&auto=format&fit=crop"
-            alt="Toronto Financial District"
+            src="https://images.unsplash.com/photo-1517935706615-2717063c2225?w=2000&q=80&auto=format&fit=crop"
+            alt="Aerial view of downtown Toronto: the CN Tower and the Lake Ontario waterfront"
             fill
             unoptimized
             className="object-cover grayscale hover:grayscale-0 transition-all duration-[2s] ease-in-out"

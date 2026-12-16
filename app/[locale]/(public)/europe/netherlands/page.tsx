@@ -47,6 +47,9 @@
 // canal scenes and return 200 (checked 2026-10-29).
 // ============================================================================
 
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 import React from 'react';
 import Image from 'next/image';
 import type { Metadata } from 'next';
@@ -309,11 +312,12 @@ export default async function NetherlandsPage({ params }: { params: Promise<{ lo
     return <FaPageLayout page={faPage} trail={[{ name: 'هلند', path: faPage.path }]} />;
   }
 
-  return (
+  const v2 = siteV2TemplateFor('en', 'country');
+  const body = (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={[howToJsonLd, faqJsonLd(facts.map((f) => ({ question: f.q, answer: f.a })), 'en')]} />
 
-      <RouteProvider stops={STOPS} flag="nl" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="nl" theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero: the answer up front ── */}
         <header className="relative overflow-hidden bg-[#1a1a1a] text-white">
           <Image
@@ -853,6 +857,7 @@ export default async function NetherlandsPage({ params }: { params: Promise<{ lo
       </section>
     </div>
   );
+  return v2 ? <SrBespokeFrame>{body}</SrBespokeFrame> : body;
 }
 
 function FaqItem({ n, fact, q, a }: { n: number; fact: string; q: string; a: string }) {

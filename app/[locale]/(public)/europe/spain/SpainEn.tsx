@@ -28,6 +28,7 @@
 
 // Each fold's `minutes` is its word count at 200 words a minute (measured
 // 9 Nov 2026); update it when a fold's text grows or shrinks a lot.
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 import React from 'react';
 import Image from 'next/image';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
@@ -473,12 +474,12 @@ function spainJsonLd() {
 const label = 'font-sans text-xs font-bold uppercase tracking-[0.18em]';
 const body = 'font-sans text-[15px] leading-relaxed text-[#1a1a1a]/70';
 
-export default function SpainEn() {
+export default function SpainEn({ v2 = false }: { v2?: boolean } = {}) {
   return (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={spainJsonLd()} />
 
-      <RouteProvider stops={STOPS} flag="es" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="es" theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero ── */}
         <header className="relative overflow-hidden bg-[#2B0A0F] text-white">
           <Image

@@ -35,6 +35,7 @@
 // No VisaRoads prices anywhere; the instalment structure only.
 // ============================================================================
 
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 import React from 'react';
 import Image from 'next/image';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
@@ -449,12 +450,12 @@ const reads = [
 const label = 'font-sans text-xs font-bold uppercase tracking-[0.18em]';
 const th = 'px-4 py-3';
 
-export default function EstoniaEn() {
+export default function EstoniaEn({ v2 = false }: { v2?: boolean } = {}) {
   return (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={[webPage, breadcrumbs, howToJsonLd, faqJsonLd([...faqs, ...deepDiveFaqs].map((f) => ({ question: f.q, answer: f.a })), 'en')]} />
 
-      <RouteProvider stops={STOPS} flag="ee" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="ee" theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero ── */}
         <header className="relative overflow-hidden bg-[#0A1726] text-white">
           <Image

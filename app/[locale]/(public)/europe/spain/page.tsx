@@ -4,6 +4,8 @@
 // FaPageLayout, unchanged. /en renders SpainEn, the English guided route built
 // from the same verified module. Any other locale 404s.
 // ============================================================================
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
@@ -31,5 +33,6 @@ export default async function SpainEurope({ params }: Props) {
   // Before the first <Link>, so the route stays static.
   setRequestLocale(locale);
   if (locale === 'fa') return <FaPageLayout page={page} trail={[{ name: 'اسپانیا', path: page.path }]} />;
-  return <SpainEn />;
+  const v2 = siteV2TemplateFor('en', 'country');
+  return v2 ? <SrBespokeFrame><SpainEn v2 /></SrBespokeFrame> : <SpainEn />;
 }

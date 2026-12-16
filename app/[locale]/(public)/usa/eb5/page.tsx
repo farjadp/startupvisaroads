@@ -84,7 +84,7 @@ export default async function EB5Page({ params }: { params: Promise<{ locale: st
           2. THE NUMBERS (Financial Factsheet)
       ========================================= */}
       <section className="py-0 border-b border-[#1a1a1a]">
-         <div className="grid grid-cols-1 md:grid-cols-3">
+         <div className="mx-auto grid max-w-[1320px] grid-cols-1 md:grid-cols-3 md:border-x md:border-[#1a1a1a]">
             
             {/* Stat 1 */}
             <div className="group border-b md:border-b-0 md:border-r border-[#1a1a1a] p-12 hover:bg-[#1a1a1a] hover:text-[#F2F0E9] transition-colors duration-500">

@@ -4,6 +4,8 @@
 // FaPageLayout, unchanged. /en renders EstoniaEn, a guided route built from
 // the same module (see the header of EstoniaEn.tsx for what was checked).
 // ============================================================================
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
@@ -27,5 +29,6 @@ export default async function EstoniaPage({ params }: Props) {
   if (locale === 'fa') {
     return <FaPageLayout page={page} trail={[{ name: 'استونی', path: page.path }]} />;
   }
-  return <EstoniaEn />;
+  const v2 = siteV2TemplateFor('en', 'country');
+  return v2 ? <SrBespokeFrame><EstoniaEn v2 /></SrBespokeFrame> : <EstoniaEn />;
 }

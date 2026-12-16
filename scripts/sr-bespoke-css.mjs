@@ -2,7 +2,8 @@
 // ============================================================================
 // scripts/sr-bespoke-css.mjs
 // Writes app/sr-bespoke.css: the Silk Road (website v2) palette for the
-// hand-built English route pages (/en/country/*, /en/startup-visa-canada/*).
+// hand-built English route pages (/en/country/*, /en/startup-visa-canada/*,
+// and the Spain, Netherlands, Estonia and Bulgaria guides under /en/europe).
 //
 // Those pages draw their own country palette with hard-coded Tailwind colour
 // classes (bg-[#C8102E], text-[#0a0e1a]/70, from-[#0a0e1a]/95 …). Rewriting
@@ -24,7 +25,9 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const ROOTS = ['app/[locale]/(public)/country', 'app/[locale]/(public)/startup-visa-canada'];
+export const ROOTS = ['app/[locale]/(public)/country', 'app/[locale]/(public)/startup-visa-canada', 'app/[locale]/(public)/europe/spain', 'app/[locale]/(public)/europe/netherlands', 'app/[locale]/(public)/europe/estonia', 'app/[locale]/(public)/europe/bulgaria',
+  'app/[locale]/(public)/faq', 'app/[locale]/(public)/privacy', 'app/[locale]/(public)/terms', 'app/[locale]/(public)/high-impact-startup-pilot',
+  'app/[locale]/(public)/data-reports', 'components/data-reports', 'app/[locale]/(public)/usa/eb1', 'app/[locale]/(public)/usa/eb2-niw', 'app/[locale]/(public)/usa/eb5'];
 export const OUT = 'app/sr-bespoke.css';
 
 // Silk tokens (design/silk-road/tokens.json).
@@ -65,6 +68,20 @@ const HEX_ROLE = {
   '7F1D16': 'dark',
   '00261F': 'dark',
   '002F6C': 'navy',
+  // Europe pages (Spain, Netherlands, Estonia, Bulgaria): their dark bands
+  '2B0A0F': 'dark', '0A1726': 'dark', '0B2A21': 'dark', '00140E': 'dark',
+  '003A70': 'navy',
+  // their flag accents
+  A30F1F: 'accent', '005EA8': 'accent', B4400A: 'accent', A51E10: 'accent', '00704F': 'accent',
+  AE1C28: 'accent', '0072CE': 'accent', C60B1E: 'accent', '21468B': 'accent', D62612: 'accent',
+  // their light accents (dark ink on them) and on-dark tints
+  '00966E': 'light', FFC400: 'light', F97316: 'light', '7DB9F0': 'light', '2FC594': 'light', FCA5A5: 'light',
+  // their soft tints
+  DCF1E9: 'soft', FFF4CC: 'soft', FBEBDD: 'soft', E2EEFA: 'soft', FDEBDC: 'soft', FBE7E9: 'soft',
+  // The older English pages framed by SrBespokeLayout (FAQ, privacy, terms,
+  // the High Impact pilot, data reports, EB-1, EB-2 NIW, EB-5)
+  '0F172A': 'dark', '1E293B': 'dark', '121417': 'dark', '2A2C2F': 'dark',
+  FCFBF9: 'paperTint', F3F4F6: 'paperTint',
   // strong accents
   C8102E: 'accent', D80027: 'accent', '0038B8': 'accent', E30A17: 'accent', B5000F: 'accent',
   '00796B': 'accent', '006B31': 'accent', '00843D': 'accent', '00753A': 'accent', '7D6310': 'accent',
