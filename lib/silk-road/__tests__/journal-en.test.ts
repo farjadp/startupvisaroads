@@ -7,6 +7,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import * as cheerio from 'cheerio';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { buildRelatedArticleBox } from '@/lib/blog';
@@ -174,5 +175,64 @@ describe('SrArticle, English', () => {
     expect(html).toContain('View Service Details');
     expect(html).toContain('href="/contact"');
     expect(html).not.toMatch(PERSIAN);
+  });
+});
+
+describe('English magazine index and category (SrJournalEn)', () => {
+  const card = (n: number) => ({ id: `a${n}`, slug: `s${n}`, title: `Title ${n}`, excerpt: `Excerpt ${n}`, coverImage: null, category: { slug: 'policy', name: 'Policy' }, readingTime: '3 min read' });
+
+  it('keeps the live index outline, words, links and pagination; no Persian', async () => {
+    const { SrJournalIndexEn } = await import('@/components/silk-road/journal/SrJournalEn');
+    const html = renderToStaticMarkup(
+      React.createElement(SrJournalIndexEn, {
+        jsonLd: null,
+        categories: [{ id: 'c', slug: 'policy', name: 'Policy' }],
+        page: 2,
+        totalPages: 3,
+        totalCount: 14,
+        featured: card(0),
+        grid: [card(1), card(2)],
+        pageHref: (p: number) => `/blog?page=${p}`,
+      }),
+    );
+    expect(headings(html)).toEqual(['h1:The Journal', 'h2:Title 0', 'h3:Latest Publications', 'h4:Title 1', 'h4:Title 2']);
+    for (const h of ['/blog', '/blog/category/policy', '/blog/s0', '/blog/s1', '/blog/s2', '/blog?page=1', '/blog?page=3']) expect(hrefs(html)).toContain(h);
+    expect(html).toContain('Page 2 of 3');
+    expect(html).toContain('action="/en/blog"');
+    expect(html).toContain('Insights, step-by-step guides, and regulatory updates on global startup visas and mobility.');
+    expect(html).not.toMatch(PERSIAN);
+  });
+
+  it('says the live empty state and never links to "#"', async () => {
+    const { SrJournalIndexEn } = await import('@/components/silk-road/journal/SrJournalEn');
+    const html = renderToStaticMarkup(
+      React.createElement(SrJournalIndexEn, { jsonLd: null, categories: [], searchQuery: 'zz', page: 1, totalPages: 1, totalCount: 0, featured: null, grid: [], pageHref: () => '/blog' }),
+    );
+    expect(html).toContain('No articles found in this category.');
+    expect(html).toContain('value="zz"');
+    expect(hrefs(html)).not.toContain('#');
+  });
+
+  it('keeps the live category page: h1 name, count, h2 cards, back link', async () => {
+    const { SrCategoryEn } = await import('@/components/silk-road/journal/SrJournalEn');
+    const html = renderToStaticMarkup(React.createElement(SrCategoryEn, { jsonLd: null, name: 'Policy', articles: [card(1)] }));
+    expect(headings(html)).toEqual(['h1:Policy', 'h2:Title 1']);
+    expect(html).toContain('1 article found.');
+    expect(html).toContain('Collection Archive');
+    expect(html).toContain('Back to Journal');
+    expect(hrefs(html)).toEqual(['/blog', '/blog/s1']);
+    const empty = renderToStaticMarkup(React.createElement(SrCategoryEn, { jsonLd: null, name: 'Policy', articles: [] }));
+    expect(empty).toContain('No articles have been published in this collection yet.');
+  });
+
+  it('branches only for English with the blog template on, after the live JSON-LD is built', () => {
+    for (const f of ['app/[locale]/(public)/blog/page.tsx', 'app/[locale]/(public)/blog/category/[slug]/page.tsx']) {
+      const src = readFileSync(f, 'utf8');
+      const branch = src.indexOf("if (locale === 'en' && siteV2TemplateFor(locale, 'blog')) {");
+      expect(branch).toBeGreaterThan(src.indexOf('const jsonLd = ('));
+      expect(src.slice(branch, branch + 1200)).toContain('jsonLd={jsonLd}');
+    }
+    // English metadata keeps the Persian-only switch (sort, ?q canonicals unchanged for /en).
+    expect(readFileSync('app/[locale]/(public)/blog/page.tsx', 'utf8')).toContain("(siteV2For(locale) && query.sort)");
   });
 });
