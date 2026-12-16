@@ -22,8 +22,9 @@ import { finder, meta } from '@/content/fa/which-path';
 import { mapCopy } from '@/content/fa/tools';
 import { finderCountryCount } from '@/lib/fa/route-finder-data';
 import WhichPathEn from './WhichPathEn';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrWhichPath from '@/components/silk-road/assessment/SrWhichPath';
+import SrWhichPathEn from '@/components/silk-road/assessment/SrWhichPathEn';
 import { EN_META, EN_PATH } from './en-copy';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -52,7 +53,8 @@ export default async function WhichPathFa({ params }: Props) {
   const { locale } = await params;
   if (locale !== 'fa' && locale !== 'en') notFound();
   setRequestLocale(locale);
-  if (locale === 'en') return <WhichPathEn />;
+  // English: the website v2 frame when 'whichPath' is in EN_V2_TEMPLATES (same words, metadata and JSON-LD), else the live body.
+  if (locale === 'en') return siteV2TemplateFor('en', 'whichPath') ? <SrWhichPathEn /> : <WhichPathEn />;
 
   // The three JSON-LD blocks; with v2 on only the WebApplication's name and description follow faMeta().
   const m = faMeta();

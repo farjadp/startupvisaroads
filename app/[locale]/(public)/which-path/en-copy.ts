@@ -279,3 +279,51 @@ export const OUTCOMES: { path: PathId; when: string }[] = [
   { path: 'denmark', when: 'A solo founder with an operating business, a reasonable budget and time.' },
   { path: 'too-early', when: 'No business and no record yet, an idea without funds, an operating business with English below IELTS 5, or a professional record without a business or threshold-level capital.' },
 ];
+
+/**
+ * The page's own words (hero, outcomes, booking band, notice), shared by the
+ * live English body (./WhichPathEn.tsx) and its website v2 template
+ * (components/silk-road/assessment/SrWhichPathEn.tsx), so both say the same.
+ */
+export const EN_PAGE = {
+  crumb: { home: 'Home', current: 'Which route fits you?' },
+  heroImageAlt: 'A gravel road running between two dry-stone walls into fog',
+  eyebrow: 'Free route assessment',
+  h1: 'Which immigration route fits you?',
+  h1Sub: 'A free three-minute assessment for founders: Europe, Türkiye, Atlantic Canada or the US',
+  lede:
+    'This assessment won\'t tell you that you “qualify”. It tells you which of the routes open today — in Europe, Atlantic Canada or the United States — matches your real situation, why, and what is still missing. Sometimes the right answer is “not yet”, and that is an answer too.',
+  // Trailing spaces are part of the text run before the <span>/<time> that follows.
+  byline: { by: 'By ', author: 'Farjad P.D', updated: 'Updated ', sources: 'Thresholds taken from our route guides, each checked against its official source' },
+  start: 'Take the assessment',
+  assessmentLabel: 'The assessment',
+  outcomes: {
+    eyebrow: 'How it decides',
+    heading: 'Which routes can the assessment recommend?',
+    intro:
+      'Nine outcomes, tested in a fixed order: a research profile goes to the EB-2 NIW, threshold-level capital with a track record goes to Atlantic Canada, an operating business with workable English goes to Europe or Türkiye by team size, goal and budget, and everything else is “not yet”. The Canada Start-up Visa is not on the list: it has been paused since 30 June 2026.',
+    caption: 'The nine results and the answers that lead to each, in the order the assessment tests them.',
+    cols: { result: 'Result', when: 'When the assessment suggests it', guide: 'Guide' },
+    questions: 'What the seven questions ask',
+    crs: {
+      heading: 'Want a Canadian points score instead?',
+      body: 'This assessment chooses between entrepreneur routes. If you are weighing Canada\'s skilled-worker system, our Express Entry CRS calculator is in the tools section.',
+      link: 'Open the self-assessment tools',
+    },
+  },
+  book: {
+    eyebrow: 'Talk it through',
+    heading: 'Bring your result to a free session.',
+    body: 'Get an honest read on your team, your numbers and whether the suggested route is the right one. If it isn\'t, we\'ll say so.',
+    cta: 'Book a free session',
+    telegram: 'Telegram ',
+    phone: 'Phone & WhatsApp ',
+  },
+  notice: {
+    label: 'Notice:',
+    /** Around the review date (EN_UPDATED.label): before + date + after. */
+    before: ' The thresholds behind this assessment were last checked on ',
+    after:
+      '. The assessment is triage, provided for informational purposes only: it suggests which guide to read next, not whether you will be accepted. VisaRoads Inc., an Ashavid company, is a startup mentorship and business advisory firm, not an immigration law firm. Always verify current requirements with the official body for your route before you act.',
+  },
+} as const;
