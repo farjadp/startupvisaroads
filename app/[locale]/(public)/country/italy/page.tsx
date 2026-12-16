@@ -63,6 +63,9 @@ import { RouteProvider, RouteRail, RouteStop, RouteFinish, type RouteStopDef, ty
 import { CopyButton, GateQuiz, OpenedTracker, ParallaxLayer, PerkOrCatch, StepWalker, type RouteStep } from '@/components/route/RouteWidgets';
 import { DoorPicker, RenewalLadder, TeamCap, type Door, type Rung } from './ItalyWidgets';
 import { CheckRows, Detail, NumberTiles, StepLine, WhyWatch, YearsLine, type CheckRow, type Milestone, type Tile } from '@/components/guide/visual';
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 
 // Visual first (9 Nov 2026, the Spain pattern): each stop opens with a
 // code-drawn visual that restates figures already on the page, then the
@@ -431,11 +434,12 @@ const prose = 'font-sans text-[15px] leading-relaxed text-[#1a1a1a]/70';
 export default async function ItalyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return (
+  const v2 = locale === 'en' && siteV2TemplateFor('en', 'country');
+  const page = (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={[howToJsonLd, faqJsonLd(faqs.map((f) => ({ question: f.q, answer: f.a })), 'en')]} />
 
-      <RouteProvider stops={STOPS} flag="it" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="it" theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero: the answer up front ── */}
         <header className="relative overflow-hidden bg-[#0A0E1A] text-white">
           <Image
@@ -1051,6 +1055,7 @@ export default async function ItalyPage({ params }: { params: Promise<{ locale: 
       </section>
     </div>
   );
+  return v2 ? <SrBespokeFrame>{page}</SrBespokeFrame> : page;
 }
 
 function FaqGroups() {

@@ -14,6 +14,8 @@ import LifestyleCompass from '@/components/LifestyleCompass'; // Import
 
 import { metaFor } from '@/lib/pageMeta';
 import GuideJsonLd from '@/components/GuideJsonLd';
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -122,7 +124,8 @@ const COUNTRIES = [
 export default async function CountryIndexPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return (
+  const v2 = locale === 'en' && siteV2TemplateFor('en', 'country');
+  const page = (
     <div className="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto bg-[#F2F0E9] text-[#1a1a1a]">
       <GuideJsonLd path="/country" />
       
@@ -239,4 +242,5 @@ export default async function CountryIndexPage({ params }: { params: Promise<{ l
 
     </div>
   );
+  return v2 ? <SrBespokeFrame>{page}</SrBespokeFrame> : page;
 }

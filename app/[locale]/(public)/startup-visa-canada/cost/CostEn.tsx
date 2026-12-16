@@ -43,6 +43,7 @@ import {
   label,
   type SourceItem,
 } from '../_shared/suv-guide';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 
 const PATH = '/startup-visa-canada/cost';
 
@@ -186,7 +187,8 @@ const sources: SourceItem[] = [
   { name: 'IRCC — Designated organizations', href: SUV_SOURCES.designatedOrganizations, what: `The ${cad(SUV_ORGS.ventureCapitalMinimum)} and ${cad(SUV_ORGS.angelMinimum)} investment minimums.`, checked: '29 Oct 2026' },
 ];
 
-export default function CostEn() {
+/** `v2`: the Silk route theme, inside SrBespokeFrame (siteV2TemplateFor('en', 'country')). */
+export default function CostEn({ v2 = false }: { v2?: boolean } = {}) {
   return (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <SubpageJsonLd
@@ -199,7 +201,7 @@ export default function CostEn() {
         faqs={faqs}
       />
 
-      <RouteProvider stops={STOPS} flag="ca" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="ca" theme={v2 ? SR_ROUTE_THEME : THEME}>
         <SuvHero
           crumb="Cost"
           brand={<>What it <em className="text-[#FF8F85]">really costs.</em></>}

@@ -53,6 +53,7 @@ import {
   label,
   type SourceItem,
 } from '../_shared/suv-guide';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 
 const PATH = '/startup-visa-canada/requirements';
 
@@ -200,7 +201,8 @@ const sources: SourceItem[] = [
   { name: 'IRCC — Start-up Visa: how to apply', href: SUV_SOURCES.apply, what: 'The supporting documents, the fees paid to other organizations and the open work permit.', checked: '29 Oct 2026' },
 ];
 
-export default function RequirementsEn() {
+/** `v2`: the Silk route theme, inside SrBespokeFrame (siteV2TemplateFor('en', 'country')). */
+export default function RequirementsEn({ v2 = false }: { v2?: boolean } = {}) {
   return (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <SubpageJsonLd
@@ -213,7 +215,7 @@ export default function RequirementsEn() {
         faqs={faqs}
       />
 
-      <RouteProvider stops={STOPS} flag="ca" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="ca" theme={v2 ? SR_ROUTE_THEME : THEME}>
         <SuvHero
           crumb="Requirements"
           brand={<>Canada <em className="text-[#FF8F85]">Start-up Visa.</em></>}

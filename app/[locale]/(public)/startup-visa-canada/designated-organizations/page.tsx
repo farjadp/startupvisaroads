@@ -9,6 +9,8 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import DesignatedOrganizationsEn, { META } from './DesignatedOrganizationsEn';
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -22,5 +24,11 @@ export default async function CanadaSuvDesignatedOrganizationsPage({ params }: P
   const { locale } = await params;
   if (locale !== 'en') notFound();
   setRequestLocale(locale);
-  return <DesignatedOrganizationsEn />;
+  return siteV2TemplateFor('en', 'country') ? (
+    <SrBespokeFrame>
+      <DesignatedOrganizationsEn v2 />
+    </SrBespokeFrame>
+  ) : (
+    <DesignatedOrganizationsEn />
+  );
 }

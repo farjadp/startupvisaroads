@@ -39,6 +39,7 @@ import {
   label,
   type SourceItem,
 } from '../_shared/suv-guide';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 
 const PATH = '/startup-visa-canada/designated-organizations';
 const IRCC_LIST = SUV_SOURCES.designatedOrganizations;
@@ -160,7 +161,8 @@ const sources: SourceItem[] = [
   ...STATUS_SOURCES,
 ];
 
-export default function DesignatedOrganizationsEn() {
+/** `v2`: the Silk route theme, inside SrBespokeFrame (siteV2TemplateFor('en', 'country')). */
+export default function DesignatedOrganizationsEn({ v2 = false }: { v2?: boolean } = {}) {
   return (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <SubpageJsonLd
@@ -173,7 +175,7 @@ export default function DesignatedOrganizationsEn() {
         faqs={faqs}
       />
 
-      <RouteProvider stops={STOPS} flag="ca" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="ca" theme={v2 ? SR_ROUTE_THEME : THEME}>
         <SuvHero
           crumb="Designated organizations"
           brand={<>The <em className="text-[#FF8F85]">gatekeepers.</em></>}

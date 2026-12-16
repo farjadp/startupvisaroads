@@ -62,6 +62,9 @@ import { RouteProvider, RouteRail, RouteStop, RouteFinish, type RouteStopDef, ty
 import { CopyButton, GateQuiz, ParallaxLayer, PerkOrCatch, StepWalker, type RouteStep } from '@/components/route/RouteWidgets';
 import { DoorFinder, HqPicker, type Door, type HqCity } from './CanadaWidgets';
 import { CheckRows, Detail, NumberTiles, StepLine, WhyWatch, type Tile } from '@/components/guide/visual';
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -301,11 +304,12 @@ const linkCls = 'underline decoration-[#1a1a1a]/30 underline-offset-4 hover:deco
 export default async function CanadaPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return (
+  const v2 = locale === 'en' && siteV2TemplateFor('en', 'country');
+  const page = (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={[howToJsonLd]} />
 
-      <RouteProvider stops={STOPS} flag="ca" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="ca" theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero: the answer up front ── */}
         <header className="relative overflow-hidden bg-[#1a1a1a] text-white">
           <Image
@@ -832,4 +836,5 @@ export default async function CanadaPage({ params }: { params: Promise<{ locale:
       </section>
     </div>
   );
+  return v2 ? <SrBespokeFrame>{page}</SrBespokeFrame> : page;
 }

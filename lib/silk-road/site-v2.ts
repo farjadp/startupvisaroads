@@ -66,14 +66,17 @@ export type SrTemplate =
   | 'pnpHub'
   // Editorial
   | 'blog'
-  | 'cases';
+  | 'cases'
+  // Hand-built English route pages (/country/*, /startup-visa-canada/*):
+  // their own body and words, in the Silk palette and type (SrBespokeFrame)
+  | 'country';
 
 /**
  * Templates that have an English build that passed design QA and SEO parity.
  * A template is added here, in code, only after both gates; until then the
  * English page keeps its current body inside the v2 shell.
  */
-export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>(['guide', 'home', 'about', 'team', 'partners', 'app', 'contact', 'mentorship', 'services', 'pricing', 'whichPath', 'tools', 'pnpHub', 'blog', 'cases']);
+export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>(['guide', 'home', 'about', 'team', 'partners', 'app', 'contact', 'mentorship', 'services', 'pricing', 'whichPath', 'tools', 'pnpHub', 'blog', 'cases', 'country']);
 
 /**
  * Does this page render its v2 template in this locale? Persian: the Persian

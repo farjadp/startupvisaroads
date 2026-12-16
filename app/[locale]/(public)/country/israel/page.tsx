@@ -73,6 +73,9 @@ import { RouteProvider, RouteRail, RouteStop, RouteFinish, type RouteStopDef, ty
 import { CopyButton, GateQuiz, OpenedTracker, ParallaxLayer, PerkOrCatch, StepWalker, type RouteStep } from '@/components/route/RouteWidgets';
 import { ConversionClock, PassportCheck, TnufaCheck, type ClockCopy, type PassportOption, type TnufaItem } from './IsraelWidgets';
 import { Detail, NumberTiles, StepLine, WhyWatch, YearsLine, type Milestone, type Tile } from '@/components/guide/visual';
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 
 export async function generateMetadata({
   params,
@@ -412,14 +415,15 @@ const FAQ_OPEN = 5;
 export default async function IsraelPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return (
+  const v2 = locale === 'en' && siteV2TemplateFor('en', 'country');
+  const page = (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={[howToJsonLd, faqJsonLd(faqs.map((f) => ({ question: f.q, answer: f.a })), 'en')]} />
 
       {/* No Israeli flag: the legislated spec fixes the field and the bands but
           not the size of the Star of David, so by the site's rule (see
           lib/fa/flags.ts) the flag is not drawn. The pole carries a pennant. */}
-      <RouteProvider stops={STOPS} theme={THEME}>
+      <RouteProvider stops={STOPS} theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero: the answer up front ── */}
         <header className="relative overflow-hidden bg-[#0a0e1a] text-white">
           <Image
@@ -998,6 +1002,7 @@ export default async function IsraelPage({ params }: { params: Promise<{ locale:
       </section>
     </div>
   );
+  return v2 ? <SrBespokeFrame>{page}</SrBespokeFrame> : page;
 }
 
 function FaqItem({ q, a }: { q: string; a: string }) {

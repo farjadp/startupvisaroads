@@ -60,6 +60,9 @@ import {
 } from '@/components/route/RouteWidgets';
 import { CitizenshipRoadmap, SelfSupportCalculator, type DenmarkRoadmapCopy, type SelfSupportRow } from './DenmarkWidgets';
 import { Detail, MoneyBar, NumberTiles, StepLine, WhyWatch, YearsLine, type Milestone, type MoneyRow, type Tile } from '@/components/guide/visual';
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SR_ROUTE_THEME } from '@/lib/silk-road/guide';
 
 export async function generateMetadata({
   params,
@@ -452,11 +455,12 @@ const label = 'font-sans text-xs font-bold uppercase tracking-[0.18em]';
 export default async function DenmarkPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return (
+  const v2 = locale === 'en' && siteV2TemplateFor('en', 'country');
+  const page = (
     <div className="w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a]">
       <JsonLd data={[videoJsonLd, howToJsonLd, faqJsonLd(faqs.map((f) => ({ question: f.q, answer: f.a })), 'en')]} />
 
-      <RouteProvider stops={STOPS} flag="dk" theme={THEME}>
+      <RouteProvider stops={STOPS} flag="dk" theme={v2 ? SR_ROUTE_THEME : THEME}>
         {/* ── Hero: the answer up front ── */}
         <header className="relative overflow-hidden bg-[#0a0e1a] text-white">
           <Image
@@ -1103,6 +1107,7 @@ export default async function DenmarkPage({ params }: { params: Promise<{ locale
       </section>
     </div>
   );
+  return v2 ? <SrBespokeFrame>{page}</SrBespokeFrame> : page;
 }
 
 function FaqGroups() {

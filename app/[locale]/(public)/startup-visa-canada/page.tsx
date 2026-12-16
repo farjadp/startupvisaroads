@@ -36,6 +36,8 @@ import {
   SUV_SETTLEMENT_FUNDS_UPDATED,
   SUV_VERIFIED,
 } from '@/lib/canada-suv';
+import SrBespokeFrame from '@/components/silk-road/bespoke/SrBespokeFrame';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 
 const cad = (n: number) => `$${n.toLocaleString('en-CA')}`;
 
@@ -50,7 +52,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CanadaSUVPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return (
+  const v2 = locale === 'en' && siteV2TemplateFor('en', 'country');
+  const page = (
     <>
     {/* WebPage + BreadcrumbList for this page only. It used to live in a
         layout.tsx beside this file, which made every nested route
@@ -469,4 +472,5 @@ export default async function CanadaSUVPage({ params }: { params: Promise<{ loca
     </div>
     </>
   );
+  return v2 ? <SrBespokeFrame>{page}</SrBespokeFrame> : page;
 }
