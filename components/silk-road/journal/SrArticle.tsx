@@ -376,7 +376,7 @@ export default function SrArticle({
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {a.tags.map((t) => (
                       <li key={t.id} className="rounded-full bg-sr-blush-tint px-3 py-1 text-[12.5px] font-bold text-sr-navy">
-                        <SrLatin text={t.name} locale={locale} />
+                        <SrLatin text={en ? `#${t.name}` : t.name} locale={locale} />
                       </li>
                     ))}
                   </ul>

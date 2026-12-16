@@ -152,9 +152,13 @@ function renderEnglish({
 }): React.ReactElement {
   const words = journalWordsEn;
   const body = normaliseBody(safeContent, { locale: 'en' });
-  const facts = ['level', 'suitableFor', 'actionability', 'keyBenefit', 'requirements']
-    .filter((k) => quickFacts[k])
-    .map((k) => ({ label: words.facts[k], value: quickFacts[k] }));
+  // The live English card always opens with the reading time (so "Article Quick Facts" is always there).
+  const facts = [
+    { label: 'Reading Time', value: readingTime },
+    ...['level', 'suitableFor', 'actionability', 'keyBenefit', 'requirements']
+      .filter((k) => quickFacts[k])
+      .map((k) => ({ label: words.facts[k], value: quickFacts[k] })),
+  ];
   return (
     <SrArticle
       locale="en"
