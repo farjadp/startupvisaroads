@@ -89,7 +89,7 @@ export default function SrContactEn() {
         meta={
           <span className="inline-flex items-center gap-2 rounded-full bg-sr-mulberry px-3 py-1 text-xs font-bold text-white">
             <span aria-hidden="true" className="size-2 rounded-full bg-sr-saffron motion-safe:animate-pulse" />
-            Accepting Q1 2026 Cohort
+            Open for consultations · Mon–Fri
           </span>
         }
         wrap="wide"

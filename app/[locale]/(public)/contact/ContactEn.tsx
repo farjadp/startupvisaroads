@@ -86,7 +86,7 @@ export default function ContactPage() {
                </p>
                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest bg-[#1a1a1a] text-[#F2F0E9] px-3 py-1">
                   <span className="w-2 h-2 bg-[#CCFF00] rounded-full animate-pulse"></span>
-                  Accepting Q1 2026 Cohort
+                  Open for consultations · Mon–Fri
                </div>
             </div>
          </div>
