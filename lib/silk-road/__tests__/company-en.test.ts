@@ -147,3 +147,52 @@ describe('/en/app v2 (AppShowcase variant "silk" in English)', () => {
     expect(fa).not.toContain('--font-serif:var(--font-sr-text)');
   });
 });
+
+/** Text nodes of a render (decoded, folded), longer than one character. */
+const textNodes = (h: string) =>
+  h
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .split(/<[^>]+>/)
+    .map((s) => text(s))
+    .filter((s) => s.length > 1);
+/** Headings as "h2:Text", in document order. */
+const headings = (h: string) => [...h.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => `${m[1]}:${text(m[2])}`);
+const hrefs = (h: string) => new Set([...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
+const isSubsequence = (a: string[], b: string[]) => {
+  let j = 0;
+  for (const x of b) if (x === a[j]) j++;
+  return j === a.length;
+};
+
+/**
+ * The English v2 template of a bespoke English page keeps the live page's
+ * words, headings (level and order), links and JSON-LD; adds no Persian.
+ */
+async function expectParity(route: keyof typeof PAGES, template: SrTemplate, marker: string, dropped: string[] = []) {
+  const v1 = await render(route, 'en');
+  expect(v1).not.toContain(marker);
+  enOn = new Set([template]);
+  const v2 = await render(route, 'en');
+  expect(v2).toContain(marker);
+  expect(v2).not.toMatch(ARABIC_SCRIPT);
+  const t2 = text(v2);
+  const missing = textNodes(v1).filter((s) => !t2.includes(s) && !dropped.includes(s));
+  expect(missing).toEqual([]);
+  expect(isSubsequence(headings(v1), headings(v2)), `${headings(v1).join(' | ')}\n≠\n${headings(v2).join(' | ')}`).toBe(true);
+  expect(headings(v2).filter((h) => h.startsWith('h1'))).toEqual(headings(v1).filter((h) => h.startsWith('h1')));
+  const links = hrefs(v2);
+  for (const href of hrefs(v1)) expect(links.has(href), href).toBe(true);
+  expect(jsonLd(v2)).toEqual(jsonLd(v1));
+  // Persian keeps its own page.
+  return v2;
+}
+
+describe('/en/team v2 (template 19 in English)', () => {
+  it('keeps the live words, headings, links and JSON-LD; Persian unchanged', async () => {
+    const v2 = await expectParity('team', 'team', 'id="team-title"');
+    expect(v2).toContain('aria-label="Breadcrumb"');
+    expect(v2).toContain('(opens in a new tab)');
+    const { default: SrTeamPage } = await import('@/components/silk-road/about/SrTeamPage');
+    expect((await render('team', 'fa')).endsWith(norm(renderToStaticMarkup(React.createElement(SrTeamPage))))).toBe(true);
+  });
+});

@@ -25,7 +25,7 @@ const SILK = {
 
 export default function TeamContactLinks({ member, locale, tone = 'ink' }: { member: TeamMember; locale: 'en' | 'fa'; tone?: 'ink' | 'silk' }) {
   const t = LABELS[locale];
-  if (tone === 'silk') return <SilkLinks member={member} t={t} />;
+  if (tone === 'silk') return <SilkLinks member={member} t={t} locale={locale} />;
   const strong = `inline-flex items-center gap-2 font-bold text-xs border-b border-[#1a1a1a] pb-0.5 hover:text-[#CCFF00] hover:border-[#CCFF00] transition-colors ${locale === 'en' ? 'font-sans uppercase tracking-widest' : ''}`;
   const quiet = `inline-flex items-center gap-2 font-bold text-xs text-[#1a1a1a]/60 hover:text-[#1a1a1a] transition-colors ${locale === 'en' ? 'font-sans uppercase tracking-widest' : ''}`;
   // A member with WhatsApp but no phone shows the number next to WhatsApp.
@@ -68,9 +68,9 @@ export default function TeamContactLinks({ member, locale, tone = 'ink' }: { mem
   );
 }
 
-function SilkLinks({ member, t }: { member: TeamMember; t: (typeof LABELS)['fa'] }) {
+function SilkLinks({ member, t, locale }: { member: TeamMember; t: (typeof LABELS)['fa']; locale: 'en' | 'fa' }) {
   const shownNumber = member.phone ?? member.whatsappNumber;
-  const newTab = <span className="sr-only"> (در پنجره‌ی تازه)</span>;
+  const newTab = <span className="sr-only">{locale === 'en' ? ' (opens in a new tab)' : ' (در پنجره‌ی تازه)'}</span>;
   return (
     <div className={SILK.wrap}>
       {shownNumber && (

@@ -14,7 +14,10 @@ import Reveal from '@/components/fa/motion/Reveal';
 type Props = {
   variant: 'compact' | 'full';
   members?: TeamMember[];
-  nameLevel?: 'h3' | 'h4';
+  /** h2 on /en/team v2: the live English page has the names as h2. */
+  nameLevel?: 'h2' | 'h3' | 'h4';
+  /** English v2: the English name, role and location, and English contact labels. */
+  locale?: 'fa' | 'en';
 };
 
 /**
@@ -33,9 +36,10 @@ export function rosterCell(i: number, n: number): string {
   return c.join(' ');
 }
 
-export default function SrTeamRoster({ variant, members = TEAM_MEMBERS, nameLevel = 'h3' }: Props) {
+export default function SrTeamRoster({ variant, members = TEAM_MEMBERS, nameLevel = 'h3', locale = 'fa' }: Props) {
   const H = nameLevel;
   const full = variant === 'full';
+  const en = locale === 'en';
   return (
     <ul className={`grid gap-[18px] ${full ? 'sm:grid-cols-4 lg:grid-cols-6' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
       {members.map((m, i) => (
@@ -45,23 +49,23 @@ export default function SrTeamRoster({ variant, members = TEAM_MEMBERS, nameLeve
               <div className="flex items-start gap-3">
                 {full && (
                   <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-sr-row bg-sr-mulberry text-lg font-black text-sr-saffron">
-                    {m.nameFa.charAt(0)}
+                    {(en ? m.name : m.nameFa).charAt(0)}
                   </span>
                 )}
                 <div className="min-w-0">
-                  <H className="text-[16.5px] font-black leading-[1.5] text-sr-mulberry">{m.nameFa}</H>
-                  <p className="text-[13.5px] font-bold leading-[1.7] text-sr-ink-muted">{m.roleFa}</p>
+                  <H className="text-[16.5px] font-black leading-[1.5] text-sr-mulberry">{en ? m.name : m.nameFa}</H>
+                  <p className="text-[13.5px] font-bold leading-[1.7] text-sr-ink-muted">{en ? m.role : m.roleFa}</p>
                 </div>
               </div>
-              {m.locationFa && (
+              {(en ? m.location : m.locationFa) && (
                 <p className="mt-3 flex items-center gap-1.5 text-[13.5px] text-sr-ink">
                   <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-sr-gold-ink" />
-                  {m.locationFa}
+                  {en ? m.location : m.locationFa}
                 </p>
               )}
               {full && hasDirectLine(m) && (
                 <div className="mt-auto pt-4">
-                  <TeamContactLinks member={m} locale="fa" tone="silk" />
+                  <TeamContactLinks member={m} locale={locale} tone="silk" />
                 </div>
               )}
             </div>
