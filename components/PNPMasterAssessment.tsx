@@ -151,14 +151,15 @@ export default function PNPMasterAssessment() {
                  {/* Net Worth */}
                  <div className="space-y-4">
                     <div className="flex justify-between items-end">
-                       <label className="font-serif text-2xl flex items-center gap-2">
+                       <label htmlFor="pma-networth" className="font-serif text-2xl flex items-center gap-2">
                           <DollarSign className="w-5 h-5 text-[#1a1a1a]/40"/> Net Worth (CAD)
                        </label>
                        <span className="font-sans text-2xl font-bold text-[#1a1a1a]">
                           ${formData.netWorth.toLocaleString()}
                        </span>
                     </div>
-                    <input 
+                    <input
+                      id="pma-networth"
                       type="range" min="100000" max="2000000" step="50000"
                       value={formData.netWorth}
                       onChange={(e) => setFormData({...formData, netWorth: Number(e.target.value)})}
@@ -169,14 +170,15 @@ export default function PNPMasterAssessment() {
                  {/* Investment */}
                  <div className="space-y-4">
                     <div className="flex justify-between items-end">
-                       <label className="font-serif text-2xl flex items-center gap-2">
+                       <label htmlFor="pma-investment" className="font-serif text-2xl flex items-center gap-2">
                           <Calculator className="w-5 h-5 text-[#1a1a1a]/40"/> Investment (CAD)
                        </label>
                        <span className="font-sans text-2xl font-bold text-[#CCFF00] bg-[#1a1a1a] px-2">
                           ${formData.investment.toLocaleString()}
                        </span>
                     </div>
-                    <input 
+                    <input
+                      id="pma-investment"
                       type="range" min="50000" max="1000000" step="10000"
                       value={formData.investment}
                       onChange={(e) => setFormData({...formData, investment: Number(e.target.value)})}
@@ -186,10 +188,11 @@ export default function PNPMasterAssessment() {
 
                  {/* SECTOR SELECTOR (NEW) */}
                  <div className="space-y-4 pt-4">
-                    <label className="font-serif text-2xl flex items-center gap-2">
+                    <label htmlFor="pma-sector" className="font-serif text-2xl flex items-center gap-2">
                        <Cpu className="w-5 h-5 text-[#1a1a1a]/40"/> Industry Sector
                     </label>
-                    <select 
+                    <select
+                       id="pma-sector"
                        value={formData.sector}
                        onChange={(e) => setFormData({...formData, sector: e.target.value})}
                        className="w-full border-b-2 border-[#1a1a1a]/20 py-3 font-sans text-xl bg-transparent focus:outline-none focus:border-[#1a1a1a] cursor-pointer"
@@ -206,10 +209,11 @@ export default function PNPMasterAssessment() {
 
                  <div className="grid grid-cols-2 gap-8">
                     <div className="space-y-4">
-                       <label className="font-serif text-xl flex items-center gap-2">
+                       <label htmlFor="pma-experience" className="font-serif text-xl flex items-center gap-2">
                           <Briefcase className="w-4 h-4 text-[#1a1a1a]/40"/> Experience
                        </label>
-                       <input 
+                       <input
+                         id="pma-experience"
                          type="number" min="0" max="30"
                          value={formData.experience}
                          onChange={(e) => setFormData({...formData, experience: Number(e.target.value)})}
@@ -217,10 +221,11 @@ export default function PNPMasterAssessment() {
                        />
                     </div>
                     <div className="space-y-4">
-                       <label className="font-serif text-xl flex items-center gap-2">
+                       <label htmlFor="pma-age" className="font-serif text-xl flex items-center gap-2">
                           <User className="w-4 h-4 text-[#1a1a1a]/40"/> Age
                        </label>
-                       <input 
+                       <input
+                         id="pma-age"
                          type="number" min="18" max="75"
                          value={formData.age}
                          onChange={(e) => setFormData({...formData, age: Number(e.target.value)})}
@@ -231,12 +236,13 @@ export default function PNPMasterAssessment() {
 
                  <div className="space-y-4">
                     <div className="flex justify-between items-end">
-                       <label className="font-serif text-xl flex items-center gap-2">
+                       <label htmlFor="pma-clb" className="font-serif text-xl flex items-center gap-2">
                           <Languages className="w-4 h-4 text-[#1a1a1a]/40"/> Language (CLB)
                        </label>
                        <span className="font-sans text-xl font-bold">{formData.clb} / 10</span>
                     </div>
-                    <input 
+                    <input
+                      id="pma-clb"
                       type="range" min="1" max="10" step="1"
                       value={formData.clb}
                       onChange={(e) => setFormData({...formData, clb: Number(e.target.value)})}
@@ -252,6 +258,8 @@ export default function PNPMasterAssessment() {
                        {EDU_LEVELS.map((level) => (
                           <button
                              key={level.val}
+                             type="button"
+                             aria-pressed={formData.education === level.val}
                              onClick={() => setFormData({...formData, education: level.val})}
                              className={`text-xs font-bold uppercase py-3 border transition-all ${
                                 formData.education === level.val 

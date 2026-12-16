@@ -92,7 +92,10 @@ const proseParts = (en: boolean) => [
   '[&_[data-sr=related]_p]:mt-1.5 [&_[data-sr=related]_p]:line-clamp-2 [&_[data-sr=related]_p]:text-[0.8em] [&_[data-sr=related]_p]:text-sr-ink-muted',
 ];
 const PROSE = proseParts(false).join(' ');
-const PROSE_EN = proseParts(true).join(' ');
+// English tables keep whole words: below sm the body's overflow-wrap:anywhere
+// shrank cells to min-content and split words ("Investmen t"); the table wrapper
+// already scrolls sideways. Persian (PROSE) is unchanged.
+const PROSE_EN = [...proseParts(true), '[&_table]:[overflow-wrap:normal]'].join(' ');
 
 export type ArticleView = {
   slug: string;

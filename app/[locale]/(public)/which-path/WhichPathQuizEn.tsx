@@ -13,7 +13,7 @@
 //    readers on the Persian guides with a Persian title and a Persian guide
 //    path; writing an English result into it would greet them wrongly.
 // ============================================================================
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw, Send } from 'lucide-react';
 import { Link } from '@/routing';
 import type { QuizAnswers } from '@/lib/fa/path-quiz';
@@ -119,9 +119,26 @@ export default function WhichPathQuizEn({ skin = 'paper' }: { skin?: keyof typeo
   const total = enQuestions.length;
   const current = answers[q.id];
 
+  // Silk skin only: each screen swap unmounts or disables the control that had
+  // focus (Start, a disabled Next, Start again), which dropped keyboard focus to
+  // <body>. Move it to the new screen's heading, or back to Start. The paper
+  // skin (the live page) keeps its behaviour.
+  const moveFocus = useRef(false);
+  const screenHeading = useRef<HTMLHeadingElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
+  const swap = () => {
+    if (skin === 'silk') moveFocus.current = true;
+  };
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (stage === 'intro' ? startButton.current : screenHeading.current)?.focus();
+  }, [stage, step]);
+
   const choose = (value: QuizAnswers[keyof QuizAnswers]) => setAnswers((a) => ({ ...a, [q.id]: value }));
 
   const next = () => {
+    swap();
     if (step < total - 1) {
       setStep(step + 1);
       return;
@@ -131,6 +148,7 @@ export default function WhichPathQuizEn({ skin = 'paper' }: { skin?: keyof typeo
   };
 
   const restart = () => {
+    swap();
     setAnswers({});
     setStep(0);
     setResult(null);
@@ -165,7 +183,15 @@ export default function WhichPathQuizEn({ skin = 'paper' }: { skin?: keyof typeo
             </li>
           ))}
         </ol>
-        <button type="button" onClick={() => setStage('quiz')} className={`group ${K.btn} px-8 py-5 text-base`}>
+        <button
+          ref={startButton}
+          type="button"
+          onClick={() => {
+            swap();
+            setStage('quiz');
+          }}
+          className={`group ${K.btn} px-8 py-5 text-base`}
+        >
           {enIntro.start}
           <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
         </button>
@@ -188,7 +214,9 @@ export default function WhichPathQuizEn({ skin = 'paper' }: { skin?: keyof typeo
           </div>
         </div>
 
-        <h2 className={K.qTitle}>{q.title}</h2>
+        <h2 ref={screenHeading} tabIndex={skin === 'silk' ? -1 : undefined} className={skin === 'silk' ? `${K.qTitle} outline-none` : K.qTitle}>
+          {q.title}
+        </h2>
         {q.hint && <p className={K.hint}>{q.hint}</p>}
 
         <div role="radiogroup" aria-label={q.title} className={K.options}>
@@ -213,7 +241,11 @@ export default function WhichPathQuizEn({ skin = 'paper' }: { skin?: keyof typeo
         <div className="mt-10 flex items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => (step === 0 ? setStage('intro') : setStep(step - 1))}
+            onClick={() => {
+              swap();
+              if (step === 0) setStage('intro');
+              else setStep(step - 1);
+            }}
             className={K.back}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -238,7 +270,12 @@ export default function WhichPathQuizEn({ skin = 'paper' }: { skin?: keyof typeo
   return (
     <div className="max-w-3xl">
       <span className={K.chip}>{enUi.resultLabel}</span>
-      <h2 className={K.resultTitle} data-result={result.path}>
+      <h2
+        ref={screenHeading}
+        tabIndex={skin === 'silk' ? -1 : undefined}
+        className={skin === 'silk' ? `${K.resultTitle} outline-none` : K.resultTitle}
+        data-result={result.path}
+      >
         {result.title}
       </h2>
       <p className={K.why}>{result.why}</p>

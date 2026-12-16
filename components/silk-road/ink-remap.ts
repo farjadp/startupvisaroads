@@ -18,6 +18,8 @@ const FOCUS = [
   '[&_input:focus-visible]:outline [&_input:focus-visible]:outline-2 [&_input:focus-visible]:outline-offset-2 [&_input:focus-visible]:outline-sr-mulberry',
   '[&_select:focus-visible]:outline [&_select:focus-visible]:outline-2 [&_select:focus-visible]:outline-offset-2 [&_select:focus-visible]:outline-sr-mulberry',
   '[&_summary:focus-visible]:outline [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-offset-2 [&_summary:focus-visible]:outline-sr-mulberry',
+  // Choice chips whose radio is visually hidden (sr-only, 1px): ring the label.
+  '[&_label:has(input.sr-only:focus-visible)]:outline [&_label:has(input.sr-only:focus-visible)]:outline-2 [&_label:has(input.sr-only:focus-visible)]:outline-offset-2 [&_label:has(input.sr-only:focus-visible)]:outline-sr-mulberry',
 ].join(' ');
 
 const FACES = '[&_.font-serif]:font-sr [&_.font-serif]:font-black [&_.font-mono]:font-sr [&_.font-sans]:font-sr';
@@ -76,6 +78,8 @@ export const SR_INK_HEX_REMAP = [
   String.raw`[&_.text-\[\#1a1a1a\]]:text-sr-mulberry`,
   String.raw`[&_.text-\[\#1a1a1a\]\/70]:text-sr-mulberry-ink`,
   String.raw`[&_.text-\[\#1a1a1a\]\/65]:text-sr-ink-muted`,
+  // ink-muted on a saffron/16 row (NetWorthGate's met streams) is 4.46:1; AA needs 4.5.
+  String.raw`[&_.bg-\[\#CCFF00\]\/40_.text-\[\#1a1a1a\]\/65]:text-sr-mulberry-ink`,
   String.raw`[&_.text-\[\#1a1a1a\]\/60]:text-sr-ink-muted`,
   String.raw`[&_.text-\[\#1a1a1a\]\/55]:text-sr-ink-muted`,
   String.raw`[&_.text-\[\#1a1a1a\]\/50]:text-sr-ink-muted`,

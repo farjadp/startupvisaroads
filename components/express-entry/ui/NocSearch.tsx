@@ -128,18 +128,35 @@ export default function NocSearch({ value, onChange, locale, label, placeholder,
               : (placeholder ?? (isRtl ? 'جستجوی کد NOC...' : 'Search NOC code or title...'))}
           </span>
           {selected ? (
-            <button
-              type="button"
-              onClick={clear}
-              className="text-ink/30 hover:text-ink transition-colors"
-              aria-label={isRtl ? 'پاک کردن' : 'Clear selection'}
-            >
-              <X size={14} />
-            </button>
+            isRtl ? (
+              // Persian (v1 fallback only) keeps its original markup unchanged.
+              <button
+                type="button"
+                onClick={clear}
+                className="text-ink/30 hover:text-ink transition-colors"
+                aria-label="پاک کردن"
+              >
+                <X size={14} />
+              </button>
+            ) : (
+              // English: hold the clear button's place; the button itself sits on
+              // top as a sibling, since a button inside a button is invalid HTML.
+              <span aria-hidden="true" className="h-[14px] w-[14px] shrink-0" />
+            )
           ) : (
             <ChevronDown size={14} className={`text-ink/40 transition-transform ${open ? 'rotate-180' : ''}`} />
           )}
         </button>
+        {selected && !isRtl && (
+          <button
+            type="button"
+            onClick={clear}
+            className="absolute end-[11px] top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-ink/30 hover:text-ink transition-colors"
+            aria-label="Clear selection"
+          >
+            <X size={14} />
+          </button>
+        )}
 
         {/* Dropdown */}
         {open && (
