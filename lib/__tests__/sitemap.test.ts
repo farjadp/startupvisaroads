@@ -31,7 +31,7 @@ describe('sitemap', () => {
     expect(urls).toContain(`${SITE_URL}/en/tools`);
     expect(urls).toContain(`${SITE_URL}/en/tools/express-entry`);
     expect(urls).toContain(`${SITE_URL}/en/book-meeting`);
-    expect(urls).toContain(`${SITE_URL}/en/webinar`);
+    expect(urls).not.toContain(`${SITE_URL}/en/webinar`);
     expect(urls).toContain(`${SITE_URL}/fa/webinar`);
     expect(urls).not.toContain(`${SITE_URL}/fa/tools`);
     expect(urls).not.toContain(`${SITE_URL}/en/europe/denmark`);

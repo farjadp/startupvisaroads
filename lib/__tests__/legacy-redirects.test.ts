@@ -65,3 +65,13 @@ describe('retired Start-Up Visa guide', () => {
     expect(retiredArticleTarget('/en/blog/comprehensive-guide-to-the-canada-startup-visa-requirements-processes-and-insights')).toBe('/en/startup-visa-canada');
   });
 });
+
+describe('enToFaTarget', () => {
+  it('sends /en/webinar, the Persian meetup, to /fa/webinar', async () => {
+    const { enToFaTarget } = await import('../legacy-redirects');
+    expect(enToFaTarget('/en/webinar')).toBe('/fa/webinar');
+    expect(enToFaTarget('/en/webinar/')).toBe('/fa/webinar');
+    expect(enToFaTarget('/fa/webinar')).toBeNull();
+    expect(enToFaTarget('/en/book-meeting')).toBeNull();
+  });
+});

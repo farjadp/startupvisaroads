@@ -333,7 +333,6 @@ export const FAQ_GROUPS: EnFaqGroup[] = [
       { label: 'Free route assessment', href: '/which-path' },
       { label: 'The mentorship', href: '/mentorship' },
       { label: 'Book a free session', href: '/book-meeting' },
-      { label: 'Free webinar', href: '/webinar' },
     ],
   },
 ];

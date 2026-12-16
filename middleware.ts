@@ -3,7 +3,7 @@ import createMiddleware from 'next-intl/middleware';
 import { routing } from './routing';
 import { verifyJWT, getJwtSecret } from './lib/auth';
 import { faRedirectTarget } from './lib/fa/redirects';
-import { isGoneArticle, retiredArticleTarget, unprefixedTarget } from './lib/legacy-redirects';
+import { enToFaTarget, isGoneArticle, retiredArticleTarget, unprefixedTarget } from './lib/legacy-redirects';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -65,6 +65,12 @@ export default async function middleware(request: NextRequest) {
   const faTarget = faRedirectTarget(pathname);
   if (faTarget) {
     return NextResponse.redirect(new URL(faTarget, request.url), 301);
+  }
+
+  // An English URL whose page is Persian-only (the meetup) moves to /fa.
+  const enToFa = enToFaTarget(pathname);
+  if (enToFa) {
+    return NextResponse.redirect(new URL(enToFa, request.url), 301);
   }
 
   // An off-topic article taken down with nothing to replace it: 410, so

@@ -95,7 +95,6 @@ export const SITE_PAGES: Page[] = [
   { path: '/tools', en: 'Free immigration tools', kind: 'tool' },
   { path: '/services', en: 'Business plan, financial model and pitch deck services', kind: 'page' },
   { path: '/mentorship', en: 'Founder mentorship programme', kind: 'page' },
-  { path: '/webinar', en: 'Free immigration webinar registration', kind: 'page' },
   { path: '/book-meeting', en: 'Book a strategy call', kind: 'page' },
   { path: '/contact', en: 'Request a free advisory', kind: 'page' },
   { path: '/about', en: 'About VisaRoads', kind: 'page' },

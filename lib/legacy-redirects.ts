@@ -63,6 +63,20 @@ export function retiredArticleTarget(pathname: string): string | null {
   return REDIRECTED_ARTICLES[pathname.replace(/\/+$/, '')] ?? null;
 }
 
+/**
+ * English URLs whose page exists only in Persian. /en/webinar showed the
+ * Persian meetup page under an English title (the meetup is held in
+ * Persian), so since 16 Dec 2026 it moves permanently to /fa/webinar.
+ */
+const EN_TO_FA: Record<string, string> = {
+  '/en/webinar': '/fa/webinar',
+};
+
+/** An English URL that now lives only in Persian -> its /fa page; null otherwise. */
+export function enToFaTarget(pathname: string): string | null {
+  return EN_TO_FA[pathname.replace(/\/+$/, '')] ?? null;
+}
+
 /** True for an off-topic article taken down with no replacement (answers 410). */
 export function isGoneArticle(pathname: string): boolean {
   return PRUNE_GONE.has(pathname.replace(/\/+$/, ''));

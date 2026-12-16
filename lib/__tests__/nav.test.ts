@@ -40,7 +40,7 @@ describe('nav links', () => {
     '/country/italy', '/europe/spain', '/europe/bulgaria', '/europe/belgium', '/europe/estonia',
     '/uk/innovator-founder', '/country/uae', '/country/australia', '/country/turkey', '/start-up-chile',
     '/country/israel', '/country', '/which-path', '/tools', '/faq', '/mentorship', '/app', '/pricing', '/blog',
-    '/about', '/partners', '/webinar', '/contact', '/book-meeting', '/data-reports', '/login',
+    '/about', '/partners', '/contact', '/book-meeting', '/data-reports', '/login',
   ];
   const OLD_FA = [
     '/pnp', '/pnp/bc', '/pnp/alberta', '/pnp/manitoba', '/pnp/nova-scotia', '/pnp/new-brunswick', '/pnp/pei',

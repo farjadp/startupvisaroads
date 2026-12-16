@@ -83,7 +83,6 @@ export const EN_INDEXABLE_PATHS = [
   '/tools',
   '/tools/express-entry',
   '/book-meeting',
-  '/webinar',
   '/privacy',
   '/terms',
 ] as const;
