@@ -7,7 +7,8 @@ import type { Metadata } from 'next';
 import { getTranslations, getMessages } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import DiagnosticTool from '@/components/express-entry/DiagnosticTool';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import SrToolFrameEn from '@/components/silk-road/tools/SrToolFrameEn';
 import SrCrsTool, { crsToolMeta } from './SrCrsTool';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -36,6 +37,15 @@ export default async function ExpressEntryPage({ params }: { params: Promise<{ l
   // Flatten the ExpressEntry namespace for the client component
   const eeMessages = (messages as Record<string, Record<string, string>>)['ExpressEntry'] ?? {};
   const isRtl = locale === 'fa';
+
+  // Website v2, English (template 'tools'): the same tool, words and results, in the Silk frame. Off: as before.
+  if (locale === 'en' && siteV2TemplateFor('en', 'tools')) {
+    return (
+      <SrToolFrameEn section="Canada" title={t('page_title')} sub={t('page_subtitle')}>
+        <DiagnosticTool locale={locale} messages={eeMessages} />
+      </SrToolFrameEn>
+    );
+  }
 
   return (
     <div className="w-full px-4 md:px-8 border-x border-[#1a1a1a]/10 max-w-[1400px] mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
