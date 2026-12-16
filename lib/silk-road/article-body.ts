@@ -38,6 +38,8 @@ const RESERVED_PREFIX = /^(faq-|src-)/;
 
 /** The live related box's label (lib/blog.ts buildRelatedArticleBox, fa). */
 const RELATED_LABEL = 'مطالعه پیشنهادی';
+/** The live English related box's label (buildRelatedArticleBox, en). */
+const RELATED_LABEL_EN = 'RECOMMENDED READING';
 /** The live sources heading (lib/autopilot/evidence.ts applyCitations, fa). */
 const SOURCES_LABEL = 'منابع';
 
@@ -97,7 +99,16 @@ export function isOwnHost(href: string, env: Record<string, string | undefined> 
   }
 }
 
-export function normaliseBody(safeHtml: string): NormalisedBody {
+/**
+ * English (`locale: 'en'`, the /en v2 article): the live English related-box
+ * label is recognised, the sources block stays where the article puts it (the
+ * live English page renders it there, before the FAQ), and links get no added
+ * marks, so the body's text, headings and link texts are the live page's.
+ */
+export type NormaliseOptions = { locale?: 'fa' | 'en' };
+
+export function normaliseBody(safeHtml: string, opts: NormaliseOptions = {}): NormalisedBody {
+  const en = opts.locale === 'en';
   const $ = cheerio.load(safeHtml, null, false);
 
   // 1. h1 → h2 (autopilot never writes one; an old hand-edited article might).
@@ -108,7 +119,7 @@ export function normaliseBody(safeHtml: string): NormalisedBody {
   // 2. The sources block: extracted whole, items keep their ids and links.
   let sources: BodySources | null = null;
   $('section').each((_, el) => {
-    if (sources) return;
+    if (sources || en) return;
     const s = $(el);
     const h = s.children('h2').first();
     const items = s.find('ol > li[id^="src-"]');
@@ -135,11 +146,11 @@ export function normaliseBody(safeHtml: string): NormalisedBody {
     const d = $(el);
     const cls = d.attr('class') ?? '';
     const label = d.children('span').first().text().trim();
-    if (label === RELATED_LABEL && d.children('a').length) {
+    if (label === (en ? RELATED_LABEL_EN : RELATED_LABEL) && d.children('a').length) {
       d.attr('data-sr', 'related');
       d.children('span').first().attr('data-sr', 'related-label');
       el.tagName = 'aside';
-      d.attr('aria-label', 'مطالعه‌ی پیشنهادی');
+      d.attr('aria-label', en ? 'Recommended reading' : 'مطالعه‌ی پیشنهادی');
       d.removeAttr('dir');
       return;
     }
@@ -148,7 +159,7 @@ export function normaliseBody(safeHtml: string): NormalisedBody {
   $('table').each((_, el) => {
     const t = $(el);
     if (t.parent().attr('data-sr') === 'table') return;
-    t.wrap('<div data-sr="table" role="region" aria-label="جدول" tabindex="0"></div>');
+    t.wrap(`<div data-sr="table" role="region" aria-label="${en ? 'Table' : 'جدول'}" tabindex="0"></div>`);
   });
   $('figure').each((_, el) => {
     const f = $(el);
@@ -208,6 +219,7 @@ export function normaliseBody(safeHtml: string): NormalisedBody {
   // 6. External links: a trailing ↗ and a screen-reader note, both marked as added (not article text).
   //    An absolute link to the site itself is internal and gets neither.
   $('a[href^="http"]').each((_, el) => {
+    if (en) return;
     const a = $(el);
     if (a.parents('[data-number-figure]').length) return;
     if (isOwnHost(a.attr('href') ?? '')) return;
@@ -227,9 +239,10 @@ export function normaliseBody(safeHtml: string): NormalisedBody {
     const html = text.replace(/[&<>]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;')).replace(LATIN_RUN, (m) => `<bdi dir="ltr">${m}</bdi>`);
     $(node).replaceWith(html);
   };
-  $.root()
-    .contents()
-    .each((_, node) => wrapLatin(node));
+  if (!en)
+    $.root()
+      .contents()
+      .each((_, node) => wrapLatin(node));
 
   return { html: $.html(), toc, sources };
 }

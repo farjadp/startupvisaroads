@@ -9,9 +9,8 @@
 // Status regions are in the DOM from the start and empty until used.
 // ============================================================================
 import React, { useEffect, useId, useState } from 'react';
-import { toPersianDigits } from '@/lib/fa/format';
 import { nextStep, TEXT_STEPS } from '@/lib/silk-road/journal';
-import { journalWords as w, focusNavy } from './ui';
+import { journalWordsFor, journalDigits, focusNavy, type JournalLocale } from './ui';
 
 export type ShareLink = { label: string; href: string; name: string };
 
@@ -23,13 +22,17 @@ export default function SrReadingTools({
   share,
   variant,
   textSize = true,
+  locale = 'fa',
 }: {
   targetId: string;
   canonicalUrl: string;
   share: ShareLink[];
   variant: 'card' | 'row';
   textSize?: boolean;
+  locale?: JournalLocale;
 }) {
+  const w = journalWordsFor(locale);
+  const digits = journalDigits(locale);
   const [step, setStep] = useState<number | null>(null);
   const [sizeStatus, setSizeStatus] = useState('');
   const [copy, setCopy] = useState<'idle' | 'done' | 'error'>('idle');
@@ -52,7 +55,7 @@ export default function SrReadingTools({
     });
     // Other tool bars on the page follow the same step.
     window.dispatchEvent(new CustomEvent('sr-text-step', { detail: next }));
-    setSizeStatus(w.textStep(toPersianDigits(next + 1)));
+    setSizeStatus(w.textStep(digits(next + 1)));
   };
 
   useEffect(() => {

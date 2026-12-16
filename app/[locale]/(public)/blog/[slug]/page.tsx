@@ -31,7 +31,7 @@ import { ROUTES_V2 } from '@/lib/routes-v2';
 import { faDate, isoDate } from '@/lib/fa/format';
 import { faCategoryLabel } from '@/lib/fa/categories';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import { renderArticleV2 } from '@/components/silk-road/journal/articleRoute';
 
 const ARTICLE_BODY_ID = 'article-body';
@@ -272,7 +272,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
   ];
 
   // Website v2 (Silk Road, template 12): the same data, body and JSON-LD array; off = the live page below.
-  if (siteV2For(locale) && articleLocale === 'fa') {
+  // Persian on the Persian switch; English when its shell is on and 'blog' is in EN_V2_TEMPLATES.
+  if (siteV2TemplateFor(locale, 'blog') && articleLocale === (locale === 'fa' ? 'fa' : 'en')) {
     return renderArticleV2({
       article,
       safeContent,
@@ -285,6 +286,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
       suv: isCanadaSuvTopic(article.title, article.tags.map((tg) => tg.name)),
       service: recommendedService,
       relatedBoxSlug: relatedArticle?.slug ?? null,
+      locale: articleLocale,
     });
   }
 

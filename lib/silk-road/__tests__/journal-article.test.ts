@@ -30,8 +30,8 @@ describe('article v2 helpers (spec 12 §5d, §5i)', () => {
 
 describe('/fa/blog/[slug] with v2 off renders the live page', () => {
   const src = readFileSync('app/[locale]/(public)/blog/[slug]/page.tsx', 'utf8');
-  it('branches after the JSON-LD is built, only for a Persian article with v2 on', () => {
-    const branch = src.indexOf("if (siteV2For(locale) && articleLocale === 'fa') {");
+  it('branches after the JSON-LD is built, only for an article in the page locale with that locale’s blog template on', () => {
+    const branch = src.indexOf("if (siteV2TemplateFor(locale, 'blog') && articleLocale === (locale === 'fa' ? 'fa' : 'en')) {");
     expect(branch).toBeGreaterThan(src.indexOf('const structuredData = ['));
     expect(branch).toBeGreaterThan(src.indexOf('const safeContent = sanitizeHtml(cleanContent);'));
     expect(src.slice(branch, branch + 400)).toContain('structuredData,');

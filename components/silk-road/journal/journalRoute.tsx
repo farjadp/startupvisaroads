@@ -71,7 +71,7 @@ export async function renderJournalV2(locale: string, sp: Record<string, string 
       {journalJsonLd(locale)}
       <SrJournalArchive
         state={state}
-        articles={rows.map(toJournalArticle)}
+        articles={rows.map((r) => toJournalArticle(r))}
         categories={cats}
         categoryLabel={state.category ? (known ? faCategoryLabel(known.slug, known.name) : state.category) : null}
         totalCount={index.totalCount}
@@ -107,7 +107,7 @@ async function renderSearch(locale: string, state: ArchiveState): Promise<React.
       {journalJsonLd(locale)}
       <SrJournalSearch
         state={state}
-        articles={index.gridArticles.map(toJournalArticle)}
+        articles={index.gridArticles.map((r) => toJournalArticle(r))}
         guideHits={guides.hits}
         guideTotal={guides.total}
         categories={cats}
@@ -138,7 +138,7 @@ async function renderHome(locale: string): Promise<React.ReactElement> {
       {journalJsonLd(locale)}
       <SrJournalHome
         featured={featuredArticle ? toJournalArticle(featuredArticle) : null}
-        grid={gridArticles.map(toJournalArticle)}
+        grid={gridArticles.map((r) => toJournalArticle(r))}
         categories={cats}
         totalPages={totalPagesFor(totalCount, false)}
         guides={guides}

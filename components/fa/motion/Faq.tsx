@@ -27,8 +27,8 @@ export default function Faq({
   items: Item[];
   idPrefix?: string;
   variant?: 'ink' | 'silk';
-  /** Silk only: the programme page keeps the live h4 questions (search parity). */
-  headingLevel?: 'h3' | 'h4';
+  /** Silk only: the programme page keeps the live h4 questions (search parity); `div`: the English article, whose live questions are not headings. */
+  headingLevel?: 'h3' | 'h4' | 'div';
   /** Silk only: the question open on first paint. Every answer is in the HTML either way. */
   defaultOpen?: number | null;
   /** Silk only: called when a question opens (the programme page completes its FAQ stop). */
@@ -125,7 +125,7 @@ function SilkFaq({
   open: number | null;
   setOpen: (k: number | null) => void;
   reduced: boolean;
-  Heading: 'h3' | 'h4';
+  Heading: 'h3' | 'h4' | 'div';
 }) {
   const ease = [0.16, 1, 0.3, 1] as const;
   // Stitch .sr-faq-list: a mulberry rule on top, hairlines between, 17px / 800
