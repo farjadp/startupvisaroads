@@ -8,7 +8,8 @@ import { Link } from '@/navigation';
 import { getTranslations } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import { ArrowUpRight, Calculator, MapPin } from 'lucide-react';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import SrToolsHubEn from '@/components/silk-road/tools/SrToolsHubEn';
 import SrToolsHubPage, { toolsHubMeta } from './SrToolsHubPage';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -31,6 +32,20 @@ export default async function ToolsHubPage({ params }: { params: Promise<{ local
   if (locale === 'fa' && siteV2For('fa')) return <SrToolsHubPage />;
   const t = await getTranslations({ locale, namespace: 'Tools' });
   const isRtl = locale === 'fa';
+
+  // Website v2, English (template 'tools'): the same words in Silk. Off: the page below, as before.
+  if (locale === 'en' && siteV2TemplateFor('en', 'tools')) {
+    return (
+      <SrToolsHubEn
+        copy={{
+          eyebrow: 'Tools',
+          title: t('hub_title'),
+          sub: t('hub_subtitle'),
+          tools: [{ id: 'express-entry', href: '/tools/express-entry', name: t('express_entry_name'), desc: t('express_entry_desc'), tag: 'Canada' }],
+        }}
+      />
+    );
+  }
 
   const tools = [
     {
