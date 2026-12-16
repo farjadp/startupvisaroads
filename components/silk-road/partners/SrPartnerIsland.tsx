@@ -14,12 +14,12 @@ import { SR_OPEN_BOOKING, SR_BOOKING_ANCHOR, type BookingFrameCopy } from '../Sr
 import SrFocusedBookingFrame from '../SrFocusedBookingFrame';
 import { textLink } from '../buttons';
 
-export function SrPartnerCta({ label, placement, className }: { label: string; placement: PartnerPlacement; className: string }) {
+export function SrPartnerCta({ label, placement, className, locale = 'fa' }: { label: string; placement: PartnerPlacement; className: string; locale?: 'fa' | 'en' }) {
   return (
     <a
       href={`#${SR_BOOKING_ANCHOR}`}
       onClick={() => {
-        trackPartner('partner_cta_click', { locale: 'fa', placement });
+        trackPartner('partner_cta_click', { locale, placement });
         window.dispatchEvent(new CustomEvent(SR_OPEN_BOOKING));
       }}
       className={className}
@@ -40,6 +40,7 @@ export function SrPartnerBooking({
   telegramLabel,
   telegramHandle,
   fallback,
+  locale = 'fa',
 }: {
   embedUrl: string;
   pageUrl: string;
@@ -50,6 +51,8 @@ export function SrPartnerBooking({
   telegramLabel: string;
   telegramHandle: string;
   fallback: string;
+  /** English v2: analytics locale and the new-window note (copy.newWindow). */
+  locale?: 'fa' | 'en';
 }) {
   return (
     <>
@@ -59,15 +62,15 @@ export function SrPartnerBooking({
         telegramUrl={telegramUrl}
         copy={copy}
         alternativesId="pt-alternatives"
-        onOpen={() => trackPartner('partner_calendar_open', { locale: 'fa', placement: 'booking' })}
-        onNewTab={() => trackPartner('partner_calendar_new_tab', { locale: 'fa', placement: 'booking' })}
+        onOpen={() => trackPartner('partner_calendar_open', { locale, placement: 'booking' })}
+        onNewTab={() => trackPartner('partner_calendar_new_tab', { locale, placement: 'booking' })}
       />
       <div id="pt-alternatives" tabIndex={-1} className="mt-5 rounded-sr-row border border-sr-line-light bg-white p-4 text-sm outline-none">
         <p className="leading-[1.9] text-sr-ink">{fallback}</p>
         <div className="mt-1 flex flex-wrap gap-x-6">
           <a
             href={`mailto:${email}`}
-            onClick={() => trackPartner('partner_contact_click', { locale: 'fa', placement: 'booking', channel: 'email' })}
+            onClick={() => trackPartner('partner_contact_click', { locale, placement: 'booking', channel: 'email' })}
             className={textLink}
           >
             <Mail aria-hidden="true" className="h-4 w-4" />
@@ -77,12 +80,12 @@ export function SrPartnerBooking({
             href={telegramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackPartner('partner_contact_click', { locale: 'fa', placement: 'booking', channel: 'telegram' })}
+            onClick={() => trackPartner('partner_contact_click', { locale, placement: 'booking', channel: 'telegram' })}
             className={textLink}
           >
             <Send aria-hidden="true" className="h-4 w-4" />
             {telegramLabel}: <bdi dir="ltr">{telegramHandle}</bdi>
-            <span className="sr-only"> (در پنجره‌ی تازه)</span>
+            <span className="sr-only">{locale === 'en' ? ` ${copy.newWindow}` : ' (در پنجره‌ی تازه)'}</span>
           </a>
         </div>
       </div>
@@ -97,7 +100,7 @@ export function SrPartnerBooking({
  * means invisible + inert, so it is never a tab stop; when shown, a focused
  * control it would cover is scrolled clear (WCAG 2.4.11).
  */
-export function SrPartnerStickyBar({ label, heroId }: { label: string; heroId: string }) {
+export function SrPartnerStickyBar({ label, heroId, locale = 'fa' }: { label: string; heroId: string; locale?: 'fa' | 'en' }) {
   const [show, setShow] = React.useState(false);
   const bar = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
@@ -135,7 +138,7 @@ export function SrPartnerStickyBar({ label, heroId }: { label: string; heroId: s
         show ? 'visible translate-y-0' : 'invisible translate-y-full'
       }`}
     >
-      <SrPartnerCta label={label} placement="sticky" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sr-saffron px-6 font-extrabold text-sr-mulberry-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry" />
+      <SrPartnerCta label={label} placement="sticky" locale={locale} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sr-saffron px-6 font-extrabold text-sr-mulberry-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry" />
     </div>
   );
 }

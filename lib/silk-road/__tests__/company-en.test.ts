@@ -1,0 +1,130 @@
+// ============================================================================
+// The English v2 company pages (/en/partners, /en/app, …): each renders its
+// v2 template only when the English shell is on AND its template is in the
+// list (siteV2TemplateFor), keeps the live English words, and leaves the
+// Persian page and the English v1 page as they were.
+// ============================================================================
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { SrTemplate } from '@/lib/silk-road/site-v2';
+
+vi.mock('@/navigation', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => React.createElement('a', { href, ...rest }, children),
+  usePathname: () => '/',
+}));
+vi.mock('@/routing', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => React.createElement('a', { href, ...rest }, children),
+}));
+vi.mock('next-intl/server', () => ({ setRequestLocale: vi.fn() }));
+vi.mock('next/font/google', () => ({ Fraunces: () => ({ variable: 'font-sr-num-var', className: 'font-sr-num-cls' }) }));
+vi.mock('@/lib/team-photos', () => ({ getMoments: vi.fn(async () => []), getTeamWithPhotos: vi.fn(async () => []) }));
+
+// The English template list is code (EN_V2_TEMPLATES); the tests flip it here.
+let enOn = new Set<SrTemplate>();
+vi.mock('@/lib/silk-road/site-v2', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/silk-road/site-v2')>();
+  return {
+    ...actual,
+    siteV2TemplateFor: (locale: string, template: SrTemplate, env: Record<string, string | undefined> = process.env) =>
+      actual.siteV2TemplateFor(locale, template, env, enOn),
+  };
+});
+
+const ARABIC_SCRIPT = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+// useId values depend on tree position; React hoists a priority image's preload <link> to the front.
+const norm = (h: string) => h.replace(/_R_[a-z0-9]+_|«r[a-z0-9]+»|:r[a-z0-9]+:/gi, 'ID').replace(/<link rel="preload"[^>]*\/>/g, '');
+/** Visible text, entities decoded, whitespace folded. */
+const text = (h: string) =>
+  h
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;| /g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
+const jsonLd = (h: string) => [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+
+const env = { v2: process.env.NEXT_PUBLIC_SITE_V2, locales: process.env.NEXT_PUBLIC_SITE_V2_LOCALES };
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_SITE_V2 = '1';
+  process.env.NEXT_PUBLIC_SITE_V2_LOCALES = 'en';
+  enOn = new Set();
+});
+afterEach(() => {
+  process.env.NEXT_PUBLIC_SITE_V2 = env.v2;
+  process.env.NEXT_PUBLIC_SITE_V2_LOCALES = env.locales;
+});
+
+const PAGES = {
+  about: () => import('@/app/[locale]/(public)/about/page'),
+  team: () => import('@/app/[locale]/(public)/team/page'),
+  partners: () => import('@/app/[locale]/(public)/partners/page'),
+  app: () => import('@/app/[locale]/(public)/app/page'),
+  contact: () => import('@/app/[locale]/(public)/contact/page'),
+  mentorship: () => import('@/app/[locale]/(public)/mentorship/page'),
+  services: () => import('@/app/[locale]/(public)/services/page'),
+};
+
+async function render(route: keyof typeof PAGES, locale: string) {
+  const mod = await PAGES[route]();
+  return norm(renderToStaticMarkup(await mod.default({ params: Promise.resolve({ locale }) })));
+}
+
+describe('/en/partners v2 (template 21 in English)', () => {
+  it('stays the live English page until "partners" is in the English list', async () => {
+    const { default: PartnersPage } = await import('@/components/partners/PartnersPage');
+    const { partnerCopy } = await import('@/content/partners');
+    const live = norm(renderToStaticMarkup(React.createElement(PartnersPage, { copy: partnerCopy('en'), locale: 'en' })));
+    expect((await render('partners', 'en')).endsWith(live)).toBe(true);
+    // The English shell off: v1 even with the template listed.
+    enOn = new Set(['partners']);
+    process.env.NEXT_PUBLIC_SITE_V2_LOCALES = '';
+    expect((await render('partners', 'en')).endsWith(live)).toBe(true);
+  });
+
+  it('on: every live English string, the same JSON-LD, links and one h1, no Persian', async () => {
+    const { partnerCopy } = await import('@/content/partners');
+    const c = partnerCopy('en');
+    const v1 = await render('partners', 'en');
+    enOn = new Set(['partners']);
+    const out = await render('partners', 'en');
+    expect(out).toContain('id="pt-title"');
+    expect(out).not.toMatch(ARABIC_SCRIPT);
+    const t = text(out);
+    for (const s of [
+      c.eyebrow, c.h1a, c.h1b, c.lede, c.ctaBook, c.ctaHow, c.disclaimer, c.who.title, c.who.body, c.who.entity, c.who.teamLink,
+      c.routes.title, c.routes.intro, c.routes.canada.text, c.handoff.title, c.handoff.intro, c.scope.title, c.booking.title,
+      c.booking.note, c.booking.fallback, c.faq.title, c.final.title, c.final.body,
+      ...c.keep.items, ...c.build.items, ...c.scope.do.items, ...c.scope.dont.items,
+      ...c.handoff.steps.flatMap((s) => [s.title, s.body]),
+      ...c.routes.items.flatMap((r) => [r.name, r.permit, r.gate]),
+      ...c.who.people.flatMap((p) => [p.name, p.role, p.line]),
+      ...c.faq.items.flatMap((f) => [f.q, f.a]),
+    ])
+      expect(t, s).toContain(text(flat(s)));
+    for (const r of c.routes.items) {
+      expect(out).toContain(`href="${r.href}"`);
+      expect(out).toContain(`href="${r.sourceUrl}"`);
+    }
+    expect(jsonLd(out)).toEqual(jsonLd(v1));
+    expect(out.match(/<h1/g)).toHaveLength(1);
+    expect(out.match(/id="book"/g)).toHaveLength(1);
+    // Left to right: no mirrored arrows, English chrome.
+    expect(out).not.toContain('-scale-x-100" aria');
+    expect(out).toContain('aria-label="Breadcrumb"');
+    expect(out).toContain('(opens in a new tab)');
+  });
+
+  it('Persian keeps its own page', async () => {
+    enOn = new Set(['partners']);
+    const { default: SrPartnersPage } = await import('@/components/silk-road/partners/SrPartnersPage');
+    const { partnerCopy } = await import('@/content/partners');
+    const fa = norm(renderToStaticMarkup(React.createElement(SrPartnersPage, { copy: partnerCopy('fa') })));
+    expect((await render('partners', 'fa')).endsWith(fa)).toBe(true);
+    expect(fa).toContain('aria-label="مسیر صفحه"');
+  });
+});
