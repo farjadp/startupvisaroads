@@ -34,6 +34,7 @@ import SrBookingChannels from './SrBookingChannels';
 import SrOwnBooking from './own/SrOwnBooking';
 import SrMomentsStrip from './SrMomentsStrip';
 import type { Moment } from '@/lib/team-photos';
+import { BOOKING_PHOTO } from '@/lib/booking/photo';
 import { bookingMode, readRules, retentionMonths } from '@/lib/booking/config';
 import * as FA_OPTIONS from '@/content/fa/booking-options';
 import { flow as faFlow } from '@/content/fa/booking';
@@ -62,8 +63,9 @@ export default function SrBookMeeting({
   const flow = en ? enFlow : faFlow;
   const { B2B_STAGE_OPTIONS, B2B_TOPIC_OPTIONS, HORIZON_OPTIONS, QUIZ_TITLES, ROUTE_OPTIONS, STAGE_OPTIONS } = en ? EN_OPTIONS : FA_OPTIONS;
   const foot = en ? shellCopy('en').ctaBand.primary : ctaBand.primary;
-  const asidePhoto = photos.find((p) => p.url.includes('call')) ?? photos[0];
-  const strip = photos.filter((p) => p !== asidePhoto);
+  // The aside always shows the booking photo Farjad chose; the moments go to the strip below.
+  const asidePhoto = BOOKING_PHOTO;
+  const strip = photos.filter((p) => p.url !== BOOKING_PHOTO.url);
   const url = `${SITE_URL}/${locale}/book-meeting`;
   const ld = [
     {
@@ -149,7 +151,7 @@ export default function SrBookMeeting({
                 title={L.asideTitle}
                 lead={L.asideLead}
                 list={L.asideList}
-                photo={asidePhoto ? { src: asidePhoto.url, alt: asidePhoto.caption || L.asideAlt } : { src: '/fa/img/contact.webp', alt: L.asideAlt }}
+                photo={{ src: asidePhoto.url, alt: L.asideAlt }}
                 foot={{ lead: L.asideFoot, label: foot.label, href: foot.href }}
               />
             }

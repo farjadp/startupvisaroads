@@ -121,7 +121,7 @@ describe('English flow renders without Persian', () => {
       inEn(h(SrTimeStep, { state: { status: 'ready', slots: [slot] }, tz: 'America/Toronto', day, start: slot.start, takenNotice: null, onZone: noop, onDay: noop, onSlot: noop, onNext: noop, onRetry: noop, onFallback: noop, telegramUrl: 't', businessZone: 'America/Toronto' })),
       inEn(h(SrTimeStep, { state: { status: 'error' }, tz: 'America/Toronto', day: null, start: null, takenNotice: null, onZone: noop, onDay: noop, onSlot: noop, onNext: noop, onRetry: noop, onFallback: noop, telegramUrl: 't', businessZone: 'America/Toronto' })),
       inEn(h(SrDetailsStep, { details, serverErrors: { name: 'name', consent: 'consent', phone: 'phone' }, privacyHref: '/en/privacy', retentionMonths: 12, honeypot: '', onChange: noop, onHoneypot: noop, onNext: noop })),
-      inEn(h(SrReviewStep, { answers, labels: { route: 'Finland', stage: 'MVP', horizon: 'Soon' }, details, start: slot.start, end: slot.end, tz: 'Europe/London', zoneName: 'London', businessZone: 'America/Toronto', submitting: false, problem: null, onEdit: noop, onConfirm: noop })),
+      inEn(h(SrReviewStep, { answers, labels: { route: 'Finland', stage: 'MVP', horizon: 'Soon' }, details, start: slot.start, end: slot.end, tz: 'Europe/London', zoneName: 'London', zoneNameOf: (z: string) => z, zonePicked: false, onZone: noop, businessZone: 'America/Toronto', submitting: false, problem: null, onEdit: noop, onConfirm: noop })),
       inEn(h(SrBookingConfirmed, { booking: { ref: 'VR-AB12', start: slot.start, end: slot.end, tz: 'Europe/London', manageUrl: 'https://x/en/book-meeting#manage=t', telegramUrl: 'https://t.me/bot' }, zoneName: 'London', businessZone: 'America/Toronto', telegramUrl: 't', telegramHandle: 'sam_lee' })),
       inEn(h(SrManageBooking, { token: 't', tz: 'America/Toronto', zoneNameOf: (z: string) => z, view: async () => ({ ok: false as const, code: 'invalid' as const }), cancel: async () => 'failed' as const, telegramUrl: 't', onRebook: noop })),
     ].map(clean);
@@ -129,6 +129,9 @@ describe('English flow renders without Persian', () => {
       expect(html).not.toMatch(PERSIAN);
       expect(html).not.toMatch(BIDI);
     }
+    // A Canadian phone shown London time: the zone hint asks, in English.
+    expect(pages[7]).toContain('Your phone number is from Canada');
+    expect(pages[7]).toContain('Choose a time zone');
     const time = pages[4];
     expect(time).toContain('Times shown in');
     expect(time).toMatch(/\d{1,2}:\d{2} (AM|PM)/);

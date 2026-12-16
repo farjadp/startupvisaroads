@@ -153,6 +153,11 @@ export const flow = {
     passLabel: 'پیش‌نویس بلیت',
     notBooked: 'هنوز رزرو نشده',
     barHint: 'یک قدم مانده: تأیید کنید تا جلسه ثبت شود.',
+    zoneMismatch: (country: string, zone: string) =>
+      `شماره‌ی تلفن شما از ${country} است، ولی ساعت‌ها به وقت ${zone} نشان داده شده‌اند. اگر هنگام جلسه در ${country} هستید، منطقه‌ی زمانی را عوض کنید.`,
+    zoneSwitch: (zone: string) => `نمایش به وقت ${zone}`,
+    zonePick: 'انتخاب منطقه‌ی زمانی',
+    zoneKeep: 'همین درست است',
     b2bKind: 'نوع کسب‌وکار',
     b2bTopic: 'موضوع',
     when: 'زمان',

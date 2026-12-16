@@ -6,11 +6,13 @@
 // back to its step. Confirm keeps its place while sending (aria-disabled +
 // «در حال رزرو…», never unmounted, so focus stays on it).
 // ============================================================================
-import React from 'react';
-import { AlertCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertCircle, Globe2 } from 'lucide-react';
 import type { Answers, DetailsDraft } from '@/lib/booking/flow';
 import { normalisePhone, normaliseTelegram } from '@/lib/booking/schema';
 import { offsetLabel } from '@/lib/booking/time';
+import { dialOptions } from '@/lib/booking/dial-codes';
+import { zoneHint } from '@/lib/booking/zone-hint';
 import SrPerforation from '../../SrPerforation';
 import { GOLD, QUIET } from './ui';
 import SrTwoClocks from './SrTwoClocks';
@@ -29,6 +31,9 @@ export default function SrReviewStep({
   problem,
   onEdit,
   onConfirm,
+  zoneNameOf,
+  zonePicked,
+  onZone,
 }: {
   answers: Answers;
   labels: { route: string; stage: string; horizon: string };
@@ -37,6 +42,11 @@ export default function SrReviewStep({
   end: string;
   tz: string;
   zoneName: string;
+  /** Any zone's display name, for the switch button of the zone hint. */
+  zoneNameOf: (tz: string) => string;
+  /** The reader chose the zone by hand: no phone-country hint then. */
+  zonePicked: boolean;
+  onZone: (tz: string) => void;
   /** Our team's zone, for the second clock. */
   businessZone: string;
   submitting: boolean;
@@ -53,6 +63,9 @@ export default function SrReviewStep({
   const phone = normalisePhone(details.phone);
   const wa = details.whatsappSame ? phone : normalisePhone(details.whatsapp);
   const tg = normaliseTelegram(details.telegram);
+  const [hintKept, setHintKept] = useState(false);
+  const hint = zonePicked || hintKept ? null : zoneHint(phone, tz, t);
+  const country = hint ? (dialOptions(copy.locale).find((o) => o.iso === hint.iso)?.name ?? hint.iso) : '';
   const guests = (details.guests ?? []).map((g) => g.trim().toLowerCase()).filter(Boolean);
 
   const Row = ({ k, v, ltr = false }: { k: string; v: string; ltr?: boolean }) => (
@@ -104,6 +117,27 @@ export default function SrReviewStep({
         </div>
         <div className="px-5 pb-4 sm:px-7">
           <SrTwoClocks t={t} tz={tz} businessZone={businessZone} />
+          {/* The phone says another country than the zone on screen: ask once, with a way to switch. */}
+          {hint && (
+            <div role="status" className="mt-4 flex flex-col gap-3 rounded-sr-card border-s-4 border-sr-saffron bg-sr-blush-tint px-4 py-3">
+              <p className="flex gap-2 text-[13.5px] font-bold leading-[1.8] text-sr-mulberry-ink">
+                <Globe2 aria-hidden="true" className="mt-1 size-4 shrink-0 text-sr-gold-ink" />
+                {C.review.zoneMismatch(country, zoneName)}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => (hint.suggest ? onZone(hint.suggest) : onEdit(1))}
+                  className="inline-flex min-h-11 items-center rounded-full bg-sr-mulberry px-4 text-[13.5px] font-black text-white transition-colors hover:bg-sr-mulberry-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry"
+                >
+                  {hint.suggest ? C.review.zoneSwitch(zoneNameOf(hint.suggest)) : C.review.zonePick}
+                </button>
+                <button type="button" onClick={() => setHintKept(true)} className={QUIET}>
+                  {C.review.zoneKeep}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
         <div className="flex justify-end px-5 pb-4 sm:px-7">
           <button type="button" onClick={() => onEdit(1)} className={QUIET}>

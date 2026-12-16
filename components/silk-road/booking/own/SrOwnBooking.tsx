@@ -95,6 +95,8 @@ export default function SrOwnBooking({
   const [manage, setManage] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState('');
   const [focusQ, setFocusQ] = useState(0);
+  // A zone the reader picked by hand is never second-guessed by the phone-country hint.
+  const [zonePicked, setZonePicked] = useState(false);
   const idem = useRef<string>('');
   const heading = useRef<HTMLHeadingElement>(null);
   const doneHeading = useRef<HTMLHeadingElement>(null);
@@ -474,7 +476,10 @@ export default function SrOwnBooking({
                   day={s.day}
                   start={s.start}
                   takenNotice={takenBox}
-                  onZone={(z) => dispatch({ type: 'zone', tz: z })}
+                  onZone={(z) => {
+                    setZonePicked(true);
+                    dispatch({ type: 'zone', tz: z });
+                  }}
                   onDay={(d) => dispatch({ type: 'day', day: d })}
                   onSlot={(iso) => {
                     setProblem(null);
@@ -515,6 +520,12 @@ export default function SrOwnBooking({
                   end={(slots.status === 'ready' && slots.slots.find((x) => x.start === s.start)?.end) || new Date(Date.parse(s.start) + 60 * 60_000).toISOString()}
                   tz={tz}
                   zoneName={zoneName(tz)}
+                  zoneNameOf={zoneName}
+                  zonePicked={zonePicked}
+                  onZone={(z) => {
+                    setZonePicked(true);
+                    dispatch({ type: 'zone', tz: z });
+                  }}
                   businessZone={businessZone}
                   submitting={submitting}
                   problem={problemBox}
