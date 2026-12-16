@@ -196,3 +196,11 @@ describe('/en/team v2 (template 19 in English)', () => {
     expect((await render('team', 'fa')).endsWith(norm(renderToStaticMarkup(React.createElement(SrTeamPage))))).toBe(true);
   });
 });
+
+describe('/en/about v2 (template 19 in English)', () => {
+  it('keeps the live words, headings, links and the founder photo with its alt', async () => {
+    const v2 = await expectParity('about', 'about', 'id="about-title"');
+    expect(v2).toContain('alt="Farjad Pour Mohammad- Startup Mentor"');
+    expect(v2).toContain('farjad.png');
+  });
+});

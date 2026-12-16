@@ -27,7 +27,8 @@ import { faMeta } from '@/lib/fa/content';
 import SrPageLayout from '@/components/silk-road/SrPageLayout';
 import { SrAboutBoundary, SrAboutTeam } from '@/components/silk-road/about/SrAboutExtras';
 import { aboutPageV2 } from '@/lib/silk-road/about';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import SrAboutEn from '@/components/silk-road/company-en/SrAboutEn';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -48,6 +49,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
     }
     return <FaPageLayout page={faPage} trail={[{ name: 'درباره ما', path: faPage.path }]} />;
   }
+
+  // English v2 (template 19 in English): behind its own switch; off = the live page below.
+  if (siteV2TemplateFor(locale, 'about')) return <SrAboutEn />;
 
    return (
       <div className="w-full bg-[#F2F0E9] text-[#1a1a1a]">
