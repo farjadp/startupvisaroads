@@ -23,7 +23,8 @@ import { buildMetadata } from '@/lib/seo';
 import { setRequestLocale } from 'next-intl/server';
 import FaPnpHub from '@/components/fa/FaPnpHub';
 import SrPnpHub from '@/components/silk-road/guide/SrPnpHub';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import SrPnpHubEn from '@/components/silk-road/guide/SrPnpHubEn';
 import GuideJsonLd from '@/components/GuideJsonLd';
 import EntrepreneurComparison from '@/components/pnp/EntrepreneurComparison';
 import PnpStatusBoard from '@/components/pnp/PnpStatusBoard';
@@ -48,6 +49,17 @@ export default async function PNPPage({ params }: { params: Promise<{ locale: st
   if (locale === 'fa') {
     // Website v2 (C04 Silk Road), template 02: behind the v2 switch; off = the live hub.
     return siteV2For('fa') ? <SrPnpHub /> : <FaPnpHub />;
+  }
+
+  // Website v2, English (template 'pnpHub'): the live English hub in Silk, same
+  // words, headings, links and JSON-LD. Off: the page below, exactly as before.
+  if (siteV2TemplateFor(locale, 'pnpHub')) {
+    return (
+      <>
+        <GuideJsonLd path="/pnp" />
+        <SrPnpHubEn />
+      </>
+    );
   }
 
   return (
