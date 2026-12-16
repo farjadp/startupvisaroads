@@ -128,12 +128,15 @@ export type Limits = {
   perIpDay: number;
   /** New bookings the whole site takes in 24 hours; past it, the page offers Telegram. DEFAULT 10. */
   dailyCap: number;
+  /** Upcoming sessions one email may hold at once. DEFAULT 3. */
+  perEmail: number;
 };
 
 export function readLimits(env: Env = process.env): Limits {
   return {
     perIpDay: int(env.BOOKING_MAX_PER_IP_DAY, 3, 1, 50),
     dailyCap: int(env.BOOKING_DAILY_CAP, 10, 1, 500),
+    perEmail: int(env.BOOKING_MAX_PER_EMAIL, 3, 1, 20),
   };
 }
 

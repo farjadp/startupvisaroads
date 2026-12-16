@@ -180,9 +180,9 @@ export const flow: FlowCopy = {
     pendingTitle: 'The calendar was slow to answer',
     pending:
       'We do not know yet whether the meeting was created. If a Google invitation arrives within a few minutes, it was. You can press "Confirm and book" again; a second meeting will not be created.',
-    existsTitle: 'A session is already booked for this email',
+    existsTitle: 'This email already has several sessions booked',
     exists:
-      'Each email can hold one upcoming session. For another time, cancel the earlier one with the "Cancel or rebook" link in the Google invitation, or write to us on Telegram.',
+      'This email has reached the limit of upcoming sessions. To book another, cancel one with the "Cancel or rebook" link in its Google invitation, or write to us on Telegram.',
   },
 
   done: {

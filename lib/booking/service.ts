@@ -187,8 +187,8 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
 
   const pendingSince = new Date(now.getTime() - PENDING_TTL_MS);
   if ((await deps.store.liveOverlapping(start, end, pendingSince)).length) return { ok: false, code: 'taken' };
-  // One upcoming meeting per email (normalised to lower case by the schema): rebooking goes through the manage link.
-  if ((await deps.store.liveForEmail(req.details.email, now, pendingSince)).length) return { ok: false, code: 'exists' };
+  // At most limits.perEmail upcoming meetings per email (normalised to lower case by the schema).
+  if ((await deps.store.liveForEmail(req.details.email, now, pendingSince)).length >= limits.perEmail) return { ok: false, code: 'exists' };
   await deps.store.releaseStale(new Date(now.getTime() - PENDING_TTL_MS));
 
   const purgeAfter = new Date(end);
@@ -233,9 +233,9 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   }
   if (!row) return { ok: false, code: 'failed' };
 
-  // Two requests for one email racing past the check above: the older row keeps its booking.
+  // Requests for one email racing past the check above: the oldest perEmail rows keep their bookings.
   const sameEmail = await deps.store.liveForEmail(row.email, now, pendingSince);
-  if (sameEmail.length && sameEmail[0].id !== row.id) {
+  if (!sameEmail.slice(0, limits.perEmail).some((r) => r.id === row.id)) {
     await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'email-exists' });
     return { ok: false, code: 'exists' };
   }

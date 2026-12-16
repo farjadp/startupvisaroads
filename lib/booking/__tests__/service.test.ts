@@ -261,29 +261,37 @@ describe('abuse limits (security review H1)', () => {
   });
 });
 
-describe('one upcoming booking per email (security review H1c)', () => {
-  it('a second booking for the same email (any case) is refused while the first is upcoming', async () => {
+describe('upcoming bookings per email (security review H1c)', () => {
+  const at = (h: number, email = 'sara@example.com') => request({ start: `2026-12-16T${h}:00:00.000Z`, details: { ...request().details, email } });
+
+  it('one email may hold several upcoming sessions, up to BOOKING_MAX_PER_EMAIL (any case)', async () => {
     const { deps } = setup();
-    expect((await createBooking(request(), { ip: ip() }, deps)).ok).toBe(true);
-    const again = request({ start: '2026-12-16T16:00:00.000Z', details: { ...request().details, email: 'SARA@example.COM ' } });
-    expect(await createBooking(again, { ip: ip() }, deps)).toEqual({ ok: false, code: 'exists' });
+    deps.env = { ...ENV, BOOKING_MAX_PER_EMAIL: '2' };
+    expect((await createBooking(at(14), { ip: ip() }, deps)).ok).toBe(true);
+    expect((await createBooking(at(16, 'SARA@example.COM '), { ip: ip() }, deps)).ok).toBe(true);
+    expect(await createBooking(at(18), { ip: ip() }, deps)).toEqual({ ok: false, code: 'exists' });
+  });
+
+  it('defaults to 3 upcoming sessions per email', async () => {
+    const { deps } = setup();
+    for (const h of [14, 16, 18]) expect((await createBooking(at(h), { ip: ip() }, deps)).ok).toBe(true);
+    expect(await createBooking(at(20), { ip: ip() }, deps)).toEqual({ ok: false, code: 'exists' });
   });
 
   it('after a cancel the email can book again', async () => {
     const { deps } = setup();
-    const first = await createBooking(request(), { ip: ip() }, deps);
+    deps.env = { ...ENV, BOOKING_MAX_PER_EMAIL: '1' };
+    const first = await createBooking(at(14), { ip: ip() }, deps);
     if (!first.ok) throw new Error('first booking failed');
     const token = first.booking.manageUrl.split('#manage=')[1];
     expect(await cancelBooking(token, { ip: ip() }, deps)).toBe('cancelled');
-    expect((await createBooking(request({ start: '2026-12-16T16:00:00.000Z' }), { ip: ip() }, deps)).ok).toBe(true);
+    expect((await createBooking(at(16), { ip: ip() }, deps)).ok).toBe(true);
   });
 
-  it('two at once for one email on different slots: one booking', async () => {
+  it('racing requests for one email at the cap: only the cap is booked', async () => {
     const { deps, calendar } = setup();
-    const [a, b] = await Promise.all([
-      createBooking(request(), { ip: ip() }, deps),
-      createBooking(request({ start: '2026-12-16T16:00:00.000Z' }), { ip: ip() }, deps),
-    ]);
+    deps.env = { ...ENV, BOOKING_MAX_PER_EMAIL: '1' };
+    const [a, b] = await Promise.all([createBooking(at(14), { ip: ip() }, deps), createBooking(at(16), { ip: ip() }, deps)]);
     expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
     expect([...calendar.events.values()].filter((e) => !e.cancelled)).toHaveLength(1);
   });

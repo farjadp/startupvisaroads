@@ -97,7 +97,7 @@ Migration `20261215120000_booking_telegram` adds five nullable columns (`meetUrl
 |---|---|---|
 | Per IP (IPv6: per /64), 24 h | `BOOKING_MAX_PER_IP_DAY=3` | database count, holds across instances |
 | Site-wide new bookings, 24 h | `BOOKING_DAILY_CAP=10` | past it, the page shows a Telegram notice instead of the calendar |
-| Upcoming bookings per email | 1 | rebooking goes through the manage link |
+| Upcoming bookings per email | 3 (`BOOKING_MAX_PER_EMAIL`, 1–20) | past it, cancel one with the manage link |
 | Requests per IP, 10 min | 5 create / 60 slot reads | in memory, per instance |
 | Name | letters (Persian/Latin), spaces, `.'-`, 2–80 | no digits, `@` or web-address shapes |
 
