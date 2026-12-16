@@ -231,3 +231,21 @@ describe('/en/services v2', () => {
     expect((await render('services', 'fa')).endsWith(norm(renderToStaticMarkup(React.createElement(SrServicesPage))))).toBe(true);
   });
 });
+
+describe('/en/contact v2 (template 22 in English)', () => {
+  it('keeps the live words, headings, links and form fields; Persian unchanged', async () => {
+    const v1 = await render('contact', 'en');
+    const v2 = await expectParity('contact', 'contact', 'id="contact-title"');
+    // Same field names, placeholders and option values as the live form.
+    const fields = (h: string) => [...h.matchAll(/<(?:input|textarea|select)[^>]*name="([^"]+)"/g)].map((m) => m[1]).sort();
+    expect(fields(v2)).toEqual(fields(v1));
+    const placeholders = (h: string) => [...h.matchAll(/placeholder="([^"]+)"/g)].map((m) => m[1]).sort();
+    expect(placeholders(v2)).toEqual(placeholders(v1));
+    const options = (h: string) => [...h.matchAll(/<option[^>]*value="([^"]*)"/g)].map((m) => m[1]).sort();
+    expect(options(v2)).toEqual(options(v1));
+    expect(v2).toContain('method="post"');
+    expect(v2).not.toContain('ASH-2025');
+    const { default: SrContactPage } = await import('@/components/silk-road/contact/SrContactPage');
+    expect((await render('contact', 'fa')).endsWith(norm(renderToStaticMarkup(React.createElement(SrContactPage, { moments: [], team: [] }))))).toBe(true);
+  });
+});

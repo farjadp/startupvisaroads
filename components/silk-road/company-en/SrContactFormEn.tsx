@@ -1,0 +1,180 @@
+'use client';
+// ============================================================================
+// Component: components/silk-road/company-en/SrContactFormEn.tsx
+// The live English contact form (ContactEn.tsx) in Silk Road. Same fields,
+// names, placeholders and option values, same server action
+// (sendContactForm), lead source and trackLead call; nothing added to the
+// payload. What changes: visible labels tied to their fields, the live
+// required fields checked before sending (focus to the first one in error),
+// a pending state, a focused success block in place of the browser alert
+// (without the alert's placeholder reference number) and an error box with
+// Telegram. Until React hydrates the button stays disabled and the form
+// posts, never GETs: no personal data in a URL.
+// ============================================================================
+import React, { useEffect, useRef, useState, useTransition } from 'react';
+import { Send } from 'lucide-react';
+import { sendContactForm } from '@/app/[locale]/(public)/contact/actions';
+import { MAIN_CONTACT } from '@/content/contact';
+import { trackLead } from '@/lib/analytics';
+import { attachLeadSource } from '@/lib/lead-source';
+import { CONTACT_FIELDS_EN, CONTACT_OBJECTIVES_EN, contactErrorsEn, contactTopicEn, type ContactErrorsEn, type ContactFieldEn } from '@/lib/silk-road/contact-en';
+import SrField from '../SrField';
+import { goldPill, outlinePill, textLink } from '../buttons';
+
+const ERRORS: Record<ContactFieldEn, string> = {
+  name: 'Enter your name.',
+  email: 'Enter a valid email address, like name@example.com.',
+  phone: 'Enter a phone or WhatsApp number.',
+  brief: 'Tell us briefly about your business.',
+};
+
+export default function SrContactFormEn() {
+  const [state, setState] = useState<'idle' | 'done' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+  const [errs, setErrs] = useState<ContactErrorsEn>({});
+  const [objective, setObjective] = useState('');
+  const [pending, start] = useTransition();
+  const refs = {
+    name: useRef<HTMLInputElement>(null),
+    email: useRef<HTMLInputElement>(null),
+    phone: useRef<HTMLInputElement>(null),
+    brief: useRef<HTMLTextAreaElement>(null),
+  };
+  const doneRef = useRef<HTMLDivElement>(null);
+  const focusName = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+
+  useEffect(() => {
+    setObjective(contactTopicEn(new URLSearchParams(window.location.search).get('topic')));
+  }, []);
+
+  useEffect(() => {
+    if (state === 'done') doneRef.current?.focus();
+    if (state === 'idle' && focusName.current) {
+      focusName.current = false;
+      refs.name.current?.focus();
+    }
+    // refs are stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const get = (k: ContactFieldEn) => String(data.get(k) ?? '');
+    const found = contactErrorsEn({ name: get('name'), email: get('email'), phone: get('phone'), brief: get('brief') });
+    setErrs(found);
+    const first = CONTACT_FIELDS_EN.find((k) => found[k]);
+    if (first) return refs[first].current?.focus();
+    const source = attachLeadSource(data);
+    start(async () => {
+      const r = await sendContactForm(data);
+      if (r.success) trackLead('contact', 'en', r.eventId, source);
+      setMessage(r.success ? '' : r.message);
+      setState(r.success ? 'done' : 'error');
+    });
+  };
+
+  // Once a field shows its error, it clears as soon as the value passes.
+  const recheck = (field: ContactFieldEn) => (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (!errs[field]) return;
+    const v = e.currentTarget.value;
+    const sample = { name: 'x', email: 'a@b.c', phone: '1', brief: 'x', [field]: v };
+    if (!contactErrorsEn(sample)[field]) setErrs((p) => ({ ...p, [field]: undefined }));
+  };
+
+  if (state === 'done')
+    return (
+      <div ref={doneRef} role="status" tabIndex={-1} className="rounded-sr-panel border border-sr-saffron bg-sr-blush-tint p-6 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry">
+        <p className="text-lg font-black leading-[1.6] text-sr-mulberry">Application Received.</p>
+        <button
+          type="button"
+          onClick={() => {
+            focusName.current = true;
+            setErrs({});
+            setState('idle');
+          }}
+          className={`mt-4 ${outlinePill}`}
+        >
+          Send another message
+        </button>
+      </div>
+    );
+
+  const req = 'required';
+  return (
+    <form method="post" noValidate onSubmit={onSubmit} aria-busy={pending || undefined} className="grid gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SrField id="ct-name" name="name" label="Full Name" placeholder="Your Name" required requiredLabel={req} autoComplete="name" ref={refs.name} onInput={recheck('name')} error={errs.name ? ERRORS.name : undefined} />
+        <SrField id="ct-company" name="company" label="Company / Startup" placeholder="Current Venture" autoComplete="organization" />
+        <SrField
+          id="ct-email"
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          label="Email Address"
+          placeholder="email@domain.com"
+          required
+          requiredLabel={req}
+          ref={refs.email}
+          onInput={recheck('email')}
+          error={errs.email ? ERRORS.email : undefined}
+        />
+        <SrField
+          id="ct-phone"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          label="Phone / WhatsApp"
+          placeholder="+1 ..."
+          required
+          requiredLabel={req}
+          ref={refs.phone}
+          onInput={recheck('phone')}
+          error={errs.phone ? ERRORS.phone : undefined}
+        />
+      </div>
+      <SrField as="select" id="ct-objective" name="objective" label="Primary Objective" value={objective} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setObjective(e.currentTarget.value)}>
+        <option value="" disabled>
+          Select Pathway...
+        </option>
+        {CONTACT_OBJECTIVES_EN.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </SrField>
+      <SrField
+        as="textarea"
+        id="ct-brief"
+        name="brief"
+        rows={6}
+        maxLength={4000}
+        label="The Brief"
+        placeholder="Describe your business model, current traction, and capital availability..."
+        required
+        requiredLabel={req}
+        ref={refs.brief}
+        onInput={recheck('brief')}
+        error={errs.brief ? ERRORS.brief : undefined}
+      />
+      <div>
+        <button type="submit" disabled={pending || !hydrated} className={`${goldPill} disabled:cursor-wait disabled:opacity-60`}>
+          {pending ? 'Transmitting...' : 'Submit Inquiry'}
+          <Send aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </div>
+      {state === 'error' && (
+        <p role="alert" className="rounded-sr-card border border-sr-danger bg-white p-4 text-[14.5px] font-bold leading-[1.8] text-sr-danger">
+          Error: {message} You can also write to us on Telegram:{' '}
+          <a href={MAIN_CONTACT.telegram} target="_blank" rel="noopener noreferrer" className={textLink}>
+            {MAIN_CONTACT.telegramHandle}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      )}
+    </form>
+  );
+}
