@@ -19,7 +19,14 @@ export function isSiteV2(env: Env = process.env): boolean {
 
 /** The non-Persian locales switched to v2 by NEXT_PUBLIC_SITE_V2_LOCALES. */
 export function siteV2Locales(env: Env = process.env): string[] {
-  return (env.NEXT_PUBLIC_SITE_V2_LOCALES ?? '')
+  // Read through the literal process.env.NEXT_PUBLIC_SITE_V2_LOCALES so
+  // next build inlines it into server and client code alike: the build is the
+  // one source of truth (Dockerfile ARG). A lookup on the env object would be
+  // read again at request time on Cloud Run, where the runner image does not
+  // carry it, and pages rendered per request would fall back to v1 while
+  // prerendered ones showed v2 (the /fa/book-meeting 404 of 15 Dec 2026).
+  const raw = env === process.env ? process.env.NEXT_PUBLIC_SITE_V2_LOCALES : env.NEXT_PUBLIC_SITE_V2_LOCALES;
+  return (raw ?? '')
     .split(',')
     .map((item) => item.trim().toLowerCase())
     .filter((item) => item && item !== 'fa');
