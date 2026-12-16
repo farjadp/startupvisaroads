@@ -23,18 +23,25 @@ import SrBoundaryCard from '../SrBoundaryCard';
 import SrLatin from '../guide/SrLatin';
 import { goldPill, outlinePill, textLink } from '../buttons';
 import { SrPartnerBooking, SrPartnerCta, SrPartnerStickyBar } from './SrPartnerIsland';
-import { partnerWords as pw } from './words';
+import { partnerWords as pw, partnerWordsEn } from './words';
+import { SR_LTR_LEADING } from '../ltr-leading';
 
 const H2 = 'text-[26px] font-black leading-[1.45] text-sr-mulberry md:text-[30px]';
 const LEAD = 'mt-3 max-w-[62ch] text-base leading-[1.95] text-sr-ink md:text-[17px]';
 const BAND = 'px-4 md:px-[5.5%]';
 
-export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
+export default function SrPartnersPage({ copy, locale = 'fa' }: { copy: PartnerCopy; locale?: 'fa' | 'en' }) {
   const c = copy;
+  // English v2 (/en/partners): same layout, left to right; the copy is content/partners.ts.
+  const en = locale === 'en';
+  const w = en ? partnerWordsEn : pw;
+  const newWindow = en ? ` ${partnerWordsEn.newWindow}` : ' (در پنجره‌ی تازه)';
+  const arrow = en ? 'h-4 w-4' : 'h-4 w-4 -scale-x-100';
   return (
-    <article className="font-sr">
+    <article className={en ? `font-sr ${SR_LTR_LEADING}` : 'font-sr'}>
       <SrIceHero
-        crumbs={[{ label: 'خانه', href: '/' }, { label: pw.crumb }]}
+        crumbs={[{ label: en ? partnerWordsEn.home : 'خانه', href: '/' }, { label: w.crumb }]}
+        {...(en ? { navLabel: partnerWordsEn.breadcrumb } : {})}
         badge={<p className="text-[12.5px] font-extrabold text-sr-gold-ink">{c.eyebrow}</p>}
         title={
           <>
@@ -48,19 +55,19 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
         wrap="wide"
         actions={
           <>
-            <SrPartnerCta label={c.ctaBook} placement="hero" className={goldPill} />
+            <SrPartnerCta label={c.ctaBook} placement="hero" locale={locale} className={goldPill} />
             <a href="#how" className={outlinePill}>
               {c.ctaHow}
             </a>
           </>
         }
-        aside={<SrBoundaryCard id="pt-boundary" headingLevel="p" kicker={pw.boundaryTag} title={c.scope.do.items[3] ?? c.scope.do.items[0]} />}
+        aside={<SrBoundaryCard id="pt-boundary" headingLevel="p" kicker={w.boundaryTag} title={c.scope.do.items[3] ?? c.scope.do.items[0]} locale={locale} />}
       />
 
       {/* Who it is for: one audience, the live two lists. */}
       <section aria-labelledby="pt-for" className={`bg-white py-12 lg:py-16 ${BAND}`}>
         <h2 id="pt-for" className="sr-only">
-          {pw.forHeading}
+          {w.forHeading}
         </h2>
         <div className="mx-auto grid max-w-sr-wide gap-5 md:grid-cols-2">
           {[c.keep, c.build].map((l, k) => (
@@ -71,7 +78,7 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
                   <li key={x} className="flex items-start gap-3 text-[15px] leading-[1.9] text-sr-ink">
                     <span aria-hidden="true" className={`mt-[11px] size-2 shrink-0 rounded-full ${k ? 'bg-sr-saffron' : 'bg-sr-mulberry'}`} />
                     <span>
-                      <SrLatin text={x} />
+                      <SrLatin text={x} locale={locale} />
                     </span>
                   </li>
                 ))}
@@ -92,14 +99,14 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
             {c.handoff.steps.map((s, i) => (
               <Reveal as="li" key={s.title} delay={i * 0.06} className="flex flex-col rounded-sr-panel border border-sr-line-light bg-white p-5">
                 <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border-2 border-sr-saffron bg-sr-mulberry text-sm font-black text-sr-saffron">
-                  {(i + 1).toLocaleString('fa-IR')}
+                  {en ? String(i + 1) : (i + 1).toLocaleString('fa-IR')}
                 </span>
                 <h3 className="mt-3 text-base font-black leading-[1.6] text-sr-mulberry">{s.title}</h3>
                 <p className="mt-1.5 flex-1 text-sm leading-[1.9] text-sr-ink">
-                  <SrLatin text={s.body} />
+                  <SrLatin text={s.body} locale={locale} />
                 </p>
                 <p className="mt-3 self-start rounded-full bg-sr-blush px-3 py-1 text-xs font-extrabold text-sr-gold-ink">
-                  {s.lane === 'partner' ? c.handoff.partnerLane : s.lane === 'us' ? c.handoff.usLane : `${c.handoff.partnerLane} · ${c.handoff.usLane}`}
+                  {s.lane === 'partner' ? c.handoff.partnerLane : s.lane === 'us' ? c.handoff.usLane : `${c.handoff.partnerLane}${en ? ' + ' : ' · '}${c.handoff.usLane}`}
                 </p>
               </Reveal>
             ))}
@@ -123,19 +130,19 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg font-black text-sr-mulberry">{r.name}</h3>
                   <p className="text-[13px] font-bold text-sr-ink-muted">
-                    <SrLatin text={r.permit} />
+                    <SrLatin text={r.permit} locale={locale} />
                   </p>
                   <p className="mt-2 flex-1 text-sm leading-[1.9] text-sr-ink">
-                    <SrLatin text={r.gate} />
+                    <SrLatin text={r.gate} locale={locale} />
                   </p>
                   <div className="mt-3 flex flex-col text-[13px]">
                     <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className={textLink}>
                       {c.routes.source}:&nbsp;<bdi dir="ltr">{r.sourceLabel}</bdi>
-                      <span className="sr-only"> (در پنجره‌ی تازه)</span>
+                      <span className="sr-only">{newWindow}</span>
                     </a>
                     <Link href={r.href} className={textLink}>
                       {c.routes.guide}
-                      <ArrowUpRight aria-hidden="true" className="h-4 w-4 -scale-x-100" />
+                      <ArrowUpRight aria-hidden="true" className={arrow} />
                     </Link>
                   </div>
                 </div>
@@ -143,10 +150,10 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
             ))}
           </ul>
           <p className="mt-6 max-w-3xl rounded-sr-row border-s-4 border-sr-saffron bg-sr-blush-tint px-4 py-3 text-[15px] leading-[1.9] text-sr-ink">
-            <SrLatin text={c.routes.canada.text} />{' '}
+            <SrLatin text={c.routes.canada.text} locale={locale} />{' '}
             <a href={c.routes.canada.sourceUrl} target="_blank" rel="noopener noreferrer" className={textLink}>
               {c.routes.source}:&nbsp;<bdi dir="ltr">{c.routes.canada.sourceLabel}</bdi>
-              <span className="sr-only"> (در پنجره‌ی تازه)</span>
+              <span className="sr-only">{newWindow}</span>
             </a>
           </p>
         </div>
@@ -170,7 +177,7 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
                     <li key={x} className="flex items-start gap-3 text-[15px] leading-[1.9] text-sr-ink">
                       <Icon aria-hidden="true" className={`mt-1 h-5 w-5 shrink-0 ${ic}`} />
                       <span>
-                        <SrLatin text={x} />
+                        <SrLatin text={x} locale={locale} />
                       </span>
                     </li>
                   ))}
@@ -179,7 +186,7 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
             ))}
           </div>
           <p className="mt-5 max-w-[80ch] text-[13px] leading-[1.9] text-sr-ink-muted">
-            <SrLatin text={c.disclaimer} />
+            <SrLatin text={c.disclaimer} locale={locale} />
           </p>
         </div>
       </section>
@@ -204,13 +211,13 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
               copy={{
                 frameTitle: c.booking.frameTitle,
                 open: c.booking.open,
-                opening: bookingLabels.opening,
+                opening: en ? partnerWordsEn.opening : bookingLabels.opening,
                 tag: c.booking.label,
                 thirdParty: c.booking.note,
-                slow: bookingLabels.slow,
+                slow: en ? partnerWordsEn.slow : bookingLabels.slow,
                 newTab: c.booking.newTab,
-                newWindow: bookingLabels.newWindow,
-                skipFrame: bookingLabels.skipFrame,
+                newWindow: en ? partnerWordsEn.newWindow : bookingLabels.newWindow,
+                skipFrame: en ? partnerWordsEn.skipFrame : bookingLabels.skipFrame,
                 telegram: c.booking.telegram,
               }}
               email={MAIN_CONTACT.b2bEmail}
@@ -219,6 +226,7 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
               telegramLabel={c.booking.telegram}
               telegramHandle={MAIN_CONTACT.telegramHandle}
               fallback={c.booking.fallback}
+              locale={locale}
             />
           </div>
         </div>
@@ -241,7 +249,7 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
                   <h3 className="text-[16.5px] font-black text-sr-mulberry">{p.name}</h3>
                   <p className="text-[13.5px] font-bold text-sr-ink-muted">{p.role}</p>
                   <p className="mt-2 text-sm leading-[1.9] text-sr-ink">
-                    <SrLatin text={p.line} />
+                    <SrLatin text={p.line} locale={locale} />
                   </p>
                 </div>
               </Reveal>
@@ -250,10 +258,10 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
           <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
             <Link href="/team" className={textLink}>
               {c.who.teamLink}
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4 -scale-x-100" />
+              <ArrowUpRight aria-hidden="true" className={arrow} />
             </Link>
             <p className="text-sr-ink-muted">
-              <SrLatin text={c.who.entity} />
+              <SrLatin text={c.who.entity} locale={locale} />
             </p>
           </div>
         </div>
@@ -269,13 +277,13 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
             {c.faq.items.map((f) => (
               <details key={f.q} className="group rounded-sr-card border border-sr-line-light bg-sr-blush-tint px-5 open:border-sr-saffron open:bg-white">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-extrabold leading-[1.7] text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry [&::-webkit-details-marker]:hidden">
-                  <SrLatin text={f.q} />
+                  <SrLatin text={f.q} locale={locale} />
                   <span aria-hidden="true" className="font-sr-num text-2xl font-semibold text-sr-gold-ink transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none">
                     +
                   </span>
                 </summary>
                 <p className="pb-4 text-[15px] leading-[1.9] text-sr-ink">
-                  <SrLatin text={f.a} />
+                  <SrLatin text={f.a} locale={locale} />
                 </p>
               </details>
             ))}
@@ -285,14 +293,14 @@ export default function SrPartnersPage({ copy }: { copy: PartnerCopy }) {
             <div className="max-w-2xl">
               <h2 className="text-[24px] font-black leading-[1.5]">{c.final.title}</h2>
               <p className="mt-2 text-[15px] leading-[1.9] text-white/85">
-                <SrLatin text={c.final.body} />
+                <SrLatin text={c.final.body} locale={locale} />
               </p>
             </div>
-            <SrPartnerCta label={c.ctaBook} placement="final" className={`${goldPill} shrink-0 focus-visible:outline-sr-saffron`} />
+            <SrPartnerCta label={c.ctaBook} placement="final" locale={locale} className={`${goldPill} shrink-0 focus-visible:outline-sr-saffron`} />
           </div>
         </div>
       </section>
-      <SrPartnerStickyBar label={c.sticky} heroId="pt-title" />
+      <SrPartnerStickyBar label={c.sticky} heroId="pt-title" locale={locale} />
     </article>
   );
 }

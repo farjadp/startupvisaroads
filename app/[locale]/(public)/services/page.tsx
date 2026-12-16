@@ -24,7 +24,8 @@ import { permanentRedirect } from 'next/navigation';
 import { metaFor } from '@/lib/pageMeta';
 import { buildMetadata } from '@/lib/seo';
 import { faMeta } from '@/lib/fa/content';
-import { faServicesAvailable } from '@/lib/silk-road/site-v2';
+import { faServicesAvailable, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import SrServicesEn from '@/components/silk-road/company-en/SrServicesEn';
 import { page as faPage } from '@/content/fa/services';
 import SrServicesPage from '@/components/silk-road/SrServicesPage';
 import BookingCTA from '@/components/BookingCTA';
@@ -55,6 +56,8 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
     return <SrServicesPage />;
   }
   setRequestLocale(locale);
+  // English v2: behind its own switch (siteV2TemplateFor 'services'); off = the live page below.
+  if (siteV2TemplateFor(locale, 'services')) return <SrServicesEn />;
   return (
     <div className="w-full bg-[#F2F0E9] text-[#1a1a1a]">
 

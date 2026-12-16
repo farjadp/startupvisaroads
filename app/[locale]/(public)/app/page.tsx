@@ -12,7 +12,7 @@ import { ROUTES_V2 } from '@/lib/routes-v2';
 import { FUNDS } from '@/lib/funds';
 import { convert } from '@/lib/fx';
 import JsonLd from '@/components/JsonLd';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import AppShowcase, { type ShowcaseFacts } from '@/components/app-page/AppShowcase';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -75,7 +75,7 @@ export default async function AppPage({ params }: Props) {
           publisher: { '@type': 'Organization', name: 'Ashavid Inc.' },
         }}
       />
-      <AppShowcase locale={locale} facts={facts(locale)} variant={siteV2For(locale) ? 'silk' : 'ink'} />
+      <AppShowcase locale={locale} facts={facts(locale)} variant={siteV2TemplateFor(locale, 'app') ? 'silk' : 'ink'} />
     </>
   );
 }

@@ -11,7 +11,8 @@ import { metaFor } from '@/lib/pageMeta';
 import { buildMetadata } from '@/lib/seo';
 import FaTeam from '@/components/fa/FaTeam';
 import SrTeamPage from '@/components/silk-road/about/SrTeamPage';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import SrTeamEn from '@/components/silk-road/company-en/SrTeamEn';
 import { page as faPage } from '@/content/fa/team';
 import { faMeta } from '@/lib/fa/content';
 import { TEAM_MEMBERS } from '@/content/team';
@@ -34,6 +35,9 @@ export default async function TeamPage({ params }: Props) {
   if (locale === 'fa') {
     return siteV2For(locale) ? <SrTeamPage /> : <FaTeam />;
   }
+
+  // English v2 (template 19 in English): behind its own switch; off = the live page below.
+  if (siteV2TemplateFor(locale, 'team')) return <SrTeamEn />;
 
   return (
     <div className="w-full bg-[#F2F0E9] text-[#1a1a1a]">
