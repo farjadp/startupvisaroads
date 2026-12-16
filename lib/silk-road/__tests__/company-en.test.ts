@@ -204,3 +204,18 @@ describe('/en/about v2 (template 19 in English)', () => {
     expect(v2).toContain('farjad.png');
   });
 });
+
+describe('/en/mentorship v2 (template 05 in English)', () => {
+  it('keeps the live words, headings, links; twelve members; no stock portraits', async () => {
+    const v2 = await expectParity('mentorship', 'mentorship', 'id="mentorship-title"');
+    const { MENTORSHIP_TEAM_EN } = await import('@/content/mentorship-en');
+    expect(MENTORSHIP_TEAM_EN).toHaveLength(12);
+    expect(v2).not.toContain('images.unsplash.com');
+  });
+
+  it('the live page still reads the same roster (moved, not changed)', async () => {
+    const v1 = await render('mentorship', 'en');
+    const { MENTORSHIP_TEAM_EN } = await import('@/content/mentorship-en');
+    for (const m of MENTORSHIP_TEAM_EN) expect(v1).toContain(`alt="${m.name}"`);
+  });
+});

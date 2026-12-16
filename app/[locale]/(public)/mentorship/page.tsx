@@ -21,13 +21,15 @@ import { buildMetadata } from '@/lib/seo';
 import { setRequestLocale } from 'next-intl/server';
 import FaPageLayout from '@/components/fa/FaPageLayout';
 import SrPageLayout from '@/components/silk-road/SrPageLayout';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import SrMentorshipEn from '@/components/silk-road/company-en/SrMentorshipEn';
 import { mentorshipStops } from '@/lib/silk-road/itinerary';
 import { suvPillarStatus } from '@/content/fa/suv-status';
 import { page as faPage } from '@/content/fa/mentorship';
 import { faMeta } from '@/lib/fa/content';
 import BookingCTA from '@/components/BookingCTA';
 import PartnerBand from '@/components/partners/PartnerBand';
+import { MENTORSHIP_TEAM_EN } from '@/content/mentorship-en';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -59,82 +61,12 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
     return <FaPageLayout page={faPage} trail={trail} />;
   }
 
+  // English v2 (template 05 in English): behind its own switch; off = the live page below.
+  if (siteV2TemplateFor(locale, 'mentorship')) return <SrMentorshipEn />;
+
   
-  // Data: The Full Team Roster
-  const team = [
-    {
-      name: 'Arash Raeitian',
-      role: 'Startup Evaluation',
-      bio: 'Lead assessor for business viability and program eligibility. Ensures concepts meet the "Innovation" criteria.',
-      image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1887&auto=format&fit=crop'
-    },
-    {
-      name: 'Mohammad Bostanian',
-      role: 'Technical Lead',
-      bio: 'Oversees technical due diligence, product architecture reviews, and R&D feasibility analysis.',
-      image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop'
-    },
-    {
-      name: 'Hadi Rad',
-      role: 'Entrepreneurship Committee',
-      bio: 'Guiding founders on mindset, leadership, and the psychological resilience required for global expansion.',
-      image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1887&auto=format&fit=crop'
-    },
-    {
-      name: 'Erfan Nikbakht',
-      role: 'Risk & Investment',
-      bio: 'Specialist in risk mitigation strategies and structuring deals to meet investor compliance standards.',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1887&auto=format&fit=crop'
-    },
-    {
-      name: 'Yazdan Salehi',
-      role: 'Business Development',
-      bio: 'Architecting go-to-market strategies and strategic partnerships for North American market entry.',
-      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1887&auto=format&fit=crop'
-    },
-    {
-      name: 'Farjad',
-      role: 'Product Strategy (CSO)',
-      bio: 'Defining product roadmaps and aligning MVP features with market demands and user needs.',
-      image: 'https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=2070&auto=format&fit=crop'
-    },
-    {
-      name: 'Mohsen',
-      role: 'Legal Advisor',
-      bio: 'Ensuring corporate governance and regulatory compliance throughout the structuring process.',
-      image: 'https://images.unsplash.com/photo-1558222218-b7b54eede3f3?q=80&w=1887&auto=format&fit=crop'
-    },
-    {
-      name: 'Mohammadreza',
-      role: 'Financial Analyst',
-      bio: 'Building robust 5-year financial models, cash flow projections, and valuation assessments.',
-      image: 'https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?q=80&w=2080&auto=format&fit=crop'
-    },
-    {
-      name: 'Mohammad Ali',
-      role: 'Market Research',
-      bio: 'Conducting deep-dive market analysis (TAM/SAM/SOM) and competitive landscape auditing.',
-      image: 'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?q=80&w=2070&auto=format&fit=crop'
-    },
-    {
-      name: 'Pouria',
-      role: 'Operations Manager',
-      bio: 'Streamlining execution, timeline management, and ensuring seamless delivery of client milestones.',
-      image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1887&auto=format&fit=crop'
-    },
-    {
-      name: 'Iman',
-      role: 'VC Relations',
-      bio: 'Managing relationships with Venture Capital firms and Angel Groups to facilitate introductions.',
-      image: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?q=80&w=1887&auto=format&fit=crop'
-    },
-    {
-      name: 'Meysam',
-      role: 'Scale-Up Mentor',
-      bio: 'Advising post-revenue startups on growth hacking, scaling teams, and international acquisition.',
-      image: 'https://images.unsplash.com/photo-1463453091185-61582044d556?q=80&w=2070&auto=format&fit=crop'
-    },
-  ];
+  // Data: The Full Team Roster (content/mentorship-en.ts)
+  const team = MENTORSHIP_TEAM_EN;
 
   return (
     <div className="w-full bg-[#F2F0E9] text-[#1a1a1a]">
