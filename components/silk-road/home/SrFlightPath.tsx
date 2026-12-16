@@ -81,12 +81,20 @@ export default function SrFlightPath({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // The photo's slow zoom reads the same choice from the hero section.
+  // The photo's slow zoom reads the same choice from the hero section, and
+  // the skills ticker under the hero reads it from <html> (data-sr-motion),
+  // so one press pauses every moving part of the home (WCAG 2.2.2).
   useEffect(() => {
     const hero = root.current?.closest<HTMLElement>('[data-sr-hero]');
-    if (!hero) return;
-    if (choice === 'auto') hero.removeAttribute('data-motion');
-    else hero.setAttribute('data-motion', choice);
+    const html = document.documentElement;
+    if (choice === 'auto') {
+      hero?.removeAttribute('data-motion');
+      html.removeAttribute('data-sr-motion');
+    } else {
+      hero?.setAttribute('data-motion', choice);
+      html.setAttribute('data-sr-motion', choice);
+    }
+    return () => html.removeAttribute('data-sr-motion');
   }, [choice]);
 
   useEffect(() => {

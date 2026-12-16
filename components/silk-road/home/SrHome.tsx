@@ -163,7 +163,7 @@ export default function SrHome({
 
       {/* 2. TICKER — the skills, a thin band under the hero (decorative, as live) */}
       <div className="overflow-hidden border-y border-sr-navy/10 bg-sr-mist py-4" dir="ltr" aria-hidden="true">
-        <div className="flex animate-marquee gap-16 whitespace-nowrap motion-reduce:animate-none">
+        <div className="flex animate-marquee gap-16 whitespace-nowrap hover:[animation-play-state:paused] motion-reduce:animate-none [[data-sr-motion=off]_&]:[animation-play-state:paused]">
           {[...t.ticker, ...t.ticker].map((item, i) => (
             <span key={i} className="font-sr text-2xl font-black text-sr-navy/20 md:text-3xl">
               {item}

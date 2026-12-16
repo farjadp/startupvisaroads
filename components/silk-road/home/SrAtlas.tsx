@@ -174,9 +174,11 @@ export default function SrAtlas({
               ) : (
                 <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-sr-mulberry to-sr-mulberry-deep" />
               )}
-              {/* .sr-strip::after — plus, on a closed phone row, a flat dim so the name reads over the photo. */}
+              {/* .sr-strip::after — plus, on a phone, a flat dim so the words read over the photo: light on a
+                  closed row (the name only), heavier on the open card, whose body text sits mid-photo where the
+                  strip scrim is at its lightest (design QA H4, 16 Dec 2026). */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-sr-strip-scrim" />
-              {!isOpen && <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-sr-night/40 lg:hidden" />}
+              <div aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 lg:hidden ${isOpen ? 'bg-sr-night/60' : 'bg-sr-night/40'}`} />
 
               <button
                 ref={(el) => {
