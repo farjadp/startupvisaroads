@@ -11,21 +11,21 @@ import React from 'react';
 import Link from 'next/link';
 import type { CaseFilters, CaseListItem } from '@/lib/case-studies/public';
 import { CASE_OUTCOMES, isFavourable, type CaseOutcome } from '@/lib/case-studies/outcomes';
-import { COPY } from '@/components/case-studies/copy';
+import { COPY, type Lang } from '@/components/case-studies/copy';
 import SrIceHero from '../SrIceHero';
 import SrEmptyState from '../SrEmptyState';
 import Reveal from '@/components/fa/motion/Reveal';
 import SrCaseFeature from './SrCaseFeature';
 import SrCaseCard from './SrCaseCard';
-import { caseWords, routeLabelFa } from './words';
+import { caseWordsFor, routeLabelFor } from './words';
 import { focusNavy } from '../journal/ui';
 
-export function caseIndexHref(f: CaseFilters): string {
+export function caseIndexHref(f: CaseFilters, lang: Lang = 'fa'): string {
   const qs = new URLSearchParams();
   if (f.route) qs.set('route', f.route);
   if (f.outcome) qs.set('outcome', f.outcome);
   const s = qs.toString();
-  return `/fa/case-studies${s ? `?${s}` : ''}`;
+  return `/${lang}/case-studies${s ? `?${s}` : ''}`;
 }
 
 /** The same derivation as the live CaseIndex (spec 13 §5a). Pure, tested. */
@@ -66,8 +66,10 @@ function Shape({ outcome }: { outcome: CaseOutcome }) {
   return <span aria-hidden="true" className={`h-2.5 w-2.5 flex-none border-2 border-current ${isFavourable(outcome) ? 'rounded-full' : 'bg-current'}`} />;
 }
 
-export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; filters: CaseFilters }) {
-  const t = COPY.fa;
+export default function SrCaseIndex({ all, filters, lang = 'fa' }: { all: CaseListItem[]; filters: CaseFilters; /** `en`: /en/case-studies (siteV2TemplateFor('en', 'cases')). */ lang?: Lang }) {
+  const t = COPY[lang];
+  const en = lang === 'en';
+  const caseWords = caseWordsFor(lang);
   const { routes, outcomes, items, filtered, mixedTypes } = deriveIndex(all, filters);
   const anySample = all.some((i) => i.sample);
   const [feature, ...rest] = items;
@@ -78,6 +80,7 @@ export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; fil
         compact
         wrap="wide"
         crumbs={[{ label: caseWords.home, href: '/' }, { label: caseWords.crumb }]}
+        {...(en ? { crumbLabel: 'Breadcrumb' } : {})}
         badge={<p className="text-[13px] font-extrabold text-sr-gold-ink">{t.kicker}</p>}
         title={t.h1}
         titleId="cs-title"
@@ -87,7 +90,7 @@ export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; fil
             <p>{t.hubNote}</p>
             <p>
               {caseWords.dataReportsLead}
-              <Link href="/fa/data-reports" className={`relative font-bold text-sr-gold-ink underline underline-offset-4 after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] hover:text-sr-mulberry ${focusNavy}`}>
+              <Link href={`/${lang}/data-reports`} className={`relative font-bold text-sr-gold-ink underline underline-offset-4 after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] hover:text-sr-mulberry ${focusNavy}`}>
                 {caseWords.dataReportsLink}
               </Link>
             </p>
@@ -110,12 +113,12 @@ export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; fil
           <div className="mx-auto flex max-w-sr-wide flex-col gap-3.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
             {routes.length > 1 && (
               <Group label={t.route}>
-                <Chip href={caseIndexHref({ ...filters, route: null })} current={!filters.route}>
+                <Chip href={caseIndexHref({ ...filters, route: null }, lang)} current={!filters.route}>
                   {t.all}
                 </Chip>
                 {routes.map((r) => (
-                  <Chip key={r} href={caseIndexHref({ ...filters, route: r })} current={filters.route === r}>
-                    {routeLabelFa(r)}
+                  <Chip key={r} href={caseIndexHref({ ...filters, route: r }, lang)} current={filters.route === r}>
+                    {routeLabelFor(r, lang)}
                   </Chip>
                 ))}
               </Group>
@@ -123,11 +126,11 @@ export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; fil
             <div className="flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
               {outcomes.length > 0 && (
                 <Group label={t.outcome}>
-                  <Chip href={caseIndexHref({ ...filters, outcome: null })} current={!filters.outcome}>
+                  <Chip href={caseIndexHref({ ...filters, outcome: null }, lang)} current={!filters.outcome}>
                     {t.all}
                   </Chip>
                   {outcomes.map((o) => (
-                    <Chip key={o} href={caseIndexHref({ ...filters, outcome: o })} current={filters.outcome === o}>
+                    <Chip key={o} href={caseIndexHref({ ...filters, outcome: o }, lang)} current={filters.outcome === o}>
                       <Shape outcome={o} />
                       {t.outcomeLabel[o]}
                     </Chip>
@@ -151,11 +154,11 @@ export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; fil
             <p className="text-sr-ink-muted">{t.empty}</p>
           ) : items.length === 0 ? (
             <div className="mx-auto max-w-[560px]">
-              <SrEmptyState headingLevel={2} art="route" title={t.filteredEmpty} body={caseWords.emptyBody} action={{ label: t.clearFilters, href: '/fa/case-studies' }} />
+              <SrEmptyState headingLevel={2} art="route" title={t.filteredEmpty} body={caseWords.emptyBody} action={{ label: t.clearFilters, href: `/${lang}/case-studies` }} />
             </div>
           ) : (
             <>
-              <SrCaseFeature item={feature} />
+              {en ? <SrCaseFeature item={feature} lang="en" /> : <SrCaseFeature item={feature} />}
               {rest.length > 0 && (
                 <section aria-labelledby="cs-other-title" className="mt-7">
                   <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-3">
@@ -171,7 +174,7 @@ export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; fil
                     {rest.map((item, i) => (
                       <li key={item.id}>
                         <Reveal delay={Math.min(i, 5) * 0.06} className="h-full">
-                          <SrCaseCard item={item} showType={mixedTypes} />
+                          {en ? <SrCaseCard item={item} showType={mixedTypes} lang="en" /> : <SrCaseCard item={item} showType={mixedTypes} />}
                         </Reveal>
                       </li>
                     ))}
@@ -183,7 +186,7 @@ export default function SrCaseIndex({ all, filters }: { all: CaseListItem[]; fil
               )}
               {filtered && (
                 <p className="mt-6">
-                  <Link href="/fa/case-studies" className={`inline-flex min-h-11 items-center rounded-sm text-[13px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${focusNavy}`}>
+                  <Link href={`/${lang}/case-studies`} className={`inline-flex min-h-11 items-center rounded-sm text-[13px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry ${focusNavy}`}>
                     {t.clearFilters}
                   </Link>
                 </p>

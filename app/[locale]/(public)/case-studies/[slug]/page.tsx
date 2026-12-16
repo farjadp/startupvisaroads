@@ -11,7 +11,8 @@ import { setRequestLocale } from 'next-intl/server';
 import JsonLd from '@/components/JsonLd';
 import CaseView from '@/components/case-studies/CaseView';
 import SrCaseView from '@/components/silk-road/cases/SrCaseView';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SR_LTR_LEADING } from '@/components/silk-road/ltr-leading';
 import { buildMetadata, clampDescription, faqJsonLd } from '@/lib/seo';
 import { findRedirectTarget, getPair, getPublished, listPublished, type CaseLocale } from '@/lib/case-studies/public';
 import { caseAlternates, caseArticleJsonLd, caseBreadcrumbJsonLd, caseReviewedPageJsonLd } from '@/lib/case-studies/seo';
@@ -56,9 +57,9 @@ export default async function CaseStudyPage({ params }: Args) {
     notFound();
   }
 
-  // v2 only: other cases on the same route (one indexed read, fails soft to []).
-  const v2 = siteV2For(locale);
-  const related = v2 ? (await listPublished({ locale, route: c.route })).filter((r) => r.slug !== c.slug).slice(0, 3) : [];
+  // v2 only: other cases on the same route (one indexed read, fails soft to []). Persian only: the English v2 page has no related row.
+  const v2 = siteV2TemplateFor(locale, 'cases');
+  const related = v2 && locale === 'fa' ? (await listPublished({ locale, route: c.route })).filter((r) => r.slug !== c.slug).slice(0, 3) : [];
 
   return (
     <>
@@ -81,7 +82,17 @@ export default async function CaseStudyPage({ params }: Args) {
           faqJsonLd(c.faq, locale),
         ]}
       />
-      {v2 ? <SrCaseView c={c} related={related} /> : <CaseView c={c} />}
+      {v2 ? (
+        locale === 'en' ? (
+          <div className={SR_LTR_LEADING}>
+            <SrCaseView c={c} related={related} />
+          </div>
+        ) : (
+          <SrCaseView c={c} related={related} />
+        )
+      ) : (
+        <CaseView c={c} />
+      )}
     </>
   );
 }

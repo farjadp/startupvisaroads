@@ -25,6 +25,7 @@ export default function SrIceHero({
   aside,
   compact = false,
   wrap = 'page',
+  crumbLabel = 'مسیر صفحه',
 }: {
   crumbs: IceCrumb[];
   /** Kicker or chip above the h1 (live eyebrow text). */
@@ -39,6 +40,8 @@ export default function SrIceHero({
   compact?: boolean;
   /** `page` 1160 (19, 21, 22) or `wide` 1240 (13). */
   wrap?: 'page' | 'wide';
+  /** The breadcrumb nav's accessible name (English pages pass their own). */
+  crumbLabel?: string;
 }) {
   return (
     <section
@@ -51,7 +54,7 @@ export default function SrIceHero({
         }`}
       >
         <div className={`flex min-w-0 flex-col ${compact ? 'max-w-[760px] gap-1.5' : 'gap-3'}`}>
-          <nav aria-label="مسیر صفحه" className="text-[13px] font-bold text-sr-gold-ink">
+          <nav aria-label={crumbLabel} className="text-[13px] font-bold text-sr-gold-ink">
             <ol className="flex flex-wrap items-center gap-2">
               {crumbs.map((c, i) => (
                 <React.Fragment key={c.label}>
