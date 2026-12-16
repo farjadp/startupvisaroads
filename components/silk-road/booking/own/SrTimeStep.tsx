@@ -22,6 +22,7 @@ import { groupByDay, workingDayKeys, type Interval } from '@/lib/booking/slots';
 import { addDays, dateKeyIn, noonOf, offsetLabel, rowOf, weekdayOf, weekRows, dayForWeek } from '@/lib/booking/time';
 import { msToNextMinute } from '@/lib/silk-road/booking';
 import { GOLD, PRIMARY, QUIET, RING } from './ui';
+import SrTwoClocks from './SrTwoClocks';
 import { useBookingCopy } from './copy';
 
 /** `open`: working-hour windows from the server, to tell a closed day from a full one (absent = unknown → «پر»). */
@@ -455,6 +456,24 @@ export default function SrTimeStep({
               ? `${C.time.chosen(fmt.when(chosen, tz))}${tz !== businessZone ? ` · ${C.time.toronto(fmt.time(chosen, businessZone))}` : ''}`
               : ''}
           </p>
+          {chosen !== null && (
+            <div className="-mt-2 flex flex-col gap-2">
+              <SrTwoClocks t={chosen} tz={tz} businessZone={businessZone} />
+              <p className="flex flex-wrap items-center gap-x-2 text-[12.5px] font-bold leading-[1.8] text-sr-ink-muted">
+                {C.time.zoneCheck}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoneOpen(true);
+                    requestAnimationFrame(() => zoneSelect.current?.focus());
+                  }}
+                  className={`${QUIET} min-h-11 text-[12.5px]`}
+                >
+                  {C.time.zoneChange}
+                </button>
+              </p>
+            </div>
+          )}
         </>
       )}
 

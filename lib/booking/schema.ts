@@ -29,10 +29,17 @@ export const ROUTE_KEYS = [
   'israel',
   'unsure',
 ] as const;
-/** which-path «business» answers, plus investor. */
-export const STAGE_KEYS = ['revenue', 'mvp', 'idea', 'none', 'investor'] as const;
-/** which-path «horizon» answers. */
-export const HORIZON_KEYS = ['urgent', 'medium', 'long'] as const;
+/** which-path «business» answers, plus investor; then the B2B door's «kind of business» answers. */
+export const PERSON_STAGE_KEYS = ['revenue', 'mvp', 'idea', 'none', 'investor'] as const;
+export const B2B_STAGE_KEYS = ['b2b-advisor', 'b2b-agency', 'b2b-incubator', 'b2b-company', 'b2b-other'] as const;
+export const STAGE_KEYS = [...PERSON_STAGE_KEYS, ...B2B_STAGE_KEYS] as const;
+/** which-path «horizon» answers; then the B2B door's «topic» answers (stored in the same column). */
+export const PERSON_HORIZON_KEYS = ['urgent', 'medium', 'long'] as const;
+export const B2B_HORIZON_KEYS = ['b2b-partner', 'b2b-clients', 'b2b-team', 'b2b-other'] as const;
+export const HORIZON_KEYS = [...PERSON_HORIZON_KEYS, ...B2B_HORIZON_KEYS] as const;
+
+/** A booking from the B2B door (a business, firm or partner) rather than a founder for themselves. */
+export const isBusinessKey = (v: string | undefined | null) => typeof v === 'string' && v.startsWith('b2b-');
 
 /** Languages the booking flow speaks. */
 export const BOOKING_LOCALES = ['fa', 'en'] as const;
@@ -128,7 +135,9 @@ export const intakeSchema = z.object({
   stage: z.enum(STAGE_KEYS, 'stage'),
   horizon: z.enum(HORIZON_KEYS, 'horizon'),
   note: z.string().trim().max(1000, 'note').optional().default(''),
-});
+})
+  // Both answers come from one door: a B2B kind of business goes with a B2B topic, and a founder's stage with a «when».
+  .refine((x) => isBusinessKey(x.stage) === isBusinessKey(x.horizon), { message: 'horizon', path: ['horizon'] });
 
 export const detailsSchema = z
   .object({

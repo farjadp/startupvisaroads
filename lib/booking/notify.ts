@@ -17,7 +17,8 @@
 // ============================================================================
 import { flow } from '@/content/fa/booking';
 import { SITE_URL } from '@/lib/seo';
-import { HORIZON_OPTIONS, labelOf, ROUTE_OPTIONS, STAGE_OPTIONS } from '@/content/fa/booking-options';
+import { ALL_HORIZON_OPTIONS, ALL_STAGE_OPTIONS, labelOf, ROUTE_OPTIONS } from '@/content/fa/booking-options';
+import { isBusinessKey } from './schema';
 import type { Notifier } from './service';
 import { errorCode } from './calendar';
 import type { BookingRow } from './store';
@@ -48,9 +49,10 @@ export function teamNotice(b: BookingRow, kind: 'booked' | 'cancelled', siteUrl:
     b.inviteeTz !== 'America/Toronto' ? `🌍 ${b.inviteeTz}: ${when(b.inviteeTz)}` : '',
     `👤 ${first(b.name)}`,
     b.locale === 'en' ? '🌐 رزرو از سایت انگلیسی؛ جلسه به انگلیسی' : '',
+    isBusinessKey(b.stage) ? '🏢 B2B: جلسه برای یک کسب‌وکار یا همکار' : '',
     `🧭 مقصد: ${labelOf(ROUTE_OPTIONS, b.route)}`,
-    `💼 وضعیت: ${labelOf(STAGE_OPTIONS, b.stage)}`,
-    `⏳ بازه: ${labelOf(HORIZON_OPTIONS, b.horizon)}`,
+    isBusinessKey(b.stage) ? `🏢 نوع کسب‌وکار: ${labelOf(ALL_STAGE_OPTIONS, b.stage)}` : `💼 وضعیت: ${labelOf(ALL_STAGE_OPTIONS, b.stage)}`,
+    isBusinessKey(b.horizon) ? `💬 موضوع: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}` : `⏳ بازه: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}`,
     `📝 یادداشت: ${b.note ? 'دارد' : 'ندارد'}`,
     `🎥 Meet: ${b.meetUrl ?? 'در دعوت‌نامه‌ی گوگل'}`,
     b.telegramChatId ? '🔔 یادآوری تلگرام: وصل است' : '',

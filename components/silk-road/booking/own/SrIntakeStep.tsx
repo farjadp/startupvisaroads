@@ -8,9 +8,9 @@
 // next question's heading after a tap, never on load.
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Building2, Check, ChevronDown, UserRound } from 'lucide-react';
 import { splitRoutes, type Option } from '@/content/fa/booking-options';
-import type { Answers, Question } from '@/lib/booking/flow';
+import type { Answers, Audience, Question } from '@/lib/booking/flow';
 import { CARD, ON, OFF } from '../../SrChoiceCard';
 import { RING, PRIMARY } from './ui';
 import { useBookingCopy } from './copy';
@@ -20,6 +20,9 @@ export type IntakeOptions = {
   stage: Option<string>[];
   horizon: Option<string>[];
   horizonTitle: string;
+  /** The B2B door's two lists (kind of business, topic). */
+  b2bStage: Option<string>[];
+  b2bTopic: Option<string>[];
 };
 
 const KEYS = ['route', 'stage', 'horizon'] as const;
@@ -31,6 +34,7 @@ export default function SrIntakeStep({
   remembered,
   options,
   onAnswer,
+  onAudience,
   onQuestion,
   onNote,
   onNext,
@@ -42,6 +46,7 @@ export default function SrIntakeStep({
   remembered: string | null;
   options: IntakeOptions;
   onAnswer: (key: (typeof KEYS)[number], value: string) => void;
+  onAudience: (a: Audience) => void;
   onQuestion: (q: Question) => void;
   onNote: (v: string) => void;
   onNext: () => void;
@@ -58,12 +63,47 @@ export default function SrIntakeStep({
     (noteRef.current ?? qHeading.current)?.focus({ preventScroll: false });
   }, [focusQuestion]);
 
-  const titles = [C.intake.route, C.intake.stage, options.horizonTitle];
-  const lists = [options.route, options.stage, options.horizon];
+  const b2b = answers.audience === 'business';
+  const titles = b2b ? [C.intake.b2bRoute, C.intake.b2bStage, C.intake.b2bTopic] : [C.intake.route, C.intake.stage, options.horizonTitle];
+  const lists = b2b ? [options.route, options.b2bStage, options.b2bTopic] : [options.route, options.stage, options.horizon];
+  const doors: { value: Audience; label: string; detail: string; Icon: typeof UserRound }[] = [
+    { value: 'person', label: C.intake.doorPerson, detail: C.intake.doorPersonDetail, Icon: UserRound },
+    { value: 'business', label: C.intake.doorBusiness, detail: C.intake.doorBusinessDetail, Icon: Building2 },
+  ];
   const answered = KEYS.map((k, i) => ({ k, i, label: lists[i].find((o) => o.value === answers[k])?.label })).filter((a) => a.label);
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Two doors (B2B): a founder for themselves, or a business. Switching keeps the destination and note. */}
+      <fieldset className="m-0 min-w-0 border-0 p-0">
+        <legend className="mb-2 text-[13.5px] font-black text-sr-mulberry">{C.intake.doorTitle}</legend>
+        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:gap-2.5">
+          {doors.map(({ value, label, detail, Icon }) => {
+            const on = answers.audience === value;
+            return (
+              <li key={value}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onAudience(value)}
+                  className={`flex h-full w-full items-start gap-3 rounded-sr-card border-[1.5px] px-3 py-3 text-start transition-colors duration-150 motion-reduce:transition-none sm:px-4 ${
+                    on ? 'border-sr-mulberry bg-sr-mulberry text-white' : 'border-sr-control-edge bg-white text-sr-mulberry-ink hover:border-sr-mulberry'
+                  } ${RING}`}
+                >
+                  <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full ${on ? 'bg-sr-saffron text-sr-mulberry-deep' : 'bg-sr-blush text-sr-gold-ink'}`}>
+                    <Icon className="size-[18px]" />
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-[15px] font-black leading-[1.5]">{label}</span>
+                    <span className={`text-[12.5px] font-medium leading-[1.6] ${on ? 'text-white/80' : 'text-sr-ink-muted'}`}>{detail}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </fieldset>
+
       {(prefilled || remembered) && (
         <p className="rounded-sr-card border-s-[3.5px] border-sr-saffron bg-sr-blush-tint px-4 py-3 text-[13.5px] font-bold leading-[1.8] text-sr-mulberry">
           {C.intake.prefilled(remembered ?? '')}

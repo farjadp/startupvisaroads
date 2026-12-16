@@ -76,7 +76,7 @@ describe('booking flow reducer', () => {
     s = run(s, { type: 'slot', start: '2027-01-04T14:00:00.000Z' }, { type: 'details', patch: { name: 'سارا' } }, { type: 'done' }, { type: 'restart' });
     expect(s.view).toBe('flow');
     expect(s.step).toBe(1);
-    expect(s.answers).toEqual({ route: 'finland', stage: 'mvp', horizon: 'medium', note: '' });
+    expect(s.answers).toEqual({ audience: 'person', route: 'finland', stage: 'mvp', horizon: 'medium', note: '' });
     expect(s.prefilled).toBe(false);
     expect(s.start).toBeNull();
     expect(s.details.name).toBe('');

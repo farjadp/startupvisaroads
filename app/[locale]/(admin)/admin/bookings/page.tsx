@@ -6,7 +6,7 @@
 // ============================================================================
 import React from 'react';
 import prisma from '@/lib/prisma';
-import { HORIZON_OPTIONS, ROUTE_OPTIONS, STAGE_OPTIONS, labelOf } from '@/content/fa/booking-options';
+import { ALL_HORIZON_OPTIONS as HORIZON_OPTIONS, ROUTE_OPTIONS, ALL_STAGE_OPTIONS as STAGE_OPTIONS, labelOf } from '@/content/fa/booking-options';
 
 export const dynamic = 'force-dynamic';
 

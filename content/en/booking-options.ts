@@ -64,3 +64,24 @@ export const HORIZON_OPTIONS: Option<HorizonKey>[] = horizon.options.map((o) => 
 
 /** The question titles that come from the live quiz. */
 export const QUIZ_TITLES = { horizon: horizon.title } as const;
+
+/** The B2B door (a business, firm or partner): «what kind of business» goes in the stage column. */
+export const B2B_STAGE_OPTIONS: Option<StageKey>[] = [
+  { value: 'b2b-advisor', label: 'Immigration consultant or lawyer (RCIC, lawyer)' },
+  { value: 'b2b-agency', label: 'Immigration agency or firm' },
+  { value: 'b2b-incubator', label: 'Accelerator, incubator or university' },
+  { value: 'b2b-company', label: 'Company or employer' },
+  { value: 'b2b-other', label: 'Another kind of business' },
+];
+
+/** The B2B door: «what is the session about» goes in the horizon column. */
+export const B2B_TOPIC_OPTIONS: Option<HorizonKey>[] = [
+  { value: 'b2b-partner', label: 'A partnership and client referrals' },
+  { value: 'b2b-clients', label: 'Founders we already work with' },
+  { value: 'b2b-team', label: 'Moving or hiring staff abroad' },
+  { value: 'b2b-other', label: 'Something else' },
+];
+
+/** Every stage and horizon label, both doors (team alert, admin list). */
+export const ALL_STAGE_OPTIONS: Option<StageKey>[] = [...STAGE_OPTIONS, ...B2B_STAGE_OPTIONS];
+export const ALL_HORIZON_OPTIONS: Option<HorizonKey>[] = [...HORIZON_OPTIONS, ...B2B_TOPIC_OPTIONS];

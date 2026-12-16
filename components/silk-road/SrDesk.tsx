@@ -37,7 +37,7 @@ export default function SrDesk({
 }) {
   const stacked = layout === 'stacked';
   return (
-    <div className={`mx-auto grid grid-cols-1 overflow-hidden rounded-sr-spread border border-sr-line-light bg-white shadow-sr-desk ${stacked ? 'max-w-sr-quiz' : `max-w-sr-desk ${COLS[ratio]}`} ${className}`}>
+    <div className={`mx-auto grid grid-cols-1 overflow-clip rounded-sr-spread border border-sr-line-light bg-white shadow-sr-desk ${stacked ? 'max-w-sr-quiz' : `max-w-sr-desk ${COLS[ratio]}`} ${className}`}>
       <div className="min-w-0">{main}</div>
       <aside aria-label={asideLabel} className={`relative min-w-0 ${asideFirst && !stacked ? 'order-first lg:order-none' : ''}`}>
         {aside}

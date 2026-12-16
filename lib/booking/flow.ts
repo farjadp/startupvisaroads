@@ -13,14 +13,21 @@
 // ============================================================================
 import { dateKeyIn } from './time';
 import type { PathId } from '@/lib/fa/path-quiz';
-import { HORIZON_KEYS, ROUTE_KEYS, STAGE_KEYS, type HorizonKey, type RouteKey, type StageKey } from './schema';
+import { B2B_HORIZON_KEYS, B2B_STAGE_KEYS, PERSON_HORIZON_KEYS, PERSON_STAGE_KEYS, ROUTE_KEYS, type HorizonKey, type RouteKey, type StageKey } from './schema';
 
 export type Step = 0 | 1 | 2 | 3;
 export const STEP_COUNT = 4;
 /** Intake sub-screens: 0 route · 1 stage · 2 horizon · 3 the optional note. */
 export type Question = 0 | 1 | 2 | 3;
 
-export type Answers = { route?: RouteKey; stage?: StageKey; horizon?: HorizonKey; note: string };
+/** Who the session is for: a founder for themselves, or a business / firm / partner (the B2B door). */
+export type Audience = 'person' | 'business';
+
+export type Answers = { audience: Audience; route?: RouteKey; stage?: StageKey; horizon?: HorizonKey; note: string };
+
+/** The stage and horizon keys each door offers. */
+export const doorKeys = (a: Audience) =>
+  a === 'business' ? { stage: B2B_STAGE_KEYS as readonly string[], horizon: B2B_HORIZON_KEYS as readonly string[] } : { stage: PERSON_STAGE_KEYS as readonly string[], horizon: PERSON_HORIZON_KEYS as readonly string[] };
 
 export type DetailsDraft = {
   name: string;
@@ -51,6 +58,7 @@ export type FlowState = {
 };
 
 export type FlowAction =
+  | { type: 'audience'; value: Audience }
   | { type: 'answer'; key: 'route' | 'stage' | 'horizon'; value: string }
   | { type: 'question'; q: Question }
   | { type: 'note'; value: string }
@@ -66,14 +74,15 @@ export type FlowAction =
 
 export const emptyDetails: DetailsDraft = { name: '', email: '', phone: '', whatsappSame: true, whatsapp: '', telegram: '', guests: [], consent: false };
 
-export function initialFlow(prefill: Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> = {}): FlowState {
+export function initialFlow(prefill: Partial<Pick<Answers, 'audience' | 'route' | 'stage' | 'horizon'>> = {}): FlowState {
   const complete = Boolean(prefill.route && prefill.stage && prefill.horizon);
+  const audience: Audience = prefill.audience ?? 'person';
   return {
     view: 'flow',
     step: complete ? 1 : 0,
     maxVisited: complete ? 1 : 0,
-    question: firstOpenQuestion({ ...prefill, note: '' }),
-    answers: { ...prefill, note: '' },
+    question: firstOpenQuestion({ ...prefill, audience, note: '' }),
+    answers: { ...prefill, audience, note: '' },
     prefilled: Boolean(prefill.route || prefill.stage || prefill.horizon),
     day: null,
     start: null,
@@ -103,8 +112,15 @@ const asKey = <T extends readonly string[]>(keys: T, v: string): T[number] | und
 
 export function flowReducer(s: FlowState, a: FlowAction): FlowState {
   switch (a.type) {
+    case 'audience': {
+      if (a.value === s.answers.audience) return s;
+      // Switching doors keeps the destination and the note; the two door-specific answers start again.
+      const answers: Answers = { ...s.answers, audience: a.value, stage: undefined, horizon: undefined };
+      return { ...s, answers, step: 0, question: firstOpenQuestion(answers), maxVisited: 0, prefilled: false, dir: 1 };
+    }
     case 'answer': {
-      const keys = a.key === 'route' ? ROUTE_KEYS : a.key === 'stage' ? STAGE_KEYS : HORIZON_KEYS;
+      const door = doorKeys(s.answers.audience);
+      const keys = a.key === 'route' ? ROUTE_KEYS : a.key === 'stage' ? door.stage : door.horizon;
       const v = asKey(keys, a.value);
       if (!v) return s;
       const answers = { ...s.answers, [a.key]: v } as Answers;
@@ -143,8 +159,8 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
       return { ...s, view: 'done', dir: 1 };
     case 'restart': {
       // «رزرو دوباره» keeps the three answers (design QA 12): straight to the time step, note cleared.
-      const { route, stage, horizon } = s.answers;
-      return { ...initialFlow({ route, stage, horizon }), prefilled: false, tz: s.tz };
+      const { audience, route, stage, horizon } = s.answers;
+      return { ...initialFlow({ audience, route, stage, horizon }), prefilled: false, tz: s.tz };
     }
   }
 }
@@ -224,11 +240,15 @@ export function routeFromHref(href: string): RouteKey | undefined {
 }
 
 /** `?route=finland&stage=mvp&horizon=medium` (or `path=` with a quiz result id). Unknown values are ignored. */
-export function prefillFromQuery(q: URLSearchParams): Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> {
-  const out: Partial<Pick<Answers, 'route' | 'stage' | 'horizon'>> = {};
+export function prefillFromQuery(q: URLSearchParams): Partial<Pick<Answers, 'audience' | 'route' | 'stage' | 'horizon'>> {
+  const out: Partial<Pick<Answers, 'audience' | 'route' | 'stage' | 'horizon'>> = {};
+  // `?for=business` opens the B2B door (the partners page links here with it).
+  const audience: Audience = q.get('for') === 'business' ? 'business' : 'person';
+  const door = doorKeys(audience);
   const route = asKey(ROUTE_KEYS, q.get('route') ?? '') ?? (PATH_TO_ROUTE as Record<string, RouteKey | undefined>)[q.get('path') ?? ''];
-  const stage = asKey(STAGE_KEYS, q.get('stage') ?? '');
-  const horizon = asKey(HORIZON_KEYS, q.get('horizon') ?? '');
+  const stage = asKey(door.stage, q.get('stage') ?? '') as StageKey | undefined;
+  const horizon = asKey(door.horizon, q.get('horizon') ?? '') as HorizonKey | undefined;
+  if (audience === 'business') out.audience = audience;
   if (route) out.route = route;
   if (stage) out.stage = stage;
   if (horizon) out.horizon = horizon;
@@ -250,8 +270,8 @@ export function prefillFromQuery(q: URLSearchParams): Partial<Pick<Answers, 'rou
 export function bookingHrefFromQuiz(path: PathId | string, answers: { business?: string; horizon?: string }): string {
   const q = new URLSearchParams();
   if (path in PATH_TO_ROUTE) q.set('path', path);
-  if (answers.business && asKey(STAGE_KEYS, answers.business)) q.set('stage', answers.business);
-  if (answers.horizon && asKey(HORIZON_KEYS, answers.horizon)) q.set('horizon', answers.horizon);
+  if (answers.business && asKey(PERSON_STAGE_KEYS, answers.business)) q.set('stage', answers.business);
+  if (answers.horizon && asKey(PERSON_HORIZON_KEYS, answers.horizon)) q.set('horizon', answers.horizon);
   const s = q.toString();
   return `/book-meeting${s ? `?${s}` : ''}`;
 }

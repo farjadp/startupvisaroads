@@ -60,7 +60,7 @@ export default function SrBookMeeting({
   const photos = en ? momentsForEn(allPhotos) : allPhotos;
   const L = en ? EN_LABELS : FA_LABELS;
   const flow = en ? enFlow : faFlow;
-  const { HORIZON_OPTIONS, QUIZ_TITLES, ROUTE_OPTIONS, STAGE_OPTIONS } = en ? EN_OPTIONS : FA_OPTIONS;
+  const { B2B_STAGE_OPTIONS, B2B_TOPIC_OPTIONS, HORIZON_OPTIONS, QUIZ_TITLES, ROUTE_OPTIONS, STAGE_OPTIONS } = en ? EN_OPTIONS : FA_OPTIONS;
   const foot = en ? shellCopy('en').ctaBand.primary : ctaBand.primary;
   const asidePhoto = photos.find((p) => p.url.includes('call')) ?? photos[0];
   const strip = photos.filter((p) => p !== asidePhoto);
@@ -94,7 +94,7 @@ export default function SrBookMeeting({
   const unavailable = en ? <SrBookingUnavailable newWindow={L.newWindow} copy={flow.unavailable} ltr /> : <SrBookingUnavailable newWindow={L.newWindow} />;
   const ownBooking = (
     <SrOwnBooking
-      options={{ route: ROUTE_OPTIONS, stage: STAGE_OPTIONS, horizon: HORIZON_OPTIONS, horizonTitle: QUIZ_TITLES.horizon }}
+      options={{ route: ROUTE_OPTIONS, stage: STAGE_OPTIONS, horizon: HORIZON_OPTIONS, horizonTitle: QUIZ_TITLES.horizon, b2bStage: B2B_STAGE_OPTIONS, b2bTopic: B2B_TOPIC_OPTIONS }}
       businessZone={readRules().zone}
       retentionMonths={retentionMonths()}
       privacyHref="/en/privacy"

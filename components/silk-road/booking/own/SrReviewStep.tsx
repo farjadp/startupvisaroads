@@ -7,11 +7,13 @@
 // «در حال رزرو…», never unmounted, so focus stays on it).
 // ============================================================================
 import React from 'react';
+import { AlertCircle } from 'lucide-react';
 import type { Answers, DetailsDraft } from '@/lib/booking/flow';
 import { normalisePhone, normaliseTelegram } from '@/lib/booking/schema';
 import { offsetLabel } from '@/lib/booking/time';
 import SrPerforation from '../../SrPerforation';
 import { GOLD, QUIET } from './ui';
+import SrTwoClocks from './SrTwoClocks';
 import { useBookingCopy } from './copy';
 
 export default function SrReviewStep({
@@ -22,6 +24,7 @@ export default function SrReviewStep({
   end,
   tz,
   zoneName,
+  businessZone,
   submitting,
   problem,
   onEdit,
@@ -34,6 +37,8 @@ export default function SrReviewStep({
   end: string;
   tz: string;
   zoneName: string;
+  /** Our team's zone, for the second clock. */
+  businessZone: string;
   submitting: boolean;
   /** A failure message (role="alert" is on the parent's slot). */
   problem: React.ReactNode;
@@ -73,8 +78,10 @@ export default function SrReviewStep({
     <div className="flex flex-col gap-5">
       {problem}
       <div className="relative rounded-sr-ticket border-2 border-dashed border-sr-saffron/70 bg-sr-paper-warm">
-        <span aria-hidden="true" className="absolute -top-3 start-6 rounded-full bg-sr-saffron px-3 py-0.5 text-[11.5px] font-black text-sr-mulberry-deep">
-          {C.review.passLabel}
+        {/* «Not booked yet» until the confirm button is pressed: some readers stopped here thinking it was done. */}
+        <span className="absolute -top-3.5 start-6 inline-flex items-center gap-1.5 rounded-full bg-sr-danger px-3 py-1 text-[12px] font-black text-white">
+          <AlertCircle aria-hidden="true" className="size-3.5" />
+          {C.review.passLabel} · {C.review.notBooked}
         </span>
 
         {/* Header: the time, big, in the reader's zone. */}
@@ -94,6 +101,9 @@ export default function SrReviewStep({
               {zoneName} <span dir="ltr">({offsetLabel(t, tz)})</span>
             </p>
           </div>
+        </div>
+        <div className="px-5 pb-4 sm:px-7">
+          <SrTwoClocks t={t} tz={tz} businessZone={businessZone} />
         </div>
         <div className="flex justify-end px-5 pb-4 sm:px-7">
           <button type="button" onClick={() => onEdit(1)} className={QUIET}>
@@ -115,14 +125,19 @@ export default function SrReviewStep({
           <div aria-hidden="true" className="border-t border-sr-line-light" />
           <Section title={C.steps[0]} step={0} edit={C.review.changeAnswers}>
             <Row k={C.review.route} v={labels.route} />
-            <Row k={C.review.stage} v={labels.stage} />
-            <Row k={C.review.horizon} v={labels.horizon} />
+            <Row k={answers.audience === 'business' ? C.review.b2bKind : C.review.stage} v={labels.stage} />
+            <Row k={answers.audience === 'business' ? C.review.b2bTopic : C.review.horizon} v={labels.horizon} />
             <Row k={C.review.note} v={answers.note.trim() ? answers.note.trim() : C.review.none} />
           </Section>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-sr-line-light pt-4 sm:flex-row sm:items-center">
+      {/* The confirm bar stays on screen while the ticket scrolls, so the last step cannot be missed. */}
+      <div className="sticky bottom-0 z-10 -mx-[18px] flex flex-col gap-3 border-t-2 border-sr-saffron bg-white/95 px-[18px] py-3 shadow-[0_-10px_24px_-14px_rgba(40,20,40,0.35)] backdrop-blur sm:-mx-7 sm:flex-row sm:items-center sm:px-7 lg:-mx-9 lg:px-9">
+        <p className="flex items-center sm:order-2 gap-2 text-[13.5px] font-black text-sr-danger">
+          <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+          {C.review.barHint}
+        </p>
         <button
           type="button"
           onClick={() => {
@@ -135,10 +150,10 @@ export default function SrReviewStep({
           {submitting && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-sr-mulberry-deep/30 border-t-sr-mulberry-deep motion-reduce:animate-none" />}
           {submitting ? C.review.submitting : C.review.confirm}
         </button>
-        <p id="booking-confirm-note" className="text-[12.5px] leading-[1.8] text-sr-ink-muted">
-          {C.review.lead}
-        </p>
       </div>
+      <p id="booking-confirm-note" className="text-[12.5px] leading-[1.8] text-sr-ink-muted">
+        {C.review.lead}
+      </p>
       <p role="status" className="sr-only">
         {submitting ? C.review.submitting : ''}
       </p>

@@ -14,9 +14,10 @@
 // aria-disabled.
 // Analytics: step numbers and outcomes only (lib/analytics.ts).
 // ============================================================================
+import { BellRing } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { trackBooking } from '@/lib/analytics';
-import { STEP_COUNT, flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Step, type Question } from '@/lib/booking/flow';
+import { STEP_COUNT, flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Audience, type Step, type Question } from '@/lib/booking/flow';
 import { recall, isFresh } from '@/lib/fa/quiz-memory';
 import { isValidZone } from '@/lib/booking/time';
 import type { Interval, Slot } from '@/lib/booking/slots';
@@ -114,6 +115,8 @@ export default function SrOwnBooking({
       if (r && !pre.route) pre.route = r;
       if (r || pre.stage || pre.horizon) setRemembered(rec.title);
     }
+    // `?for=business` (the partners page) opens the B2B door before any answer lands.
+    if (pre.audience) dispatch({ type: 'audience', value: pre.audience });
     if (pre.route || pre.stage || pre.horizon) {
       for (const k of ['route', 'stage', 'horizon'] as const) if (pre[k]) dispatch({ type: 'answer', key: k, value: pre[k] as string });
       if (pre.route && pre.stage && pre.horizon) {
@@ -247,6 +250,7 @@ export default function SrOwnBooking({
     dispatch({ type: 'answer', key, value });
     setFocusQ((n) => n + 1);
   };
+  const audience = (a: Audience) => dispatch({ type: 'audience', value: a });
   const question = (q: Question) => {
     dispatch({ type: 'question', q });
     setFocusQ((n) => n + 1);
@@ -407,6 +411,7 @@ export default function SrOwnBooking({
         <div className={wide ? 'flex flex-col' : 'grid gap-6 xl:grid-cols-[230px_minmax(0,1fr)] xl:items-start xl:gap-8'}>
           {/* Once booked the rail has done its job: the pass takes the full width. */}
           {!wide && (
+            <div className="flex flex-col gap-3">
             <SrStepRail
               label={C.railLabel}
               steps={C.steps}
@@ -419,6 +424,13 @@ export default function SrOwnBooking({
               stepN={C.stepN}
               {...(copy.dir === 'ltr' ? { digits: copy.stepDigits, ltr: true } : {})}
             />
+            {s.view === 'flow' && s.step < 3 && (
+              <p className="flex items-start gap-2 rounded-sr-card border-s-[3.5px] border-sr-saffron bg-sr-blush-tint px-3 py-2.5 text-[12.5px] font-bold leading-[1.8] text-sr-mulberry">
+                <BellRing aria-hidden="true" className="mt-1 size-3.5 shrink-0 text-sr-gold-ink" />
+                {C.confirmReminder}
+              </p>
+            )}
+            </div>
           )}
 
           {s.view === 'done' && booked ? (
@@ -448,6 +460,7 @@ export default function SrOwnBooking({
                   remembered={remembered}
                   options={options}
                   onAnswer={answer}
+                  onAudience={audience}
                   onQuestion={question}
                   onNote={(v) => dispatch({ type: 'note', value: v })}
                   onNext={next}
@@ -492,12 +505,17 @@ export default function SrOwnBooking({
               {s.step === 3 && s.start && (
                 <SrReviewStep
                   answers={s.answers}
-                  labels={{ route: labelOf(options.route, s.answers.route), stage: labelOf(options.stage, s.answers.stage), horizon: labelOf(options.horizon, s.answers.horizon) }}
+                  labels={
+                    s.answers.audience === 'business'
+                      ? { route: labelOf(options.route, s.answers.route), stage: labelOf(options.b2bStage, s.answers.stage), horizon: labelOf(options.b2bTopic, s.answers.horizon) }
+                      : { route: labelOf(options.route, s.answers.route), stage: labelOf(options.stage, s.answers.stage), horizon: labelOf(options.horizon, s.answers.horizon) }
+                  }
                   details={s.details}
                   start={s.start}
                   end={(slots.status === 'ready' && slots.slots.find((x) => x.start === s.start)?.end) || new Date(Date.parse(s.start) + 60 * 60_000).toISOString()}
                   tz={tz}
                   zoneName={zoneName(tz)}
+                  businessZone={businessZone}
                   submitting={submitting}
                   problem={problemBox}
                   onEdit={(step) => go(step)}
