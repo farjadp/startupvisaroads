@@ -128,3 +128,22 @@ describe('/en/partners v2 (template 21 in English)', () => {
     expect(fa).toContain('aria-label="مسیر صفحه"');
   });
 });
+
+describe('/en/app v2 (AppShowcase variant "silk" in English)', () => {
+  it('off: the ink variant; on: the silk variant with the same visible words and JSON-LD', async () => {
+    const v1 = await render('app', 'en');
+    expect(v1).toContain('bg-[#F2F0E9]');
+    enOn = new Set(['app']);
+    const v2 = await render('app', 'en');
+    expect(v2).toContain('bg-sr-blush font-sr');
+    expect(v2).toContain('[--font-serif:var(--font-sr-text)]');
+    expect(text(v2)).toBe(text(v1));
+    expect(jsonLd(v2)).toEqual(jsonLd(v1));
+  });
+
+  it('Persian silk wrapper has no English font overrides', async () => {
+    const fa = await render('app', 'fa');
+    expect(fa).toContain('bg-sr-blush font-sr');
+    expect(fa).not.toContain('--font-serif:var(--font-sr-text)');
+  });
+});

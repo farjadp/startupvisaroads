@@ -10,6 +10,7 @@
 // element, and everything off under prefers-reduced-motion.
 // ============================================================================
 import { APP_SILK_REMAP } from './silk-remap';
+import { SR_LTR_LEADING } from '@/components/silk-road/ltr-leading';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   animate,
@@ -64,7 +65,10 @@ export default function AppShowcase({ locale, facts, variant = 'ink' }: Props) {
     <div
       className={
         variant === 'silk'
-          ? `w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)] ${T.body} ${APP_SILK_REMAP}`
+          ? `w-full overflow-x-clip bg-sr-blush font-sr text-sr-mulberry-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)] ${T.body} ${APP_SILK_REMAP}${
+              // English v2 (/en/app): the serif display and sans body take the v2 face, with English line spacing.
+              isFa ? '' : ` [--font-serif:var(--font-sr-text)] [--font-space:var(--font-sr-text)] [&_.font-serif]:font-black ${SR_LTR_LEADING}`
+            }`
           : `w-full overflow-x-clip bg-[#F2F0E9] text-[#1a1a1a] ${T.body}`
       }
     >
