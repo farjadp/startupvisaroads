@@ -54,7 +54,7 @@ export async function renderCategoryV2(
   const url = `${SITE_URL}/${locale}/blog/category/${category.slug}`;
   const description = guide?.description ?? `جدیدترین راهنماها و تحلیل‌های دسته‌ی «${label}» در راه‌های ویزای استارتاپ.`;
 
-  const rows = articles.map(toJournalArticle);
+  const rows = articles.map((r) => toJournalArticle(r));
   const facet = countryFacet(rows, category.slug);
   const countryOf = new Map((facet?.countries ?? []).map((c) => [c.key, c]));
   const atlas = buildAtlas();

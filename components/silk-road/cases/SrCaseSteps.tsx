@@ -16,7 +16,8 @@ import SrLatin from '../guide/SrLatin';
 
 export type CaseStep = { title: string; lines: string[] };
 
-export default function SrCaseSteps({ steps, label }: { steps: CaseStep[]; label: string }) {
+export default function SrCaseSteps({ steps, label, dir = 'rtl' }: { steps: CaseStep[]; label: string; /** `ltr`: the English feature (arrows, Latin digits). */ dir?: 'rtl' | 'ltr' }) {
+  const en = dir === 'ltr';
   const [active, setActive] = useState(0);
   const [moved, setMoved] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -27,7 +28,7 @@ export default function SrCaseSteps({ steps, label }: { steps: CaseStep[]; label
       <div className="text-[14.5px] font-medium leading-[1.8] text-white">
         {steps[0].lines.map((l) => (
           <p key={l}>
-            <SrLatin text={l} />
+            <SrLatin text={l} locale={en ? 'en' : 'fa'} />
           </p>
         ))}
       </div>
@@ -58,7 +59,7 @@ export default function SrCaseSteps({ steps, label }: { steps: CaseStep[]; label
               tabIndex={on ? 0 : -1}
               onClick={() => select(i)}
               onKeyDown={(e) => {
-                const n = nextIndex(i, e.key, steps.length, 'rtl');
+                const n = nextIndex(i, e.key, steps.length, dir);
                 if (n === null) return;
                 e.preventDefault();
                 select(n);
@@ -67,7 +68,7 @@ export default function SrCaseSteps({ steps, label }: { steps: CaseStep[]; label
                 on ? 'border-sr-saffron bg-sr-saffron text-sr-mulberry-deep' : 'border-white/[0.16] text-sr-mist hover:border-sr-saffron hover:text-white'
               }`}
             >
-              <span className="text-[11px] opacity-80">{toPersianDigits(String(i + 1).padStart(2, '0'))}</span>
+              <span className="text-[11px] opacity-80">{en ? String(i + 1).padStart(2, '0') : toPersianDigits(String(i + 1).padStart(2, '0'))}</span>
               <span>{s.title}</span>
             </button>
           );
@@ -85,7 +86,7 @@ export default function SrCaseSteps({ steps, label }: { steps: CaseStep[]; label
         >
           {s.lines.map((l, k) => (
             <p key={k} className={k > 0 ? 'mt-1.5 text-[13.5px] text-sr-mist' : undefined}>
-              <SrLatin text={l} />
+              <SrLatin text={l} locale={en ? 'en' : 'fa'} />
             </p>
           ))}
         </div>

@@ -8,7 +8,8 @@ import JsonLd from '@/components/JsonLd';
 import { buildMetadata, breadcrumbJsonLd, collectionPageJsonLd, isDataImageUrl, localizedArchiveAlternates, SITE_URL } from '@/lib/seo';
 import { MIN_INDEXABLE_CATEGORY_ARTICLES, computeReadingTime, getCategoryArchiveData } from '@/lib/blog';
 import { faCategoryGuide, faCategoryLabel } from '@/lib/fa/categories';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SrCategoryEn } from '@/components/silk-road/journal/SrJournalEn';
 import { renderCategoryV2 } from '@/components/silk-road/journal/SrCategoryArchive';
 
 export const revalidate = 600;
@@ -78,17 +79,39 @@ export default async function CategoryArchivePage({
   const categoryDescription = guide?.description ?? (isRtl
     ? `جدیدترین راهنماها و تحلیل‌های دسته‌ی «${categoryName}» در راه‌های ویزای استارتاپ.`
     : `The latest guides and analysis in the "${categoryName}" collection from VisaRoads.`);
+  const jsonLd = (
+    <JsonLd data={[
+      collectionPageJsonLd({ title: categoryName, description: categoryDescription, url: categoryUrl, locale }),
+      breadcrumbJsonLd([
+        { name: isRtl ? 'خانه' : 'Home', url: `${SITE_URL}/${locale}` },
+        { name: isRtl ? 'مجله خبری' : 'Journal', url: `${SITE_URL}/${locale}/blog` },
+        { name: categoryName, url: categoryUrl },
+      ]),
+    ]} />
+  );
+
+  // English v2 (Silk Road): the same articles, words and JSON-LD in the v2 look.
+  if (locale === 'en' && siteV2TemplateFor(locale, 'blog')) {
+    return (
+      <SrCategoryEn
+        jsonLd={jsonLd}
+        name={categoryName}
+        articles={articles.map((a) => ({
+          id: a.id,
+          slug: a.slug,
+          title: a.title,
+          excerpt: a.excerpt,
+          coverImage: a.coverImage,
+          category: { slug: category.slug, name: categoryName },
+          readingTime: computeReadingTime(a.content, locale),
+        }))}
+      />
+    );
+  }
 
   return (
     <div className="container mx-auto px-6 py-12 md:py-20 max-w-5xl" dir={isRtl ? 'rtl' : 'ltr'}>
-      <JsonLd data={[
-        collectionPageJsonLd({ title: categoryName, description: categoryDescription, url: categoryUrl, locale }),
-        breadcrumbJsonLd([
-          { name: isRtl ? 'خانه' : 'Home', url: `${SITE_URL}/${locale}` },
-          { name: isRtl ? 'مجله خبری' : 'Journal', url: `${SITE_URL}/${locale}/blog` },
-          { name: categoryName, url: categoryUrl },
-        ]),
-      ]} />
+      {jsonLd}
       {/* Editorial Header */}
       <div className="border-b-4 border-[#1a1a1a] pb-10 mb-12">
         <Link 

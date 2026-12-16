@@ -20,6 +20,8 @@ import SrLatin from '@/components/silk-road/guide/SrLatin';
 import SrToolClicks from '@/components/silk-road/tools/SrToolClicks';
 import type { AppCardCopy } from '@/content/app-card';
 import { suvPillarStatus } from '@/content/fa/suv-status';
+import SuvStatusNotice from '@/components/SuvStatusNotice';
+import { SR_LTR_LEADING } from '@/components/silk-road/ltr-leading';
 import { isDataImageUrl } from '@/lib/seo';
 import type { AtlasEntry } from '@/lib/silk-road/atlas';
 import type { JournalArticle } from '@/lib/silk-road/journal';
@@ -29,7 +31,7 @@ import SrArticleToc from './SrArticleToc';
 import SrReadingProgress from './SrReadingProgress';
 import SrReadingTools, { type ShareLink } from './SrReadingTools';
 import SrRouteMark from './SrRouteMark';
-import { journalWords as w, focusNavy, focusGold } from './ui';
+import { journalWordsFor, backArrow, forwardArrow, focusNavy, focusGold, type JournalLocale } from './ui';
 
 export const ARTICLE_BODY_ID = 'article-body';
 const READING_ID = 'sr-reading';
@@ -44,12 +46,25 @@ const LIVE = {
   cardTitle: 'شناسنامه و اطلاعات سریع مقاله',
 };
 
+/** The live English page's strings (blog/[slug]/page.tsx `t`, en). */
+const LIVE_EN: typeof LIVE = {
+  back: 'Back to Journal',
+  byline: 'By',
+  publishedOn: 'Published',
+  updatedOn: 'Updated',
+  readingTime: 'Reading Time',
+  cardTitle: 'Article Quick Facts',
+};
+
+/** English root: Latin faces on the shell's text stack and English line spacing (as the English guide). */
+const ROOT_EN = ` [--font-serif:var(--font-sr-text)] [--font-space:var(--font-sr-text)] ${SR_LTR_LEADING}`;
+
 /** Text size: eight rem steps on the reading column (spec 12 §5d); default 3 from sm, 2 below. */
 const TEXT_STEP =
   'text-[1.125rem] sm:text-[1.1875rem] data-[text-step="0"]:!text-[1rem] data-[text-step="1"]:!text-[1.0625rem] data-[text-step="2"]:!text-[1.125rem] data-[text-step="3"]:!text-[1.1875rem] data-[text-step="4"]:!text-[1.25rem] data-[text-step="5"]:!text-[1.3125rem] data-[text-step="6"]:!text-[1.375rem] data-[text-step="7"]:!text-[1.4375rem]';
 
 /** The body's look (spec 12 §5h): one class string, descendant variants, sizes in em so the text step scales them. */
-const PROSE = [
+const proseParts = (en: boolean) => [
   'leading-[2] text-sr-ink [overflow-wrap:anywhere] sm:[overflow-wrap:normal]',
   '[&>*+*]:mt-[1.1em]',
   '[&_h2]:mt-[2em] [&_h2]:text-[1.35em] [&_h2]:font-black [&_h2]:leading-[1.5] [&_h2]:text-sr-navy',
@@ -57,7 +72,7 @@ const PROSE = [
   '[&_strong]:font-extrabold [&_strong]:text-sr-navy [&_em]:not-italic [&_em]:font-bold',
   '[&_a]:font-bold [&_a]:text-sr-gold-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 hover:[&_a]:text-sr-navy [&_a:focus-visible]:rounded-sm [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-sr-navy',
   '[&_sup_a]:no-underline [&_sup]:text-[0.7em]',
-  '[&_ul]:list-disc [&_ol]:[list-style-type:persian] [&_ul]:ps-6 [&_ol]:ps-6 [&_li]:mt-[0.5em] [&_li::marker]:text-sr-gold-ink',
+  en ? '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-6 [&_ol]:ps-6 [&_li]:mt-[0.5em] [&_li::marker]:text-sr-gold-ink' : '[&_ul]:list-disc [&_ol]:[list-style-type:persian] [&_ul]:ps-6 [&_ol]:ps-6 [&_li]:mt-[0.5em] [&_li::marker]:text-sr-gold-ink',
   '[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-sr-strip',
   '[&_[data-sr=note]]:rounded-sr-strip [&_[data-sr=note]]:border-s-4 [&_[data-sr=note]]:border-sr-saffron [&_[data-sr=note]]:bg-sr-blush-tint [&_[data-sr=note]]:p-5',
   '[&_[data-sr=table]]:overflow-x-auto [&_[data-sr=table]]:rounded-sr-strip [&_[data-sr=table]]:border [&_[data-sr=table]]:border-sr-line-light [&_[data-sr=table]:focus-visible]:outline [&_[data-sr=table]:focus-visible]:outline-2 [&_[data-sr=table]:focus-visible]:outline-sr-navy',
@@ -75,7 +90,9 @@ const PROSE = [
   '[&_[data-sr=tool-title]]:mt-1 [&_[data-sr=tool-title]]:text-[1.12em] [&_[data-sr=tool-title]]:font-black [&_[data-sr=tool-title]]:leading-[1.6] [&_[data-sr=tool-title]]:text-sr-navy [&_[data-sr=tool]_p]:mt-1',
   '[&_[data-sr=tool]_a]:mt-3 [&_[data-sr=tool]_a]:inline-flex [&_[data-sr=tool]_a]:min-h-11 [&_[data-sr=tool]_a]:items-center [&_[data-sr=tool]_a]:gap-2 [&_[data-sr=tool]_a]:rounded-full [&_[data-sr=tool]_a]:bg-sr-navy [&_[data-sr=tool]_a]:px-5 [&_[data-sr=tool]_a]:text-[0.9em] [&_[data-sr=tool]_a]:font-black [&_[data-sr=tool]_a]:text-white [&_[data-sr=tool]_a]:no-underline hover:[&_[data-sr=tool]_a]:bg-sr-mulberry-deep hover:[&_[data-sr=tool]_a]:text-white',
   '[&_[data-sr=related]_p]:mt-1.5 [&_[data-sr=related]_p]:line-clamp-2 [&_[data-sr=related]_p]:text-[0.8em] [&_[data-sr=related]_p]:text-sr-ink-muted',
-].join(' ');
+];
+const PROSE = proseParts(false).join(' ');
+const PROSE_EN = proseParts(true).join(' ');
 
 export type ArticleView = {
   slug: string;
@@ -106,6 +123,7 @@ export default function SrArticle({
   guide,
   canonicalUrl,
   appCard,
+  locale = 'fa',
 }: {
   article: ArticleView;
   body: NormalisedBody;
@@ -118,7 +136,19 @@ export default function SrArticle({
   guide: AtlasEntry | null;
   canonicalUrl: string;
   appCard: AppCardCopy;
+  /**
+   * `en`: the English article (siteV2TemplateFor('en', 'blog')). Same blocks
+   * in the same places, with the live English page's words, its heading
+   * outline (FAQ questions and the contents title are not headings, «Tags»
+   * stays an h4, the service h3 comes before the contact h3) and its
+   * service button; LTR arrows and Latin digits. Persian is unchanged.
+   */
+  locale?: JournalLocale;
 }) {
+  const en = locale === 'en';
+  const w = journalWordsFor(locale);
+  const live = en ? LIVE_EN : LIVE;
+  const fwd = forwardArrow(locale);
   const toc = [
     ...body.toc,
     ...(a.faqs.length ? [{ id: 'faq-heading', text: w.faq }] : []),
@@ -134,9 +164,9 @@ export default function SrArticle({
   const categoryHref = a.category ? `/blog/category/${a.category.slug}` : null;
 
   return (
-    <article data-sr-journal="" className="w-full bg-white font-sr text-sr-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)]">
+    <article data-sr-journal="" className={`w-full bg-white font-sr text-sr-ink [--font-estedad:var(--font-sr-text)] [--font-vazir:var(--font-sr-text)]${en ? ROOT_EN : ''}`}>
       <JsonLd data={structuredData as object[]} />
-      <SrReadingProgress targetId={ARTICLE_BODY_ID} />
+      {en ? <SrReadingProgress targetId={ARTICLE_BODY_ID} dir="ltr" /> : <SrReadingProgress targetId={ARTICLE_BODY_ID} />}
 
       {/* 1. Masthead */}
       <header className="border-b border-sr-line-light">
@@ -167,29 +197,29 @@ export default function SrArticle({
                 )}
               </ol>
               <Link href="/blog" className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sr-line-light px-4 text-[13px] font-extrabold text-sr-navy hover:border-sr-saffron ${focusNavy}`}>
-                <span aria-hidden="true">→</span> {LIVE.back}
+                <span aria-hidden="true">{backArrow(locale)}</span> {live.back}
               </Link>
             </nav>
             <h1 className="mt-4 text-[27px] font-black leading-[1.45] text-sr-navy [text-wrap:balance] md:text-[30px] lg:text-[clamp(32px,3vw,42px)]">
-              <SrLatin text={a.title} />
+              <SrLatin text={a.title} locale={locale} />
             </h1>
             <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px] leading-[1.8] text-sr-ink-muted">
               <span>
-                {LIVE.byline} <strong className="font-extrabold text-sr-navy">{w.author}</strong>
+                {live.byline} <strong className="font-extrabold text-sr-navy">{w.author}</strong>
               </span>
               {reviewer && (
                 <span title={reviewer.bio}>
-                  {w.reviewed} <strong className="font-extrabold text-sr-navy">{reviewer.name}</strong>، {reviewer.role}
+                  {w.reviewed} <strong className="font-extrabold text-sr-navy">{reviewer.name}</strong>{en ? ', ' : '، '}{reviewer.role}
                 </span>
               )}
               <span>
-                {LIVE.publishedOn}: <time dateTime={a.iso}>{a.date}</time>
+                {live.publishedOn}: <time dateTime={a.iso}>{a.date}</time>
               </span>
               <span>
-                {LIVE.updatedOn}: <time dateTime={a.updatedIso}>{a.updatedDate}</time>
+                {live.updatedOn}: <time dateTime={a.updatedIso}>{a.updatedDate}</time>
               </span>
               <span>
-                {LIVE.readingTime}: {a.readingTime}
+                {live.readingTime}: {a.readingTime}
               </span>
             </p>
           </div>
@@ -221,14 +251,14 @@ export default function SrArticle({
                 {w.shortAnswer}
               </p>
               <p className="mt-2 text-[17px] font-bold leading-[1.95] md:text-lg">
-                <SrLatin text={a.keyTakeaway} />
+                <SrLatin text={a.keyTakeaway} locale={locale} />
               </p>
             </aside>
           )}
           {facts.length > 0 && (
             <section aria-labelledby="ledger-label" className="rounded-sr-strip border border-sr-line-light bg-sr-blush-tint p-4 md:p-5">
               <p id="ledger-label" className="text-[12.5px] font-extrabold text-sr-navy">
-                {LIVE.cardTitle}
+                {live.cardTitle}
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3 md:grid-cols-3 lg:grid-cols-6">
                 {facts.map((f) => (
@@ -240,7 +270,8 @@ export default function SrArticle({
               </dl>
             </section>
           )}
-          {suv && (
+          {suv && en && <SuvStatusNotice variant="silk" />}
+          {suv && !en && (
             <aside className="rounded-sr-strip border-s-4 border-sr-navy bg-sr-blush-tint p-5 text-sm leading-[1.9]">
               <p className="flex items-center gap-2 font-black text-sr-navy">
                 <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-sr-navy" />
@@ -261,12 +292,22 @@ export default function SrArticle({
           <aside className="hidden lg:block">
             <div className="flex flex-col gap-4 [@media(min-height:700px)]:sticky [@media(min-height:700px)]:top-[104px]">
               <nav aria-labelledby="toc-heading" className="rounded-sr-strip border border-sr-line-light bg-sr-blush-tint p-3">
-                <h2 id="toc-heading" className="px-2 pb-1 pt-1 text-[14.5px] font-black text-sr-navy">
-                  {w.toc}
-                </h2>
-                <SrArticleToc items={toc} mode="rail" />
+                {en ? (
+                  <p id="toc-heading" className="px-2 pb-1 pt-1 text-[14.5px] font-black text-sr-navy">
+                    {w.toc}
+                  </p>
+                ) : (
+                  <h2 id="toc-heading" className="px-2 pb-1 pt-1 text-[14.5px] font-black text-sr-navy">
+                    {w.toc}
+                  </h2>
+                )}
+                {en ? <SrArticleToc items={toc} mode="rail" locale="en" /> : <SrArticleToc items={toc} mode="rail" />}
               </nav>
-              <SrReadingTools variant="card" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+              {en ? (
+                <SrReadingTools variant="card" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} locale="en" />
+              ) : (
+                <SrReadingTools variant="card" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+              )}
             </div>
           </aside>
         )}
@@ -275,24 +316,32 @@ export default function SrArticle({
           <div className="flex flex-col gap-4 lg:hidden">
             {showToc && (
               <nav aria-label={w.toc}>
-                <SrArticleToc items={toc} mode="fold" />
+                {en ? <SrArticleToc items={toc} mode="fold" locale="en" /> : <SrArticleToc items={toc} mode="fold" />}
               </nav>
             )}
-            <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+            {en ? (
+              <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} locale="en" />
+            ) : (
+              <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+            )}
           </div>
           {!showToc && (
             <div className="mb-6 hidden lg:block">
-              <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+              {en ? (
+                <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} locale="en" />
+              ) : (
+                <SrReadingTools variant="row" targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+              )}
             </div>
           )}
 
           <div id={READING_ID} className={`mx-auto max-w-sr-measure ${TEXT_STEP}`}>
-            <div id={ARTICLE_BODY_ID} className={`mt-6 lg:mt-0 ${PROSE}`} dangerouslySetInnerHTML={{ __html: body.html }} />
+            <div id={ARTICLE_BODY_ID} className={`mt-6 lg:mt-0 ${en ? PROSE_EN : PROSE}`} dangerouslySetInnerHTML={{ __html: body.html }} />
 
             <SrToolClicks bodyId={ARTICLE_BODY_ID} />
 
             {/* Phones only, added after load below the reader's position; absent from the server HTML (live). */}
-            <ArticleAppCard key={a.slug} articleId={ARTICLE_BODY_ID} locale="fa" copy={appCard} look="silk" />
+            <ArticleAppCard key={a.slug} articleId={ARTICLE_BODY_ID} locale={en ? 'en' : 'fa'} copy={appCard} look="silk" />
 
             {a.faqs.length > 0 && (
               <section aria-labelledby="faq-heading" className="mt-12">
@@ -300,7 +349,7 @@ export default function SrArticle({
                   {w.faq}
                 </h2>
                 <div className="mt-4">
-                  <Faq items={a.faqs} variant="silk" look="cards" idPrefix="faq" headingLevel="h3" />
+                  <Faq items={a.faqs} variant="silk" look="cards" idPrefix="faq" headingLevel={en ? 'div' : 'h3'} {...(en ? { dir: 'ltr' as const } : {})} />
                 </div>
               </section>
             )}
@@ -323,17 +372,21 @@ export default function SrArticle({
             <div className="mt-12 flex flex-col gap-5 border-t border-sr-line-light pt-6">
               {a.tags.length > 0 && (
                 <div>
-                  <p className="text-[12.5px] font-extrabold text-sr-ink-muted">{w.tags}</p>
+                  {en ? <h4 className="text-[12.5px] font-extrabold text-sr-ink-muted">{w.tags}</h4> : <p className="text-[12.5px] font-extrabold text-sr-ink-muted">{w.tags}</p>}
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {a.tags.map((t) => (
                       <li key={t.id} className="rounded-full bg-sr-blush-tint px-3 py-1 text-[12.5px] font-bold text-sr-navy">
-                        <SrLatin text={t.name} />
+                        <SrLatin text={en ? `#${t.name}` : t.name} locale={locale} />
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
-              <SrReadingTools variant="row" textSize={false} targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+              {en ? (
+                <SrReadingTools variant="row" textSize={false} targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} locale="en" />
+              ) : (
+                <SrReadingTools variant="row" textSize={false} targetId={READING_ID} canonicalUrl={canonicalUrl} share={share} />
+              )}
             </div>
           </div>
         </div>
@@ -346,6 +399,30 @@ export default function SrArticle({
               service (its h3 and link) and the route guide link ride inside it as a quiet
               second row, so no heading or internal link is lost; the free assessment is
               in the shell's closing band. */}
+          {en ? (
+            // English: the live order (service card, then contact card) and the live service button.
+            <div className="flex flex-col gap-5 rounded-sr-panel bg-sr-navy p-6 text-white md:p-8">
+              <div className="flex flex-col gap-4 border-b border-white/15 pb-5 md:flex-row md:items-center md:justify-between">
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-extrabold text-sr-saffron-soft">{w.serviceBadge}</p>
+                  <h3 className="mt-1 text-lg font-black">{service.title}</h3>
+                  <p className="mt-1 max-w-[60ch] text-sm leading-[1.6] text-white/75">{service.desc}</p>
+                </div>
+                <Link href={service.path} className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-white/40 px-6 text-sm font-extrabold text-white hover:border-sr-saffron hover:text-sr-saffron-soft ${focusGold}`}>
+                  {w.serviceButton} <span aria-hidden="true">{fwd}</span>
+                </Link>
+              </div>
+              <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                <div className="min-w-0">
+                  <h3 className="text-[22px] font-black leading-[1.35]">{w.contactTitle}</h3>
+                  <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.6] text-white/85">{w.contactBody}</p>
+                </div>
+                <Link href="/contact" className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-sr-saffron px-7 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusGold}`}>
+                  {w.contactButton} <span aria-hidden="true">{fwd}</span>
+                </Link>
+              </div>
+            </div>
+          ) : (
           <div className="flex flex-col gap-5 rounded-sr-panel bg-sr-navy p-6 text-white md:p-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div className="min-w-0">
@@ -373,6 +450,7 @@ export default function SrArticle({
               )}
             </div>
           </div>
+          )}
 
           {related.length > 0 && a.category && (
             <section aria-labelledby="related-heading">

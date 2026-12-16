@@ -9,18 +9,19 @@
 import React from 'react';
 import Link from 'next/link';
 import type { CaseListItem } from '@/lib/case-studies/public';
-import { COPY } from '@/components/case-studies/copy';
+import { COPY, type Lang } from '@/components/case-studies/copy';
 import { OutcomeMark } from '@/components/case-studies/Marks';
 import SrDocketMark from './SrDocketMark';
 import SrCaseSteps, { type CaseStep } from './SrCaseSteps';
-import { caseWords, routeLabelFa } from './words';
+import { caseWords, caseWordsFor, routeLabelFor } from './words';
 import { focusGold } from '../journal/ui';
 import SrLatin from '../guide/SrLatin';
 
 /** The three steps, empty ones dropped (spec 13 §5c table). Pure, tested. */
-export function featureSteps(item: Pick<CaseListItem, 'type' | 'steps' | 'outcome'>): CaseStep[] {
-  const t = COPY.fa;
-  const titles = item.type === 'CLIENT_CASE' ? caseWords.stepTitles.client : caseWords.stepTitles.court;
+export function featureSteps(item: Pick<CaseListItem, 'type' | 'steps' | 'outcome'>, lang: Lang = 'fa'): CaseStep[] {
+  const t = COPY[lang];
+  const words = lang === 'en' ? caseWordsFor('en') : caseWords;
+  const titles = item.type === 'CLIENT_CASE' ? words.stepTitles.client : words.stepTitles.court;
   const third: string[] = [];
   if (item.type === 'FC_DECISION' && item.outcome) {
     third.push(t.outcomeLine[item.outcome]);
@@ -33,9 +34,12 @@ export function featureSteps(item: Pick<CaseListItem, 'type' | 'steps' | 'outcom
   return out;
 }
 
-export default function SrCaseFeature({ item }: { item: CaseListItem }) {
-  const t = COPY.fa;
-  const href = `/fa/case-studies/${item.slug}`;
+export default function SrCaseFeature({ item, lang = 'fa' }: { item: CaseListItem; /** `en`: the English index (live English labels, LTR). */ lang?: Lang }) {
+  const t = COPY[lang];
+  const en = lang === 'en';
+  const w = caseWordsFor(lang);
+  const loc = en ? 'en' : 'fa';
+  const href = `/${loc}/case-studies/${item.slug}`;
   return (
     <article
       aria-labelledby="cs-feature-title"
@@ -44,42 +48,42 @@ export default function SrCaseFeature({ item }: { item: CaseListItem }) {
       <div className="flex flex-col justify-between gap-[18px] px-5 py-[22px] md:px-[34px] md:py-[30px]">
         <div>
           <p className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-sr-saffron/55 bg-sr-saffron/20 px-3 py-1 text-xs font-extrabold text-sr-saffron-soft">{routeLabelFa(item.route)}</span>
+            <span className="rounded-full border border-sr-saffron/55 bg-sr-saffron/20 px-3 py-1 text-xs font-extrabold text-sr-saffron-soft">{routeLabelFor(item.route, lang)}</span>
             {item.outcome && (
               <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-sr-mist">
-                <OutcomeMark outcome={item.outcome} lang="fa" />
+                <OutcomeMark outcome={item.outcome} lang={lang} />
               </span>
             )}
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-sr-mist">{item.type === 'FC_DECISION' ? t.courtBadge : t.clientBadge}</span>
           </p>
           <h2 id="cs-feature-title" className="mt-3 text-balance text-[23px] font-black leading-[1.35] md:text-[clamp(23px,2.3vw,30px)]">
             <Link href={href} className={`rounded-sm transition-colors duration-150 hover:text-sr-saffron-soft ${focusGold}`}>
-              <SrLatin text={item.title} />
+              <SrLatin text={item.title} locale={loc} />
               <span aria-hidden="true" className="ms-2 text-sr-saffron">
-                ←
+                {en ? '→' : '←'}
               </span>
             </Link>
           </h2>
           {item.lesson && (
             <p className="mt-2.5 max-w-[60ch] text-[14.5px] font-semibold leading-[1.85] text-sr-mist">
-              <SrLatin text={item.lesson} />
+              <SrLatin text={item.lesson} locale={loc} />
             </p>
           )}
         </div>
         <div className="flex flex-col gap-3">
           <div className="rounded-sr-strip border border-white/[0.14] bg-sr-mulberry-deep/[0.66] px-4 pb-4 pt-3.5">
-            <SrCaseSteps steps={featureSteps(item)} label={caseWords.stepsLabel} />
+            {en ? <SrCaseSteps steps={featureSteps(item, 'en')} label={w.stepsLabel} dir="ltr" /> : <SrCaseSteps steps={featureSteps(item)} label={caseWords.stepsLabel} />}
           </div>
           <Link
             href={href}
             data-track="case_feature_more"
             className={`inline-flex min-h-11 items-center self-start rounded-sm text-[13px] font-extrabold text-sr-saffron transition-colors duration-150 hover:text-sr-saffron-soft hover:underline ${focusGold}`}
           >
-            {caseWords.readFull}
+            {w.readFull}
           </Link>
         </div>
       </div>
-      <SrDocketMark id="cs-feature-docket" citation={item.citation} decisionDate={item.decisionDate} outcome={item.outcome} size="feature" />
+      <SrDocketMark id="cs-feature-docket" citation={item.citation} decisionDate={item.decisionDate} outcome={item.outcome} size="feature" {...(en ? { lang } : {})} />
     </article>
   );
 }

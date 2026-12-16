@@ -9,7 +9,8 @@ import { blogType } from '@/lib/fa/blog-type';
 import { buildBlogPageHref, computeReadingTime, getBlogIndexData } from '@/lib/blog';
 import BlogSearchInput from '@/components/blog/BlogSearchInput';
 import { faCategoryLabel } from '@/lib/fa/categories';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SrJournalIndexEn } from '@/components/silk-road/journal/SrJournalEn';
 import { renderJournalV2 } from '@/components/silk-road/journal/journalRoute';
 
 export const revalidate = 600;
@@ -116,13 +117,43 @@ export default async function BlogPage({
   const pageDescription = isRtl
     ? 'آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و به‌روزرسانی قوانین مهاجرتی جهان.'
     : 'Insights, step-by-step guides, and regulatory updates on global startup visas and mobility.';
+  const jsonLd = (
+    <JsonLd data={[
+      collectionPageJsonLd({ title: t.title, description: pageDescription, url: pageUrl, locale }),
+      blogJsonLd({ title: t.title, description: pageDescription, url: pageUrl, locale }),
+    ]} />
+  );
+
+  // English v2 (Silk Road): the same data, pagination, words and JSON-LD in the v2 look.
+  if (locale === 'en' && siteV2TemplateFor(locale, 'blog')) {
+    const card = (a: NonNullable<typeof featuredArticle>) => ({
+      id: a.id,
+      slug: a.slug,
+      title: a.title,
+      excerpt: a.excerpt,
+      coverImage: a.coverImage,
+      category: a.category ? { slug: a.category.slug, name: a.category.name } : null,
+      readingTime: computeReadingTime(a.content, locale),
+    });
+    return (
+      <SrJournalIndexEn
+        jsonLd={jsonLd}
+        categories={categories.map((c) => ({ id: c.id, slug: c.slug, name: c.name }))}
+        activeCategorySlug={activeCategorySlug}
+        searchQuery={searchQuery}
+        page={page}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        featured={featuredArticle ? card(featuredArticle) : null}
+        grid={gridArticles.map(card)}
+        pageHref={(p) => buildBlogPageHref(p, paginationFilters)}
+      />
+    );
+  }
 
   return (
     <div className="container mx-auto px-6 py-12 md:py-20 max-w-5xl" dir={isRtl ? 'rtl' : 'ltr'}>
-      <JsonLd data={[
-        collectionPageJsonLd({ title: t.title, description: pageDescription, url: pageUrl, locale }),
-        blogJsonLd({ title: t.title, description: pageDescription, url: pageUrl, locale }),
-      ]} />
+      {jsonLd}
       {/* Editorial Header */}
       <div className="border-b-4 border-[#1a1a1a] pb-12 mb-12">
         <h1 className={`${T.display} text-5xl md:text-8xl mb-6 text-[#1a1a1a] tracking-tight uppercase`}>

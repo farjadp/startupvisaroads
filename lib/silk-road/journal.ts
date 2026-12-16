@@ -58,19 +58,30 @@ export function readingMinutes(content: string): number {
   return Math.ceil(wordCount / 200) || 1;
 }
 
-/** «۵ دقیقه» (cards) — the number is computed, the unit is UI. */
-export const minutesLabel = (m: number) => `${toPersianDigits(m)} دقیقه`;
+/** «۵ دقیقه» (cards) — the number is computed, the unit is UI. English: the live "5 min read" (computeReadingTime). */
+export const minutesLabel = (m: number, locale: string = 'fa') => (locale === 'en' ? `${m} min read` : `${toPersianDigits(m)} دقیقه`);
 
-export function toJournalArticle(r: JournalRecord): JournalArticle {
+/** An English card or byline date ("Dec 15, 2026"; `long`: "December 15, 2026", the live article byline). */
+export function enDate(d: Date | string, month: 'short' | 'long' = 'short'): string {
+  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month, day: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * A row as the magazine shows it. Persian (default): Persian date and the
+ * Persian category label. English: the category's own name (the live English
+ * pages print it) and an English date.
+ */
+export function toJournalArticle(r: JournalRecord, locale: string = 'fa'): JournalArticle {
+  const en = locale === 'en';
   return {
     id: r.id,
     slug: r.slug,
     title: r.title,
     excerpt: r.excerpt ?? '',
     coverImage: r.coverImage,
-    category: r.category ? { slug: r.category.slug, label: faCategoryLabel(r.category.slug, r.category.name) } : null,
+    category: r.category ? { slug: r.category.slug, label: en ? r.category.name : faCategoryLabel(r.category.slug, r.category.name) } : null,
     minutes: readingMinutes(r.content),
-    date: faDate(r.createdAt),
+    date: en ? enDate(r.createdAt) : faDate(r.createdAt),
     iso: isoDate(r.createdAt),
     tags: (r.tags ?? []).map((t) => t.name),
   };
@@ -372,7 +383,10 @@ export function readFraction(top: number, height: number, vh: number): number {
 }
 
 /** The TOC rail's «٪» label: whole percent in Persian digits. */
-export const readPercentLabel = (f: number) => `${toPersianDigits(Math.round(Math.min(1, Math.max(0, f)) * 100))}٪`;
+export const readPercentLabel = (f: number, locale: string = 'fa') => {
+  const pct = Math.round(Math.min(1, Math.max(0, f)) * 100);
+  return locale === 'en' ? `${pct}%` : `${toPersianDigits(pct)}٪`;
+};
 
 // --- 16: search results (spec 16 §5) -----------------------------------------
 

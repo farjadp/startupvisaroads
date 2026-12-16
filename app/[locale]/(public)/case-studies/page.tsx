@@ -13,7 +13,8 @@ import { setRequestLocale } from 'next-intl/server';
 import JsonLd from '@/components/JsonLd';
 import CaseIndex from '@/components/case-studies/CaseIndex';
 import SrCaseIndex from '@/components/silk-road/cases/SrCaseIndex';
-import { siteV2For } from '@/lib/silk-road/site-v2';
+import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
+import { SR_LTR_LEADING } from '@/components/silk-road/ltr-leading';
 import { COPY } from '@/components/case-studies/copy';
 import { buildMetadata } from '@/lib/seo';
 import { countPublished, listPublished, readFilters, type CaseLocale } from '@/lib/case-studies/public';
@@ -70,7 +71,17 @@ export default async function CaseStudiesIndexPage({ params, searchParams }: Arg
   return (
     <>
       <JsonLd data={caseBreadcrumbJsonLd(locale, null, null)} />
-      {siteV2For(locale) ? <SrCaseIndex all={all} filters={filters} /> : <CaseIndex lang={locale} all={all} filters={filters} />}
+      {siteV2TemplateFor(locale, 'cases') ? (
+        locale === 'en' ? (
+          <div className={SR_LTR_LEADING}>
+            <SrCaseIndex all={all} filters={filters} lang="en" />
+          </div>
+        ) : (
+          <SrCaseIndex all={all} filters={filters} />
+        )
+      ) : (
+        <CaseIndex lang={locale} all={all} filters={filters} />
+      )}
     </>
   );
 }

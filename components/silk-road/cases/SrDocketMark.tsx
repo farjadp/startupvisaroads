@@ -15,7 +15,7 @@
 // ============================================================================
 import React from 'react';
 import { isFavourable, type CaseOutcome } from '@/lib/case-studies/outcomes';
-import { courtDate } from '@/components/case-studies/copy';
+import { courtDate, type Lang } from '@/components/case-studies/copy';
 import SrStamp from '../SrStamp';
 
 const ROUTE_D = 'M 520 278 C 390 120, 210 95, 76 196';
@@ -40,9 +40,10 @@ function Marker({ outcome, tone, halo }: { outcome: CaseOutcome | null; tone: 'n
   );
 }
 
-function Route({ id, tone, outcome, halo }: { id: string; tone: 'navy' | 'light'; outcome: CaseOutcome | null; halo: boolean }) {
+function Route({ id, tone, outcome, halo, mirror = false }: { id: string; tone: 'navy' | 'light'; outcome: CaseOutcome | null; halo: boolean; mirror?: boolean }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+    // English runs the route left to right: the whole drawing mirrored (dots are inside it, so they follow).
+    <div aria-hidden="true" className={mirror ? 'pointer-events-none absolute inset-0 -scale-x-100' : 'pointer-events-none absolute inset-0'}>
       <svg viewBox="0 0 560 368" preserveAspectRatio="none" focusable="false" className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="600" height="408">
@@ -72,7 +73,10 @@ export default function SrDocketMark({
   decisionDate,
   outcome,
   size,
+  lang = 'fa',
 }: {
+  /** `en`: English date and a left-to-right route. */
+  lang?: Lang;
   /** Unique per page (the mask id). */
   id: string;
   citation: string | null;
@@ -80,7 +84,8 @@ export default function SrDocketMark({
   outcome: CaseOutcome | null;
   size: 'feature' | 'strip' | 'slip';
 }) {
-  const date = decisionDate ? <time dateTime={decisionDate.toISOString().slice(0, 10)}>{courtDate(decisionDate, 'fa')}</time> : null;
+  const mirror = lang === 'en';
+  const date = decisionDate ? <time dateTime={decisionDate.toISOString().slice(0, 10)}>{courtDate(decisionDate, lang)}</time> : null;
 
   if (size === 'strip')
     return (
@@ -91,12 +96,12 @@ export default function SrDocketMark({
           </p>
         )}
         <div className="absolute inset-x-4 bottom-4 top-12">
-          <Route id={id} tone="light" outcome={outcome} halo={false} />
+          <Route id={id} tone="light" outcome={outcome} halo={false} mirror={mirror} />
         </div>
         {date && (
           <p className="absolute bottom-3 end-4 text-sr-gold-ink">
             <SrStamp look="ink">
-              <span className="text-[11px]">{courtDate(decisionDate!, 'fa')}</span>
+              <span className="text-[11px]">{courtDate(decisionDate!, lang, lang === 'en')}</span>
             </SrStamp>
             <span className="sr-only">{date}</span>
           </p>
@@ -108,7 +113,7 @@ export default function SrDocketMark({
   return (
     <div className={`relative overflow-hidden ${big ? 'h-full min-h-[200px] bg-sr-mulberry-deep md:min-h-[240px]' : 'h-[150px]'}`}>
       <div className={big ? 'absolute inset-x-6 bottom-6 top-28 md:inset-x-8 md:top-32' : 'absolute inset-x-2 bottom-2 top-16'}>
-        <Route id={id} tone="navy" outcome={outcome} halo={big} />
+        <Route id={id} tone="navy" outcome={outcome} halo={big} mirror={mirror} />
       </div>
       <div className={`relative flex flex-col items-end gap-2 ${big ? 'p-6 md:p-8' : ''}`}>
         {citation && (

@@ -5,7 +5,7 @@
 // about any case. Every title, step, lesson, date and outcome comes from the
 // database; the legal wording (outcome lines, disclaimers) stays in COPY.
 // ============================================================================
-import { routeLabel } from '@/components/case-studies/copy';
+import { routeLabel, type Lang } from '@/components/case-studies/copy';
 
 export const caseWords = {
   // 13 (spec 13 §9)
@@ -39,4 +39,42 @@ const V2_ROUTE_FA: Record<string, string> = { 'express-entry': 'اکسپرس ا�
 
 export function routeLabelFa(route: string): string {
   return V2_ROUTE_FA[route] ?? routeLabel(route, 'fa');
+}
+
+/**
+ * English (the /en v2 case pages, siteV2TemplateFor('en', 'cases')). Step
+ * titles are the live English section names (COPY.en.sections) and the
+ * outcome label; the data-reports line and «All case studies» are the live
+ * English index and case page's own words. The rest are control labels.
+ */
+export const caseWordsEn: { [K in keyof typeof caseWords]: K extends 'stepTitles' ? { court: readonly string[]; client: readonly string[] } : string } = {
+  home: 'Home',
+  crumb: 'Case studies',
+  otherCases: 'Other cases',
+  readFull: 'Read the full analysis →',
+  readCase: 'Read the case →',
+  emptyBody: 'Change the route or outcome filter, or see all cases.',
+  dataReportsLead: 'Looking for statistics rather than rulings? ',
+  dataReportsLink: 'Data reports',
+  stepsLabel: 'Three steps of this case',
+  stepTitles: { court: ['Facts', 'What the Court held', 'Outcome'], client: ['The problem', 'What we worked on', 'Where it stands'] },
+  toLessons: 'Lessons for your file ↓',
+  toFaq: 'Questions ↓',
+  timeline: 'Case timeline',
+  related: 'Other cases on this route',
+  allCases: 'All case studies',
+  outcomeNoteLabel: 'Outcome note',
+  officialButton: 'Read the official decision',
+};
+
+export type CaseWords = typeof caseWordsEn;
+
+/** The v2 case words for a language; Persian by default. */
+export function caseWordsFor(lang: Lang = 'fa'): CaseWords {
+  return lang === 'en' ? caseWordsEn : caseWords;
+}
+
+/** The route label inside v2: the Persian v2 name, or the live English label. */
+export function routeLabelFor(route: string, lang: Lang = 'fa'): string {
+  return lang === 'en' ? routeLabel(route, 'en') : routeLabelFa(route);
 }

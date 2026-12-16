@@ -17,8 +17,8 @@ import { SUV_SOURCES, SUV_STATE } from '@/lib/canada-suv';
 const pausedOn = new Date(SUV_STATE.pausedOn).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 type Props = {
-  /** 'band' is the full-width dark strip; 'inline' is a compact box inside prose. */
-  variant?: 'band' | 'inline';
+  /** 'band' is the full-width dark strip; 'inline' is a compact box inside prose; 'silk' is 'inline' in the website v2 look (the English v2 article). */
+  variant?: 'band' | 'inline' | 'silk';
   /** Adds the link to the open routes. Off where the page already offers them. */
   showRoutesLink?: boolean;
   className?: string;
@@ -34,6 +34,19 @@ export default function SuvStatusNotice({ variant = 'band', showRoutesLink = tru
       .
     </>
   );
+
+  if (variant === 'silk') {
+    return (
+      <aside className={`rounded-sr-strip border-s-4 border-sr-navy bg-sr-blush-tint p-5 text-sm leading-[1.65] text-sr-ink [&_a]:font-bold [&_a]:text-sr-navy [&_a]:underline [&_a]:underline-offset-4 ${className}`}>
+        <p>{body}</p>
+        {showRoutesLink && (
+          <Link href="/country" className="mt-2 inline-flex min-h-11 items-center font-extrabold text-sr-navy underline underline-offset-4">
+            Routes open today
+          </Link>
+        )}
+      </aside>
+    );
+  }
 
   if (variant === 'inline') {
     return (

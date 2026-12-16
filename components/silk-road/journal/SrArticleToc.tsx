@@ -9,9 +9,8 @@
 // Two renders share one id set: `rail` (lg, sticky) and `fold` (< lg).
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
-import { toPersianDigits } from '@/lib/fa/format';
 import type { TocItem } from '@/lib/silk-road/article-body';
-import { journalWords as w } from './ui';
+import { journalWordsFor, journalDigits, type JournalLocale } from './ui';
 import { readFraction, readPercentLabel } from '@/lib/silk-road/journal';
 /** Same id as SrArticle's ARTICLE_BODY_ID (the body the progress measures). */
 const ARTICLE_BODY_ID = 'article-body';
@@ -44,7 +43,8 @@ function useActive(items: TocItem[]) {
   return active;
 }
 
-export default function SrArticleToc({ items, mode }: { items: TocItem[]; mode: 'rail' | 'fold' }) {
+export default function SrArticleToc({ items, mode, locale = 'fa' }: { items: TocItem[]; mode: 'rail' | 'fold'; locale?: JournalLocale }) {
+  const w = journalWordsFor(locale);
   const active = useActive(items);
   const list = useRef<HTMLOListElement>(null);
   const fold = useRef<HTMLDetailsElement>(null);
@@ -80,7 +80,7 @@ export default function SrArticleToc({ items, mode }: { items: TocItem[]; mode: 
   if (mode === 'rail')
     return (
       <div className="relative">
-        <RailProgress />
+        <RailProgress locale={locale} />
         {ol}
       </div>
     );
@@ -90,7 +90,7 @@ export default function SrArticleToc({ items, mode }: { items: TocItem[]; mode: 
       <details ref={fold} className="group rounded-sr-strip border border-sr-line-light bg-sr-blush-tint px-4">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-[14.5px] font-black text-sr-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-navy [&::-webkit-details-marker]:hidden">
           <span>
-            {w.toc} · {w.tocSections(toPersianDigits(items.length))}
+            {w.toc} · {w.tocSections(journalDigits(locale)(items.length))}
           </span>
           <span aria-hidden="true" className="text-lg transition-transform duration-150 group-open:rotate-45">
             +
@@ -104,7 +104,7 @@ export default function SrArticleToc({ items, mode }: { items: TocItem[]; mode: 
 }
 
 /** Stitch's gold progress line and «٪» read indicator on the rail: visual only (aria-hidden), never announced. */
-function RailProgress() {
+function RailProgress({ locale }: { locale: JournalLocale }) {
   const fill = useRef<HTMLSpanElement>(null);
   const pct = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -117,7 +117,7 @@ function RailProgress() {
       const f = readFraction(r.top, r.height, window.innerHeight);
       // DOM writes, not state: no re-render per scroll frame and no inline style in the server HTML.
       fill.current?.animate([{ transform: `scaleX(${f.toFixed(4)})` }], { duration: 0, fill: 'forwards' });
-      if (pct.current) pct.current.textContent = readPercentLabel(f);
+      if (pct.current) pct.current.textContent = readPercentLabel(f, locale);
     };
     const on = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -130,14 +130,14 @@ function RailProgress() {
       window.removeEventListener('resize', on);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [locale]);
   return (
     <div aria-hidden="true" className="mb-2 flex items-center gap-3 px-1">
       <span className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-sr-line-light">
-        <span ref={fill} className="absolute inset-0 origin-right scale-x-0 rounded-full bg-sr-saffron" />
+        <span ref={fill} className={`absolute inset-0 ${locale === 'en' ? 'origin-left' : 'origin-right'} scale-x-0 rounded-full bg-sr-saffron`} />
       </span>
       <span ref={pct} className="min-w-[3ch] text-end font-sr-num text-xs font-extrabold tabular-nums text-sr-gold-ink">
-        {readPercentLabel(0)}
+        {readPercentLabel(0, locale)}
       </span>
     </div>
   );
