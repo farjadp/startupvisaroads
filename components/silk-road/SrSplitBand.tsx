@@ -26,6 +26,7 @@ export default function SrSplitBand({
   intro,
   columns,
   aside,
+  locale = 'fa',
 }: {
   id?: string;
   eyebrow?: string;
@@ -34,13 +35,15 @@ export default function SrSplitBand({
   intro?: string;
   columns: SplitColumn[];
   aside?: React.ReactNode;
+  /** English: Latin text is not isolated (SrLatin). Persian default unchanged. */
+  locale?: 'fa' | 'en';
 }) {
   const col = (c: SplitColumn, k: number) => (
     <div key={k} className="min-w-0">
       {c.title && <h3 className="text-[21px] font-black leading-[1.4] text-sr-saffron">{c.title}</h3>}
       {c.body.map((b, i) => (
         <p key={i} className="mt-3 text-[15px] leading-[1.9] text-white/90">
-          {typeof b === 'string' ? <SrLatin text={b} /> : b}
+          {typeof b === 'string' ? <SrLatin text={b} locale={locale} /> : b}
         </p>
       ))}
       {c.items && c.items.length > 0 && (
@@ -48,7 +51,7 @@ export default function SrSplitBand({
           {c.items.map((it, i) => (
             <li key={i} className="flex gap-3 text-sm leading-[1.85] text-white/[0.88]">
               <span aria-hidden="true" className="mt-[9px] h-[7px] w-[7px] shrink-0 rounded-full bg-sr-saffron" />
-              <span className="min-w-0">{typeof it === 'string' ? <SrLatin text={it} /> : it}</span>
+              <span className="min-w-0">{typeof it === 'string' ? <SrLatin text={it} locale={locale} /> : it}</span>
             </li>
           ))}
         </ul>
@@ -65,7 +68,7 @@ export default function SrSplitBand({
         </h2>
         {intro && (
           <p className="mt-3 max-w-[62ch] text-[15px] leading-[1.9] text-white/90">
-            <SrLatin text={intro} />
+            <SrLatin text={intro} locale={locale} />
           </p>
         )}
         <SrInView className={`mt-8 grid grid-cols-1 gap-8 ${columns.length > 1 ? 'lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] lg:gap-9' : ''}`}>

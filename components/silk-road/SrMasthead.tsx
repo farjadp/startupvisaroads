@@ -116,11 +116,11 @@ const STAGE_ARCS = {
   },
 } as const;
 
-function StageArc({ id, kind }: { id: string; kind: keyof typeof STAGE_ARCS }) {
+function StageArc({ id, kind, mirror = false }: { id: string; kind: keyof typeof STAGE_ARCS; mirror?: boolean }) {
   const a = STAGE_ARCS[kind];
   const [, , w, h] = a.viewBox.split(' ').map(Number);
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <div aria-hidden="true" className={mirror ? 'pointer-events-none absolute inset-0 -scale-x-100' : 'pointer-events-none absolute inset-0'}>
       <svg viewBox={a.viewBox} preserveAspectRatio="none" focusable="false" className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="-20" y="-20" width={w + 40} height={h + 40}>
@@ -150,6 +150,7 @@ function Stage({
   actions,
   meta,
   eyebrow,
+  mirror,
 }: {
   crumbs: Crumb[];
   title: React.ReactNode;
@@ -161,6 +162,7 @@ function Stage({
   actions?: { primary: MastheadAction; secondary?: MastheadAction };
   meta?: React.ReactNode;
   eyebrow?: string;
+  mirror?: boolean;
 }) {
   const photo = image && (
     <Image
@@ -219,7 +221,7 @@ function Stage({
             <div aria-hidden="true" className="absolute inset-0 bg-sr-programme-scrim opacity-80" />
             {arc && (
               <div className="absolute inset-0 hidden lg:block">
-                <StageArc id={titleId} kind="inset" />
+                <StageArc id={titleId} kind="inset" mirror={mirror} />
               </div>
             )}
           </div>
@@ -240,6 +242,7 @@ export default function SrMasthead({
   actions,
   meta,
   eyebrow,
+  mirror,
 }: {
   crumbs: Crumb[];
   title: React.ReactNode;
@@ -253,8 +256,10 @@ export default function SrMasthead({
   /** A line under the buttons (positioning line, review date, the three-costs figure). */
   meta?: React.ReactNode;
   eyebrow?: string;
+  /** Left-to-right pages (English): the inset arc runs from the start (left) to the end (right). Persian: unset. */
+  mirror?: boolean;
 }) {
-  if (variant !== 'band') return <Stage {...{ crumbs, title, titleId, sub, image, arc, variant, actions, meta, eyebrow }} />;
+  if (variant !== 'band') return <Stage {...{ crumbs, title, titleId, sub, image, arc, variant, actions, meta, eyebrow, mirror }} />;
   return (
     <header className="relative isolate overflow-hidden border-b border-white/[0.18] bg-sr-mulberry-deep text-white">
       {image && (

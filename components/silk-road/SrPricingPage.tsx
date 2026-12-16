@@ -7,6 +7,13 @@
 // (lib/silk-road/instalments). Same section drop rules as the live page.
 // JSON-LD stays in the route (byte-identical).
 //
+// locale="en" (/en/pricing, siteV2TemplateFor('en', 'pricing')): the same
+// sections from the English admin copy and CHROME.en, English line spacing,
+// the masthead arc mirrored. The instalment board is left out in English: its
+// phases and refund lines are parsed from the Persian route guides and have no
+// English source. The live English page's two collage photos (and their alts)
+// sit beside the payment heading instead.
+//
 // Order (spec 06 §3): inset masthead + three-costs figure → #routes cards →
 // comparison → payment (admin line + board) → costs band (navy) → FAQ →
 // final (navy). The shell adds SrCtaBand and the footer.
@@ -31,6 +38,9 @@ import SrCostLayers from './SrCostLayers';
 import SrSplitBand from './SrSplitBand';
 import SrInstalmentBoard, { type BoardColumn } from './SrInstalmentBoard';
 import SrTrackedLink from './SrTrackedLink';
+import Image from 'next/image';
+import type { PricingLocale } from '@/lib/pricing/types';
+import { SR_LTR_LEADING } from './ltr-leading';
 
 const focusNavy = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry';
 const SECTION = 'scroll-mt-24 px-5 py-[52px] md:px-8 md:py-16 lg:px-[5.5%]';
@@ -46,8 +56,14 @@ const COLUMN_IMAGE: Record<string, { src: string; alt: string }> = {
 
 type NavNode = { href?: string; label?: string; [k: string]: unknown };
 
+/** The live English page's collage photos and their alts (components/pricing/PricingPage.tsx). */
+const EN_PHOTOS = [
+  { src: '/fa/img/denmark-2.webp', alt: 'Copenhagen waterfront at dusk' },
+  { src: '/fa/img/netherlands-2.webp', alt: 'Bicycles on a canal bridge in Amsterdam' },
+];
+
 /** A path's label as the site navigation writes it (e.g. «استونی», «قیمت‌ها»). */
-function navLabel(path: string): string {
+function navLabel(path: string, locale: PricingLocale = 'fa'): string {
   let found = '';
   const walk = (n: unknown) => {
     if (found || !n || typeof n !== 'object') return;
@@ -59,7 +75,7 @@ function navLabel(path: string): string {
     }
     Object.values(o).forEach(walk);
   };
-  walk(NAV.fa);
+  walk(NAV[locale]);
   return found;
 }
 
@@ -68,9 +84,19 @@ function routeName(r: InstalmentRoute): string {
   return groupMeta(r.group, 'fa').guides.find((g) => g.href === r.guidePath)?.label || navLabel(r.guidePath);
 }
 
-export default function SrPricingPage({ groups, copy, showDrafts }: { groups: GroupView[]; copy: CopyView; showDrafts: boolean }) {
-  const locale = 'fa' as const;
-  const chrome = CHROME.fa;
+export default function SrPricingPage({
+  groups,
+  copy,
+  showDrafts,
+  locale = 'fa',
+}: {
+  groups: GroupView[];
+  copy: CopyView;
+  showDrafts: boolean;
+  locale?: PricingLocale;
+}) {
+  const en = locale === 'en';
+  const chrome = CHROME[locale];
   const { tbdBanner, ...cardChrome } = chrome;
   const num = (n: number) => formatAmount(n, locale);
   const cmp = copy.comparison;
@@ -78,18 +104,19 @@ export default function SrPricingPage({ groups, copy, showDrafts }: { groups: Gr
   // Board gate (spec 06 §5.1): only routes whose admin group is active.
   const active = new Set(groups.filter((g) => g.status === 'active').map((g) => g.key));
   const routes = instalmentRoutes(active);
-  const columns: BoardColumn[] = routes
+  // English: no board (its text is the Persian guides').
+  const columns: BoardColumn[] = (en ? [] : routes)
     .filter((r) => BOARD_KEYS.includes(r.key))
     .map((r) => ({ route: r, name: routeName(r), image: COLUMN_IMAGE[r.key] }));
-  const others = routes.filter((r) => !BOARD_KEYS.includes(r.key));
+  const others = en ? [] : routes.filter((r) => !BOARD_KEYS.includes(r.key));
   const axis = columns[0]?.route;
 
-  const pricing = navLabel('/pricing');
+  const pricing = navLabel('/pricing', locale);
   const extras = copy.extras.items;
   const half = Math.ceil(extras.length / 2);
 
   return (
-    <div className="bg-white font-sr text-sr-mulberry-ink">
+    <div className={en ? `bg-white font-sr text-sr-mulberry-ink ${SR_LTR_LEADING}` : 'bg-white font-sr text-sr-mulberry-ink'}>
       {showDrafts && (
         <p className="border-b border-sr-line-light bg-sr-blush px-4 py-2 text-center text-sm font-bold text-sr-mulberry" role="note">
           {tbdBanner}
@@ -99,12 +126,13 @@ export default function SrPricingPage({ groups, copy, showDrafts }: { groups: Gr
       {/* 1. Masthead */}
       <SrMasthead
         variant="inset"
-        crumbs={[{ label: 'خانه', href: '/' }, { label: pricing }]}
+        crumbs={[{ label: en ? 'Home' : 'خانه', href: '/' }, { label: pricing }]}
         titleId="fa-pricing-heading"
         eyebrow={copy.hero.eyebrow || undefined}
         title={<Txt s={copy.hero.title} />}
         sub={copy.hero.lede || undefined}
-        image={{ key: 'finland-3', alt: 'بندر هلسینکی هنگام طلوع' }}
+        image={{ key: 'finland-3', alt: en ? 'Helsinki harbour at sunrise' : 'بندر هلسینکی هنگام طلوع' }}
+        {...(en ? { mirror: true } : {})}
         actions={{
           // Locale-less: SrMasthead's link adds /fa itself (ctaHref's /fa/… doubled it, SEO gate 14 Dec 2026).
           primary: { label: copy.hero.cta, href: localeless(ctaHref(ASSESSMENT_PATH, 'hero', locale)) },
@@ -230,17 +258,39 @@ export default function SrPricingPage({ groups, copy, showDrafts }: { groups: Gr
       {(copy.payment.steps.length > 0 || columns.length > 0) && (
         <section id="payment" aria-labelledby="payment-heading" className={`${SECTION} bg-white`}>
           <div className={WRAP}>
-            <Reveal>
-              {columns.length > 0 && <p className="mb-2 text-[13px] font-extrabold text-sr-gold-ink">{L.boardEyebrow}</p>}
-              <h2 id="payment-heading" className={H2}>
-                <Txt s={copy.payment.title} />
-              </h2>
-              {copy.payment.intro && (
-                <p className={INTRO}>
-                  <Txt s={copy.payment.intro} />
-                </p>
-              )}
-            </Reveal>
+            {en ? (
+              <div className="grid items-center gap-8 lg:grid-cols-[1.3fr_.7fr]">
+                <Reveal>
+                  <h2 id="payment-heading" className={H2}>
+                    <Txt s={copy.payment.title} />
+                  </h2>
+                  {copy.payment.intro && (
+                    <p className={INTRO}>
+                      <Txt s={copy.payment.intro} />
+                    </p>
+                  )}
+                </Reveal>
+                <div className="grid grid-cols-2 gap-3">
+                  {EN_PHOTOS.map((p) => (
+                    <div key={p.src} className="relative h-36 overflow-hidden rounded-sr-card border border-sr-line-light md:h-44">
+                      <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-cover" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <Reveal>
+                {columns.length > 0 && <p className="mb-2 text-[13px] font-extrabold text-sr-gold-ink">{L.boardEyebrow}</p>}
+                <h2 id="payment-heading" className={H2}>
+                  <Txt s={copy.payment.title} />
+                </h2>
+                {copy.payment.intro && (
+                  <p className={INTRO}>
+                    <Txt s={copy.payment.intro} />
+                  </p>
+                )}
+              </Reveal>
+            )}
             {copy.payment.steps.length > 0 && (
               <div className="mt-10">
                 <PaymentTimeline skin="silk" steps={copy.payment.steps} numbers={copy.payment.steps.map((_, i) => num(i + 1))} locale={locale} />
@@ -291,6 +341,7 @@ export default function SrPricingPage({ groups, copy, showDrafts }: { groups: Gr
         <SrSplitBand
           heading={copy.extras.title}
           headingId="extras-heading"
+          {...(en ? { locale: 'en' as const } : {})}
           intro={copy.extras.intro || undefined}
           columns={[extras.slice(0, half), extras.slice(half)].map((list) => ({
             body: [],
