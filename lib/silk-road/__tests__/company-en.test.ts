@@ -219,3 +219,15 @@ describe('/en/mentorship v2 (template 05 in English)', () => {
     for (const m of MENTORSHIP_TEAM_EN) expect(v1).toContain(`alt="${m.name}"`);
   });
 });
+
+describe('/en/services v2', () => {
+  it('keeps the live words, headings, links and JSON-LD', async () => {
+    await expectParity('services', 'services', 'id="services-title"');
+  });
+
+  it('/fa/services is untouched by the English switch', async () => {
+    enOn = new Set(['services']);
+    const { default: SrServicesPage } = await import('@/components/silk-road/SrServicesPage');
+    expect((await render('services', 'fa')).endsWith(norm(renderToStaticMarkup(React.createElement(SrServicesPage))))).toBe(true);
+  });
+});
