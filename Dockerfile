@@ -33,7 +33,7 @@ ENV NEXT_PUBLIC_SITE_V2=$NEXT_PUBLIC_SITE_V2
 # languages keep the v1 design. Baked into the bundle at build time: switching
 # a language on or off is a one-line change here and a new build
 # (docs/i18n/en-switch-on.md).
-ARG NEXT_PUBLIC_SITE_V2_LOCALES=
+ARG NEXT_PUBLIC_SITE_V2_LOCALES=en
 ENV NEXT_PUBLIC_SITE_V2_LOCALES=$NEXT_PUBLIC_SITE_V2_LOCALES
 
 ARG NEXT_PUBLIC_GA_ID=G-SZ34QLY2ZV
