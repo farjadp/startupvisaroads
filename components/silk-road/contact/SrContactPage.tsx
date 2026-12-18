@@ -309,7 +309,7 @@ export default function SrContactPage({ moments, team }: { moments: Moment[]; te
         </div>
       </section>
 
-      <SrStickyBook label={cw.bookingCta} targetId="booking" />
+      <SrStickyBook label={cw.bookingCta} targetId="booking" alsoHideOn={["form"]} />
     </article>
   );
 }
