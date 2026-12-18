@@ -199,7 +199,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
               <p>
                 When you visit, our own statistics record only the page address and the time: no IP address, browser or identifier is stored with it. Your IP address is held in server memory for a few minutes to stop bulk form submissions and is not written anywhere. For co-founder match and bookings we keep only a salted cryptographic hash of it. Like any server, our hosting and network infrastructure keeps technical request logs.
               </p>
-              <p>We make no automated decisions about you, and we do not send the text of your forms to any AI service.</p>
+              <p>We make no automated decisions about you, and we do not send the text of your forms to any AI service. The only data that reaches OpenAI is the hashed advertising measurement in section 4, and only with your consent.</p>
             </Section>
 
             <Section n={3} id="usage" title="Why We Use It">
@@ -254,7 +254,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
                 <li>RCIP employer finder accounts: until you delete yours inside the tool or ask us. Sign-in links last 30 minutes and sessions 90 days.</li>
                 <li>Messages from other forms stay in the team&rsquo;s Telegram chat until your request has been followed up. They are not deleted automatically; we delete them whenever you ask.</li>
                 <li>Client files and documents: for the term of the contract, then for as long as Canadian tax and accounting laws require records to be kept or as needed to defend a legal claim.</li>
-                <li>Newsletter list: until you unsubscribe. Then your contact details are deleted and only a hash of your email and phone is kept so that we never message you again.</li>
+                <li>Newsletter list: until you unsubscribe. Then your contact details are deleted and only a hash of your email and phone is kept so that we never message you again. An unsubscribe link in some older emails marks the contact as never to be messaged instead of deleting it; ask us and we delete it.</li>
                 <li>Our own visit statistics hold only page addresses and times and no personal information.</li>
               </ul>
               <p>Copies held by the services in section 4, such as Telegram messages and calendar events, follow those services&rsquo; settings; when you ask us to delete your information we delete our share of those too.</p>

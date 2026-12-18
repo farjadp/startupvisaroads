@@ -46,6 +46,7 @@ export default function SrConsentBanner({ locale }: { locale: string }) {
   const [current, setCurrent] = useState<ConsentValue | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const reopened = useRef(false);
+  const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const c = consentFromCookieString(document.cookie);
@@ -53,6 +54,7 @@ export default function SrConsentBanner({ locale }: { locale: string }) {
     if (!c) setOpen(true);
     const onOpen = () => {
       reopened.current = true;
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setOpen(true);
     };
     window.addEventListener(CONSENT_OPEN_EVENT, onOpen);
@@ -71,6 +73,9 @@ export default function SrConsentBanner({ locale }: { locale: string }) {
     setOpen(false);
     reopened.current = false;
     if (value === 'denied') clearNonEssential();
+    // Reopened from "cookie settings": give focus back to that button once the sheet closes.
+    opener.current?.focus();
+    opener.current = null;
     window.dispatchEvent(new CustomEvent<ConsentValue>(CONSENT_CHANGE_EVENT, { detail: value }));
     if (withdrawing) window.location.reload();
   };
@@ -87,13 +92,8 @@ export default function SrConsentBanner({ locale }: { locale: string }) {
         {w.title}
       </h2>
       <p className="mt-1.5 text-[13.5px] leading-[1.85]">{w.body}</p>
-      <div className="mt-3 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
-        <Link
-          href="/privacy#cookies"
-          className="inline-flex min-h-11 items-center text-[13px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry sm:me-auto"
-        >
-          {w.more}
-        </Link>
+      {/* DOM order = visual order at every width (buttons, then the link), so the tab order never jumps. */}
+      <div className="mt-3 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
         <div className="flex gap-2">
           <button type="button" onClick={() => choose('denied')} className={`${btn} border-[1.5px] border-sr-mulberry bg-white text-sr-mulberry hover:bg-sr-blush-tint`}>
             {w.reject}
@@ -102,6 +102,12 @@ export default function SrConsentBanner({ locale }: { locale: string }) {
             {w.accept}
           </button>
         </div>
+        <Link
+          href="/privacy#cookies"
+          className="inline-flex min-h-11 items-center text-[13px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry sm:ms-auto"
+        >
+          {w.more}
+        </Link>
       </div>
     </section>
   );

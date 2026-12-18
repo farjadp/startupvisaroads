@@ -16,7 +16,7 @@ import { legalJsonLd, tocItems, type LegalDoc } from '@/lib/silk-road/legal';
 import { LEGAL_DISCLAIMER_FA } from '@/content/fa/legal';
 import SrIceHero from '../SrIceHero';
 import SrBoundaryCard from '../SrBoundaryCard';
-import SrLatin from '../guide/SrLatin';
+import SrLegalText from './SrLegalText';
 import SrDateStamp from '../journal/SrDateStamp';
 import SrArticleToc from '../journal/SrArticleToc';
 import { goldPill, outlinePill, textLink } from '../buttons';
@@ -40,7 +40,7 @@ export default function SrLegalPage({ doc }: { doc: LegalDoc }) {
         titleId="legal-title"
         lead={doc.intro.map((p) => (
           <p key={p}>
-            <SrLatin text={p} />
+            <SrLegalText text={p} />
           </p>
         ))}
         meta={
@@ -65,14 +65,15 @@ export default function SrLegalPage({ doc }: { doc: LegalDoc }) {
       />
 
       <div className="bg-white px-4 pb-10 pt-8 md:px-[5.5%] md:pt-9">
-        <div className="mx-auto grid max-w-sr-page gap-7 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,0.68fr)]">
+        <div className="mx-auto grid max-w-sr-page grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,0.68fr)]">
           {/* Below lg the switcher and the clause list sit above the document. */}
           <div className="flex flex-col gap-3 lg:hidden print:hidden">
             <SrLegalDocNav current={doc.key} />
             <SrArticleToc items={toc} mode="fold" />
           </div>
 
-          <Reveal>
+          {/* Printed before it scrolled into view, the panel must not print faded. */}
+          <Reveal className="print:!opacity-100 print:![transform:none] print:![filter:none]">
             <article
               id="article-body"
               aria-labelledby="legal-title"
@@ -100,7 +101,7 @@ export default function SrLegalPage({ doc }: { doc: LegalDoc }) {
           </Reveal>
 
           <aside aria-label="اسناد و فهرست بندها" className="hidden lg:block print:hidden">
-            <div className="sticky top-28 flex max-h-[calc(100vh-8rem)] flex-col gap-[18px] overflow-y-auto rounded-sr-panel border border-sr-line-light bg-sr-blush-tint p-5">
+            <div className="sticky top-28 flex max-h-[calc(100vh-8rem)] flex-col [&_ol]:max-h-[calc(100dvh-580px)] gap-[18px] overflow-y-auto rounded-sr-panel border border-sr-line-light bg-sr-blush-tint p-5">
               <h2 className={SIDE_TITLE}>اسناد</h2>
               <SrLegalDocNav current={doc.key} />
               <h2 className={SIDE_TITLE}>فهرست بندها</h2>

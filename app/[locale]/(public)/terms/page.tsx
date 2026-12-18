@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const CLAUSES = [
   { id: 'acceptance', label: 'Parties and Acceptance' },
-  { id: 'nature', label: 'Nature of Service (Non-Legal)' },
+  { id: 'nature', label: 'Nature of Service (Disclaimer)' },
   { id: 'scope', label: 'Scope of Services' },
   { id: 'contract', label: 'The Contract' },
   { id: 'payments', label: 'Fees and Instalments' },
@@ -163,11 +163,13 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
               <p>
                 Our fees are published on the <Link href="/pricing" className="underline underline-offset-4">Pricing</Link> page and set out in the contract. They are our professional fee only: government, embassy, biometric, translation and medical costs are paid by you directly.
               </p>
+              <p>On routes where an evaluating body assesses the business, the fee is paid in three instalments:</p>
               <ol className="list-decimal pl-6 space-y-1.5">
                 <li>First instalment on signing the contract;</li>
                 <li>second instalment when the evaluating body issues its approval;</li>
                 <li>third instalment when residence is granted.</li>
               </ol>
+              <p>Routes without an evaluating body follow the payment schedule set out in their own contract.</p>
               <p>
                 If you withdraw at any stage, the remaining instalments are due within seven business days. If government, embassy or biometric fees go unpaid, or the personal documents and requirements of the destination government are not provided, for more than two months, we may terminate the contract unilaterally.
               </p>
@@ -175,7 +177,7 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
 
             <Clause n={6} id="refund" title="Refund Undertaking: Exactly What It Covers">
               <p>
-                Our refund undertaking covers one specific case: <strong>if we do not obtain the evaluating body&rsquo;s approval within twelve months of your first instalment, we refund 100% of what you have paid us, at the exchange rate of the day.</strong> The evaluating body is the one named in your contract, for example the Start-up Denmark expert panel, Business Finland&rsquo;s eligibility statement or a Canadian designated organization&rsquo;s letter of support.
+                On routes where an evaluating body assesses the business, our refund undertaking covers one specific case: <strong>if we do not obtain the evaluating body&rsquo;s approval within twelve months of your first instalment, we refund 100% of what you have paid us, at the exchange rate of the day.</strong> The evaluating body is the one named in your contract, for example the Start-up Denmark expert panel, Business Finland&rsquo;s eligibility statement or a Canadian designated organization&rsquo;s letter of support.
               </p>
               <p>
                 A refusal by the evaluating body because of structural, technical or content weaknesses in the business plan or pitch deck is also covered, because that is our work.
@@ -187,6 +189,7 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
                 <li>government, embassy or biometric fees or required documents are more than two months late and the contract is terminated under clause 5;</li>
                 <li>you withdraw.</li>
               </ul>
+              <p>Routes without an evaluating body, such as Australia and the US founder petition readiness programme, carry no refund undertaking.</p>
               <p>This is an undertaking to return money, not a guarantee of residence. To request a refund, write to us at the address in clause 15.</p>
             </Clause>
 

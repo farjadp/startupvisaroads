@@ -2,12 +2,12 @@
 // Component: components/silk-road/legal/SrLegalSection.tsx
 // One clause of a legal document (spec 24 §4), rendered exactly as stored in
 // content/fa/legal.ts: paragraphs, lists, small tables and the service-scope
-// table. The only typography added is the isolation of Latin runs (SrLatin).
+// table. The only typography added is the isolation of Latin runs (SrLegalText).
 // Top-level clauses are h2 with a gold margin numeral; sub-clauses h3.
 // ============================================================================
 import React from 'react';
 import type { LegalBlock, LegalSection } from '@/lib/silk-road/legal';
-import SrLatin from '../guide/SrLatin';
+import SrLegalText from './SrLegalText';
 
 const P = 'max-w-[68ch] text-[15px] leading-[1.95] text-sr-ink';
 
@@ -16,7 +16,7 @@ function Block({ b }: { b: LegalBlock }) {
     case 'p':
       return (
         <p className={P}>
-          <SrLatin text={b.text} />
+          <SrLegalText text={b.text} />
         </p>
       );
     case 'ul':
@@ -26,7 +26,7 @@ function Block({ b }: { b: LegalBlock }) {
         <L className={`${P} flex flex-col gap-1.5 ps-5 ${L === 'ol' ? 'list-[persian]' : 'list-disc marker:text-sr-gold-ink'}`}>
           {b.items.map((it) => (
             <li key={it} className="ps-1">
-              <SrLatin text={it} />
+              <SrLegalText text={it} />
             </li>
           ))}
         </L>
@@ -50,13 +50,13 @@ function Block({ b }: { b: LegalBlock }) {
               {b.rows.map((r) => (
                 <tr key={r[0]} className="border-b border-sr-line-light last:border-b-0 print:break-inside-avoid">
                   <th scope="row" className="px-3 py-2 text-start align-top font-extrabold text-sr-mulberry">
-                    <SrLatin text={r[0]} />
+                    <SrLegalText text={r[0]} />
                   </th>
                   <td className="px-3 py-2 align-top text-sr-ink">
-                    <SrLatin text={r[1]} />
+                    <SrLegalText text={r[1]} />
                   </td>
                   <td className="px-3 py-2 align-top text-sr-ink">
-                    <SrLatin text={r[2]} />
+                    <SrLegalText text={r[2]} />
                   </td>
                 </tr>
               ))}
@@ -73,7 +73,7 @@ function Block({ b }: { b: LegalBlock }) {
             <ul className="flex flex-col divide-y divide-sr-line-light">
               {b.do.map((it) => (
                 <li key={it} className="px-4 py-2.5 text-[14px] font-bold leading-[1.85] text-sr-ink">
-                  <SrLatin text={it} />
+                  <SrLegalText text={it} />
                 </li>
               ))}
             </ul>
@@ -83,7 +83,7 @@ function Block({ b }: { b: LegalBlock }) {
             <ul className="flex flex-col divide-y divide-sr-line-light bg-sr-blush-tint">
               {b.dont.map((it) => (
                 <li key={it} className="px-4 py-2.5 text-[14px] font-bold leading-[1.85] text-sr-ink">
-                  <SrLatin text={it} />
+                  <SrLegalText text={it} />
                 </li>
               ))}
             </ul>
@@ -105,7 +105,7 @@ export default function SrLegalSection({ section, level = 2 }: { section: LegalS
         <span id={section.id} aria-hidden="true" className="sr-only" />
         <span className="min-w-[2ch] shrink-0 font-sr-num text-[15px] font-black tabular-nums text-sr-gold-ink">{section.number}</span>
         <span>
-          <SrLatin text={section.heading} />
+          <SrLegalText text={section.heading} />
         </span>
       </H>
       {section.blocks.map((b, i) => (
