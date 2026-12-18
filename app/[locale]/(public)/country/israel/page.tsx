@@ -28,8 +28,9 @@
 //    practitioner estimate. Printing it would turn an estimate into a rule.
 //    (It survives only inside the FAQ answer that explains why it is not one.)
 //
-// 3. Nationals of states Israel designates as enemy states — Iran among them
-//    — cannot use this route, and the page says so in the hero and in its own
+// 3. Citizens and residents of Iran, Lebanon, Syria and Iraq (schedule of the
+//    Citizenship and Entry into Israel Law, Temporary Provision, 2022)
+//    cannot use this route, and the page says so in the hero and in its own
 //    stop, second on the route, with a passport check. The Persian twin at
 //    /fa/israel leads with it, because that site's whole readership is affected.
 //
@@ -40,8 +41,8 @@
 //
 // Verified 2026-09-09 against the Israel Innovation Authority's Innovation
 // Visa and Ideation (Tnufa) programme pages, the 2024 re-approval of the
-// procedure with PIBA, the 2017 landing-pad announcement, and Israeli entry
-// law for nationals of designated enemy states.
+// procedure with PIBA, the 2017 landing-pad announcement, and (14 Dec 2026)
+// the Citizenship and Entry into Israel Law (Temporary Provision) 2022, s.3.
 //
 // Open questions, from lib/routes-v2/tr-il-ae.ts (checked 15 Oct 2026, marked
 // verified: false, so not used to change this page): it records that the IIA
@@ -113,13 +114,13 @@ const passportOptions: PassportOption[] = [
   {
     label: 'Iran, Lebanon, Syria or Iraq',
     verdict: 'This route is closed to you.',
-    body: 'Israel designates these states as enemy states, and its law bars the Interior Minister from granting citizenship, residence permits, or permits to enter and stay to their citizens. A humanitarian exception exists; its quota is very small and it has nothing to do with entrepreneurship or investment.',
+    body: "Under the Citizenship and Entry into Israel Law (Temporary Provision) 2022, section 3 and its schedule, the Interior Minister does not grant citizenship or a residence licence to citizens or residents of Iran, Lebanon, Syria or Iraq. The only exceptions are special humanitarian cases and the state's special interest; neither has anything to do with entrepreneurship or investment.",
     tone: 'closed',
   },
   {
     label: 'One of those, plus a second nationality',
     verdict: 'Not automatically resolved.',
-    body: 'The restriction attaches to citizenship of a designated state, not to the document you travel on, and we found no official source saying dual nationals are outside it. Take the question to an Israeli immigration lawyer before anything else.',
+    body: 'The restriction attaches to citizenship or residence of a listed state, not to the document you travel on, and we found no official source saying dual nationals are outside it. Take the question to an Israeli immigration lawyer before anything else.',
     tone: 'closed',
   },
   {
@@ -131,7 +132,7 @@ const passportOptions: PassportOption[] = [
   {
     label: 'Another country',
     verdict: 'Not one of the four named here.',
-    body: 'Israel designates certain states as enemy states, Iran, Lebanon, Syria and Iraq among them, so the list may be longer than these four: confirm yours is not on it. If it is not, the real gate is next: a landing pad\'s written acceptance.',
+    body: 'The 2022 law\'s schedule lists these four states only. If yours is not one of them, the real gate is next: a landing pad\'s written acceptance.',
     tone: 'check',
   },
 ];
@@ -333,7 +334,7 @@ const faqs = [
   },
   {
     q: 'Can nationals of any country apply for the Israel Innovation Visa?',
-    a: 'No. Israel designates certain states as enemy states — Iran, Lebanon, Syria and Iraq among them — and its law bars the Interior Minister from granting entry or residence permits to their citizens, outside a narrow humanitarian exception with a very small quota that has nothing to do with entrepreneurship. Holding a second nationality does not automatically remove the restriction, which attaches to citizenship rather than to the passport you travel on. If this describes you, take the question to an Israeli immigration lawyer and treat any adviser who answers it confidently without seeing your file as a warning sign.',
+    a: 'No. Under the Citizenship and Entry into Israel Law (Temporary Provision) 2022, section 3 and its schedule, the Interior Minister does not grant citizenship or a residence licence to citizens or residents of Iran, Lebanon, Syria or Iraq; the only exceptions are special humanitarian cases and the state\'s special interest, neither related to entrepreneurship. Holding a second nationality does not automatically remove the restriction, which attaches to citizenship or residence rather than to the passport you travel on. If this describes you, take the question to an Israeli immigration lawyer and treat any adviser who answers it confidently without seeing your file as a warning sign.',
   },
 ];
 
@@ -366,10 +367,10 @@ const sources: { name: string; href: string | null; what: string; checked: strin
     checked: '9 Sep 2026',
   },
   {
-    name: 'Israeli entry law for nationals of designated enemy states',
-    href: null,
-    what: 'The bar on entry and residence permits for citizens of designated states, and its humanitarian exception.',
-    checked: '9 Sep 2026',
+    name: 'Citizenship and Entry into Israel Law (Temporary Provision) 2022',
+    href: 'https://fs.knesset.gov.il/25/SecondaryLaw/25_scl_bg_1897798.doc',
+    what: 'Section 3 and its schedule: no citizenship or residence licence for citizens or residents of Iran, Lebanon, Syria or Iraq; exceptions for special humanitarian cases and the state\'s special interest. Renewed one year at a time.',
+    checked: '14 Dec 2026',
   },
 ];
 
@@ -470,8 +471,8 @@ export default async function IsraelPage({ params }: { params: Promise<{ locale:
                 <span>Checked against the Israel Innovation Authority&apos;s programme pages</span>
               </p>
               <p className="mt-5 max-w-[60ch] border-l-2 border-[#FDBA74] pl-3 font-sans text-sm text-white/70">
-                <strong className="text-white">Not open to every passport.</strong> Israeli law bars citizens of states it designates as enemy states
-                &mdash; Iran, Lebanon, Syria and Iraq among them &mdash; from this route. <a href="#passport" className="text-white underline underline-offset-2">Check yours first.</a>
+                <strong className="text-white">Not open to every passport.</strong> Israeli law gives no residence licence to citizens or residents of
+                Iran, Lebanon, Syria or Iraq, so this route is closed to them. <a href="#passport" className="text-white underline underline-offset-2">Check yours first.</a>
               </p>
             </div>
 
@@ -541,9 +542,9 @@ export default async function IsraelPage({ params }: { params: Promise<{ locale:
           task="Check your citizenship"
           answer={
             <p>
-              Not with every passport. Israel designates certain states as enemy states — Iran, Lebanon, Syria and Iraq among them — and its law bars the
-              Interior Minister from granting their citizens entry or residence permits. The humanitarian exception has a very small quota and nothing to
-              do with entrepreneurship. A second nationality does not automatically remove the restriction.
+              Not with every passport. Under a 2022 Israeli law the Interior Minister does not grant citizenship or a residence licence to citizens or
+              residents of Iran, Lebanon, Syria or Iraq; the only exceptions are special humanitarian cases and the state&apos;s special interest. A
+              second nationality does not automatically remove the restriction.
             </p>
           }
         >
@@ -561,9 +562,9 @@ export default async function IsraelPage({ params }: { params: Promise<{ locale:
             </figure>
             <div className="grid content-start gap-5 font-sans text-[15px] leading-relaxed text-[#1a1a1a]/70">
               <p>
-                Israel designates certain states as enemy states — <strong className="text-[#1a1a1a]">Iran, Lebanon, Syria and Iraq</strong> among them —
-                and its law bars the Interior Minister from granting citizenship, residence permits, or permits to enter and stay to their citizens. A
-                humanitarian exception exists; its quota is very small and its subject matter has nothing to do with entrepreneurship or investment.
+                Under the Citizenship and Entry into Israel Law (Temporary Provision) 2022, the Interior Minister does not grant citizenship or a residence
+                licence to citizens or residents of <strong className="text-[#1a1a1a]">Iran, Lebanon, Syria or Iraq</strong>. The only exceptions are
+                special humanitarian cases and the state&apos;s special interest; neither has anything to do with entrepreneurship or investment.
               </p>
               <p>
                 A second nationality does not automatically resolve this. The restriction attaches to citizenship of a designated state, not to the
