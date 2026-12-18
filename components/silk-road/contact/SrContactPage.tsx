@@ -192,7 +192,7 @@ export default function SrContactPage({ moments, team }: { moments: Moment[]; te
       </section>
 
       {/* 22-1: direct channels first (main line featured), then the chooser beside the form. */}
-      <section aria-labelledby="ct-channels" className={`bg-sr-blush-tint pb-10 pt-9 ${BAND}`}>
+      <section aria-labelledby="ct-channels" className={`bg-sr-blush-tint pb-10 pt-9 lg:pt-5 ${BAND}`}>
         <div className="mx-auto max-w-sr-wide">
           <h2 id="ct-channels" className="mb-5 text-xl font-black text-sr-mulberry">
             {cw.directHeading}
