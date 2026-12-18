@@ -5,8 +5,9 @@
 // journal, a search or an article fails to load, one calm block with a retry
 // (`retry()`, Next 16.3+: re-fetches the segment; `reset()` alone only
 // re-renders the failed server payload, so a database blip never clears)
-// and a way out to the destination guides, which need no database. Next.js answers it with status 500 and it carries no metadata of
-// its own, so it is never indexed. Persian copy from spec 16 §5h; other
+// and a way out to the destination guides, which need no database. A
+// streamed page can still answer 200 with this view, so it says noindex
+// itself (React hoists the <meta> into <head>). Persian copy from spec 16 §5h; other
 // locales get the English line, with /en/which-path as the way out (/en has
 // no destinations page).
 // ============================================================================
@@ -31,6 +32,7 @@ export default function BlogError({ error, retry, reset }: { error: Error & { di
 
   return (
     <section dir={c.dir} role="alert" className="font-sr bg-sr-blush-tint px-4 py-20 md:px-[5.5%]">
+      <meta name="robots" content="noindex" />
       <div className="mx-auto flex max-w-[640px] flex-col items-center gap-4 rounded-sr-panel border border-sr-line-light bg-white px-6 py-12 text-center shadow-sr-card">
         <h1 className="text-[22px] font-black leading-[1.5] text-sr-mulberry">{c.title}</h1>
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
