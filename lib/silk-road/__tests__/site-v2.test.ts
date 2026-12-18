@@ -38,7 +38,8 @@ describe('website v2 switch per locale', () => {
     const env = { NEXT_PUBLIC_SITE_V2: '1', NEXT_PUBLIC_SITE_V2_LOCALES: 'en' };
     expect(siteV2For('en', env)).toBe(false);
     expect(siteV2For('fa', env)).toBe(true);
-    expect(destinationsAvailable('en', env)).toBe(false);
+    // /en/destinations is the English route comparison (17 Dec 2026), not the Persian template.
+    expect(destinationsAvailable('en', env)).toBe(true);
     expect(faServicesAvailable('en', env)).toBe(false);
     expect(bookMeetingAvailable('en', env)).toBe(false);
   });

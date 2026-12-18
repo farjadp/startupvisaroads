@@ -71,6 +71,7 @@ export const EN_INDEXABLE_PATHS = [
   '/which-path',
   '/faq',
   '/country',
+  '/destinations',
   '/country/canada',
   '/country/usa',
   '/country/australia',

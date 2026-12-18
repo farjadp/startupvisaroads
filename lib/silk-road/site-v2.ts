@@ -101,8 +101,13 @@ export function siteV2TemplateFor(
   return false;
 }
 
-/** /destinations (template 01) exists only in Persian, only with the switch on; otherwise 404. */
+/**
+ * /destinations: Persian (template 01) only with the switch on; English (the
+ * route comparison, 17 Dec 2026) always, so /destinations → /en/destinations
+ * never lands on a 404 again. Other locales 404.
+ */
 export function destinationsAvailable(locale: string, env: Env = process.env): boolean {
+  if (locale === 'en') return true;
   return locale === 'fa' && isSiteV2(env);
 }
 

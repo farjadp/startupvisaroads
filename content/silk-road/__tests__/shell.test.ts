@@ -25,7 +25,8 @@ describe('v2 shell copy', () => {
 
   it('links English only to pages that exist in English', () => {
     const en = shellCopy('en');
-    expect(en.allDestinations).toBeNull();
+    // /en/destinations exists since 17 Dec 2026 (the route comparison).
+    expect(en.allDestinations?.href).toBe('/destinations');
     expect(en.ctaBand.primary.href).toBe('/which-path');
     expect(en.ctaBand.secondary.href).toBe('/book-meeting');
   });

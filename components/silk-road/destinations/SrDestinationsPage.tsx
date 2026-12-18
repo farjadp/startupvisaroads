@@ -11,6 +11,7 @@ import SrMasthead from '../SrMasthead';
 import SrQuizBand from '../SrQuizBand';
 import SrDestinationCatalogue from './SrDestinationCatalogue';
 import SrDestinationsTable from './SrDestinationsTable';
+import SrRoutesCompare from './SrRoutesCompare';
 import { buildDestinations } from '@/lib/silk-road/compare';
 import { assessmentCard } from '@/lib/silk-road/atlas';
 import { breadcrumbJsonLd, faRoutesJsonLd } from '@/lib/fa/content';
@@ -48,6 +49,8 @@ export default function SrDestinationsPage() {
       />
       <SrDestinationCatalogue entries={entries} />
       <SrDestinationsTable entries={entries} />
+      {/* Every route in lib/routes-v2, sortable, with the quick filter and a three-route compare (17 Dec 2026). */}
+      <SrRoutesCompare locale="fa" />
       <div className="mx-auto max-w-sr-wide px-[5.5%] pb-16 md:pb-20">
         <SrQuizBand card={quiz} action={home.hero.primary.label} tone="light" />
       </div>

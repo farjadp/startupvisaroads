@@ -1,10 +1,13 @@
 // ============================================================================
-// Page: /fa/destinations — every destination with a Persian guide, search,
-// region filter and a two-destination comparison (website v2, template 01).
-// Persian only, v2 only: while the switch is off the middleware 301s
-// /fa/destinations to /en/destinations as production does (FA_V2_OFF_TO_EN);
-// the page itself 404s off and on /en, and
-// the sitemap, nav and link inventory leave it out (lib/fa/paths FA_V2_ONLY).
+// Page: /destinations
+//   · /fa/destinations — every destination with a Persian guide, search,
+//     region filter, a two-destination comparison (website v2, template 01),
+//     then the route comparison of every route in lib/routes-v2. Persian v2
+//     only: while the switch is off the middleware 301s /fa/destinations to
+//     /en/destinations as production does (FA_V2_OFF_TO_EN).
+//   · /en/destinations — the English route comparison (17 Dec 2026). Before
+//     this the English URL 404ed while /destinations 301ed to it.
+// Other locales 404 (lib/silk-road/site-v2 destinationsAvailable).
 // ============================================================================
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -15,13 +18,26 @@ import { destinationsAvailable } from '@/lib/silk-road/site-v2';
 import { atlasDestinations } from '@/content/fa/silk-road';
 import { toPersianDigits as fa } from '@/lib/fa/format';
 import { destinationsLabels as L } from '@/content/fa/silk-road-labels';
+import { destinationsEn } from '@/content/silk-road/route-compare';
+import { ROUTES_V2 } from '@/lib/routes-v2';
 import SrDestinationsPage, { DESTINATIONS_PATH } from '@/components/silk-road/destinations/SrDestinationsPage';
+import SrDestinationsPageEn from '@/components/silk-road/destinations/SrDestinationsPageEn';
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!destinationsAvailable(locale)) return {};
+  if (locale === 'en') {
+    const countries = new Set(ROUTES_V2.map((r) => r.country)).size;
+    return buildMetadata({
+      locale,
+      path: DESTINATIONS_PATH,
+      title: destinationsEn.title,
+      description: destinationsEn.description(String(ROUTES_V2.length), String(countries)),
+      image: faImageUrl('denmark-2'),
+    });
+  }
   return buildMetadata({
     locale,
     path: DESTINATIONS_PATH,
@@ -35,5 +51,5 @@ export default async function Destinations({ params }: Props) {
   const { locale } = await params;
   if (!destinationsAvailable(locale)) notFound();
   setRequestLocale(locale);
-  return <SrDestinationsPage />;
+  return locale === 'en' ? <SrDestinationsPageEn /> : <SrDestinationsPage />;
 }

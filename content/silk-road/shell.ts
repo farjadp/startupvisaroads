@@ -80,8 +80,8 @@ const EN: ShellCopy = {
   dir: 'ltr',
   numberLocale: 'en-US',
   logo: { header: '/brand/visaroads-horizontal-reverse.svg', footer: '/brand/visaroads-horizontal-reverse.svg', alt: 'VisaRoads' },
-  // /en/destinations does not exist (lib/silk-road/site-v2.ts destinationsAvailable): the English menus keep their own links.
-  allDestinations: null,
+  // /en/destinations: the route comparison (17 Dec 2026).
+  allDestinations: { href: '/destinations', menuLabel: 'All destinations, compared', footerLabel: 'Compare all destinations' },
   ctaBand: {
     // components/ContactCTA.tsx (en), the box this band replaces.
     title: 'Questions about your route?',

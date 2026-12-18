@@ -197,8 +197,8 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   '/team': '/team',
   // Persian only: /en/webinar redirects here (lib/legacy-redirects EN_TO_FA).
   '/webinar': null,
-  // v2 only, Persian only (spec 01 §3‌الف): /en/country is another list.
-  '/destinations': null,
+  // v2 only in Persian; paired with the English route comparison since 17 Dec 2026.
+  '/destinations': '/destinations',
   // v2 only (spec 08 §1): the Persian booking page, paired with /en/book-meeting while the switch is on.
   '/book-meeting': '/book-meeting',
   '/privacy': '/privacy',
