@@ -17,7 +17,7 @@ import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
 import { getBlogIndexData, isLegacyArticleSchemaError } from '@/lib/blog';
-import { JOURNAL_PAGE_SIZE, matchesSearch, orderResults, type ArchiveState } from './journal';
+import { JOURNAL_PAGE_SIZE, matchesSearch, orderResults, toJournalArticle, type ArchiveState, type JournalArticle } from './journal';
 
 const live = (locale: string): Prisma.ArticleWhereInput => ({ status: 'PUBLISHED', locale, AND: [NOT_WITHDRAWN] });
 
@@ -67,4 +67,23 @@ export async function journalArchive(locale: string, s: ArchiveState): Promise<J
   const rows = s.q ? orderResults(all.filter((a) => matchesSearch(a, s.q)), s.sort, s.q) : all;
   const from = (s.page - 1) * JOURNAL_PAGE_SIZE;
   return { categories: index.categories, totalCount: rows.length, featuredArticle: null, gridArticles: rows.slice(from, from + JOURNAL_PAGE_SIZE) };
+}
+
+/**
+ * Template 15: the reviewer's articles. Live Persian articles published on or
+ * before `before` (reviewedBefore: the same lag that puts the reviewer's name
+ * on the article), newest first; `take` rows and the total.
+ */
+export async function journalReviewed(before: Date, take: number): Promise<{ total: number; rows: JournalArticle[] }> {
+  const where: Prisma.ArticleWhereInput = { ...live('fa'), createdAt: { lte: before } };
+  try {
+    const [total, rows] = await Promise.all([
+      prisma.article.count({ where }),
+      prisma.article.findMany({ where, orderBy: { createdAt: 'desc' }, take, include: { category: true, tags: true } }),
+    ]);
+    return { total, rows: rows.map((r) => toJournalArticle(r, 'fa')) };
+  } catch (error) {
+    if (!isLegacyArticleSchemaError(error)) throw error;
+    return { total: 0, rows: [] };
+  }
 }

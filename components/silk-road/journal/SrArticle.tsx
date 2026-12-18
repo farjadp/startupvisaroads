@@ -131,7 +131,8 @@ export default function SrArticle({
   article: ArticleView;
   body: NormalisedBody;
   structuredData: unknown[];
-  reviewer: { name: string; role: string; bio: string } | null;
+  /** href: the reviewer's profile (template 15), Persian only. */
+  reviewer: { name: string; role: string; bio: string; href?: string } | null;
   facts: { label: string; value: string }[];
   suv: boolean;
   service: { path: string; title: string; desc: string };
@@ -212,7 +213,14 @@ export default function SrArticle({
               </span>
               {reviewer && (
                 <span title={reviewer.bio}>
-                  {w.reviewed} <strong className="font-extrabold text-sr-navy">{reviewer.name}</strong>{en ? ', ' : '، '}{reviewer.role}
+                  {w.reviewed}{' '}
+                  {reviewer.href ? (
+                    <Link href={reviewer.href} className={`rounded-sm font-extrabold text-sr-navy underline decoration-sr-saffron underline-offset-4 hover:text-sr-gold-ink ${focusNavy}`}>
+                      {reviewer.name}
+                    </Link>
+                  ) : (
+                    <strong className="font-extrabold text-sr-navy">{reviewer.name}</strong>
+                  )}{en ? ', ' : '، '}{reviewer.role}
                 </span>
               )}
               <span>

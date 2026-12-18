@@ -8,6 +8,7 @@ import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
 import { MIN_INDEXABLE_CATEGORY_ARTICLES } from '@/lib/blog';
 import { listForSitemap } from '@/lib/case-studies/public';
 import { countDataReports, dataReportsUrl } from '@/lib/data-reports';
+import { FA_AUTHORS, authorPath } from '@/content/fa/authors';
 
 // Rendered per request. With ISR the build-time version (no database in the
 // Docker build, so no articles) was served to the first visitor after every
@@ -94,6 +95,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch (e) {
     console.error('Sitemap DB error:', e);
+  }
+
+  // Author profiles (template 15): Persian, v2 only.
+  if (isSiteV2()) {
+    for (const a of FA_AUTHORS) {
+      entries.push({ url: `${SITE_URL}/fa${authorPath(a.slug)}`, changeFrequency: 'weekly', priority: 0.5, alternates: { languages: { fa: `${SITE_URL}/fa${authorPath(a.slug)}` } } });
+    }
   }
 
   // Case studies. listForSitemap() only returns published rows (never samples

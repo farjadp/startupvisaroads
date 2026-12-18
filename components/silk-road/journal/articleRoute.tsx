@@ -13,6 +13,7 @@ import { getCategoryArchiveData } from '@/lib/blog';
 import { faCategoryLabel } from '@/lib/fa/categories';
 import { faDate, isoDate } from '@/lib/fa/format';
 import { REVIEWER } from '@/content/contact';
+import { REVIEWER_SLUG, authorPath } from '@/content/fa/authors';
 import { appCardCopy } from '@/content/app-card';
 import { ROUTES_V2 } from '@/lib/routes-v2';
 import { SITE_URL } from '@/lib/seo';
@@ -106,7 +107,7 @@ export async function renderArticleV2({
       }}
       body={body}
       structuredData={structuredData}
-      reviewer={reviewed ? { name: REVIEWER.nameFa, role: REVIEWER.roleFa, bio: REVIEWER.bioFa } : null}
+      reviewer={reviewed ? { name: REVIEWER.nameFa, role: REVIEWER.roleFa, bio: REVIEWER.bioFa, href: authorPath(REVIEWER_SLUG) } : null}
       facts={facts}
       suv={suv}
       service={service}

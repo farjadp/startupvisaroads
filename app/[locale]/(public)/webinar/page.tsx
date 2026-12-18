@@ -10,6 +10,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata, SITE_URL, ORGANIZATION_ID, FOUNDER_ID } from '@/lib/seo';
 import JsonLd from '@/components/JsonLd';
 import FaWebinar from '@/components/fa/FaWebinar';
+import SrWebinarPage from '@/components/silk-road/events/SrWebinarPage';
+import { siteV2For } from '@/lib/silk-road/site-v2';
 import { webinar, WEBINAR_DATE, WEBINAR_MINUTES, PLAYLIST_URL, WEBINAR_POSTER, LIVE_LINKS } from '@/content/fa/webinar';
 
 /** schema.org Event for the next Persian meetup, so search and AI answers can list it. */
@@ -54,7 +56,8 @@ export default async function WebinarPage({ params }: Props) {
   return (
     <>
       <JsonLd data={[meetupJsonLd()]} />
-      <FaWebinar />
+      {/* Website v2: template 20 (spec 15-20); off = the live page. */}
+      {siteV2For(locale) ? <SrWebinarPage /> : <FaWebinar />}
     </>
   );
 }

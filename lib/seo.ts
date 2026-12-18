@@ -7,6 +7,8 @@
 import type { Metadata } from 'next';
 import { FA_PAIRED, faTwinOf, isFaPath, type FaPath } from '@/lib/fa/paths';
 import { FOUNDER, MAIN_CONTACT, REVIEWER, REVIEW_LAG_DAYS } from '@/content/contact';
+import { REVIEWER_SLUG, authorPath } from '@/content/fa/authors';
+import { isSiteV2 } from '@/lib/silk-road/site-v2';
 import { DEFAULT_SITE_LOCALE, SITE_LOCALES, localeMeta } from '@/lib/i18n/locales';
 
 // Resolution order:
@@ -425,6 +427,8 @@ export function reviewedPageJsonLd(url: string, locale: string) {
       name: locale === 'fa' ? REVIEWER.nameFa : REVIEWER.name,
       jobTitle: locale === 'fa' ? REVIEWER.roleFa : REVIEWER.role,
       description: locale === 'fa' ? REVIEWER.bioFa : REVIEWER.bio,
+      // The profile page (template 15) is Persian and v2 only.
+      ...(locale === 'fa' && isSiteV2() ? { url: `${SITE_URL}/fa${authorPath(REVIEWER_SLUG)}` } : {}),
     },
   };
 }
