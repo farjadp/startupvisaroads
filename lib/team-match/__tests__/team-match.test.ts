@@ -311,9 +311,9 @@ describe('submission: size cap, rate limit, honeypot, save, notify', () => {
     expect(telegramSummary({ name: '\u2066Ali\u2069', budget: 'gt500k', role: 'capital', countries: ['any'], timeline: 'unsure', passport: undefined })).not.toMatch(/[\u2066\u2069]/);
   });
 
-  it('the consent line states the 12-month retention, and the privacy link goes to the English page', () => {
+  it('the consent line states the 12-month retention, and the privacy link goes to the Persian policy', () => {
     expect(C.contact.consent).toContain('اطلاعات شما حداکثر ۱۲ ماه نگه داشته می‌شود.');
-    expect(TEAM_MATCH_PRIVACY.href).toBe('/en/privacy');
+    expect(TEAM_MATCH_PRIVACY.href).toBe('/fa/privacy');
   });
 
   it('the summary is one line after the name', () => {

@@ -49,6 +49,9 @@ const NOT_LINK_TARGETS: readonly string[] = [
   '/destinations',
   '/services',
   '/book-meeting',
+  // Legal pages (template 24): linked from the footer, never from article prose.
+  '/privacy',
+  '/terms',
   // v2 only (spec tools.md): the tools section is linked from articles by the tool card, not by the writer.
   ...TOOL_PATHS,
   // v2 only (specs 17, 18): 404 while the switch is off; adding the library to the writer is a later decision.

@@ -23,6 +23,7 @@
 // ============================================================================
 import React from 'react';
 import { getTranslations } from 'next-intl/server';
+import { ConsentSettingsButton } from '@/components/consent/SrConsentBanner';
 import { ArrowUpLeft, ArrowUpRight, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Play, Send, Twitter, Youtube } from 'lucide-react';
 import { CONTACT } from '@/content/fa/home';
 import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
@@ -252,6 +253,10 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
               <Link href="/terms" className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}>
                 {t('terms')}
               </Link>
+              <ConsentSettingsButton
+                locale={locale}
+                className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}
+              />
             </nav>
           </div>
         </section>

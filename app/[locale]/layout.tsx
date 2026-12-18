@@ -16,6 +16,8 @@ import JsonLd from '@/components/JsonLd';
 import OpenAIPixel from '@/components/OpenAIPixel';
 import { SITE_URL, SITE_NAME, defaultOgImage, buildAlternates, ogLocale, organizationJsonLd, founderJsonLd, websiteJsonLd } from '@/lib/seo';
 import Analytics from '@/components/Analytics';
+import ConsentGate from '@/components/consent/ConsentGate';
+import SrConsentBanner from '@/components/consent/SrConsentBanner';
 
 // English Fonts
 const dmSerif = DM_Serif_Display({
@@ -116,14 +118,18 @@ export default async function RootLayout({
     <html lang={locale} dir={isRtl ? 'rtl' : 'ltr'} className={fontVariables}>
       <body className={`bg-[#F2F0E9] text-[#1a1a1a] min-h-screen flex flex-col antialiased selection:bg-[#CCFF00] selection:text-black ${isRtl ? 'font-vazir' : 'font-sans'}`}>
         <JsonLd data={[organizationJsonLd(), founderJsonLd(), websiteJsonLd()]} />
-        <OpenAIPixel />
         <NextIntlClientProvider messages={messages}>
           {/* Fixed Grain Overlay */}
           <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-50 mix-blend-multiply bg-[url('/noise.svg')]"></div>
 
           {children}
+          <SrConsentBanner locale={locale} />
         </NextIntlClientProvider>
-        <Analytics />
+        {/* Non-essential tags load only after the visitor allows them (lib/consent.ts). */}
+        <ConsentGate>
+          <OpenAIPixel />
+          <Analytics />
+        </ConsentGate>
       </body>
     </html>
   );

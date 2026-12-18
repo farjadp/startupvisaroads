@@ -62,6 +62,9 @@ export const FA_PATHS = [
   '/webinar',
   '/destinations',
   '/book-meeting',
+  // Template 24 (17 Dec 2026): the Persian privacy policy and terms (content/fa/legal.ts).
+  '/privacy',
+  '/terms',
   // v2 only: the tools section (spec tools.md). Checkers are listed one by one in lib/fa/tool-paths.ts.
   '/tools',
   '/tools/express-entry',
@@ -82,7 +85,7 @@ const FA_SET: ReadonlySet<string> = new Set(FA_PATHS);
  * switch is off the page itself 404s, and the sitemap, nav and autopilot
  * link inventory leave them out.
  */
-export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', ...TOOL_PATHS, ...RESOURCE_PATHS]);
+export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', '/privacy', '/terms', ...TOOL_PATHS, ...RESOURCE_PATHS]);
 
 /** Should this Persian path be advertised (sitemap, links) given the v2 switch? */
 export function isFaListed(path: string, v2: boolean): boolean {
@@ -99,7 +102,7 @@ export function isFaListed(path: string, v2: boolean): boolean {
  * the resource pages: production has no /fa/resources and 301s it to
  * /en/resources like any unknown Persian path.
  */
-export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', ...TOOL_PATHS, ...RESOURCE_PATHS]);
+export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', '/privacy', '/terms', ...TOOL_PATHS, ...RESOURCE_PATHS]);
 
 /**
  * Persian pages served with robots noindex,follow and left out of the
@@ -198,6 +201,8 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   '/destinations': null,
   // v2 only (spec 08 §1): the Persian booking page, paired with /en/book-meeting while the switch is on.
   '/book-meeting': '/book-meeting',
+  '/privacy': '/privacy',
+  '/terms': '/terms',
   // v2 only (spec tools.md): the hub and the CRS calculator have English twins with the same purpose.
   [TOOLS_HUB_PATH]: '/tools',
   [CRS_TOOL_PATH]: '/tools/express-entry',

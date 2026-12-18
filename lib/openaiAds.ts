@@ -6,12 +6,14 @@
 // the first it receives, which is this richer server copy.
 //
 // Env: NEXT_PUBLIC_OPENAI_PIXEL_ID (shared with the pixel) and
-// OPENAI_ADS_CAPI_KEY (runtime secret). Missing key → no-op. Never throws:
+// OPENAI_ADS_CAPI_KEY (runtime secret). Missing key, or no consent cookie
+// (vr_consent=granted, lib/consent.ts) → no-op. Never throws:
 // tracking must not fail a lead.
 // Docs: https://developers.openai.com/ads/conversions-api
 // ============================================================================
 import { createHash, randomUUID } from 'crypto';
 import { cookies, headers } from 'next/headers';
+import { CONSENT_COOKIE } from './consent';
 
 const sha256 = (v: string) => createHash('sha256').update(v, 'utf8').digest('hex');
 
@@ -43,6 +45,8 @@ export async function reportLead(input: LeadInput): Promise<string> {
   try {
     const h = await headers();
     const c = await cookies();
+    // Only for visitors who allowed advertising cookies (lib/consent.ts).
+    if (c.get(CONSENT_COOKIE)?.value !== 'granted') return eventId;
     const [first, ...rest] = (input.name || '').trim().split(/\s+/);
     const ip = (h.get('x-forwarded-for') || '').split(',')[0].trim() || undefined;
     const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://visaroads.com';

@@ -99,7 +99,7 @@ export default function SrBookMeeting({
       options={{ route: ROUTE_OPTIONS, stage: STAGE_OPTIONS, horizon: HORIZON_OPTIONS, horizonTitle: QUIZ_TITLES.horizon, b2bStage: B2B_STAGE_OPTIONS, b2bTopic: B2B_TOPIC_OPTIONS }}
       businessZone={readRules().zone}
       retentionMonths={retentionMonths()}
-      privacyHref="/en/privacy"
+      privacyHref={en ? '/en/privacy' : '/fa/privacy'}
       telegramUrl={MAIN_CONTACT.telegram}
       fallback={unavailable}
       create={createBookingAction}
