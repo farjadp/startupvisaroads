@@ -178,7 +178,9 @@ async function expectParity(route: keyof typeof PAGES, template: SrTemplate, mar
   const t2 = text(v2);
   const missing = textNodes(v1).filter((s) => !t2.includes(s) && !dropped.includes(s));
   expect(missing).toEqual([]);
-  expect(isSubsequence(headings(v1), headings(v2)), `${headings(v1).join(' | ')}\n≠\n${headings(v2).join(' | ')}`).toBe(true);
+  // A dropped string is dropped as a heading too (the mentorship roster's core names, 17 Dec 2026).
+  const h1v = headings(v1).filter((h) => !dropped.includes(h.replace(/^h\d:/, '')));
+  expect(isSubsequence(h1v, headings(v2)), `${h1v.join(' | ')}\n≠\n${headings(v2).join(' | ')}`).toBe(true);
   expect(headings(v2).filter((h) => h.startsWith('h1'))).toEqual(headings(v1).filter((h) => h.startsWith('h1')));
   const links = hrefs(v2);
   for (const href of hrefs(v1)) expect(links.has(href), href).toBe(true);
@@ -203,14 +205,46 @@ describe('/en/about v2 (template 19 in English)', () => {
     expect(v2).toContain('alt="Farjad Pour Mohammad- Startup Mentor"');
     expect(v2).toContain('farjad.png');
   });
+
+  it('17 Dec 2026: no typo, no unsourced figures, the boundary card and the core team', async () => {
+    enOn = new Set(['about']);
+    const v2 = await render('about', 'en');
+    const v1 = (enOn = new Set(), await render('about', 'en'));
+    for (const out of [v1, v2]) expect(text(out)).not.toMatch(/VsiaRoads|40%|1%|multi-million|2021/);
+    expect(v2).toContain('id="about-boundary"');
+    expect(v2).toContain('href="#about-why"');
+    expect(v2).toContain('id="about-why"');
+    expect(v2).toContain('href="/team"');
+    const { TEAM_MEMBERS } = await import('@/content/team');
+    for (const m of TEAM_MEMBERS) expect(text(v2)).toContain(m.name);
+  });
 });
 
 describe('/en/mentorship v2 (template 05 in English)', () => {
-  it('keeps the live words, headings, links; twelve members; no stock portraits', async () => {
-    const v2 = await expectParity('mentorship', 'mentorship', 'id="mentorship-title"');
+  it('keeps the live words, headings, links; core team from content/team.ts; network apart; no stock portraits', async () => {
     const { MENTORSHIP_TEAM_EN } = await import('@/content/mentorship-en');
+    const { MENTORSHIP_EN } = await import('@/content/mentorship-copy-en');
+    // The core members now show their content/team.ts name and role; the
+    // live page's grouped subline names both lists.
+    const dropped = [
+      `${MENTORSHIP_EN.rosterSub} and the ${MENTORSHIP_EN.networkTitle.toLowerCase()}`,
+      ...MENTORSHIP_TEAM_EN.filter((m) => m.core).flatMap((m) => [m.name, m.role, m.bio]),
+    ];
+    const v2 = await expectParity('mentorship', 'mentorship', 'id="mentorship-title"', dropped);
     expect(MENTORSHIP_TEAM_EN).toHaveLength(12);
     expect(v2).not.toContain('images.unsplash.com');
+    expect(v2).toContain('id="mentorship-network"');
+    for (const m of MENTORSHIP_TEAM_EN.filter((x) => !x.core)) expect(text(v2)).toContain(m.bio);
+  });
+
+  it('the team count follows content/team.ts; no hard-coded twelve', async () => {
+    const { TEAM_MEMBERS, coreTeamSizeEn } = await import('@/content/team');
+    enOn = new Set(['mentorship']);
+    const v2 = text(await render('mentorship', 'en'));
+    expect(v2).toContain(`A core team of ${coreTeamSizeEn()} , plus a wider network of specialists who join case by case.`);
+    expect(v2).not.toMatch(/12 specialists/);
+    expect(coreTeamSizeEn(TEAM_MEMBERS.slice(0, 7))).toBe('seven');
+    for (const m of TEAM_MEMBERS) expect(v2).toContain(m.name);
   });
 
   it('the live page still reads the same roster (moved, not changed)', async () => {

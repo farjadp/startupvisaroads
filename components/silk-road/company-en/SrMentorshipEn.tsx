@@ -1,17 +1,22 @@
 // ============================================================================
 // Component: components/silk-road/company-en/SrMentorshipEn.tsx
-// /en/mentorship in website v2 (template 05, English). The live English
-// page's blocks in its order, words and heading levels: the pale hero
-// (eyebrow, h1, the council line and its lead), the executive team (twelve
-// cards from content/mentorship-en.ts), the four areas of coverage, the
-// partner band, the booking call and the closing. Only the breadcrumb is new.
+// /en/mentorship in website v2 (template 05, English): the pale hero
+// (eyebrow, h1, the team line and its lead), the core team (content/team.ts,
+// so the count in the hero follows the data), the specialist network (the
+// members of content/mentorship-en.ts who are not core: they join case by
+// case), the four areas of coverage, the partner band, the booking call and
+// the closing. Changed words live in content/mentorship-copy-en.ts.
 // The live roster's stock portraits are not shown: they are not photos of the
-// people named under them, so each card carries a monogram instead.
+// people named under them, so each network card carries a monogram instead.
 // ============================================================================
 import React from 'react';
 import { ShieldCheck, Target, TrendingUp, Users } from 'lucide-react';
 import Reveal from '@/components/fa/motion/Reveal';
+import { Link } from '@/navigation';
 import { MENTORSHIP_TEAM_EN } from '@/content/mentorship-en';
+import { MENTORSHIP_EN as M } from '@/content/mentorship-copy-en';
+import SrTeamRoster from '../SrTeamRoster';
+import { outlinePill } from '../buttons';
 import SrIceHero from '../SrIceHero';
 import { SR_LTR_LEADING } from '../ltr-leading';
 import { companyWordsEn as w } from './words';
@@ -19,12 +24,9 @@ import { SrBookingCtaEn, SrClosingEn, SrPartnerBandEn } from './SrEnBands';
 
 const BAND = 'px-4 md:px-[5.5%]';
 
-const COVERAGE = [
-  { Icon: Target, title: 'Evaluation', body: 'Led by Arash Raeitian. Ensuring your business concept passes the stringent "Innovation" & "Scalability" tests.' },
-  { Icon: TrendingUp, title: 'Strategy', body: 'Led by Farjad & Yazdan. Aligning product roadmap with North American market demands.' },
-  { Icon: ShieldCheck, title: 'Compliance', body: 'Led by Mohsen & Erfan. Structuring deals to minimize risk and ensure regulatory adherence.' },
-  { Icon: Users, title: 'Execution', body: 'Led by Pouria & Iman. Operational excellence and connecting you with the right VC partners.' },
-];
+const ICONS = [Target, TrendingUp, ShieldCheck, Users];
+const COVERAGE = M.coverage.map((c, i) => ({ ...c, Icon: ICONS[i] }));
+const NETWORK = MENTORSHIP_TEAM_EN.filter((m) => !m.core);
 
 export default function SrMentorshipEn() {
   return (
@@ -43,26 +45,40 @@ export default function SrMentorshipEn() {
         lead={
           <div className="space-y-3">
             <p className="text-lg font-extrabold leading-[1.5] text-sr-mulberry md:text-xl">
-              A multidisciplinary council of <span className="rounded-sm bg-sr-saffron/40 px-1">12 specialists</span> architecting your global entry.
+              <span className="rounded-sm bg-sr-saffron/40 px-1">{M.leadMark()}</span>
+              {M.leadRest}
             </p>
-            <p>
-              We don&apos;t rely on generalists. Each aspect of your startup—from Technical Feasibility to Financial Modeling—is scrutinized by a
-              dedicated domain expert before it ever reaches a Designated Organization.
-            </p>
+            <p>{M.detail}</p>
           </div>
         }
         wrap="wide"
       />
 
-      {/* The roster. */}
-      <section aria-labelledby="mentorship-team" className={`bg-sr-mulberry-deep py-12 text-white lg:py-16 ${BAND}`}>
+      {/* The core team, from content/team.ts. */}
+      <section aria-labelledby="mentorship-team" className={`bg-white py-12 lg:py-16 ${BAND}`}>
         <div className="mx-auto max-w-sr-wide">
-          <h2 id="mentorship-team" className="text-[26px] font-black leading-[1.35] md:text-[32px]">
+          <h2 id="mentorship-team" className="text-[26px] font-black leading-[1.35] text-sr-mulberry md:text-[32px]">
             Executive Team
           </h2>
-          <p className="mt-2 text-[13px] font-extrabold text-sr-saffron-soft">Leadership & Advisory Board</p>
+          <p className="mb-6 mt-2 text-[13px] font-extrabold text-sr-gold-ink">{M.rosterSub}</p>
+          <SrTeamRoster variant="compact" locale="en" />
+          <p className="mt-6">
+            <Link href="/team" className={outlinePill}>
+              {M.teamLink}
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* The wider network: specialists who join case by case. */}
+      <section aria-labelledby="mentorship-network" className={`bg-sr-mulberry-deep py-12 text-white lg:py-16 ${BAND}`}>
+        <div className="mx-auto max-w-sr-wide">
+          <h2 id="mentorship-network" className="text-[26px] font-black leading-[1.35] md:text-[32px]">
+            {M.networkTitle}
+          </h2>
+          <p className="mt-2 max-w-2xl text-[15px] leading-[1.9] text-sr-blush">{M.networkIntro}</p>
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {MENTORSHIP_TEAM_EN.map((m, i) => (
+            {NETWORK.map((m, i) => (
               <Reveal as="li" key={m.name} delay={(i % 3) * 0.06} className="flex gap-4 rounded-sr-panel border border-white/15 bg-white/[0.04] p-5">
                 <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-sr-row bg-sr-saffron text-xl font-black text-sr-mulberry-deep">
                   {m.name.charAt(0)}
@@ -103,8 +119,8 @@ export default function SrMentorshipEn() {
 
       <SrClosingEn
         id="mentorship-closing"
-        title="Work with the best."
-        body="Our committee reviews applications on a rolling basis. Slots are limited."
+        title={M.closingTitle}
+        body={M.closingBody}
         primary={{ href: '/contact', label: 'Schedule Evaluation' }}
         secondary={{ href: '/services', label: 'View Services' }}
       />

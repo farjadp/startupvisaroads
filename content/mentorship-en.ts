@@ -6,7 +6,13 @@
 // read one list. The image URLs are the live page's stock portraits; the v2
 // template does not show them (no invented photos of named people).
 // ============================================================================
-export type MentorshipMember = { name: string; role: string; bio: string; image: string };
+/**
+ * `core`: also in the core team (content/team.ts). The others are the wider
+ * network: specialists who join case by case and are not permanent staff
+ * (Farjad, 17 Dec 2026). The v2 page shows the core team from content/team.ts
+ * and lists only the network here.
+ */
+export type MentorshipMember = { name: string; role: string; bio: string; image: string; core?: true };
 
 export const MENTORSHIP_TEAM_EN: MentorshipMember[] = [
   {
@@ -23,6 +29,7 @@ export const MENTORSHIP_TEAM_EN: MentorshipMember[] = [
   },
   {
     name: 'Hadi Rad',
+    core: true,
     role: 'Entrepreneurship Committee',
     bio: 'Guiding founders on mindset, leadership, and the psychological resilience required for global expansion.',
     image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1887&auto=format&fit=crop'
@@ -41,12 +48,14 @@ export const MENTORSHIP_TEAM_EN: MentorshipMember[] = [
   },
   {
     name: 'Farjad',
+    core: true,
     role: 'Product Strategy (CSO)',
     bio: 'Defining product roadmaps and aligning MVP features with market demands and user needs.',
     image: 'https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=2070&auto=format&fit=crop'
   },
   {
     name: 'Mohsen',
+    core: true,
     role: 'Legal Advisor',
     bio: 'Ensuring corporate governance and regulatory compliance throughout the structuring process.',
     image: 'https://images.unsplash.com/photo-1558222218-b7b54eede3f3?q=80&w=1887&auto=format&fit=crop'
@@ -59,6 +68,7 @@ export const MENTORSHIP_TEAM_EN: MentorshipMember[] = [
   },
   {
     name: 'Mohammad Ali',
+    core: true,
     role: 'Market Research',
     bio: 'Conducting deep-dive market analysis (TAM/SAM/SOM) and competitive landscape auditing.',
     image: 'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?q=80&w=2070&auto=format&fit=crop'
@@ -71,12 +81,14 @@ export const MENTORSHIP_TEAM_EN: MentorshipMember[] = [
   },
   {
     name: 'Iman',
+    core: true,
     role: 'VC Relations',
     bio: 'Managing relationships with Venture Capital firms and Angel Groups to facilitate introductions.',
     image: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?q=80&w=1887&auto=format&fit=crop'
   },
   {
     name: 'Meysam',
+    core: true,
     role: 'Scale-Up Mentor',
     bio: 'Advising post-revenue startups on growth hacking, scaling teams, and international acquisition.',
     image: 'https://images.unsplash.com/photo-1463453091185-61582044d556?q=80&w=2070&auto=format&fit=crop'

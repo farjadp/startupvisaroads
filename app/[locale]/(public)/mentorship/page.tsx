@@ -1,7 +1,7 @@
 // ============================================================================
 // Page: app/mentorship/page.tsx
 // Style: Editorial / Art Gallery
-// Content: Full Team Roster (12 Members)
+// Content: the roster (content/mentorship-en.ts); words in content/mentorship-copy-en.ts
 // ============================================================================
 
 import React from 'react';
@@ -30,6 +30,7 @@ import { faMeta } from '@/lib/fa/content';
 import BookingCTA from '@/components/BookingCTA';
 import PartnerBand from '@/components/partners/PartnerBand';
 import { MENTORSHIP_TEAM_EN } from '@/content/mentorship-en';
+import { MENTORSHIP_EN as M } from '@/content/mentorship-copy-en';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -89,12 +90,12 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-end">
              <div>
                 <p className="font-serif text-3xl md:text-4xl leading-tight">
-                   A multidisciplinary council of <span className="bg-[#CCFF00] px-2">12 specialists</span> architecting your global entry.
+                   <span className="bg-[#CCFF00] px-2">{M.leadMark()}</span>{M.leadRest}
                 </p>
              </div>
              <div className="flex flex-col gap-6">
                 <p className="font-sans text-sm text-[#1a1a1a]/60 leading-relaxed text-justify max-w-md ml-auto">
-                   We don't rely on generalists. Each aspect of your startup—from Technical Feasibility to Financial Modeling—is scrutinized by a dedicated domain expert before it ever reaches a Designated Organization.
+                   {M.detail}
                 </p>
              </div>
           </div>
@@ -109,7 +110,7 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
             <div className="mb-20">
                <h2 className="font-serif text-5xl md:text-6xl mb-6">Executive Team</h2>
                <p className="font-sans text-xs uppercase tracking-widest opacity-60">
-                  Leadership & Advisory Board
+                  {M.rosterSub} and the {M.networkTitle.toLowerCase()}
                </p>
             </div>
 
@@ -154,7 +155,7 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
                   <Target className="w-8 h-8 text-[#CCFF00] mb-6 bg-[#1a1a1a] p-1 rounded-full" />
                   <h3 className="font-serif text-xl mb-3">Evaluation</h3>
                   <p className="font-sans text-xs text-[#1a1a1a]/60 leading-relaxed">
-                     Led by Arash Raeitian. Ensuring your business concept passes the stringent "Innovation" & "Scalability" tests.
+                     {M.coverage[0].body}
                   </p>
                </div>
 
@@ -162,7 +163,7 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
                   <TrendingUp className="w-8 h-8 text-[#CCFF00] mb-6 bg-[#1a1a1a] p-1 rounded-full" />
                   <h3 className="font-serif text-xl mb-3">Strategy</h3>
                   <p className="font-sans text-xs text-[#1a1a1a]/60 leading-relaxed">
-                     Led by Farjad & Yazdan. Aligning product roadmap with North American market demands.
+                     {M.coverage[1].body}
                   </p>
                </div>
 
@@ -170,7 +171,7 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
                   <ShieldCheck className="w-8 h-8 text-[#CCFF00] mb-6 bg-[#1a1a1a] p-1 rounded-full" />
                   <h3 className="font-serif text-xl mb-3">Compliance</h3>
                   <p className="font-sans text-xs text-[#1a1a1a]/60 leading-relaxed">
-                     Led by Mohsen & Erfan. Structuring deals to minimize risk and ensure regulatory adherence.
+                     {M.coverage[2].body}
                   </p>
                </div>
 
@@ -178,7 +179,7 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
                   <Users className="w-8 h-8 text-[#CCFF00] mb-6 bg-[#1a1a1a] p-1 rounded-full" />
                   <h3 className="font-serif text-xl mb-3">Execution</h3>
                   <p className="font-sans text-xs text-[#1a1a1a]/60 leading-relaxed">
-                     Led by Pouria & Iman. Operational excellence and connecting you with the right VC partners.
+                     {M.coverage[3].body}
                   </p>
                </div>
 
@@ -195,10 +196,10 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
       <section className="py-32 px-6 text-center">
          <div className="container mx-auto">
             <h2 className="font-serif text-5xl md:text-6xl mb-8">
-               Work with the best.
+               {M.closingTitle}
             </h2>
             <p className="font-sans text-[#1a1a1a]/60 text-lg mb-12 max-w-xl mx-auto">
-               Our committee reviews applications on a rolling basis. Slots are limited.
+               {M.closingBody}
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-6">
                <Link href="/contact" className="bg-[#1a1a1a] text-[#F2F0E9] px-10 py-5 font-sans font-bold uppercase tracking-widest hover:bg-[#CCFF00] hover:text-[#1a1a1a] transition-colors">

@@ -29,6 +29,7 @@ import { SrAboutBoundary, SrAboutTeam } from '@/components/silk-road/about/SrAbo
 import { aboutPageV2 } from '@/lib/silk-road/about';
 import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrAboutEn from '@/components/silk-road/company-en/SrAboutEn';
+import { ABOUT_EN as A } from '@/content/about-en';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -74,13 +75,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-end">
                   <div>
                      <p className="font-serif text-3xl md:text-4xl leading-tight">
-                        We believe that exceptional talent should be <span className="bg-[#CCFF00] px-2">geography-agnostic</span>.
+                        {A.heroBelief} <span className="bg-[#CCFF00] px-2">{A.heroBeliefMark}</span>.
                      </p>
                   </div>
                   <div className="flex flex-col gap-6">
                      <p className="font-sans text-sm text-[#1a1a1a]/60 leading-relaxed text-justify max-w-md ml-auto">
-                        Visa Roads was founded on a single premise: Immigration systems are designed to filter out the noise.
-                        To pass through, you must become the signal. We help founders amplify their signal through rigorous business architecture.
+                        {A.heroPremise}
                      </p>
                   </div>
                </div>
@@ -94,18 +94,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <div className="container mx-auto max-w-4xl">
                <h2 className="font-serif text-5xl mb-12 text-center">The Origin</h2>
                <div className="space-y-8 font-serif text-xl md:text-2xl leading-relaxed text-[#1a1a1a]/80">
-                  <p>
-                     In 2021, we noticed a flaw in the global mobility market. Immigration law firms were excellent at filing forms,
-                     but terrible at understanding <span className="italic">venture capital</span>.
-                  </p>
-                  <p>
-                     Founders were being rejected not because of legal errors, but because their business models
-                     lacked the financial sophistication required by Designated Organizations.
-                  </p>
-                  <p className="border-l-4 border-[#CCFF00] pl-6">
-                     We built VisaRoads to bridge that gap. We are not lawyers. We are exited founders, investment bankers,
-                     and product strategists who speak the language of innovation.
-                  </p>
+                  {A.origin.map((p) => <p key={p}>{p}</p>)}
+                  <p className="border-l-4 border-[#CCFF00] pl-6">{A.originCallout}</p>
                </div>
             </div>
          </section>
@@ -151,42 +141,24 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   </div>
 
                   <div className="prose prose-lg font-sans text-[#1a1a1a]/70 leading-relaxed space-y-6">
-                     <p>
-                        My journey began in 2004 in the trenches of IT, but code was never enough.
-                        I pursued <strong>Anthropology</strong> because I realized that successful products are not just built on servers; they are built on human relationships.
-                     </p>
-                     <p>
-                        This unique blend of <em>technical precision</em> and <em>human-centric design</em> became my signature.
-                        From consulting for the <strong>Ministry of Industry</strong> to serving as CTO for the <strong>Iranian Investment Group</strong>,
-                        I learned how large systems operate. But my heart was always in startups.
-                     </p>
+                     {A.founderStory.map((p) => <p key={p}>{p}</p>)}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-[#1a1a1a]/10 pt-8">
                      <div>
                         <h4 className="font-serif text-2xl mb-2">The Failures</h4>
-                        <p className="text-sm opacity-60 leading-relaxed">
-                           I founded <strong>HoFin</strong> (Fintech/Health) and <strong>OrganicHub</strong>.
-                           I learned the hard way that a great product without legal structure or capital strategy will fail.
-                           I lost deals because I didn't understand the "Game of VC".
-                        </p>
+                        <p className="text-sm opacity-60 leading-relaxed">{A.failures}</p>
                      </div>
                      <div>
                         <h4 className="font-serif text-2xl mb-2">The Success</h4>
-                        <p className="text-sm opacity-60 leading-relaxed">
-                           I turned those lessons into a methodology.
-                           <strong>VisaRoads</strong> (now VsiaRoads) was born from my own migration journey.
-                           I realized the immigration industry was full of paperwork but void of strategy.
-                           I decided to fix that.
-                        </p>
+                        <p className="text-sm opacity-60 leading-relaxed">{A.success}</p>
                      </div>
                   </div>
 
                   <div className="bg-[#1a1a1a] text-[#F2F0E9] p-8 mt-4 relative overflow-hidden group">
                      <div className="absolute top-0 right-0 w-32 h-32 bg-[#CCFF00] rounded-bl-full opacity-10 group-hover:opacity-20 transition-opacity"></div>
                      <p className="font-serif text-xl italic relative z-10">
-                        "Whether I am mentoring a young founder or structuring a multi-million dollar exit,
-                        my commitment remains the same: <strong>Bridge the gap between technical brilliance and market reality.</strong>"
+                        &quot;{A.quote} <strong>{A.quoteMark}</strong>&quot;
                      </p>
                   </div>
 
@@ -207,7 +179,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                      <Target className="w-10 h-10 mb-6" />
                      <h3 className="font-serif text-2xl mb-4">Precision</h3>
                      <p className="font-sans text-xs opacity-60 leading-relaxed">
-                        We do not guess. Every claim in your business plan is backed by verifiable market data and citations.
+                        {A.code[0].body}
                      </p>
                   </div>
 
@@ -215,7 +187,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                      <Globe2 className="w-10 h-10 mb-6" />
                      <h3 className="font-serif text-2xl mb-4">Access</h3>
                      <p className="font-sans text-xs opacity-60 leading-relaxed">
-                        We open doors that are closed to the public. Direct lines to Incubator Directors and Angel Groups.
+                        {A.code[1].body}
                      </p>
                   </div>
 
@@ -223,7 +195,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                      <ShieldCheck className="w-10 h-10 mb-6" />
                      <h3 className="font-serif text-2xl mb-4">Integrity</h3>
                      <p className="font-sans text-xs opacity-60 leading-relaxed">
-                        We turn down 40% of applicants. If we don't believe your case is winnable, we won't take your money.
+                        {A.code[2].body}
                      </p>
                   </div>
 
@@ -231,7 +203,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                      <Award className="w-10 h-10 mb-6" />
                      <h3 className="font-serif text-2xl mb-4">Excellence</h3>
                      <p className="font-sans text-xs opacity-60 leading-relaxed">
-                        Good enough is not enough. We aim for the top 1% of applications that get approved without questions.
+                        {A.code[3].body}
                      </p>
                   </div>
 
@@ -249,11 +221,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                      <span className="font-sans text-xs font-bold bg-[#1a1a1a] text-[#F2F0E9] px-2 py-1 mb-6 inline-block uppercase tracking-widest">Leadership</span>
                      <h2 className="font-serif text-5xl mb-6">Built by Builders.</h2>
                      <p className="font-sans text-lg text-[#1a1a1a]/60 mb-8 leading-relaxed">
-                        Our team is composed of individuals who have sat on both sides of the table:
-                        as founders seeking funding, and as committee members approving grants.
+                        {A.leadership}
                      </p>
                      <Link href="/mentorship" className="inline-flex items-center gap-2 border-b-2 border-[#1a1a1a] pb-1 font-bold uppercase tracking-widest hover:text-[#CCFF00] hover:border-[#CCFF00] transition-colors">
-                        Meet the Committee <ArrowRight size={16} />
+                        {A.leadershipLink} <ArrowRight size={16} />
                      </Link>
                   </div>
                   <div className="md:w-1/2 grid grid-cols-2 gap-4 opacity-50 hover:opacity-100 transition-opacity">
@@ -275,7 +246,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                   Join the ranks.
                </h2>
                <p className="font-sans text-[#1a1a1a]/60 text-lg mb-12 max-w-xl mx-auto">
-                  We accept new clients by application only. Tell us about your project.
+                  {A.closingBody}
                </p>
                <div className="flex flex-col sm:flex-row justify-center gap-6">
                   <Link href="/contact" className="bg-[#1a1a1a] text-[#F2F0E9] px-10 py-5 font-sans font-bold uppercase tracking-widest hover:bg-[#CCFF00] hover:text-[#1a1a1a] transition-colors">

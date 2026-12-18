@@ -144,3 +144,15 @@ export const TEAM_MEMBERS: TeamMember[] = [
 ];
 
 export const hasDirectLine = (m: TeamMember) => Boolean(m.telegram || m.whatsapp || m.phone);
+
+const EN_NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+/**
+ * The size of the core team in English words ("eight"), from TEAM_MEMBERS, so
+ * a page that states the count follows this list instead of a hard-coded
+ * number. Farjad (17 Dec 2026): other specialists join case by case and are
+ * not counted here.
+ */
+export function coreTeamSizeEn(members: TeamMember[] = TEAM_MEMBERS): string {
+  return EN_NUMBER_WORDS[members.length] ?? String(members.length);
+}
