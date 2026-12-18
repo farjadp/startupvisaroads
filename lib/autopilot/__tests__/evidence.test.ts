@@ -179,3 +179,38 @@ describe('the figure gate', () => {
     expect(numbersOutsideEvidence(html, '')).toEqual([]);
   });
 });
+
+// 15 Dec 2026: two Persian Netherlands drafts were refused for 2337 and 5942,
+// IND's own income requirements, because ind.nl writes them "€2.337,00" and
+// "€5.942,00" and that read as 233700 and 594200. These are the exact strings
+// from the page and from the refused drafts.
+describe('European and Persian digit grouping', () => {
+  const IND = 'Gross SV salary per month without holiday allowance €2.337,00 Gross SV salary per month with holiday allowance €2.523,96. Highly skilled migrant is now 30 years or older: €5.942,00';
+
+  it('reads every convention for one amount as one figure', () => {
+    for (const s of ['€2.337,00', '€2,337.00', '2٬337,00 یورو', '۲٬۳۳۷ یورو', '€2,337']) {
+      expect(factualNumbers(s), s).toContain('2337');
+    }
+  });
+
+  it('keeps cents that are not zero, so a different amount stays different', () => {
+    expect(factualNumbers('€2.523,96')).toContain('2523.96');
+    expect(factualNumbers('€2,523.96')).toContain('2523.96');
+  });
+
+  it('passes the IND figures a Persian draft copied correctly', () => {
+    const html = '<p>برای سال 2026 این رقم برای متقاضیان 30 سال یا بالاتر €5٬942 ناخالص ماهانه است و حداقل درآمد 2٬337,00 یورو.</p>';
+    expect(numbersOutsideEvidence(html, IND)).toEqual([]);
+    expect(gateFigures(html, IND, true).ok).toBe(true);
+  });
+
+  it('still refuses a figure IND does not state', () => {
+    const html = '<p>حداقل درآمد 2٬437,00 یورو و برای متخصصان €6٬100 است.</p>';
+    expect(numbersOutsideEvidence(html, IND)).toEqual(expect.arrayContaining(['2437', '6100']));
+    expect(gateFigures(html, IND, true).ok).toBe(false);
+  });
+
+  it('still refuses cents that differ from the source', () => {
+    expect(numbersOutsideEvidence('<p>€2.523,50 در ماه</p>', IND)).toContain('2523.50');
+  });
+});
