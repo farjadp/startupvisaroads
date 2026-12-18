@@ -101,7 +101,7 @@ describe('/fa/contact route', () => {
     expect(out).toContain(`href="${MAIN_CONTACT.tel}"`);
     expect(out).toContain(`href="${MAIN_CONTACT.whatsapp}"`);
     expect(out).toContain(`href="mailto:${MAIN_CONTACT.email}"`);
-    expect(out).toContain('href="mailto:mohsen@visaroads.com?subject=B2B%20partnership"');
+    expect(out).toContain('href="mailto:b2b@visaroads.com?subject=B2B%20partnership"');
     expect(out).toContain('@ashavidsupport');
     // The founder's own handle stays in the team lines and JSON-LD, never as a company channel.
     expect(out.slice(out.indexOf('id="ct-channels"'), out.indexOf('id="ct-team"'))).not.toContain('farjadtalks');
