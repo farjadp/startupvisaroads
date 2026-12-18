@@ -3,8 +3,9 @@
 // app/[locale]/(public)/blog/error.tsx
 // The magazine's error boundary (spec 16 §5h, also owed by 09): when the
 // journal, a search or an article fails to load, one calm block with a retry
-// (`reset()`) and a way out to the destination guides, which need no
-// database. Next.js answers it with status 500 and it carries no metadata of
+// (`retry()`, Next 16.3+: re-fetches the segment; `reset()` alone only
+// re-renders the failed server payload, so a database blip never clears)
+// and a way out to the destination guides, which need no database. Next.js answers it with status 500 and it carries no metadata of
 // its own, so it is never indexed. Persian copy from spec 16 §5h; other
 // locales get the English line, with /en/which-path as the way out (/en has
 // no destinations page).
@@ -18,7 +19,7 @@ const COPY = {
   en: { title: 'The Journal is not available right now.', retry: 'Try again', out: 'Which path fits me?', outHref: '/en/which-path', dir: 'ltr' as const },
 };
 
-export default function BlogError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function BlogError({ error, retry, reset }: { error: Error & { digest?: string }; retry?: () => void; reset: () => void }) {
   const params = useParams<{ locale?: string }>();
   const locale = params?.locale === 'fa' ? 'fa' : 'en';
   const c = COPY[locale];
@@ -35,7 +36,7 @@ export default function BlogError({ error, reset }: { error: Error & { digest?: 
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <button
             type="button"
-            onClick={reset}
+            onClick={() => (retry ?? reset)()}
             className="inline-flex min-h-[46px] items-center rounded-full bg-sr-mulberry px-6 py-2.5 text-sm font-extrabold text-white transition-colors duration-150 hover:bg-sr-mulberry-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-mulberry"
           >
             {c.retry}
