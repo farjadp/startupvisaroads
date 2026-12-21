@@ -1,12 +1,13 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 import { Link } from '@/navigation';
 import { Clock } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { blogJsonLd, buildMetadata, collectionPageJsonLd, isDataImageUrl, selfLocalizedAlternates, SITE_URL } from '@/lib/seo';
 import { blogType } from '@/lib/fa/blog-type';
-import { buildBlogPageHref, computeReadingTime, getBlogIndexData } from '@/lib/blog';
+import { buildBlogPageHref, computeReadingTime, getBlogIndexData, plainArchivePage } from '@/lib/blog';
 import BlogSearchInput from '@/components/blog/BlogSearchInput';
 import { faCategoryLabel } from '@/lib/fa/categories';
 import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
@@ -28,16 +29,23 @@ export async function generateMetadata({ params, searchParams }: {
   // v2 search results (spec 16 §10): every ?q= state canonicalises to /blog, even with a category.
   const categoryCanonical = Boolean(query.category) && !(siteV2For(locale) && query.q);
   const canonicalPath = categoryCanonical ? `/blog/category/${query.category}` : '/blog';
+  const archivePage = plainArchivePage(query);
+  const pageSuffix = archivePage === null ? '' : isRtl ? ` (صفحه‌ی ${archivePage.toLocaleString('fa-IR', { useGrouping: false })})` : ` (page ${archivePage})`;
   const metadata = buildMetadata({
     locale,
     path: canonicalPath,
-    title: isRtl ? 'مجله — راهنماها و تحلیل‌های ویزای استارتاپ' : 'The Journal — Startup Visa Guides & Analysis',
+    title: (isRtl ? 'مجله — راهنماها و تحلیل‌های ویزای استارتاپ' : 'The Journal — Startup Visa Guides & Analysis') + pageSuffix,
     description: isRtl
       ? 'آخرین تحلیل‌ها، راهنماهای گام‌به‌گام مهاجرت استارتاپی و به‌روزرسانی قوانین مهاجرتی جهان.'
       : 'Insights, step-by-step guides, and regulatory updates on global startup visas and mobility.',
-    noindex: isQueryVariant,
+    noindex: isQueryVariant && archivePage === null,
     nofollow: false,
   });
+  // Its own canonical and no hreflang twin: page N holds different articles in each language.
+  if (archivePage !== null) {
+    const url = `${SITE_URL}/${locale}/blog?page=${archivePage}`;
+    return { ...metadata, alternates: { canonical: url }, openGraph: { ...metadata.openGraph, url } };
+  }
   return categoryCanonical
     ? { ...metadata, alternates: selfLocalizedAlternates(canonicalPath, locale) }
     : metadata;
@@ -111,6 +119,8 @@ export default async function BlogPage({
         ? Math.ceil(totalCount / pageSize)
         : 1 + Math.ceil(Math.max(0, totalCount - (pageSize + 1)) / pageSize))
     : 1;
+  // Past the last page is a 404, not an empty 200: these pages are indexable (Persian v2 does the same).
+  if (plainArchivePage(resolvedSearchParams) !== null && totalCount > 0 && page > totalPages) notFound();
   const paginationFilters = { category: activeCategorySlug, q: searchQuery };
 
   const pageUrl = `${SITE_URL}/${locale}/blog`;
