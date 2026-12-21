@@ -35,7 +35,7 @@ export const JURISDICTIONS: Jurisdiction[] = [
   },
   {
     code: 'AB', name: { en: 'Alberta', fa: 'آلبرتا' }, tone: 'open', href: '/pnp/alberta', faGuide: true,
-    note: { en: '19 of 60 entrepreneur nominations left for 2026, 208 files in process', fa: '۱۹ نامزدی از ۶۰ سهمیه‌ی کارآفرینی ۲۰۲۶ مانده؛ ۲۰۸ پرونده در جریان' },
+    note: { en: 'Accepting EOIs; all 41 entrepreneur nominations for 2026 issued, 210 files in process (16 December)', fa: 'EOI می‌پذیرد؛ هر ۴۱ نامزدی کارآفرینی ۲۰۲۶ صادر شده و ۲۱۰ پرونده در جریان است (۱۶ دسامبر)' },
     source: 'https://www.alberta.ca/aaip-processing-information',
   },
   {

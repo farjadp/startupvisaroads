@@ -8,7 +8,7 @@
 // in lib/fges and feed both the widgets and the tables below.
 //
 // NOT published by any official source, so NOT stated here as fact: how many
-// of the 60 entrepreneur nominations go to this stream, the 2027 allocation,
+// of the entrepreneur nominations go to this stream, the 2027 allocation,
 // how many EOIs are in its pool, any draw, cut-off or lowest invited score,
 // a processing time, and what a Qualified Service Provider report costs.
 // Two agencies publish their own prices. They are private prices, not
@@ -30,7 +30,7 @@ const COMMON_FAQS: FaFaq[] = [
   },
   {
     q: 'Is the stream open in 2026?',
-    a: 'Yes. On 2 December 2026 Alberta’s eligibility page said it is accepting Expressions of Interest under this stream. Alberta can close intake at any time, and on 18 November 2026 only 19 of the 60 nominations for all its entrepreneur streams were left for the year.',
+    a: 'Yes. On 21 December 2026 Alberta’s eligibility page said it is accepting Expressions of Interest under this stream. Alberta can close intake at any time, and no 2026 places are left: all 41 nominations for its entrepreneur streams had been issued by 16 December 2026.',
   },
   {
     q: 'What score do I need to be invited?',
@@ -128,7 +128,7 @@ export const page: FaPage = {
     country: 'Canada',
   },
   facts: [
-    { label: 'Status', value: 'Accepting EOIs', note: 'Alberta’s page, 2 December 2026' },
+    { label: 'Status', value: 'Accepting EOIs', note: 'Alberta’s page, 21 December 2026' },
     { label: 'Degree', value: 'From outside Canada, in the last 10 years', note: 'with an Educational Credential Assessment' },
     { label: 'Language', value: 'CLB 5', note: 'in all four skills' },
     { label: 'Experience', value: '6 months full-time', note: 'owning or managing a business, or equivalent' },
@@ -136,18 +136,18 @@ export const page: FaPage = {
     { label: 'Ownership', value: '34% or 51%', note: 'same split' },
     { label: 'Points grid', value: '200 maximum', note: 'no published cut-off' },
     { label: 'Alberta fees', value: 'CAD 200 + 3,500', note: 'EOI, then Business Application' },
-    { label: 'Nominations for 2026', value: '60 nominations', note: 'all entrepreneur streams together; 19 left on 18 November' },
+    { label: 'Nominations for 2026', value: '41 nominations, all issued', note: 'all entrepreneur streams together; 16 December 2026' },
   ],
   hero: {
     eyebrow: 'Canada · Alberta · AAIP · FGES',
     headline: 'Alberta’s Foreign Graduate Entrepreneur Stream',
-    sub: 'If you have a degree from outside Canada, finished in the last 10 years, Alberta may let you start a business there and nominate you for permanent residence after you have run it for at least a year. You need CLB 5, six months of business experience, CAD 100,000 to invest in the Calgary or Edmonton area (CAD 50,000 elsewhere) and a letter from one of three designated agencies. Then you compete on points for very few places. Score yourself on the official grid below.',
+    sub: 'If you have a degree from outside Canada, finished in the last 10 years, Alberta may let you start a business there and nominate you for permanent residence after you have run it for at least a year. You need CLB 5, six months of business experience, CAD 100,000 to invest in the Calgary or Edmonton area (CAD 50,000 elsewhere) and a letter from one of three designated agencies. Then you compete on points for very few places, and those for 2026 are all issued. Score yourself on the official grid below.',
     cta: { label: 'Score yourself on the grid', href: '#points' },
   },
   status: {
     tone: 'changed',
-    title: 'Open, with very few places',
-    body: 'Alberta was accepting Expressions of Interest on 2 December 2026. Its entrepreneur streams share 60 nominations for 2026: 41 were issued, 19 were left and 208 business applications were in process on 18 November. No 2027 number is published yet. Alberta may stop intake at any time.',
+    title: 'Taking EOIs, but the 2026 places are gone',
+    body: 'Alberta was accepting Expressions of Interest on 21 December 2026. Its entrepreneur streams shared 41 nominations for 2026. By 16 December all 41 were issued, none were left and 210 business applications were in process. No 2027 number is published yet. Alberta may stop intake at any time.',
     cta: { label: 'Alberta’s current figures', href: 'https://www.alberta.ca/aaip-processing-information' },
   },
 
@@ -181,10 +181,10 @@ export const page: FaPage = {
       heading: 'How many places are there?',
       widget: 'pool',
       body: [
-        'Very few. All of Alberta’s entrepreneur streams share 60 nominations in 2026. On 18 November 2026, 41 had been issued, 19 were left, and 208 business applications were in process (Alberta, processing information).',
+        'Very few. All of Alberta’s entrepreneur streams shared 41 nominations in 2026. By 16 December 2026 all 41 had been issued, none were left, and 210 business applications were in process (Alberta, processing information). In November the same table had shown an allocation of 60.',
         'Those figures cover every entrepreneur stream together. Alberta does not publish a share for this one. It also does not publish how many Expressions of Interest are waiting in the entrepreneur pool, so nobody can give you honest odds.',
         'Alberta publishes draw dates and lowest scores for its worker streams only. For entrepreneurs it says business applications are evaluated upon receipt. If you see a "Foreign Graduate Entrepreneur draw" with a score, ask for the alberta.ca page.',
-        'Alberta does not say what stage those 208 files have reached or which year they will be nominated in, so 208 against 19 is not a success rate. No allocation for 2027 had been published when we checked.',
+        'Alberta does not say what stage those 210 files have reached or which year they will be nominated in, so 210 against 41 is not a success rate. No allocation for 2027 had been published when we checked.',
       ],
       callout: 'Meeting the minimums gets you into the pool. It does not reserve a place, and Alberta says it is not obliged to assess every file it receives.',
     },

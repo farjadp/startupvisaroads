@@ -12,7 +12,7 @@ export const page: FaPage = {
   path: '/pnp/alberta',
   title: 'Alberta Rural Entrepreneur Stream (AAIP) 2026: Requirements and Steps',
   description:
-    'AAIP entrepreneur streams in 2026: Rural Entrepreneur ($300,000 net worth, $100,000 investment), Graduate and Foreign Graduate Entrepreneur, the 60-nomination business allocation, and every step from EOI to nomination.',
+    'AAIP entrepreneur streams in 2026: Rural Entrepreneur ($300,000 net worth, $100,000 investment), Graduate and Foreign Graduate Entrepreneur, the 2026 business allocation (all 41 nominations issued), and every step from EOI to nomination.',
   keywords: [
     'alberta rural entrepreneur stream',
     'aaip entrepreneur stream requirements',
@@ -33,7 +33,7 @@ export const page: FaPage = {
     { label: 'Ownership', value: '51%', note: '100% when buying an existing business' },
     { label: 'Language', value: 'CLB 4' },
     { label: 'Business experience', value: '3 years as owner-manager', note: 'or 4 years as senior manager, within the past 10 years' },
-    { label: '2026 entrepreneur allocation', value: '60 nominations', note: '41 issued by 18 November 2026' },
+    { label: '2026 entrepreneur allocation', value: '41 nominations, all issued', note: 'Alberta, 16 December 2026' },
   ],
   hero: {
     eyebrow: 'Canada · Alberta · AAIP entrepreneur streams',
@@ -81,7 +81,7 @@ export const page: FaPage = {
     {
       heading: 'AAIP allocation 2026 and entrepreneur draws',
       body: [
-        'Alberta\'s total nomination allocation for 2026 is 6,603, after IRCC added 200 spaces in August. Of that, 60 nominations are for the entrepreneur streams. On 18 November 2026 Alberta reported 41 issued, 19 remaining and 208 business applications in process.',
+        'Alberta\'s total nomination allocation for 2026 is 6,603, after IRCC added 200 spaces in August. On 16 December 2026 it listed 41 nominations for the entrepreneur streams, all 41 issued, none remaining and 210 business applications in process. In November the same table had shown an entrepreneur allocation of 60. Alberta says it will update its numbers in early 2027.',
         'Alberta publishes draw results for its worker streams, not for its entrepreneur streams: business applications are evaluated as they are received, and no entrepreneur draw dates or cut-off scores are published. If you see an "Alberta entrepreneur draw" score online, it did not come from alberta.ca.',
         'In August 2026 Alberta also published guidance on "economic establishment" for the entrepreneur streams. The eligibility criteria did not change, but Alberta now checks after approval that the business keeps meeting that test.',
       ],
@@ -125,7 +125,7 @@ export const page: FaPage = {
     },
     {
       q: 'Is the Alberta Rural Entrepreneur Stream open in 2026?',
-      a: 'Yes. Alberta says it is currently accepting Expressions of Interest under the stream. The 2026 entrepreneur allocation is 60 nominations, of which 41 had been issued by 18 November 2026.',
+      a: 'Yes. Alberta says it is currently accepting Expressions of Interest under the stream. But no 2026 nominations are left: all 41 for the entrepreneur streams had been issued by 16 December 2026, and no 2027 number is published yet.',
     },
     {
       q: 'Does Alberta publish entrepreneur stream draw scores?',

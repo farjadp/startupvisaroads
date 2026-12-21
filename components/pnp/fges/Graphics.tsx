@@ -1,8 +1,8 @@
 // ============================================================================
 // components/pnp/fges/Graphics.tsx
 // The drawn parts of the Foreign Graduate Entrepreneur guide, all from
-// alberta.ca figures checked 2026-12-02 and repeated in the page's prose:
-//   PoolDots       60 nominations for 2026 and the 208 files in process
+// alberta.ca figures (pool re-checked 2026-12-21, the rest 2026-12-02) and repeated in the page's prose:
+//   PoolDots       41 nominations for 2026 and the 210 files in process
 //   Journey        EOI to permanent residence, and who acts at each stop
 //   DeadlineClocks every clock Alberta starts, on one 12-month dial
 //   UrbanRegional  Calgary/Edmonton against the rest of the province
@@ -18,7 +18,7 @@ const card = 'rounded-2xl border border-[#1a1a1a]/15 bg-white';
 
 /* ── Pool ───────────────────────────────────────────────────────────────── */
 
-const POOL = { allocation: 60, issued: 41, left: 19, inProcess: 208 };
+const POOL = { allocation: 41, issued: 41, left: 0, inProcess: 210 };
 
 function Dots({ total, filled, cols, waiting = false, className = '' }: { total: number; filled: number; cols: number; waiting?: boolean; className?: string }) {
   const rows = Math.ceil(total / cols);
@@ -44,12 +44,12 @@ export function PoolDots({ lang }: { lang: Lang }) {
     ? {
         a: 'سهمیه‌ی ۲۰۲۶ همه‌ی مسیرهای کارآفرینی آلبرتا', issued: 'صادر شده', left: 'مانده',
         b: 'پرونده‌های کسب‌وکار در جریان بررسی',
-        note: 'در گروه اول هر دایره یک نامزدی است و در گروه دوم یک پرونده. این عددها مال همه‌ی مسیرهای کارآفرینی آلبرتا با هم است، نه فقط مسیر فارغ‌التحصیل خارجی؛ سهم جداگانه‌ای برای آن اعلام نشده. منبع: صفحه‌ی Processing information آلبرتا، به‌روزشده در ۱۸ نوامبر ۲۰۲۶.',
+        note: 'در گروه اول هر دایره یک نامزدی است و در گروه دوم یک پرونده. این عددها مال همه‌ی مسیرهای کارآفرینی آلبرتا با هم است، نه فقط مسیر فارغ‌التحصیل خارجی؛ سهم جداگانه‌ای برای آن اعلام نشده. منبع: صفحه‌ی Processing information آلبرتا، به‌روزشده در ۱۶ دسامبر ۲۰۲۶.',
       }
     : {
         a: '2026 nominations, all Alberta entrepreneur streams', issued: 'issued', left: 'left',
         b: 'business applications in process',
-        note: 'In the first group a circle is one nomination, in the second one application. The figures cover all of Alberta’s entrepreneur streams together; no separate share is published for the Foreign Graduate stream. Source: Alberta’s processing information page, updated 18 November 2026.',
+        note: 'In the first group a circle is one nomination, in the second one application. The figures cover all of Alberta’s entrepreneur streams together; no separate share is published for the Foreign Graduate stream. Source: Alberta’s processing information page, updated 16 December 2026.',
       };
   return (
     <Reveal as="figure" className={`${card} p-5 md:p-7 ${text(lang)}`}>
