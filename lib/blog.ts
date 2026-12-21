@@ -77,6 +77,20 @@ export function getSafeQuickFacts(facts: unknown): Record<string, string> {
   );
 }
 
+/**
+ * The page number of a plain archive page (/blog?page=N, N ≥ 2, nothing else in
+ * the URL), or null. Those pages are the only crawl path to older articles, so
+ * they are indexable with their own canonical: Google eventually stops following
+ * links on pages that stay noindex. Filters, searches, sorts and malformed
+ * numbers stay noindex.
+ */
+export function plainArchivePage(query: Record<string, string | string[] | undefined>): number | null {
+  const extra = Object.entries(query).some(([key, value]) => key !== 'page' && value !== undefined && value !== '');
+  if (extra || typeof query.page !== 'string' || !/^[1-9]\d{0,3}$/.test(query.page)) return null;
+  const page = Number(query.page);
+  return page >= 2 ? page : null;
+}
+
 export function buildBlogPageHref(page: number, filters: { category?: string; q?: string }) {
   const params = new URLSearchParams();
   if (filters.category) params.set('category', filters.category);
