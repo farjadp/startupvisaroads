@@ -687,8 +687,8 @@ export const ROUTES_CANADA_US: RouteV2[] = [
     },
     status: 'open',
     fact: {
-      en: 'You need a rural community endorsement before you can enter the pool. The 2026 entrepreneur allocation is 60 nominations; 37 were issued by 21 Oct.',
-      fa: 'پیش از ورود به استخر باید تأییدیهٔ یک جامعهٔ روستایی را بگیرید. سهمیهٔ کارآفرینی ۲۰۲۶ شصت نامزدی است که تا ۲۱ اکتبر ۳۷ مورد آن صادر شده است.',
+      en: 'You need a rural community endorsement before you can enter the pool. No 2026 places are left: all 41 entrepreneur nominations were issued by 16 Dec.',
+      fa: 'پیش از ورود به استخر باید تأییدیهٔ یک جامعهٔ روستایی را بگیرید. برای ۲۰۲۶ جایی نمانده است: هر ۴۱ نامزدی کارآفرینی تا ۱۶ دسامبر صادر شده است.',
     },
     criteria: [
       {
@@ -754,8 +754,8 @@ export const ROUTES_CANADA_US: RouteV2[] = [
         weight: 2,
         scoreable: false,
         note: {
-          en: 'Points grid out of 175; no entrepreneur draws or cut-off scores are published. Allocation (all entrepreneur streams): 60 nominations in 2026, 37 issued and 23 left at 21 Oct, 213 in process.',
-          fa: 'جدول امتیاز از ۱۷۵؛ قرعه یا حد نصاب کارآفرینی منتشر نمی‌شود. سهمیه (همهٔ مسیرهای کارآفرینی): ۶۰ نامزدی در ۲۰۲۶؛ تا ۲۱ اکتبر ۳۷ مورد صادر شده، ۲۳ مورد باقی است و ۲۱۳ پرونده در جریان است.',
+          en: 'Points grid out of 175; no entrepreneur draws or cut-off scores are published. Allocation (all entrepreneur streams): 41 nominations in 2026, all issued by 16 Dec, 210 in process.',
+          fa: 'جدول امتیاز از ۱۷۵؛ قرعه یا حد نصاب کارآفرینی منتشر نمی‌شود. سهمیه (همهٔ مسیرهای کارآفرینی): ۴۱ نامزدی در ۲۰۲۶؛ تا ۱۶ دسامبر همه صادر شده و ۲۱۰ پرونده در جریان است.',
         },
       },
       {
@@ -796,11 +796,11 @@ export const ROUTES_CANADA_US: RouteV2[] = [
     },
     sources: [
       { url: 'https://www.alberta.ca/aaip-rural-entrepreneur-stream-eligibility', checked: '2026-10-27', label: 'AAIP Rural Entrepreneur eligibility' },
-      { url: 'https://www.alberta.ca/aaip-processing-information', checked: '2026-10-27', label: 'AAIP processing information (page updated 2026-10-21)' },
+      { url: 'https://www.alberta.ca/aaip-processing-information', checked: '2026-12-21', label: 'AAIP processing information (page updated 2026-12-16)' },
     ],
     verified: true,
     review:
-      'Allocation count moves monthly: 27 Oct 2026 updated from 36 of 60 (7 Oct) to 37 of 60 (AAIP page updated 21 Oct), and added the 175-point maximum from the eligibility page. No age rule published. Notes suggest separate v2 rows for Alberta Graduate Entrepreneur and Foreign Graduate Entrepreneur (not encoded here).',
+      'Allocation count moves monthly: 21 Dec 2026 updated to 41 of 41, 0 left, 210 in process (AAIP page updated 16 Dec; the allocation shown fell from 60 to 41). 27 Oct 2026 updated from 36 of 60 (7 Oct) to 37 of 60 (AAIP page updated 21 Oct), and added the 175-point maximum from the eligibility page. No age rule published. Notes suggest separate v2 rows for Alberta Graduate Entrepreneur and Foreign Graduate Entrepreneur (not encoded here).',
   },
   {
     key: 'ca-pnp-manitoba',

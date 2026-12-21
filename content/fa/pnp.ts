@@ -60,7 +60,7 @@ export const provinces: PnpProvince[] = [
     stream: 'AAIP Rural Entrepreneur',
     href: '/pnp/alberta',
     guide: 'fa',
-    status: 'باز؛ ۱۹ نامزدی از سهمیه‌ی ۶۰تایی ۲۰۲۶ مانده و ۲۰۸ پرونده در جریان',
+    status: 'EOI می‌پذیرد، ولی سهمیه‌ی ۲۰۲۶ تمام شده: ۴۱ از ۴۱ نامزدی صادر شده و ۲۱۰ پرونده در جریان است (۱۶ دسامبر)',
     open: true,
     image: 'alberta',
     imageAlt: 'جاده‌ای خالی در آلبرتا که به سوی کوه‌های برف‌پوش راکی می‌رود',

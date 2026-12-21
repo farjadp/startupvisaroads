@@ -183,8 +183,8 @@ export const DEFAULT_PRICING: PricingDoc = {
       },
       duration: { en: TBD, fa: TBD },
       note: {
-        en: 'For this stream only. Alberta’s other entrepreneur streams are on the provincial card. Places are few: 19 were left for 2026 across all Alberta entrepreneur streams on 18 November.',
-        fa: 'فقط برای همین مسیر. مسیرهای دیگر کارآفرینی آلبرتا در کارت استان‌هاست. ظرفیت کم است: ۱۸ نوامبر برای همه‌ی مسیرهای کارآفرینی آلبرتا در ۲۰۲۶ فقط ۱۹ جا مانده بود.',
+        en: 'For this stream only. Alberta’s other entrepreneur streams are on the provincial card. No 2026 places are left: Alberta had issued all 41 nominations for its entrepreneur streams by 16 December. It still accepts Expressions of Interest, and no 2027 number is published yet.',
+        fa: 'فقط برای همین مسیر. مسیرهای دیگر کارآفرینی آلبرتا در کارت استان‌هاست. سهمیه‌ی ۲۰۲۶ تمام شده: آلبرتا تا ۱۶ دسامبر هر ۴۱ نامزدی مسیرهای کارآفرینی‌اش را صادر کرده بود. هنوز EOI می‌پذیرد و عدد ۲۰۲۷ اعلام نشده است.',
       },
       ctaLabel: { en: 'Free route assessment', fa: 'ارزیابی رایگان مسیر' },
       imageAlt: { en: 'Downtown Calgary with the Calgary Tower', fa: 'مرکز شهر کلگری و برج کلگری' },

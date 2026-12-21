@@ -38,7 +38,7 @@ const ROWS: Row[] = [
     province: 'Alberta',
     stream: 'Rural Entrepreneur (AAIP)',
     href: '/pnp/alberta',
-    status: 'Open; 19 of 60 entrepreneur nominations left in 2026, 208 files in process (18 November)',
+    status: 'Accepting EOIs, but no 2026 entrepreneur nominations left: 41 of 41 issued, 210 files in process (16 December)',
     netWorth: 'CAD 300,000',
     investment: 'CAD 100,000',
     ownership: '51%',

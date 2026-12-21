@@ -64,7 +64,7 @@ EN = dict(
         ('A founder who does not match', 'Show the line from your degree and work to this business.'),
         ('A market that could be anywhere', 'Use Alberta competitors, Alberta prices and talks with Alberta buyers.'),
         ('Targets that depend on others', 'The agreement is written from your plan. Once signed, only its term can be extended.')]),
-    s12=('Places are very few. Check before you pay.', [('60', 'nominations in 2026, all Alberta entrepreneur streams together'), ('19', 'left on 18 November 2026'), ('208', 'business applications in process')],
+    s12=('The 2026 places are gone. Check before you pay.', [('41', 'nominations in 2026, all Alberta entrepreneur streams together'), ('0', 'left on 16 December 2026'), ('210', 'business applications in process')],
         'In this order: do you meet every minimum, is the business eligible, and does an agency take companies at your stage? Meeting the minimums does not bring an invitation.',
         'Calculator, full tables and official sources:', 'VisaRoads prepares the business. Immigration work belongs to a licensed representative. We are independent of the three agencies.'),
 )
@@ -109,7 +109,7 @@ FA_ = dict(
         ('بنیان‌گذار به ایده نمی‌خورد', 'نشان بدهید مدرک و کار قبلی‌تان چطور به این کسب‌وکار رسیده است.'),
         ('بازارش می‌تواند هر جای دنیا باشد', 'از رقیب‌ها و قیمت‌های خود آلبرتا و گفت‌وگو با خریدار همان‌جا استفاده کنید.'),
         ('هدفش دست دیگران است', 'توافق‌نامه از روی پلن نوشته می‌شود و بعد از امضا فقط مدتش قابل تمدید است.')]),
-    s12=('ظرفیت خیلی کم است؛ پیش از پرداخت بررسی کنید', [('۶۰', 'نامزدی در ۲۰۲۶ برای همه‌ی مسیرهای کارآفرینی آلبرتا'), ('۱۹', 'جای مانده در ۱۸ نوامبر ۲۰۲۶'), ('۲۰۸', 'پرونده‌ی کسب‌وکار در جریان بررسی')],
+    s12=('سهمیه‌ی ۲۰۲۶ تمام شده؛ پیش از پرداخت بررسی کنید', [('۴۱', 'نامزدی در ۲۰۲۶ برای همه‌ی مسیرهای کارآفرینی آلبرتا'), ('۰', 'جای مانده در ۱۶ دسامبر ۲۰۲۶'), ('۲۱۰', 'پرونده‌ی کسب‌وکار در جریان بررسی')],
         'به این ترتیب بررسی کنید: همه‌ی حداقل‌ها را دارید؟ کسب‌وکارتان پذیرفته است؟ نهادی شرکتی در مرحله‌ی شما را می‌پذیرد؟ داشتن حداقل‌ها به معنی دعوت شدن نیست.',
         'ماشین‌حساب، جدول‌های کامل و منابع رسمی:', 'VisaRoads کسب‌وکار را آماده می‌کند. کار مهاجرتی با نماینده‌ی مجاز است. از هر سه نهاد مستقلیم.'),
 )
