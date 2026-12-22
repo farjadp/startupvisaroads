@@ -2,12 +2,13 @@
 
 // ============================================================================
 // Component: components/silk-road/idea/SrIdeaIslands.tsx
-// The two parts of /fa/idea-assessment that answer a click: the hero's sample
-// answer (first / fuller) and the three versions of the form. Both are ARIA
+// The parts of /fa/idea-assessment with tabs: the sample answer (first /
+// fuller), the tool's screens and the three versions of the form. All are ARIA
 // tabs in a right-to-left list; every panel is in the server HTML, stacked in
 // one grid cell so switching never changes the height.
 // ============================================================================
 import React, { useId, useRef, useState } from 'react';
+import Image from 'next/image';
 import { ideaPage } from '@/content/fa/idea-assessment';
 
 /** Roving-focus tabs. In RTL the left arrow moves on, the right arrow goes back. */
@@ -48,7 +49,7 @@ export function SrIdeaSample() {
   const s = ideaPage.sample;
   const { active, tab, panel } = useTabs(s.versions.length);
   return (
-    <div className="rounded-sr-panel bg-white p-5 text-sr-ink shadow-sr-sheet sm:p-7">
+    <div className="rounded-sr-panel border border-sr-line-light bg-white p-5 text-sr-ink sm:p-7">
       <div className="flex items-start justify-between gap-4">
         <p className="text-[17px] font-black leading-[1.7] text-sr-mulberry sm:text-[19px]">{s.question}</p>
         <p className="mt-1 shrink-0 rounded-full bg-sr-blush px-3 py-0.5 text-xs font-bold text-sr-ink-muted">{s.note}</p>
@@ -110,6 +111,40 @@ export function SrIdeaDoors() {
               ))}
             </ul>
           </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SrIdeaTour() {
+  const t = ideaPage.tour;
+  const { active, tab, panel } = useTabs(t.items.length);
+  return (
+    <div className="mt-8">
+      <div role="tablist" aria-label={t.listLabel} className="grid grid-cols-4 gap-1 rounded-full bg-sr-blush p-1 sm:max-w-[520px]">
+        {t.items.map((it, i) => (
+          <button
+            key={it.key}
+            {...tab(i)}
+            className={`min-h-11 rounded-full px-2 text-sm font-extrabold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry sm:text-[15px] ${
+              active === i ? 'bg-sr-mulberry text-white' : 'text-sr-mulberry hover:bg-white'
+            }`}
+          >
+            {it.tab}
+          </button>
+        ))}
+      </div>
+      <div className="mt-6 grid">
+        {t.items.map((it, i) => (
+          <figure key={it.key} {...panel(i)}>
+            <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)] lg:gap-12">
+              <div className="overflow-hidden rounded-sr-panel border border-sr-line-light bg-white shadow-sr-panel">
+                <Image src={it.src} alt={it.alt} width={1500} height={862} sizes="(min-width: 1024px) 800px, 100vw" className="aspect-[1500/862] h-auto w-full object-cover object-top" />
+              </div>
+              <figcaption className="text-lg font-bold leading-[1.95] text-sr-mulberry lg:text-[21px]">{it.text}</figcaption>
+            </div>
+          </figure>
         ))}
       </div>
     </div>

@@ -9,6 +9,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata, ORGANIZATION_ID, SITE_URL } from '@/lib/seo';
 import { breadcrumbJsonLd, faqJsonLd } from '@/lib/fa/content';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
+import { videoJsonLd } from '@/content/fa/videos';
 import { IDEA_PATH, ideaPage } from '@/content/fa/idea-assessment';
 import JsonLd from '@/components/JsonLd';
 import SrIdeaPage from '@/components/silk-road/idea/SrIdeaPage';
@@ -42,7 +43,7 @@ export default async function IdeaAssessmentPage({ params }: Props) {
   if (locale !== 'fa') permanentRedirect(`/fa${IDEA_PATH}`);
   return (
     <>
-      <JsonLd data={[serviceJsonLd, faqJsonLd([...ideaPage.faq.items]), breadcrumbJsonLd(SITE_URL, [{ name: 'خانه', path: '' }, { name: ideaPage.crumb, path: IDEA_PATH }])]} />
+      <JsonLd data={[serviceJsonLd, faqJsonLd([...ideaPage.faq.items]), breadcrumbJsonLd(SITE_URL, [{ name: 'خانه', path: '' }, { name: ideaPage.crumb, path: IDEA_PATH }]), ...videoJsonLd([{ id: ideaPage.video.id, title: ideaPage.video.name, tags: [], published: ideaPage.video.published }])]} />
       <SrIdeaPage />
     </>
   );
