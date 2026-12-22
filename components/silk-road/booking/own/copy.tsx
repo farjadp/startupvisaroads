@@ -12,6 +12,7 @@ import React, { createContext, useContext } from 'react';
 import { flow as faFlow, ZONE_NAMES as faZones, COMMON_ZONES as faCommon, meetApps as faMeet } from '@/content/fa/booking';
 import { flow as enFlow, ZONE_NAMES as enZones, COMMON_ZONES as enCommon, meetApps as enMeet, type FlowCopy, type MeetAppsCopy } from '@/content/en/booking';
 import { enDate, enParts, enTime, faDigits, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, parseDateKey } from '@/lib/booking/time';
+import { ideaBooking } from '@/content/fa/idea-booking';
 import type { BookingLocale } from '@/lib/booking/schema';
 
 export type BookingCopy = {
@@ -165,6 +166,13 @@ const Ctx = createContext<BookingCopy>(FA_BOOKING);
 
 export function BookingCopyProvider({ locale, children }: { locale: BookingLocale; children: React.ReactNode }) {
   return <Ctx.Provider value={bookingCopyFor(locale)}>{children}</Ctx.Provider>;
+}
+
+/** The idea-assessment session: the Persian flow with its own few sentences (content/fa/idea-booking.ts). */
+const IDEA_BOOKING: BookingCopy = { ...FA_BOOKING, flow: ideaBooking.flow };
+
+export function IdeaBookingCopyProvider({ children }: { children: React.ReactNode }) {
+  return <Ctx.Provider value={IDEA_BOOKING}>{children}</Ctx.Provider>;
 }
 
 export function useBookingCopy(): BookingCopy {

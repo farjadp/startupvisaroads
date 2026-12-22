@@ -20,6 +20,9 @@ import Flag from '@/components/fa/Flag';
 import Reveal from '@/components/fa/motion/Reveal';
 import SrLatin from '../guide/SrLatin';
 import SrTrackedLink from '../SrTrackedLink';
+import { IDEA_BOOK_PATH } from '@/content/fa/idea-booking';
+import { OFFER, type OfferLeft } from '@/lib/idea/offer';
+import { toPersianDigits as fa } from '@/lib/fa/format';
 import { goldPill, outlinePill, textLink } from '../buttons';
 import { SrIdeaDoors, SrIdeaSample, SrIdeaTour } from './SrIdeaIslands';
 import { SrIdeaClip, SrIdeaRoad, SrIdeaVideo } from './SrIdeaMedia';
@@ -37,8 +40,13 @@ const LEAD = 'mt-3 max-w-[62ch] text-base leading-[1.95] text-sr-ink md:text-[17
 const onNavy = 'focus-visible:outline-sr-saffron';
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
-export default function SrIdeaPage() {
+const PLAN_KEYS = ['idea-simple', 'idea-standard', 'idea-premium'] as const;
+
+/** `left`: free places not yet given; null when the count could not be read (the offer then shows no numbers). */
+export default function SrIdeaPage({ left }: { left: OfferLeft | null }) {
   const c = ideaPage;
+  const open = { premium: !left || left.premium > 0, standard: !left || left.standard > 0 };
+  const badges = [null, open.standard ? c.offer.standard.badge : null, open.premium ? c.offer.premium.badge : null];
   return (
     <article className="overflow-x-clip bg-white font-sr text-sr-ink">
       {/* Hero */}
@@ -167,6 +175,41 @@ export default function SrIdeaPage() {
         </div>
       </section>
 
+      {/* The free places */}
+      {(open.premium || open.standard) && (
+        <section id="offer" aria-labelledby="idea-offer" className={`${BAND} scroll-mt-20 bg-sr-mulberry-deep text-white`}>
+          <div className={WRAP}>
+            <h2 id="idea-offer" className="text-[27px] font-black leading-[1.45] [text-wrap:balance] md:text-[36px]">
+              {c.offer.title}
+            </h2>
+            <p className="mt-3 max-w-[62ch] text-base leading-[1.95] text-white/85 md:text-[17px]">{c.offer.lead}</p>
+            <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] md:gap-12">
+              {(['premium', 'standard'] as const).map((k) => {
+                const n = left?.[k] ?? OFFER[k];
+                return (
+                  <div key={k}>
+                    <div aria-hidden="true" className="flex items-center gap-3 sm:gap-4">
+                      {Array.from({ length: OFFER[k] }, (_, i) => (
+                        <span key={i} className={`size-5 rounded-full ${i < n ? 'bg-sr-saffron shadow-[0_0_18px_5px_rgba(201,161,91,0.45)]' : 'border-2 border-white/35'}`} />
+                      ))}
+                    </div>
+                    <h3 className="mt-6 text-2xl font-black text-sr-saffron-soft">{c.offer[k].name}</h3>
+                    <p className="mt-1 text-lg font-bold leading-[1.8]">{c.offer[k].plan}</p>
+                    {left && <p className="mt-1 text-[15px] text-white/80">{n > 0 ? c.offer.left(fa(n), fa(OFFER[k])) : c.offer.full}</p>}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-10 flex flex-col gap-6 border-t border-white/20 pt-6 md:flex-row md:items-center md:justify-between">
+              <p className="max-w-[62ch] text-[15px] leading-[1.95] text-white/85">{c.offer.rule}</p>
+              <SrTrackedLink href={IDEA_BOOK_PATH} area="cta" className={`${goldPill} min-h-[52px] shrink-0 ${onNavy}`}>
+                {c.offer.action}
+              </SrTrackedLink>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Packages */}
       <section id="packages" aria-labelledby="idea-plans" className={`${BAND} scroll-mt-20 border-t border-sr-line-light bg-sr-blush`}>
         <div className={WRAP}>
@@ -190,6 +233,7 @@ export default function SrIdeaPage() {
                     {p.price}
                     {p.unit && <span className="text-lg font-bold">{p.unit}</span>}
                   </p>
+                  <p className={`min-h-[1.9em] text-[15px] font-extrabold ${top ? 'text-sr-saffron-soft' : 'text-sr-gold-ink'} ${badges[i] ? '' : 'hidden lg:block'}`}>{badges[i]}</p>
                   <p className={`mt-2 text-base leading-[1.9] lg:min-h-[3.8em] ${top ? 'text-white/85' : ''}`}>{p.who}</p>
                   <div className="mt-5 flex-1">
                     {i > 0 && <p className="mb-2 text-[15px] font-extrabold">{c.plans.includes}</p>}
@@ -202,7 +246,7 @@ export default function SrIdeaPage() {
                       ))}
                     </ul>
                   </div>
-                  <SrTrackedLink href="/book-meeting" area="cta" className={`${i === 0 ? outlinePill : goldPill} mt-8 min-h-[52px] sm:!w-full ${top ? onNavy : ''}`}>
+                  <SrTrackedLink href={`${IDEA_BOOK_PATH}?plan=${PLAN_KEYS[i]}`} area="cta" className={`${i === 0 ? outlinePill : goldPill} mt-8 min-h-[52px] sm:!w-full ${top ? onNavy : ''}`}>
                     {p.action}
                   </SrTrackedLink>
                 </section>
@@ -250,8 +294,34 @@ export default function SrIdeaPage() {
         </div>
       </section>
 
+      {/* The two-way NDA */}
+      <section id="nda" aria-labelledby="idea-nda" className={`${BAND} scroll-mt-20`}>
+        <div className={WRAP}>
+          <h2 id="idea-nda" className={H2}>
+            {c.nda.title}
+          </h2>
+          <p className={LEAD}>{c.nda.lead}</p>
+          <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-14">
+            {[c.nda.ours, c.nda.yours].map((side) => (
+              <div key={side.title}>
+                <h3 className="border-b-2 border-sr-mulberry pb-3 text-xl font-black text-sr-mulberry">{side.title}</h3>
+                <ul>
+                  {side.items.map((x) => (
+                    <li key={x} className="flex gap-3 border-b border-sr-line-light py-4 text-base leading-[1.9]">
+                      <Check aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-sr-gold-ink" strokeWidth={3} />
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-[15px] leading-[1.9]">{c.nda.foot}</p>
+        </div>
+      </section>
+
       {/* Data */}
-      <section aria-labelledby="idea-data" className={BAND}>
+      <section aria-labelledby="idea-data" className={`${BAND} border-t border-sr-line-light`}>
         <div className={WRAP}>
           <h2 id="idea-data" className={H2}>
             {c.data.title}
@@ -322,7 +392,7 @@ export default function SrIdeaPage() {
               <h3 className="text-xl font-black text-sr-mulberry">{c.start.ask.title}</h3>
               <p className="mt-2 max-w-[60ch] leading-[1.95]">{c.start.ask.body}</p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <SrTrackedLink href="/book-meeting" area="cta" className={`${goldPill} min-h-[52px]`}>
+                <SrTrackedLink href={IDEA_BOOK_PATH} area="cta" className={`${goldPill} min-h-[52px]`}>
                   {c.start.ask.book}
                 </SrTrackedLink>
                 <a href={MAIN_CONTACT.telegram} {...ext} className={`${outlinePill} min-h-[52px]`}>

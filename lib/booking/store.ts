@@ -64,13 +64,16 @@ type Patch = Partial<Pick<BookingRow, 'status' | 'slotLock' | 'googleEventId' | 
 export class SlotTakenError extends Error {}
 export class DuplicateRefError extends Error {}
 
+/** What the slot list needs of a live booking: its span, and its kind for the per-day limit. */
+export type LiveSpan = Pick<BookingRow, 'id' | 'startsAt' | 'endsAt' | 'meetingType' | 'createdAt'>;
+
 export interface BookingStore {
   byIdempotencyKey(key: string): Promise<BookingRow | null>;
   byId(id: string): Promise<BookingRow | null>;
   /** Live bookings (CONFIRMED, or PENDING newer than `pendingSince`) that overlap a span. */
   liveOverlapping(start: Date, end: Date, pendingSince: Date): Promise<BookingRow[]>;
   /** Live bookings inside a window: busy times for the slot list. */
-  liveBetween(from: Date, to: Date, pendingSince: Date): Promise<{ startsAt: Date; endsAt: Date }[]>;
+  liveBetween(from: Date, to: Date, pendingSince: Date): Promise<LiveSpan[]>;
   /** Throws SlotTakenError when slotLock is already held, DuplicateRefError on a ref collision. */
   createPending(b: NewBooking): Promise<BookingRow>;
   update(id: string, patch: Patch): Promise<BookingRow>;
@@ -112,7 +115,7 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
     liveBetween: (from, to, pendingSince) =>
       prisma.booking.findMany({
         where: { AND: [live(pendingSince), { startsAt: { lt: to } }, { endsAt: { gt: from } }] },
-        select: { startsAt: true, endsAt: true },
+        select: { id: true, startsAt: true, endsAt: true, meetingType: true, createdAt: true },
       }),
     async createPending(b) {
       try {

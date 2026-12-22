@@ -51,6 +51,7 @@ const NOT_LINK_TARGETS: readonly string[] = [
   '/book-meeting',
   // v2 only, and the tool is by invitation: articles do not send readers there yet; adding it is Farjad's call.
   '/idea-assessment',
+  '/idea-assessment/book',
   // Legal pages (template 24): linked from the footer, never from article prose.
   '/privacy',
   '/terms',

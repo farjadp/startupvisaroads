@@ -20,6 +20,18 @@ export async function createBookingAction(payload: unknown): Promise<CreateResul
   }
 }
 
+/** The idea-assessment session (/fa/idea-assessment/book): its own questions, hours and daily limit. */
+export async function createIdeaBookingAction(payload: unknown): Promise<CreateResult> {
+  const deps = liveDeps('idea');
+  if (!deps) return { ok: false, code: 'off' };
+  try {
+    return await createBooking(payload, { ip: clientIp(await headers()) }, deps);
+  } catch (e) {
+    console.error('[booking] idea create crashed:', errorCode(e));
+    return { ok: false, code: 'failed' };
+  }
+}
+
 export async function viewBookingAction(token: string): Promise<ManageView> {
   const deps = liveDeps();
   if (!deps) return { ok: false, code: 'invalid' };

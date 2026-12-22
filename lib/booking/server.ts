@@ -8,20 +8,22 @@ import prisma from '@/lib/prisma';
 import { SITE_URL } from '@/lib/seo';
 import { clientIpBucket } from '@/lib/client-ip';
 import { adapterFor } from './calendar';
-import { bookingMode, readRules, type Env } from './config';
+import { bookingMode, ideaRules, readRules, type Env } from './config';
+import type { BookingKind } from './schema';
 import { liveNotifier } from './notify';
 import type { Deps } from './service';
 import { prismaStore } from './store';
 
 /** The live dependencies, or null when own booking is off (the page shows Google's frame). */
-export function liveDeps(env: Env = process.env): Deps | null {
+export function liveDeps(kind: BookingKind = 'consult', env: Env = process.env): Deps | null {
   const mode = bookingMode(env);
   const calendar = adapterFor(mode, env);
   if (!calendar) return null;
   return {
     calendar,
     store: prismaStore(prisma),
-    rules: readRules(env),
+    kind,
+    rules: kind === 'idea' ? ideaRules(env) : readRules(env),
     siteUrl: SITE_URL,
     // The mock never tells Telegram or sends email: dev and tests stay silent.
     notify: mode === 'bridge' ? liveNotifier : undefined,

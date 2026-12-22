@@ -62,6 +62,8 @@ export const FA_PATHS = [
   '/webinar',
   // v2 only, Persian only: the introduction of the idea assessment tool (idea.visaroads.com).
   '/idea-assessment',
+  // v2 only, Persian only: its own 30-minute booking (not /book-meeting).
+  '/idea-assessment/book',
   '/destinations',
   '/book-meeting',
   // Template 24 (17 Dec 2026): the Persian privacy policy and terms (content/fa/legal.ts).
@@ -87,7 +89,7 @@ const FA_SET: ReadonlySet<string> = new Set(FA_PATHS);
  * switch is off the page itself 404s, and the sitemap, nav and autopilot
  * link inventory leave them out.
  */
-export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/idea-assessment', '/destinations', '/services', '/book-meeting', '/privacy', '/terms', ...TOOL_PATHS, ...RESOURCE_PATHS]);
+export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/idea-assessment', '/idea-assessment/book', '/destinations', '/services', '/book-meeting', '/privacy', '/terms', ...TOOL_PATHS, ...RESOURCE_PATHS]);
 
 /** Should this Persian path be advertised (sitemap, links) given the v2 switch? */
 export function isFaListed(path: string, v2: boolean): boolean {
@@ -110,9 +112,10 @@ export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/destinations', '/
  * Persian pages served with robots noindex,follow and left out of the
  * sitemap. /services: 65% of its text repeats /fa and /fa/mentorship;
  * noindex until Farjad approves original copy (content/fa/silk-road-labels
- * › servicesLabels.noindexTodo).
+ * › servicesLabels.noindexTodo). /idea-assessment/book: a form reached
+ * from /idea-assessment, nothing to find in search.
  */
-export const FA_NOINDEX: ReadonlySet<string> = new Set(['/services']);
+export const FA_NOINDEX: ReadonlySet<string> = new Set(['/services', '/idea-assessment/book']);
 
 /**
  * The v2 switch, read here directly (not through lib/silk-road/site-v2) so
@@ -201,6 +204,7 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   '/webinar': null,
   // Persian only: /en/idea-assessment redirects here too.
   '/idea-assessment': null,
+  '/idea-assessment/book': null,
   // v2 only in Persian; paired with the English route comparison since 17 Dec 2026.
   '/destinations': '/destinations',
   // v2 only (spec 08 §1): the Persian booking page, paired with /en/book-meeting while the switch is on.

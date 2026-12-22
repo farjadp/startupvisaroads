@@ -54,7 +54,8 @@ export default function SrPhoneField({
       <div dir="ltr" className={`flex min-h-12 items-stretch overflow-hidden rounded-sr-card border-[1.5px] bg-white transition-colors duration-150 ${border}`}>
         <div className="relative flex shrink-0 items-center gap-1.5 border-e border-sr-line-light bg-sr-blush-tint px-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-sr-mulberry">
           <span aria-hidden="true" className="text-[18px] leading-none">
-            {flag(current.iso)}
+            {/* The IR flag emoji shows the Islamic Republic's flag: Iran always gets the lion and sun (Farjad's rule). */}
+            {current.iso === 'IR' ? <img src="/fa/img/iran-flag.webp" alt="" width={24} height={18} className="block h-[18px] w-6 rounded-[2px]" /> : flag(current.iso)}
           </span>
           <span aria-hidden="true" className="text-[14.5px] font-bold tabular-nums text-sr-mulberry">
             +{current.code}
@@ -71,7 +72,7 @@ export default function SrPhoneField({
           >
             {options.map((o) => (
               <option key={o.iso} value={o.iso}>
-                {`${flag(o.iso)} ${o.name} (+${o.code})`}
+                {`${o.iso === 'IR' ? '' : `${flag(o.iso)} `}${o.name} (+${o.code})`}
               </option>
             ))}
           </select>

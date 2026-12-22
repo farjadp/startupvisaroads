@@ -42,6 +42,8 @@ export type Rules = {
   closed?: string[];
   /** Latest bookable day, days from today. DEFAULT 21. */
   maxDays: number;
+  /** Most meetings of this kind on one day (in `zone`). Unset: no such limit. */
+  perDay?: number;
 };
 
 export const DEFAULT_RULES: Rules = {
@@ -108,6 +110,15 @@ export function readRules(env: Env = process.env): Rules {
   return r;
 }
 
+/**
+ * The idea-assessment session (Farjad, 22 Dec 2026): 30 minutes, every day
+ * between 10:00 and 15:00 Toronto, at most two a day. Its hours are its own;
+ * holidays, buffer, notice and window follow the shared rules above.
+ */
+export function ideaRules(env: Env = process.env): Rules {
+  return { ...readRules(env), zone: 'America/Toronto', days: [0, 1, 2, 3, 4, 5, 6], open: 10 * 60, close: 15 * 60, durationMin: 30, stepMin: 30, perDay: 2 };
+}
+
 /** Which calendar answers: the real bridge, the in-memory mock, or none (Google's frame). */
 export function bookingMode(env: Env = process.env): BookingMode {
   if (env.BOOKING_DISABLED === '1') return 'off';
@@ -147,6 +158,8 @@ export function retentionMonths(env: Env = process.env): number {
 
 /** Version of the consent text the visitor agreed to; bump when the wording changes. */
 export const CONSENT_VERSION = 'fa-2026-12-14b';
+/** The same for the idea-assessment session's own wording. */
+export const IDEA_CONSENT_VERSION = 'fa-idea-2026-12-22';
 
 /**
  * The team members invited to every booked meeting (15 Dec 2026, Farjad):

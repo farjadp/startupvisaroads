@@ -9,7 +9,7 @@
 // ============================================================================
 import { questions } from './which-path';
 import { atlasDestinations } from './silk-road';
-import type { HorizonKey, RouteKey, StageKey } from '@/lib/booking/schema';
+import type { HorizonKey, IdeaPlan, RouteKey, StageKey } from '@/lib/booking/schema';
 
 const fromQuiz = (id: 'business' | 'horizon') => {
   const q = questions.find((x) => x.id === id);
@@ -80,6 +80,13 @@ export const B2B_TOPIC_OPTIONS: Option<HorizonKey>[] = [
   { value: 'b2b-other', label: 'موضوع دیگر' },
 ];
 
-/** Every stage and horizon label, both doors (team alert, admin list). */
+/** The idea-assessment session: the package, in the horizon column. */
+export const IDEA_PLAN_OPTIONS: Option<IdeaPlan>[] = [
+  { value: 'idea-simple', label: 'ساده' },
+  { value: 'idea-standard', label: 'معمولی' },
+  { value: 'idea-premium', label: 'پریمیوم' },
+];
+
+/** Every stage and horizon label, all doors (team alert, admin list). */
 export const ALL_STAGE_OPTIONS: Option<StageKey>[] = [...STAGE_OPTIONS, ...B2B_STAGE_OPTIONS];
-export const ALL_HORIZON_OPTIONS: Option<HorizonKey>[] = [...HORIZON_OPTIONS, ...B2B_TOPIC_OPTIONS];
+export const ALL_HORIZON_OPTIONS: Option<HorizonKey | IdeaPlan>[] = [...HORIZON_OPTIONS, ...B2B_TOPIC_OPTIONS, ...IDEA_PLAN_OPTIONS];

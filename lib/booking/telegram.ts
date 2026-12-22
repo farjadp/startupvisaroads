@@ -21,7 +21,7 @@ import type { Env } from './config';
 import type { BookingRow, ReminderKind } from './store';
 import { enDate, enTime, faGregorianDate, faJalaliDate, faTime } from './time';
 import { bookingLocale } from './schema';
-import { manageToken, manageUrl } from './token';
+import { manageToken, bookingPath, manageUrl } from './token';
 
 export type TelegramResult = { ok: true } | { ok: false; retry: boolean; code: string };
 export type TelegramSend = (chatId: string, text: string) => Promise<TelegramResult>;
@@ -62,7 +62,10 @@ export function guestSender(env: Env = process.env): TelegramSend {
 // Persian by default; a booking made on /en/book-meeting (row.locale 'en')
 // gets the English texts (content/en/booking-bot.ts).
 
-type Guest = Pick<BookingRow, 'id' | 'ref' | 'name' | 'startsAt' | 'inviteeTz' | 'route' | 'stage' | 'meetUrl'> & { locale?: string | null };
+type Guest = Pick<BookingRow, 'id' | 'ref' | 'name' | 'startsAt' | 'inviteeTz' | 'route' | 'stage' | 'meetUrl'> & { locale?: string | null; meetingType?: string | null };
+
+/** The idea session is not a «consultation»: same sentences, its own name. */
+const named = (b: Guest, text: string) => (b.meetingType === 'idea' ? text.replace('جلسه‌ی مشاوره‌ی', 'جلسه‌ی ارزیابی ایده‌ی') : text);
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 /** English zone name: the city of the IANA id («America/Toronto» → «Toronto»). */
@@ -100,8 +103,8 @@ const textsFor = (locale: string | null | undefined): Texts => (bookingLocale(lo
 const meet = (x: Texts, b: Guest) => (b.meetUrl ? `🎥 ${x.t.meet}: ${b.meetUrl}` : `🎥 ${x.t.meetInInvite}`);
 const contact = (x: Texts) => x.t.contact(MAIN_CONTACT.telegramHandle, MAIN_CONTACT.whatsapp);
 const bullets = (items: string[]) => items.map((x) => `• ${x}`);
-const bookPage = (x: Texts, siteUrl: string) => `${siteUrl.replace(/\/$/, '')}/${x.page}/book-meeting`;
-const manageLink = (b: Guest, siteUrl: string, env: Env) => manageUrl(siteUrl, manageToken(b.id, env), bookingLocale(b.locale));
+const bookPage = (x: Texts, siteUrl: string, meetingType?: string | null) => `${siteUrl.replace(/\/$/, '')}/${x.page}${bookingPath(meetingType)}`;
+const manageLink = (b: Guest, siteUrl: string, env: Env) => manageUrl(siteUrl, manageToken(b.id, env), bookingLocale(b.locale), bookingPath(b.meetingType));
 
 /** What to bring: Meet check, one line for the stage, one for the route, and «no documents». */
 export function prepareList(b: Pick<BookingRow, 'route' | 'stage'> & { locale?: string | null }): string[] {
@@ -139,7 +142,7 @@ export function guestConfirmationText(b: Guest, siteUrl: string, env: Env = proc
 export function guestReminderText(b: Guest, kind: ReminderKind, siteUrl: string, env: Env = process.env): string {
   const x = textsFor(b.locale);
   return [
-    kind === '24h' ? x.t.reminder24 : x.t.reminder1,
+    named(b, kind === '24h' ? x.t.reminder24 : x.t.reminder1),
     '',
     ...x.when(b),
     meet(x, b),
@@ -154,7 +157,7 @@ export function guestReminderText(b: Guest, kind: ReminderKind, siteUrl: string,
 
 export function guestCancelledText(b: Guest, siteUrl: string): string {
   const x = textsFor(b.locale);
-  return [x.t.cancelled, `🔖 ${x.t.ref}: ${b.ref}`, ...x.when(b), '', `${x.t.rebook} ${bookPage(x, siteUrl)}`, contact(x)].join('\n');
+  return [x.t.cancelled, `🔖 ${x.t.ref}: ${b.ref}`, ...x.when(b), '', `${x.t.rebook} ${bookPage(x, siteUrl, b.meetingType)}`, contact(x)].join('\n');
 }
 
 /** A chat with no booking to go on (no token): Persian, then English. */

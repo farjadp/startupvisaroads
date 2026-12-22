@@ -108,7 +108,10 @@ export function telegramStartUrl(bookingId: string, env: Env = process.env): str
   return `https://t.me/${bot}?start=${telegramStartToken(bookingId, env)}`;
 }
 
+/** The page a booking was made on: the idea-assessment session has its own (Persian only). */
+export const bookingPath = (meetingType: string | null | undefined): string => (meetingType === 'idea' ? '/idea-assessment/book' : '/book-meeting');
+
 /** The page that manages a booking. The token rides in the fragment: never sent to a server log or a Referer. */
-export function manageUrl(siteUrl: string, token: string, locale: 'fa' | 'en' = 'fa'): string {
-  return `${siteUrl.replace(/\/$/, '')}/${locale}/book-meeting#manage=${token}`;
+export function manageUrl(siteUrl: string, token: string, locale: 'fa' | 'en' = 'fa', path: string = '/book-meeting'): string {
+  return `${siteUrl.replace(/\/$/, '')}/${locale}${path}#manage=${token}`;
 }
