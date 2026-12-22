@@ -157,3 +157,19 @@ To turn it off again, set `BOOKING_DISABLED=1`. The Telegram/WhatsApp panel come
 - A guest's own Telegram chat gets only their own booking (time, reference, Meet link, manage link) and our contacts. The chat id is kept with the row and deleted with it at the end of retention.
 - Analytics events (`booking_step`, `booking_confirmed`, `booking_failed`, `booking_fallback`, `booking_cancelled`) carry only step numbers and outcomes.
 - The cancel link uses a signed token in the URL fragment (`/fa/book-meeting#manage=…`), not the booking reference, so it never reaches server logs or a Referer. It is a fragment, not `/fa/book-meeting/manage/…`, because new `/fa` paths must be added to `lib/fa/paths.ts`.
+
+## The idea-assessment session (`meetingType: 'idea'`)
+
+Farjad, 22 Dec 2026: `/fa/idea-assessment/book` has its own booking, apart from `/book-meeting`.
+
+| | |
+|---|---|
+| Rules | `ideaRules` in `lib/booking/config.ts`: every day 10:00–15:00 Toronto, 30 minutes, at most two a day. Notice, buffer, window and Ontario holidays follow the shared env rules. |
+| Limits | One upcoming session per email. The two-a-day limit counts only `idea` bookings; consultations and Google events still block their own time. It is checked again after the row is written, so a race cannot make a third. |
+| Questions | `ideaSchema` in `lib/booking/schema.ts`. Country, stage and package use the `route`, `stage` and `horizon` columns; name, team size, link and summary go in `note`. No migration. |
+| Privacy | `note` is shown in `/admin/bookings` only. It is never sent to Google, Telegram or email. |
+| Slots | `GET /api/booking/slots?kind=idea` |
+| Copy | `content/fa/idea-booking.ts` (the shared flow with this session's words) |
+| Free places | `/admin/bookings` sets how many are given (`Setting` key `idea_offer_given`); `/fa/idea-assessment` shows what is left within five minutes and hides the offer when all 13 are given. |
+
+No change is needed in `Code.gs` or in the environment.

@@ -148,7 +148,7 @@ export default function SrReviewStep({
         <SrPerforation notch="bg-white" />
 
         <div className="flex flex-col gap-6 px-5 py-6 sm:px-7">
-          <Section title={C.steps[2]} step={2} edit={C.review.changeDetails}>
+          <Section title={C.details.title} step={2} edit={C.review.changeDetails}>
             <Row k={C.review.who} v={details.name.trim()} />
             <Row k={C.review.email} v={details.email.trim().toLowerCase()} ltr />
             <Row k={C.review.phone} v={phone} ltr />
