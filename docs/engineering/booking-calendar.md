@@ -170,6 +170,6 @@ Farjad, 22 Dec 2026: `/fa/idea-assessment/book` has its own booking, apart from 
 | Privacy | `note` is shown in `/admin/bookings` only. It is never sent to Google, Telegram or email. |
 | Slots | `GET /api/booking/slots?kind=idea` |
 | Copy | `content/fa/idea-booking.ts` (the shared flow with this session's words) |
-| Free places | `/admin/bookings` sets how many are given (`Setting` key `idea_offer_given`); `/fa/idea-assessment` shows what is left within five minutes and hides the offer when all 13 are given. |
+| Free places | In booking order (Farjad): places taken = confirmed `idea` bookings minus the teams that never came, a number set in `/admin/bookings` (`Setting` key `idea_offer_absent`). A cancelled booking frees its place. `/fa/idea-assessment` hides the offer when all 13 are taken. Rows are purged after the retention period, so remove the offer from the page before the first ones expire. |
 
 No change is needed in `Code.gs` or in the environment.

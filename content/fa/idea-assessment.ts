@@ -185,7 +185,7 @@ export const ideaPage = {
     ],
     foot: 'هیچ پکیجی قبولی ویزا را تضمین نمی‌کند. هزینه‌های رسمی کشور مقصد جداست.',
   },
-  /** Farjad, 22 Dec 2026. How many are given is counted in the admin (lib/idea/offer.ts), never guessed here. */
+  /** Farjad, 22 Dec 2026. In booking order; places are counted from the bookings (lib/idea/offer.ts). */
   offer: {
     title: '۱۳ تیم اول پولی نمی‌دهند',
     lead: 'تازه شروع کرده‌ایم و می‌خواهیم ابزار را با تیم‌های واقعی بهتر کنیم.',
@@ -193,7 +193,7 @@ export const ideaPage = {
     standard: { name: '۸ تیم بعدی', plan: 'پکیج معمولی، به‌جای ۱٬۰۰۰ دلار', badge: 'برای ۸ تیم بعدی رایگان' },
     left: (n: string, of: string) => `${n} جا از ${of} مانده`,
     full: 'پر شد',
-    rule: 'نوبت با زمان فرستادن فرم کامل در ابزار حساب می‌شود، نه زمان رزرو جلسه. اول جلسه، بعد دعوت‌نامه و امضای NDA، بعد فرم.',
+    rule: 'نوبت با زمان رزرو جلسه حساب می‌شود. اگر جلسه را لغو کنید یا نیایید، جایتان به تیم بعدی می‌رسد.',
     action: 'رزرو جلسه',
   },
   nda: {

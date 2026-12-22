@@ -9,8 +9,7 @@ import prisma from '@/lib/prisma';
 import { ALL_HORIZON_OPTIONS as HORIZON_OPTIONS, ROUTE_OPTIONS, ALL_STAGE_OPTIONS as STAGE_OPTIONS, labelOf } from '@/content/fa/booking-options';
 
 import IdeaOfferForm from '@/components/admin/IdeaOfferForm';
-import { OFFER } from '@/lib/idea/offer';
-import { offerLeft } from '@/lib/idea/offer-store';
+import { offerState } from '@/lib/idea/offer-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +30,7 @@ export default async function BookingsPage() {
     warning = 'Bookings are unavailable right now: the database did not answer.';
   }
   const now = Date.now();
-  const left = await offerLeft();
+  const offer = await offerState();
 
   return (
     <div className="max-w-6xl">
@@ -41,7 +40,7 @@ export default async function BookingsPage() {
           Own booking on /fa/book-meeting and /fa/idea-assessment/book. Times in Toronto. Contact details stay here; Telegram gets only the reference and the answers.
         </p>
       </div>
-      <IdeaOfferForm given={left ? { premium: OFFER.premium - left.premium, standard: OFFER.standard - left.standard } : null} />
+      <IdeaOfferForm state={offer} />
       {warning && <p className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-800">{warning}</p>}
       {!warning && rows.length === 0 && <p className="text-[#1a1a1a]/60">No bookings yet.</p>}
       {rows.length > 0 && (

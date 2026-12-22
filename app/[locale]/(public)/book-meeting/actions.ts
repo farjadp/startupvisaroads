@@ -4,6 +4,7 @@
 // lib/booking/service.ts. Each returns plain data the client renders; none
 // throws to the browser.
 // ============================================================================
+import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { cancelBooking, createBooking, viewBooking, type CancelOutcome, type CreateResult, type ManageView } from '@/lib/booking/service';
 import { clientIp, liveDeps } from '@/lib/booking/server';
@@ -25,7 +26,10 @@ export async function createIdeaBookingAction(payload: unknown): Promise<CreateR
   const deps = liveDeps('idea');
   if (!deps) return { ok: false, code: 'off' };
   try {
-    return await createBooking(payload, { ip: clientIp(await headers()) }, deps);
+    const r = await createBooking(payload, { ip: clientIp(await headers()) }, deps);
+    // The page shows how many free places are left.
+    if (r.ok) revalidatePath('/fa/idea-assessment');
+    return r;
   } catch (e) {
     console.error('[booking] idea create crashed:', errorCode(e));
     return { ok: false, code: 'failed' };
@@ -47,7 +51,10 @@ export async function cancelBookingAction(token: string): Promise<CancelOutcome>
   const deps = liveDeps();
   if (!deps) return 'failed';
   try {
-    return await cancelBooking(token, { ip: clientIp(await headers()) }, deps);
+    const r = await cancelBooking(token, { ip: clientIp(await headers()) }, deps);
+    // A cancelled idea session frees its place in the offer.
+    revalidatePath('/fa/idea-assessment');
+    return r;
   } catch (e) {
     console.error('[booking] cancel crashed:', errorCode(e));
     return 'failed';

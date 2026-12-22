@@ -1,10 +1,15 @@
-// Server only. Reads the free places left (lib/idea/offer.ts); null when the database does not answer (also during the build).
+// Server only. The free places left (lib/idea/offer.ts); null when the database does not answer (also during the build).
 import prisma from '@/lib/prisma';
-import { leftFrom, OFFER_KEY, type OfferLeft } from './offer';
+import { leftFrom, OFFER_KEY, parseAbsent, type OfferLeft } from './offer';
 
-export async function offerLeft(): Promise<OfferLeft | null> {
+export async function offerState(): Promise<{ booked: number; absent: number; left: OfferLeft } | null> {
   try {
-    return leftFrom((await prisma.setting.findUnique({ where: { key: OFFER_KEY } }))?.value);
+    const [booked, row] = await Promise.all([
+      prisma.booking.count({ where: { meetingType: 'idea', status: 'CONFIRMED' } }),
+      prisma.setting.findUnique({ where: { key: OFFER_KEY } }),
+    ]);
+    const absent = parseAbsent(row?.value);
+    return absent === null ? null : { booked, absent, left: leftFrom(booked, absent) };
   } catch {
     console.error('[idea] free places: the database did not answer');
     return null;
