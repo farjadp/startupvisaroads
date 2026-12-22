@@ -70,6 +70,7 @@ export function retiredArticleTarget(pathname: string): string | null {
  */
 const EN_TO_FA: Record<string, string> = {
   '/en/webinar': '/fa/webinar',
+  '/en/idea-assessment': '/fa/idea-assessment',
 };
 
 /** An English URL that now lives only in Persian -> its /fa page; null otherwise. */
