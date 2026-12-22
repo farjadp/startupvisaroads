@@ -103,7 +103,7 @@ describe('/fa/faq route', () => {
     expect(out.match(/<details[^>]*\sopen=""/g)).toHaveLength(1);
     expect(out).toMatch(/<details[^>]*id="suv-what"[^>]*open=""|<details[^>]*open=""[^>]*id="suv-what"/);
     expect(out.match(/name="fa-faq"/g)).toHaveLength(45);
-    for (const href of ['https://t.me/ashavidsupport', 'https://wa.me/16135150727', '/fa/which-path', '/fa/canada-startup-visa', '/fa/pricing']) expect(out).toContain(`href="${href}"`);
+    for (const href of ['https://t.me/startupvisamentor', 'https://wa.me/16135150727', '/fa/which-path', '/fa/canada-startup-visa', '/fa/pricing']) expect(out).toContain(`href="${href}"`);
     expect(t).not.toContain('Startup Visa Roads');
     // No live region speaks on load.
     expect(out).not.toMatch(/role="status"[^>]*>[^<]+</);

@@ -54,7 +54,7 @@ export default function SrGuideClosing({ closing, locale = 'fa' }: { closing: Fa
               </a>
             </span>
             <span className="text-lg text-white" dir="ltr">
-              @ashavidsupport
+              @startupvisamentor
             </span>
           </div>
           <div className={ROW}>

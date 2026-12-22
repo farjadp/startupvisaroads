@@ -101,7 +101,7 @@ describe('POST /api/telegram/booking-webhook', () => {
     expect(text).toContain('۱۷:۳۰'); // 14:00Z in Tehran
     expect(text).toContain(row.meetUrl);
     expect(text).toContain('https://visaroads.com/fa/book-meeting#manage=');
-    expect(text).toContain('@ashavidsupport');
+    expect(text).toContain('@startupvisamentor');
     expect(text).toContain('wa.me/16135150727');
     expect(text).toContain('فنلاند');
     expect(text).not.toContain('sara');
@@ -141,7 +141,7 @@ describe('POST /api/telegram/booking-webhook', () => {
     expect(await handleTelegramUpdate('garbage', deps)).toBe('ignored');
     expect(row.telegramChatId).toBeNull();
     expect(send).toHaveBeenCalledTimes(2);
-    expect(send.mock.calls[0][1]).toContain('@ashavidsupport');
+    expect(send.mock.calls[0][1]).toContain('@startupvisamentor');
   });
 
   it('a cancelled booking is not linked', async () => {

@@ -144,7 +144,7 @@ describe('closing band', () => {
     const home = renderToStaticMarkup(React.createElement(SrCtaBand));
     expect(home).toContain('sr-home-closing-title');
     expect(home).toContain('href="/book-meeting"');
-    expect(home).toContain('href="https://t.me/ashavidsupport"');
+    expect(home).toContain('href="https://t.me/startupvisamentor"');
     expect(home).not.toContain('sr-cta-band-title');
     pathname = '/europe/denmark';
     const other = renderToStaticMarkup(React.createElement(SrCtaBand));

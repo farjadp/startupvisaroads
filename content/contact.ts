@@ -17,8 +17,8 @@ export const MAIN_CONTACT = {
   email: 'info@visaroads.com',
   /** Partnerships (B2B). */
   b2bEmail: 'b2b@visaroads.com',
-  telegram: 'https://t.me/ashavidsupport',
-  telegramHandle: '@ashavidsupport',
+  telegram: 'https://t.me/startupvisamentor',
+  telegramHandle: '@startupvisamentor',
   telegramChannel: 'https://t.me/visaroads',
   telegramChannelHandle: '@visaroads',
   youtube: 'https://www.youtube.com/@ashavidgroup',

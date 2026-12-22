@@ -177,7 +177,7 @@ not blocked for the user's passport; finished = all steps ticked; order = `follo
 
 1. **Your case** card on top (border 1.5 pt): "Your case file", "Documents, appointments and
    messages from your mentor will appear here. Coming in December 2026." Button "Tell me when it's
-   ready" → `Sheet` with a Telegram button (`https://t.me/ashavidsupport`) and "Open the website"
+   ready" → `Sheet` with a Telegram button (`https://t.me/startupvisamentor`) and "Open the website"
    (`/{locale}/contact`). Stores `caseInterest: true` (phone only) so the button becomes "You'll be
    told". No account, no network call.
 2. **Progress**: `FollowedRoads progress` as compact rows (name, "3 / 7", chevron).

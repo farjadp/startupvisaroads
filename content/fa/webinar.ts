@@ -152,6 +152,6 @@ export const webinar = {
   telegram: {
     heading: 'در تلگرام همراه ما باشید',
     channel: { label: 'کانال تلگرام VisaRoads', handle: '@visaroads', href: TELEGRAM_CHANNEL_URL, body: 'خبر دورهمی‌های بعدی و تغییرات قوانین' },
-    support: { label: 'پشتیبانی در تلگرام', handle: '@ashavidsupport', href: TELEGRAM_URL, body: 'سؤال درباره‌ی ثبت‌نام یا ورود به دورهمی' },
+    support: { label: 'پشتیبانی در تلگرام', handle: '@startupvisamentor', href: TELEGRAM_URL, body: 'سؤال درباره‌ی ثبت‌نام یا ورود به دورهمی' },
   },
 };

@@ -30,7 +30,7 @@ export const contact = {
       n: '۰۱',
       title: 'تلگرام',
       body: 'سریع‌ترین راه. سؤالتان را همان‌جا بپرسید؛ معمولاً همان روز پاسخ می‌گیرید. برای اطلاع از وبینارها و به‌روزرسانی‌ها، کانال را دنبال کنید.',
-      cta: { label: '@ashavidsupport', href: TELEGRAM_URL },
+      cta: { label: '@startupvisamentor', href: TELEGRAM_URL },
       secondary: { label: 'کانال @visaroads', href: TELEGRAM_CHANNEL_URL },
     },
     {

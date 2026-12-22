@@ -3,7 +3,7 @@
 // /fa/book-meeting when our own calendar cannot take a booking: own booking
 // off in production (bridge not configured, BOOKING_DISABLED=1) or the
 // bridge failing at run time. Replaces Google's appointment frame (15 Dec
-// 2026): one clear message and two ways to reach us, Telegram @ashavidsupport
+// 2026): one clear message and two ways to reach us, Telegram @startupvisamentor
 // and WhatsApp on the main number (content/contact.ts). Server-safe: the own
 // flow passes it in as its fallback node.
 // ============================================================================

@@ -5,7 +5,7 @@ Visitors answer three questions, pick a time on our calendar, give their
 details and confirm. The server creates the event in Google Calendar through
 an Apps Script web app. Google sends the invitation with the Meet link. Until
 the steps below are done, the page shows «رزرو آنلاین موقتاً در دسترس نیست»
-with Telegram (@ashavidsupport) and WhatsApp buttons. Google's appointment
+with Telegram (@startupvisamentor) and WhatsApp buttons. Google's appointment
 frame is no longer offered on /fa (15 Dec 2026); /en is unchanged.
 
 ## How it works

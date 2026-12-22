@@ -235,7 +235,7 @@ describe('Persian home unchanged', () => {
     pathname = '/';
     const out = renderToStaticMarkup(React.createElement(SrCtaBand));
     expect(out).toContain('sr-home-closing-title');
-    expect(out).toContain('href="https://t.me/ashavidsupport"');
+    expect(out).toContain('href="https://t.me/startupvisamentor"');
   });
 });
 
