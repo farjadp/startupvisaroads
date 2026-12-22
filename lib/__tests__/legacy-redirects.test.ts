@@ -75,3 +75,23 @@ describe('enToFaTarget', () => {
     expect(enToFaTarget('/en/book-meeting')).toBeNull();
   });
 });
+
+describe('/idea-assessment, Persian only', () => {
+  it('moves the English address to the Persian page and keeps the page in the v2 list', async () => {
+    const { enToFaTarget } = await import('@/lib/legacy-redirects');
+    const { FA_V2_ONLY, isFaPath, faTwinOf } = await import('@/lib/fa/paths');
+    expect(enToFaTarget('/en/idea-assessment')).toBe('/fa/idea-assessment');
+    expect(isFaPath('/idea-assessment')).toBe(true);
+    expect(FA_V2_ONLY.has('/idea-assessment')).toBe(true);
+    expect(faTwinOf('/idea-assessment', true)).toBeNull();
+  });
+
+  it('is linked from the v2 start panel and once from the footer list', async () => {
+    const { IDEA_LINK, v2Nav, withIdeaLink } = await import('@/lib/silk-road/nav');
+    const { NAV } = await import('@/lib/nav');
+    expect(v2Nav(NAV.fa).start.links.filter((l) => l.href === IDEA_LINK.href)).toHaveLength(1);
+    const once = withIdeaLink([{ href: '/mentorship', label: 'x' }], IDEA_LINK);
+    expect(once.map((l) => l.href)).toEqual(['/mentorship', '/idea-assessment']);
+    expect(withIdeaLink(once, IDEA_LINK)).toBe(once);
+  });
+});

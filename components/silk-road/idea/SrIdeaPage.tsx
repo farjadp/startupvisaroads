@@ -1,0 +1,348 @@
+// ============================================================================
+// Component: components/silk-road/idea/SrIdeaPage.tsx
+// /fa/idea-assessment: one page that introduces the idea assessment tool.
+// Navy hero with a short recording of the tool, Farjad's video with its
+// chapters, the tool's screens, the three versions of the form with a sample
+// answer, the night road, the feature list, the three packages, the two
+// countries, what happens to the data, questions, and the two ways in. Copy:
+// content/fa/idea-assessment.ts. JSON-LD is in the route file.
+// ============================================================================
+import React from 'react';
+import Image from 'next/image';
+import {
+  ArrowLeft, BadgeCheck, ChartColumn, Check, FileUser, Gauge, Globe, Handshake, Languages, Lightbulb, ListChecks, LockKeyhole, Map as MapIcon,
+  Rocket, Route, Save, ScrollText, SearchCheck, Send, Users, type LucideIcon,
+} from 'lucide-react';
+import { MAIN_CONTACT } from '@/content/contact';
+import { IDEA_APP_URL, ideaPage } from '@/content/fa/idea-assessment';
+import { Link } from '@/navigation';
+import Flag from '@/components/fa/Flag';
+import Reveal from '@/components/fa/motion/Reveal';
+import SrLatin from '../guide/SrLatin';
+import SrTrackedLink from '../SrTrackedLink';
+import { goldPill, outlinePill, textLink } from '../buttons';
+import { SrIdeaDoors, SrIdeaSample, SrIdeaTour } from './SrIdeaIslands';
+import { SrIdeaClip, SrIdeaRoad, SrIdeaVideo } from './SrIdeaMedia';
+
+const ICONS: Record<string, LucideIcon> = {
+  path: Route, save: Save, team: Users, resume: FileUser, search: SearchCheck, lock: LockKeyhole, verdict: BadgeCheck, next: ListChecks,
+  market: ChartColumn, map: MapIcon, idea: Lightbulb, language: Languages, score: Gauge, check: SearchCheck, patent: ScrollText,
+  rocket: Rocket, globe: Globe, partner: Handshake,
+};
+
+const BAND = 'px-5 py-14 md:px-[5.5%] md:py-20';
+const WRAP = 'mx-auto max-w-sr-wide';
+const H2 = 'text-[27px] font-black leading-[1.45] text-sr-mulberry [text-wrap:balance] md:text-[36px]';
+const LEAD = 'mt-3 max-w-[62ch] text-base leading-[1.95] text-sr-ink md:text-[17px]';
+const onNavy = 'focus-visible:outline-sr-saffron';
+const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+export default function SrIdeaPage() {
+  const c = ideaPage;
+  return (
+    <article className="overflow-x-clip bg-white font-sr text-sr-ink">
+      {/* Hero */}
+      <header className="bg-sr-mulberry-deep px-5 pb-14 pt-8 text-white md:px-[5.5%] md:pb-20 md:pt-10">
+        <div className={WRAP}>
+          <nav aria-label="breadcrumb" className="text-[13px] font-bold text-sr-saffron-soft">
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link href="/" className={`inline-flex min-h-11 items-center rounded-sm hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 ${onNavy}`}>
+                  خانه
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-white">
+                {c.crumb}
+              </li>
+            </ol>
+          </nav>
+          <div className="mt-6 grid items-center gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
+            <div>
+              <h1 id="idea-title" className="text-[clamp(34px,4.4vw,54px)] font-black leading-[1.35] [text-wrap:balance]">
+                {c.hero.title}
+              </h1>
+              <p className="mt-5 max-w-[54ch] text-[17px] leading-[1.95] text-white/85">{c.hero.sub}</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="#start" className={`${goldPill} min-h-[52px] ${onNavy}`}>
+                  {c.hero.primary}
+                </a>
+                <a
+                  href="#video"
+                  className={`inline-flex min-h-[52px] items-center justify-center rounded-full border-[1.5px] border-white/40 px-6 text-sm font-extrabold transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] ${onNavy}`}
+                >
+                  {c.hero.secondary}
+                </a>
+              </div>
+              <p className="mt-5 text-[15px] font-bold leading-[1.9] text-sr-saffron-soft">{c.hero.note}</p>
+            </div>
+            <SrIdeaClip />
+          </div>
+        </div>
+      </header>
+
+      {/* The introduction on YouTube */}
+      <section id="video" aria-labelledby="idea-video" className={`${BAND} scroll-mt-20`}>
+        <div className={WRAP}>
+          <h2 id="idea-video" className={H2}>
+            {c.video.title}
+          </h2>
+          <p className={LEAD}>{c.video.lead}</p>
+          <SrIdeaVideo />
+        </div>
+      </section>
+
+      {/* The tool's screens */}
+      <section aria-labelledby="idea-tour" className={`${BAND} border-y border-sr-line-light bg-sr-blush-tint`}>
+        <div className={WRAP}>
+          <h2 id="idea-tour" className={H2}>
+            {c.tour.title}
+          </h2>
+          <p className={LEAD}>{c.tour.lead}</p>
+          <SrIdeaTour />
+        </div>
+      </section>
+
+      {/* Three versions of the form, and what a fuller answer looks like */}
+      <section id="questions" aria-labelledby="idea-doors" className={`${BAND} scroll-mt-20`}>
+        <div className={WRAP}>
+          <h2 id="idea-doors" className={H2}>
+            {c.doors.title}
+          </h2>
+          <p className={LEAD}>{c.doors.lead}</p>
+          <SrIdeaDoors />
+          <div className="mt-14 grid items-center gap-8 lg:mt-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-14">
+            <div>
+              <h2 className={H2}>{c.sample.title}</h2>
+              <p className={LEAD}>{c.sample.lead}</p>
+            </div>
+            <SrIdeaSample />
+          </div>
+        </div>
+      </section>
+
+      {/* The night road */}
+      <section aria-labelledby="idea-path" className={`${BAND} bg-sr-mulberry text-white`}>
+        <div className={WRAP}>
+          <h2 id="idea-path" className="text-[27px] font-black leading-[1.45] [text-wrap:balance] md:text-[36px]">
+            {c.path.title}
+          </h2>
+          <SrIdeaRoad />
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" aria-labelledby="idea-features" className={`${BAND} scroll-mt-20`}>
+        <div className={WRAP}>
+          <h2 id="idea-features" className={H2}>
+            {c.features.title}
+          </h2>
+          <p className={LEAD}>{c.features.lead}</p>
+          <div className="mt-10 grid gap-12 lg:grid-cols-3 lg:gap-12">
+            {c.features.groups.map((g, n) => (
+              <Reveal key={g.title} delay={n * 0.12}>
+                <h3 className="border-b-2 border-sr-mulberry pb-3 text-xl font-black text-sr-mulberry">{g.title}</h3>
+                <ul>
+                  {g.items.map((f) => {
+                    const Icon = ICONS[f.icon];
+                    return (
+                      <li key={f.name} className="flex gap-4 border-b border-sr-line-light py-5">
+                        <Icon aria-hidden="true" strokeWidth={1.75} className="mt-1 h-6 w-6 shrink-0 text-sr-gold-ink" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-3">
+                            <h4 className="text-[17px] font-black leading-[1.7] text-sr-mulberry">{f.name}</h4>
+                            <span className="mt-0.5 shrink-0 rounded-full bg-sr-blush px-2.5 py-0.5 text-xs font-bold leading-[1.9] text-sr-mulberry">
+                              {f.from === 0 ? c.plans.items[0].price : c.plans.items[f.from].name}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[15px] leading-[1.9]">{f.body}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Packages */}
+      <section id="packages" aria-labelledby="idea-plans" className={`${BAND} scroll-mt-20 border-t border-sr-line-light bg-sr-blush`}>
+        <div className={WRAP}>
+          <h2 id="idea-plans" className={H2}>
+            {c.plans.title}
+          </h2>
+          <p className={LEAD}>{c.plans.lead}</p>
+          <div className="mt-10 grid overflow-hidden rounded-sr-panel border border-sr-mulberry/15 bg-white lg:grid-cols-3">
+            {c.plans.items.map((p, i) => {
+              const top = i === c.plans.items.length - 1;
+              return (
+                <section
+                  key={p.name}
+                  aria-labelledby={`idea-plan-${i}`}
+                  className={`flex flex-col p-6 sm:p-8 ${top ? 'bg-sr-mulberry text-white' : 'border-b border-sr-line-light lg:border-b-0 lg:border-e'}`}
+                >
+                  <h3 id={`idea-plan-${i}`} className={`text-xl font-black ${top ? 'text-sr-saffron-soft' : 'text-sr-gold-ink'}`}>
+                    {p.name}
+                  </h3>
+                  <p className={`mt-2 flex items-baseline gap-2 text-[40px] font-black leading-[1.4] ${top ? 'text-white' : 'text-sr-mulberry'}`}>
+                    {p.price}
+                    {p.unit && <span className="text-lg font-bold">{p.unit}</span>}
+                  </p>
+                  <p className={`mt-2 text-base leading-[1.9] lg:min-h-[3.8em] ${top ? 'text-white/85' : ''}`}>{p.who}</p>
+                  <div className="mt-5 flex-1">
+                    {i > 0 && <p className="mb-2 text-[15px] font-extrabold">{c.plans.includes}</p>}
+                    <ul className="space-y-2.5">
+                      {p.points.map((x) => (
+                        <li key={x} className="flex gap-3 text-base leading-[1.8]">
+                          <Check aria-hidden="true" className={`mt-1.5 h-4 w-4 shrink-0 ${top ? 'text-sr-saffron' : 'text-sr-gold-ink'}`} strokeWidth={3} />
+                          {x}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <SrTrackedLink href="/book-meeting" area="cta" className={`${i === 0 ? outlinePill : goldPill} mt-8 min-h-[52px] sm:!w-full ${top ? onNavy : ''}`}>
+                    {p.action}
+                  </SrTrackedLink>
+                </section>
+              );
+            })}
+          </div>
+          <p className="mt-5 text-[15px] leading-[1.9]">{c.plans.foot}</p>
+        </div>
+      </section>
+
+      {/* Two countries */}
+      <section aria-labelledby="idea-places" className={`${BAND} border-y border-sr-line-light bg-sr-blush-tint`}>
+        <div className={WRAP}>
+          <h2 id="idea-places" className={H2}>
+            {c.places.title}
+          </h2>
+          <p className={LEAD}>{c.places.lead}</p>
+          <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-14">
+            {c.places.items.map((p) => (
+              <div key={p.name}>
+                <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-sr-panel">
+                  <Image src={p.photo.src} alt={p.photo.alt} fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+                </div>
+                <h3 className="flex items-center gap-3 text-2xl font-black text-sr-mulberry">
+                  <Flag code={p.flag} className="h-6 w-auto" />
+                  {p.name}
+                </h3>
+                <p className="mt-3 max-w-[56ch] text-base leading-[1.95]">
+                  <SrLatin text={p.body} />
+                </p>
+                <div className="mt-2 flex flex-wrap gap-x-6 text-[15px]">
+                  <SrTrackedLink href={p.guide.href} area="page" className={textLink}>
+                    {p.guide.label}
+                  </SrTrackedLink>
+                  {p.source && (
+                    <a href={p.source.url} {...ext} className={textLink}>
+                      {p.source.label}
+                      <span className="sr-only"> {c.newWindow}</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Data */}
+      <section aria-labelledby="idea-data" className={BAND}>
+        <div className={WRAP}>
+          <h2 id="idea-data" className={H2}>
+            {c.data.title}
+          </h2>
+          <p className={LEAD}>{c.data.lead}</p>
+          <table className="mt-8 block w-full text-start md:table">
+            <thead className="sr-only md:not-sr-only md:table-header-group">
+              <tr>
+                {c.data.head.map((h) => (
+                  <th key={h} scope="col" className="border-b-2 border-sr-mulberry pb-3 pe-6 text-start text-sm font-black text-sr-mulberry">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="block border-t border-sr-line-light md:table-row-group md:border-t-0">
+              {c.data.rows.map((r) => (
+                <tr key={r.what} className="block border-b border-sr-line-light py-4 md:table-row md:py-0">
+                  <th scope="row" className="block text-start text-lg font-black text-sr-mulberry md:table-cell md:py-5 md:pe-6">
+                    {r.what}
+                  </th>
+                  <td className="mt-1 block leading-[1.9] md:table-cell md:py-5 md:pe-6">
+                    <span className="text-sr-ink-muted md:hidden">{c.data.head[1]}: </span>
+                    {r.who}
+                  </td>
+                  <td className="block leading-[1.9] md:table-cell md:py-5">
+                    <span className="text-sr-ink-muted md:hidden">{c.data.head[2]}: </span>
+                    <span className={r.sent ? '' : 'font-extrabold text-sr-mulberry'}>{r.ai}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-5 text-[15px] leading-[1.9]">{c.data.foot}</p>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section aria-labelledby="idea-faq" className={`${BAND} border-t border-sr-line-light`}>
+        <div className={`${WRAP} grid gap-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-14`}>
+          <h2 id="idea-faq" className={H2}>
+            {c.faq.title}
+          </h2>
+          <div className="border-t border-sr-line-light">
+            {c.faq.items.map((f) => (
+              <details key={f.q} className="group border-b border-sr-line-light">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-extrabold leading-[1.7] text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span aria-hidden="true" className="font-sr-num text-2xl font-semibold text-sr-gold-ink transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none">
+                    +
+                  </span>
+                </summary>
+                <p className="max-w-[66ch] pb-5 text-base leading-[1.95]">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Two ways in */}
+      <section id="start" aria-labelledby="idea-start" className={`${BAND} scroll-mt-20 border-t border-sr-line-light bg-sr-blush`}>
+        <div className={WRAP}>
+          <h2 id="idea-start" className={H2}>
+            {c.start.title}
+          </h2>
+          <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-16">
+            <div>
+              <h3 className="text-xl font-black text-sr-mulberry">{c.start.ask.title}</h3>
+              <p className="mt-2 max-w-[60ch] leading-[1.95]">{c.start.ask.body}</p>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <SrTrackedLink href="/book-meeting" area="cta" className={`${goldPill} min-h-[52px]`}>
+                  {c.start.ask.book}
+                </SrTrackedLink>
+                <a href={MAIN_CONTACT.telegram} {...ext} className={`${outlinePill} min-h-[52px]`}>
+                  <Send aria-hidden="true" className="h-4 w-4" />
+                  {c.start.ask.telegram}
+                  <span className="sr-only"> {c.newWindow}</span>
+                </a>
+              </div>
+            </div>
+            <div className="border-t border-sr-mulberry/20 pt-8 md:border-s md:border-t-0 md:ps-10 md:pt-0">
+              <h3 className="text-xl font-black text-sr-mulberry">{c.start.have.title}</h3>
+              <p className="mt-2 leading-[1.95]">{c.start.have.body}</p>
+              <a href={IDEA_APP_URL} className={`${textLink} mt-3`}>
+                {c.start.have.action}
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+  );
+}

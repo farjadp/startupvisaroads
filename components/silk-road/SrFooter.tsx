@@ -30,7 +30,7 @@ import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
 import { MAIN_CONTACT } from '@/content/contact';
 import { APP_STORE_LINKS } from '@/lib/app-links';
 import { footerColumns } from '@/lib/nav';
-import { SERVICES_LINK, TOOLS_LINK, withServicesLink, withToolsLink, withoutFooterHidden } from '@/lib/silk-road/nav';
+import { IDEA_LINK, SERVICES_LINK, TOOLS_LINK, withIdeaLink, withServicesLink, withToolsLink, withoutFooterHidden } from '@/lib/silk-road/nav';
 import { toPersianDigits } from '@/lib/fa/format';
 import { Link } from '@/navigation';
 import FooterLink from '@/components/nav/FooterLink';
@@ -57,7 +57,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
         ...c,
         // A group left empty by withoutFooterHidden would print a bare heading, so it goes too.
         groups: c.groups
-          .map((g) => ({ ...g, links: withoutFooterHidden(withToolsLink(withServicesLink(g.links, SERVICES_LINK), TOOLS_LINK)) }))
+          .map((g) => ({ ...g, links: withoutFooterHidden(withIdeaLink(withToolsLink(withServicesLink(g.links, SERVICES_LINK), TOOLS_LINK), IDEA_LINK)) }))
           .filter((g) => g.links.length > 0),
       }))
     : footerColumns('en');

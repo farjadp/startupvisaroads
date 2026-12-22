@@ -60,6 +60,8 @@ export const FA_PATHS = [
   '/contact',
   '/team',
   '/webinar',
+  // v2 only, Persian only: the introduction of the idea assessment tool (idea.visaroads.com).
+  '/idea-assessment',
   '/destinations',
   '/book-meeting',
   // Template 24 (17 Dec 2026): the Persian privacy policy and terms (content/fa/legal.ts).
@@ -85,7 +87,7 @@ const FA_SET: ReadonlySet<string> = new Set(FA_PATHS);
  * switch is off the page itself 404s, and the sitemap, nav and autopilot
  * link inventory leave them out.
  */
-export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/destinations', '/services', '/book-meeting', '/privacy', '/terms', ...TOOL_PATHS, ...RESOURCE_PATHS]);
+export const FA_V2_ONLY: ReadonlySet<string> = new Set(['/idea-assessment', '/destinations', '/services', '/book-meeting', '/privacy', '/terms', ...TOOL_PATHS, ...RESOURCE_PATHS]);
 
 /** Should this Persian path be advertised (sitemap, links) given the v2 switch? */
 export function isFaListed(path: string, v2: boolean): boolean {
@@ -197,6 +199,8 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   '/team': '/team',
   // Persian only: /en/webinar redirects here (lib/legacy-redirects EN_TO_FA).
   '/webinar': null,
+  // Persian only: /en/idea-assessment redirects here too.
+  '/idea-assessment': null,
   // v2 only in Persian; paired with the English route comparison since 17 Dec 2026.
   '/destinations': '/destinations',
   // v2 only (spec 08 §1): the Persian booking page, paired with /en/book-meeting while the switch is on.

@@ -32,6 +32,16 @@ export function withoutFooterHidden<T extends { href: string }>(links: T[]): T[]
 /** «ابزارها» → /tools (spec tools.md §1): v2 only, so added here and not in lib/nav.ts. */
 export const TOOLS_LINK: NavLink = { href: '/tools', label: 'ابزارها' };
 
+/** «ارزیابی ایده» → /idea-assessment: v2 only, Persian only. In the header's start panel and the footer's start column. */
+export const IDEA_LINK: NavLink = { href: '/idea-assessment', label: 'ارزیابی ایده‌ی استارتاپ' };
+
+/** A footer list with the idea assessment after /mentorship; unchanged when /mentorship is absent or the link is there. */
+export function withIdeaLink<T extends { href: string }>(links: T[], link: T): T[] {
+  const i = links.findIndex((l) => l.href === '/mentorship');
+  if (i < 0 || links.some((l) => l.href === link.href)) return links;
+  return [...links.slice(0, i + 1), link, ...links.slice(i + 1)];
+}
+
 /** The header's top items with «ابزارها» after the destinations menu; unchanged if it is there. */
 export function withToolsTop<T extends { kind: string; href?: string }>(top: T[], item: T): T[] {
   if (top.some((t) => t.href === item.href)) return top;
@@ -60,6 +70,6 @@ export function v2Nav<T extends (typeof NAV)['fa']>(nav: T): T {
   return {
     ...nav,
     top: v2Top(nav.top),
-    ...(quiz ? { start: { ...nav.start, quiz: { ...quiz, body: 'همه‌ی مسیرها در یک نقشه: پاسپورت، زبان و پولتان را تنظیم کنید و ببینید کدام باز است و چرا.' } } } : {}),
+    ...(quiz ? { start: { ...nav.start, links: [IDEA_LINK, ...nav.start.links.filter((l) => l.href !== IDEA_LINK.href)], quiz: { ...quiz, body: 'همه‌ی مسیرها در یک نقشه: پاسپورت، زبان و پولتان را تنظیم کنید و ببینید کدام باز است و چرا.' } } } : {}),
   };
 }
