@@ -17,19 +17,22 @@
 // ============================================================================
 import { createHash } from 'crypto';
 import type { Env, Rules } from './config';
-import { CONSENT_VERSION, readLimits, retentionMonths, teamGuests } from './config';
+import { CONSENT_VERSION, IDEA_CONSENT_VERSION, readLimits, retentionMonths, teamGuests } from './config';
 import { domainReceivesMail } from './email-mx';
 import { errorCode, type CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
-import { bookingLocale, calendarName, fieldErrors, requestSchema, type BookingRequest, type ErrorCode } from './schema';
+import { bookingLocale, calendarName, fieldErrors, ideaRequestSchema, requestSchema, type BookingKind, type ErrorCode } from './schema';
+import { dateKeyIn } from './time';
 import { eventEn } from '@/content/en/booking-bot';
+import { ideaBooking } from '@/content/fa/idea-booking';
 import { DuplicateRefError, SlotTakenError, TIMEOUT_MARK, type BookingRow, type BookingStore } from './store';
 export { TIMEOUT_MARK };
-import { manageToken, manageUrl, newReference, telegramStartUrl, verifyManageToken } from './token';
+import { bookingPath, manageToken, manageUrl, newReference, telegramStartUrl, verifyManageToken } from './token';
+import { checkCode, type CodeRow } from '@/lib/idea/codes';
 import { rateLimit } from '@/lib/rateLimit';
 
 /** A PENDING row older than this has lost its request; its lock no longer counts. */
-const PENDING_TTL_MS = 3 * 60_000;
+export const PENDING_TTL_MS = 3 * 60_000;
 const CACHE_MS = 60_000;
 
 export type Notifier = {
@@ -41,6 +44,10 @@ export type Deps = {
   calendar: CalendarAdapter;
   store: BookingStore;
   rules: Rules;
+  /** Discount codes of the idea session. Unset: every code is refused. */
+  codes?: { find(code: string): Promise<CodeRow | null> };
+  /** Which kind of meeting this page books; `rules` are that kind's. DEFAULT 'consult'. */
+  kind?: BookingKind;
   siteUrl: string;
   now?: () => Date;
   notify?: Notifier;
@@ -75,7 +82,8 @@ export function clearSlotCache(): void {
   busyCache.clear();
 }
 
-async function busyTimes(deps: Deps, fresh: boolean): Promise<Interval[]> {
+/** Busy spans, and the days (in the rules' zone) that already hold `perDay` meetings of this kind. */
+async function busyTimes(deps: Deps, fresh: boolean): Promise<{ busy: Interval[]; full: Set<string> }> {
   const now = (deps.now ?? (() => new Date()))();
   const { from, to } = slotWindow(deps.rules, now);
   const cacheKey = deps.calendar.kind;
@@ -88,7 +96,17 @@ async function busyTimes(deps: Deps, fresh: boolean): Promise<Interval[]> {
     busyCache.set(cacheKey, { at: now.getTime(), busy: google });
   }
   const ours = await deps.store.liveBetween(from, to, new Date(now.getTime() - PENDING_TTL_MS));
-  return [...google, ...ours.map((b) => ({ start: b.startsAt.getTime(), end: b.endsAt.getTime() }))];
+  const perDay = new Map<string, number>();
+  for (const b of ours) {
+    if (b.meetingType !== (deps.kind ?? 'consult')) continue;
+    const day = dateKeyIn(b.startsAt, deps.rules.zone);
+    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+  }
+  const max = deps.rules.perDay ?? Infinity;
+  return {
+    busy: [...google, ...ours.map((b) => ({ start: b.startsAt.getTime(), end: b.endsAt.getTime() }))],
+    full: new Set([...perDay].filter(([, n]) => n >= max).map(([day]) => day)),
+  };
 }
 
 /** True when the site has taken its daily cap of new bookings (rolling 24 hours). */
@@ -101,7 +119,8 @@ export async function isClosedToday(deps: Deps): Promise<boolean> {
 /** Bookable slots now. Throws when the calendar cannot be read (the caller shows the fallback). */
 export async function availableSlots(deps: Deps, opts: { fresh?: boolean } = {}): Promise<Slot[]> {
   const now = (deps.now ?? (() => new Date()))();
-  return generateSlots(deps.rules, now, await busyTimes(deps, Boolean(opts.fresh)));
+  const { busy, full } = await busyTimes(deps, Boolean(opts.fresh));
+  return generateSlots(deps.rules, now, busy).filter((s) => !full.has(dateKeyIn(Date.parse(s.start), deps.rules.zone)));
 }
 
 // ─── create ────────────────────────────────────────────────────────────────
@@ -120,7 +139,7 @@ function confirmation(b: BookingRow, deps: Deps): Confirmation {
     end: b.endsAt.toISOString(),
     tz: b.inviteeTz,
     durationMin: Math.round((b.endsAt.getTime() - b.startsAt.getTime()) / 60_000),
-    manageUrl: manageUrl(deps.siteUrl, manageToken(b.id, deps.env), bookingLocale(b.locale)),
+    manageUrl: manageUrl(deps.siteUrl, manageToken(b.id, deps.env), bookingLocale(b.locale), bookingPath(b.meetingType)),
     telegramUrl: telegramStartUrl(b.id, deps.env ?? process.env),
   };
 }
@@ -137,9 +156,10 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   const ipHash = hashIp(ctx.ip, env);
   if (!rateLimit(`booking:${ipHash}`, 5, 10 * 60_000).ok) return { ok: false, code: 'rate' };
 
-  const parsed = requestSchema.safeParse(raw);
+  const kind = deps.kind ?? 'consult';
+  const parsed = (kind === 'idea' ? ideaRequestSchema : requestSchema).safeParse(raw);
   if (!parsed.success) return { ok: false, code: 'invalid', fields: fieldErrors(parsed.error) };
-  const req: BookingRequest = parsed.data;
+  const req = parsed.data;
 
   // A retried click: hand back what the first one made.
   const prior = await deps.store.byIdempotencyKey(req.idempotencyKey);
@@ -188,8 +208,20 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   const pendingSince = new Date(now.getTime() - PENDING_TTL_MS);
   if ((await deps.store.liveOverlapping(start, end, pendingSince)).length) return { ok: false, code: 'taken' };
   // At most limits.perEmail upcoming meetings per email (normalised to lower case by the schema).
-  if ((await deps.store.liveForEmail(req.details.email, now, pendingSince)).length >= limits.perEmail) return { ok: false, code: 'exists' };
+  // The idea session is one per email: a second one would take another team's place.
+  const perEmail = kind === 'idea' ? 1 : limits.perEmail;
+  const upcoming = async (email: string) => (await deps.store.liveForEmail(email, now, pendingSince)).filter((r) => kind !== 'idea' || r.meetingType === 'idea');
+  if ((await upcoming(req.details.email)).length >= perEmail) return { ok: false, code: 'exists' };
   await deps.store.releaseStale(new Date(now.getTime() - PENDING_TTL_MS));
+
+  // The discount code is judged on the server, whatever the browser showed.
+  const used = 'code' in req && req.code ? { code: req.code, row: (await deps.codes?.find(req.code)) ?? null, plan: req.plan } : null;
+  let priceAfter: number | null = null;
+  if (used) {
+    const verdict = checkCode(used.row, { plan: used.plan, email: req.details.email, now, uses: (await deps.store.usesOf(used.code, pendingSince)).length });
+    if (!verdict.ok) return { ok: false, code: 'invalid', fields: verdict.error === 'codeEmail' ? { email: 'codeEmail' } : { code: verdict.error } };
+    priceAfter = verdict.priceAfter;
+  }
 
   const purgeAfter = new Date(end);
   purgeAfter.setUTCMonth(purgeAfter.getUTCMonth() + retentionMonths(env));
@@ -199,7 +231,7 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
     try {
       row = await deps.store.createPending({
         ref: newReference(),
-        meetingType: 'consult',
+        meetingType: kind,
         startsAt: start,
         endsAt: end,
         inviteeTz: req.tz,
@@ -216,10 +248,12 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
         horizon: req.intake.horizon,
         note: req.intake.note || null,
         locale: req.locale,
-        consentVersion: CONSENT_VERSION,
+        consentVersion: kind === 'idea' ? IDEA_CONSENT_VERSION : CONSENT_VERSION,
         consentAt: now,
         ipHash,
         purgeAfter,
+        discountCode: used?.code ?? null,
+        priceAfter,
       });
     } catch (e) {
       if (e instanceof SlotTakenError) return { ok: false, code: 'taken' };
@@ -234,10 +268,32 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   if (!row) return { ok: false, code: 'failed' };
 
   // Requests for one email racing past the check above: the oldest perEmail rows keep their bookings.
-  const sameEmail = await deps.store.liveForEmail(row.email, now, pendingSince);
-  if (!sameEmail.slice(0, limits.perEmail).some((r) => r.id === row.id)) {
+  const sameEmail = await upcoming(row.email);
+  if (!sameEmail.slice(0, perEmail).some((r) => r.id === row.id)) {
     await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'email-exists' });
     return { ok: false, code: 'exists' };
+  }
+
+  // The same race for the code's own limit: only its oldest `maxUses` bookings stay.
+  if (used?.row?.maxUses) {
+    const { id } = row;
+    if (!(await deps.store.usesOf(used.code, pendingSince)).slice(0, used.row.maxUses - used.row.usedBefore).some((r) => r.id === id)) {
+      await deps.store.update(id, { status: 'FAILED', slotLock: null, error: 'code-used' });
+      return { ok: false, code: 'invalid', fields: { code: 'codeUsed' } };
+    }
+  }
+
+  // The same race for the day's limit: only the oldest `perDay` rows of that day stay.
+  if (deps.rules.perDay) {
+    const { id } = row;
+    const day = dateKeyIn(start, deps.rules.zone);
+    const sameDay = (await deps.store.liveBetween(new Date(start.getTime() - 86_400_000), new Date(end.getTime() + 86_400_000), pendingSince))
+      .filter((r) => r.meetingType === kind && dateKeyIn(r.startsAt, deps.rules.zone) === day)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id));
+    if (!sameDay.slice(0, deps.rules.perDay).some((r) => r.id === id)) {
+      await deps.store.update(id, { status: 'FAILED', slotLock: null, error: 'day-full' });
+      return { ok: false, code: 'taken' };
+    }
   }
 
   return finishCreate(row, deps);
@@ -257,11 +313,11 @@ const safeCode = (s: string) => (/^[a-z0-9-]{1,20}$/.test(s) ? s : 'calendar-fai
 async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> {
   const env = deps.env ?? process.env;
   const en = bookingLocale(row.locale) === 'en';
-  const link = manageUrl(deps.siteUrl, manageToken(row.id, env), en ? 'en' : 'fa');
+  const link = manageUrl(deps.siteUrl, manageToken(row.id, env), en ? 'en' : 'fa', bookingPath(row.meetingType));
   const input = {
     start: row.startsAt,
     end: row.endsAt,
-    title: en ? eventEn.title(row.ref) : `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
+    title: en ? eventEn.title(row.ref) : row.meetingType === 'idea' ? ideaBooking.flow.eventTitle(row.ref) : `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
     description: en ? eventEn.description(row.ref, link) : [
       `شماره‌ی رزرو: ${row.ref}`,
       'لینک Google Meet همین دعوت‌نامه است.',
@@ -353,7 +409,7 @@ export async function reconcilePending(deps: Deps): Promise<{ confirmed: number;
     const found = await deps.calendar.lookupEvent(row.idempotencyKey);
     if (found.status === 'found') {
       const done = await deps.store.update(row.id, { status: 'CONFIRMED', googleEventId: found.eventId, meetUrl: found.meetUrl ?? null, error: null });
-      await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env), bookingLocale(done.locale))).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
+      await deps.notify?.booked(done, manageUrl(deps.siteUrl, manageToken(done.id, deps.env), bookingLocale(done.locale), bookingPath(done.meetingType))).catch((e) => console.error('[booking] notify failed:', errorCode(e)));
       out.confirmed++;
     } else if (found.status === 'none') {
       await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'no-event' });

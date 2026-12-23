@@ -157,3 +157,20 @@ To turn it off again, set `BOOKING_DISABLED=1`. The Telegram/WhatsApp panel come
 - A guest's own Telegram chat gets only their own booking (time, reference, Meet link, manage link) and our contacts. The chat id is kept with the row and deleted with it at the end of retention.
 - Analytics events (`booking_step`, `booking_confirmed`, `booking_failed`, `booking_fallback`, `booking_cancelled`) carry only step numbers and outcomes.
 - The cancel link uses a signed token in the URL fragment (`/fa/book-meeting#manage=…`), not the booking reference, so it never reaches server logs or a Referer. It is a fragment, not `/fa/book-meeting/manage/…`, because new `/fa` paths must be added to `lib/fa/paths.ts`.
+
+## The idea-assessment session (`meetingType: 'idea'`)
+
+Farjad, 22 Dec 2026: `/fa/idea-assessment/book` has its own booking, apart from `/book-meeting`.
+
+| | |
+|---|---|
+| Rules | `ideaRules` in `lib/booking/config.ts`: every day 10:00–15:00 Toronto, 30 minutes, at most two a day. Notice, buffer, window and Ontario holidays follow the shared env rules. |
+| Limits | One upcoming session per email. The two-a-day limit counts only `idea` bookings; consultations and Google events still block their own time. It is checked again after the row is written, so a race cannot make a third. |
+| Questions | `ideaSchema` in `lib/booking/schema.ts`. Country, stage and package use the `route`, `stage` and `horizon` columns; name, team size, link and summary go in `note`. No migration. |
+| Privacy | `note` is shown in `/admin/bookings` only. It is never sent to Google, Telegram or email. |
+| Slots | `GET /api/booking/slots?kind=idea` |
+| Copy | `content/fa/idea-booking.ts` (the shared flow with this session's words) |
+| Free places | In booking order (Farjad): places taken = confirmed `idea` bookings minus the teams that never came, a number set in `/admin/bookings` (`Setting` key `idea_offer_absent`). A cancelled booking frees its place. `/fa/idea-assessment` hides the offer when all 13 are taken. Rows are purged after the retention period, so remove the offer from the page before the first ones expire. |
+| Discount codes | Made in `/admin/discount-codes`; rules in `lib/idea/codes.ts`. Package, percent or dollars, number of uses, last day (Toronto) and one email are optional limits; terms are fixed once made. The booking stores `discountCode` and `priceAfter`; nothing is charged online. A cancelled booking gives its use back; a purged one stays counted (`usedBefore`). A booking its code makes free does not take one of the 13 free places. `?code=XYZ` on the booking page applies a code. Prices live in `PLAN_PRICE` and the page copy; a test holds them together. Migration `20261222190000_discount_codes`. |
+
+No change is needed in `Code.gs` or in the environment.

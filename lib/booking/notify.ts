@@ -15,10 +15,12 @@
 //    invitation is the only email, which is enough: it carries the Meet link
 //    and the manage link.
 // ============================================================================
-import { flow } from '@/content/fa/booking';
+import { flow as consultFlow } from '@/content/fa/booking';
+import { ideaBooking } from '@/content/fa/idea-booking';
 import { SITE_URL } from '@/lib/seo';
 import { ALL_HORIZON_OPTIONS, ALL_STAGE_OPTIONS, labelOf, ROUTE_OPTIONS } from '@/content/fa/booking-options';
 import { isBusinessKey } from './schema';
+import { priceFa } from '@/lib/idea/codes';
 import type { Notifier } from './service';
 import { errorCode } from './calendar';
 import type { BookingRow } from './store';
@@ -42,8 +44,10 @@ async function telegram(chatId: string | undefined | null, text: string): Promis
 export function teamNotice(b: BookingRow, kind: 'booked' | 'cancelled', siteUrl: string = SITE_URL): string {
   const when = (tz: string) => `${faJalaliDate(b.startsAt, tz)} (${faGregorianDate(b.startsAt, tz)}) ساعت ${faTime(b.startsAt, tz)}`;
   const head = kind === 'booked' ? `📅 رزرو تازه‌ی جلسه: ${b.ref}` : `❌ لغو جلسه: ${b.ref}`;
+  const idea = b.meetingType === 'idea';
   return [
     head,
+    idea ? '💡 ارزیابی ایده، ۳۰ دقیقه' : '',
     '----------------------------------',
     `🕘 تورنتو: ${when('America/Toronto')}`,
     b.inviteeTz !== 'America/Toronto' ? `🌍 ${b.inviteeTz}: ${when(b.inviteeTz)}` : '',
@@ -52,7 +56,8 @@ export function teamNotice(b: BookingRow, kind: 'booked' | 'cancelled', siteUrl:
     isBusinessKey(b.stage) ? '🏢 B2B: جلسه برای یک کسب‌وکار یا همکار' : '',
     `🧭 مقصد: ${labelOf(ROUTE_OPTIONS, b.route)}`,
     isBusinessKey(b.stage) ? `🏢 نوع کسب‌وکار: ${labelOf(ALL_STAGE_OPTIONS, b.stage)}` : `💼 وضعیت: ${labelOf(ALL_STAGE_OPTIONS, b.stage)}`,
-    isBusinessKey(b.horizon) ? `💬 موضوع: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}` : `⏳ بازه: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}`,
+    idea ? `📦 پکیج: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}` : isBusinessKey(b.horizon) ? `💬 موضوع: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}` : `⏳ بازه: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}`,
+    b.discountCode ? `🏷 کد تخفیف: ${b.discountCode}، مبلغ نهایی: ${priceFa(b.priceAfter ?? 0)}` : '',
     `📝 یادداشت: ${b.note ? 'دارد' : 'ندارد'}`,
     `🎥 Meet: ${b.meetUrl ?? 'در دعوت‌نامه‌ی گوگل'}`,
     b.telegramChatId ? '🔔 یادآوری تلگرام: وصل است' : '',
@@ -76,6 +81,7 @@ function confirmationEmailEn(b: BookingRow, link: string, telegramUrl: string | 
 
 export function confirmationEmail(b: BookingRow, link: string, telegramUrl: string | null = null): { subject: string; html: string } {
   if (b.locale === 'en') return confirmationEmailEn(b, link, telegramUrl);
+  const flow = b.meetingType === 'idea' ? ideaBooking.flow : consultFlow;
   const tz = b.inviteeTz;
   const tg = telegramUrl ? `<p>${esc(flow.telegram.emailLine)}<br><a href="${esc(telegramUrl)}">${esc(flow.telegram.button)}</a></p>` : '';
   const date = `${faJalaliDate(b.startsAt, tz)} · ${faGregorianDate(b.startsAt, tz)}`;

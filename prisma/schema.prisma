@@ -651,6 +651,9 @@ model Booking {
   /// Telegram reminders, each sent once (lib/booking/reminders.ts)
   reminder24SentAt DateTime?
   reminder1SentAt  DateTime?
+  /// Idea session: the discount code used, and the package price after it in dollars
+  discountCode     String?
+  priceAfter       Int?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -660,6 +663,30 @@ model Booking {
   @@index([ipHash, createdAt])
   @@index([createdAt])
   @@index([email])
+  @@index([discountCode])
+}
+
+/// Discount codes for the idea assessment's packages (/admin/discount-codes, lib/idea/codes.ts). Terms never change after creation.
+model DiscountCode {
+  id         String    @id @default(cuid())
+  /// A-Z, 0-9 and hyphens, 3 to 24
+  code       String    @unique
+  /// idea-standard | idea-premium | any
+  plan       String
+  /// percent | amount (dollars)
+  kind       String
+  value      Int
+  /// Null: no limit
+  maxUses    Int?
+  /// Uses whose booking was deleted at the end of its retention: they still count
+  usedBefore Int       @default(0)
+  expiresAt  DateTime?
+  /// Only this email may use it; null: anyone
+  email      String?
+  /// For Farjad only: which campaign or person
+  note       String?
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
 }
 
 // ─── Investor team-matching (/fa/which-path, website v2) ────────────────────
