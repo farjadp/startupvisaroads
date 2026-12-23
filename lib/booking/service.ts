@@ -28,10 +28,11 @@ import { ideaBooking } from '@/content/fa/idea-booking';
 import { DuplicateRefError, SlotTakenError, TIMEOUT_MARK, type BookingRow, type BookingStore } from './store';
 export { TIMEOUT_MARK };
 import { bookingPath, manageToken, manageUrl, newReference, telegramStartUrl, verifyManageToken } from './token';
+import { checkCode, type CodeRow } from '@/lib/idea/codes';
 import { rateLimit } from '@/lib/rateLimit';
 
 /** A PENDING row older than this has lost its request; its lock no longer counts. */
-const PENDING_TTL_MS = 3 * 60_000;
+export const PENDING_TTL_MS = 3 * 60_000;
 const CACHE_MS = 60_000;
 
 export type Notifier = {
@@ -43,6 +44,8 @@ export type Deps = {
   calendar: CalendarAdapter;
   store: BookingStore;
   rules: Rules;
+  /** Discount codes of the idea session. Unset: every code is refused. */
+  codes?: { find(code: string): Promise<CodeRow | null> };
   /** Which kind of meeting this page books; `rules` are that kind's. DEFAULT 'consult'. */
   kind?: BookingKind;
   siteUrl: string;
@@ -211,6 +214,15 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   if ((await upcoming(req.details.email)).length >= perEmail) return { ok: false, code: 'exists' };
   await deps.store.releaseStale(new Date(now.getTime() - PENDING_TTL_MS));
 
+  // The discount code is judged on the server, whatever the browser showed.
+  const used = 'code' in req && req.code ? { code: req.code, row: (await deps.codes?.find(req.code)) ?? null, plan: req.plan } : null;
+  let priceAfter: number | null = null;
+  if (used) {
+    const verdict = checkCode(used.row, { plan: used.plan, email: req.details.email, now, uses: (await deps.store.usesOf(used.code, pendingSince)).length });
+    if (!verdict.ok) return { ok: false, code: 'invalid', fields: verdict.error === 'codeEmail' ? { email: 'codeEmail' } : { code: verdict.error } };
+    priceAfter = verdict.priceAfter;
+  }
+
   const purgeAfter = new Date(end);
   purgeAfter.setUTCMonth(purgeAfter.getUTCMonth() + retentionMonths(env));
 
@@ -240,6 +252,8 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
         consentAt: now,
         ipHash,
         purgeAfter,
+        discountCode: used?.code ?? null,
+        priceAfter,
       });
     } catch (e) {
       if (e instanceof SlotTakenError) return { ok: false, code: 'taken' };
@@ -258,6 +272,15 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   if (!sameEmail.slice(0, perEmail).some((r) => r.id === row.id)) {
     await deps.store.update(row.id, { status: 'FAILED', slotLock: null, error: 'email-exists' });
     return { ok: false, code: 'exists' };
+  }
+
+  // The same race for the code's own limit: only its oldest `maxUses` bookings stay.
+  if (used?.row?.maxUses) {
+    const { id } = row;
+    if (!(await deps.store.usesOf(used.code, pendingSince)).slice(0, used.row.maxUses - used.row.usedBefore).some((r) => r.id === id)) {
+      await deps.store.update(id, { status: 'FAILED', slotLock: null, error: 'code-used' });
+      return { ok: false, code: 'invalid', fields: { code: 'codeUsed' } };
+    }
   }
 
   // The same race for the day's limit: only the oldest `perDay` rows of that day stay.

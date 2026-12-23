@@ -9,7 +9,7 @@ import { bookingMode, ideaRules, retentionMonths } from '@/lib/booking/config';
 import { flow } from '@/content/fa/booking';
 import { ideaPage, IDEA_PATH } from '@/content/fa/idea-assessment';
 import { ideaBooking } from '@/content/fa/idea-booking';
-import { cancelBookingAction, createIdeaBookingAction, viewBookingAction } from '@/app/[locale]/(public)/book-meeting/actions';
+import { cancelBookingAction, checkIdeaCodeAction, createIdeaBookingAction, viewBookingAction } from '@/app/[locale]/(public)/book-meeting/actions';
 import SrBookingUnavailable from '../booking/SrBookingUnavailable';
 import SrLatin from '../guide/SrLatin';
 import SrTrackedLink from '../SrTrackedLink';
@@ -75,6 +75,7 @@ export default function SrIdeaBookPage() {
                 telegramUrl={MAIN_CONTACT.telegram}
                 fallback={unavailable}
                 create={createIdeaBookingAction}
+                checkCode={checkIdeaCodeAction}
                 view={viewBookingAction}
                 cancel={cancelBookingAction}
               />

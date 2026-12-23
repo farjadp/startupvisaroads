@@ -6,8 +6,9 @@
 // ============================================================================
 import React from 'react';
 import prisma from '@/lib/prisma';
-import { ALL_HORIZON_OPTIONS as HORIZON_OPTIONS, ROUTE_OPTIONS, ALL_STAGE_OPTIONS as STAGE_OPTIONS, labelOf } from '@/content/fa/booking-options';
+import { ALL_HORIZON_OPTIONS, ROUTE_OPTIONS, ALL_STAGE_OPTIONS, labelOf } from '@/content/fa/booking-options';
 
+import { priceFa } from '@/lib/idea/codes';
 import IdeaOfferForm from '@/components/admin/IdeaOfferForm';
 import { offerState } from '@/lib/idea/offer-store';
 
@@ -70,7 +71,8 @@ export default async function BookingsPage() {
                   <td className="whitespace-nowrap p-3">{b.phone}{b.whatsapp !== b.phone && <div>WA {b.whatsapp}</div>}</td>
                   <td className="p-3">{b.telegram ? `@${b.telegram}` : '—'}{b.telegramChatId && <div className="text-xs text-[#1a1a1a]/50">Bot reminders on</div>}{b.meetUrl && <div><a className="text-xs underline" href={b.meetUrl}>Meet</a></div>}</td>
                   <td className="p-3" dir="rtl">
-                    {labelOf(ROUTE_OPTIONS, b.route)} · {labelOf(STAGE_OPTIONS, b.stage)} · {labelOf(HORIZON_OPTIONS, b.horizon)}
+                    {labelOf(ROUTE_OPTIONS, b.route)} · {labelOf(ALL_STAGE_OPTIONS, b.stage)} · {labelOf(ALL_HORIZON_OPTIONS, b.horizon)}
+                    {b.discountCode && <div className="mt-1 text-xs font-bold text-[#7C591D]">کد <bdi>{b.discountCode}</bdi>، مبلغ نهایی: {priceFa(b.priceAfter ?? 0)}</div>}
                   </td>
                   <td className="max-w-xs whitespace-pre-wrap p-3" dir="auto">{b.note || '—'}</td>
                 </tr>

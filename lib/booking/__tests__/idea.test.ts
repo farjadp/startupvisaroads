@@ -5,6 +5,7 @@ import { memoryStore } from '../store';
 import { availableSlots, clearSlotCache, createBooking, type Deps } from '../service';
 import { ideaErrors, type IdeaDraft } from '../schema';
 import { confirmationEmail, teamNotice } from '../notify';
+import type { CodeRow } from '@/lib/idea/codes';
 import { guestCancelledText, guestConfirmationText, guestReminderText } from '../telegram';
 
 const ENV = { BOOKING_TOKEN_SECRET: 'test-secret-0123456789abcdef', NODE_ENV: 'test' };
@@ -22,7 +23,7 @@ function setup() {
   return { calendar, store, idea, consult };
 }
 
-const IDEA: IdeaDraft = { stage: 'mvp', name: 'چوب‌یار', summary: 'برای نجارها برنامه‌ی برش چوب با دورریز کمتر می‌سازد.', country: 'denmark', team: '3', link: 'example.com', plan: 'idea-premium' };
+const IDEA: IdeaDraft = { stage: 'mvp', name: 'چوب‌یار', summary: 'برای نجارها برنامه‌ی برش چوب با دورریز کمتر می‌سازد.', country: 'denmark', team: '3', link: 'example.com', plan: 'idea-premium', code: '' };
 const details = (email: string) => ({ name: 'سارا احمدی', email, phone: '+989121234567', whatsappSame: true, whatsapp: '', telegram: '', consent: true });
 const request = (start: string, over: Record<string, unknown> = {}) => ({
   idea: IDEA,
@@ -102,7 +103,7 @@ describe('idea session', () => {
     const r = await book(idea, at('16', '15:00'), { idea: { ...IDEA, country: '', plan: '' } });
     expect(r).toMatchObject({ ok: false, code: 'invalid', fields: { country: 'ideaCountry', plan: 'ideaPlan' } });
     expect(store.rows.size).toBe(0);
-    expect(Object.keys(ideaErrors({ stage: '', name: '', summary: '', country: '', team: '', link: 'not a link', plan: '' })).sort()).toEqual(['country', 'link', 'name', 'plan', 'stage', 'summary', 'team']);
+    expect(Object.keys(ideaErrors({ stage: '', name: '', summary: '', country: '', team: '', link: 'not a link', plan: '', code: '' })).sort()).toEqual(['country', 'link', 'name', 'plan', 'stage', 'summary', 'team']);
     expect(ideaErrors({ ...IDEA, stage: 'none', name: '', summary: '' })).toEqual({});
     expect(ideaErrors({ ...IDEA, link: 'javascript:alert(1)' }).link).toBe('ideaLink');
   });
@@ -133,5 +134,57 @@ describe('idea session', () => {
     }
     expect(JSON.stringify(event)).toContain('ارزیابی ایده');
     expect(out[1]).toContain('پریمیوم');
+  });
+});
+
+describe('discount codes', () => {
+  const row = (over: Partial<CodeRow> = {}): CodeRow => ({ code: 'YALDA50', plan: 'idea-premium', kind: 'percent', value: 50, maxUses: null, usedBefore: 0, expiresAt: null, email: null, active: true, ...over });
+  const withCode = (over: Partial<CodeRow> = {}) => {
+    const s = setup();
+    const r = row(over);
+    return { ...s, idea: { ...s.idea, codes: { find: async (c: string) => (c === r.code ? r : null) } } as Deps };
+  };
+  const CODED = { idea: { ...IDEA, code: 'yalda ۵۰' } };
+
+  it('stores the code and the price after it, and tells the team', async () => {
+    const { idea, store } = withCode();
+    expect((await book(idea, at('16', '15:00'), CODED)).ok).toBe(true);
+    const [b] = [...store.rows.values()];
+    expect(b).toMatchObject({ discountCode: 'YALDA50', priceAfter: 2500 });
+    expect(teamNotice(b, 'booked')).toContain('YALDA50، مبلغ نهایی: ۲٬۵۰۰ دلار');
+  });
+
+  it('leaves a booking without a code as it was', async () => {
+    const { idea, store } = withCode();
+    expect((await book(idea, at('16', '15:00'))).ok).toBe(true);
+    expect([...store.rows.values()][0]).toMatchObject({ discountCode: null, priceAfter: null });
+  });
+
+  it.each([
+    ['unknown', { code: 'OTHER' }, { code: 'codeUnknown' }],
+    ['switched off', { active: false }, { code: 'codeExpired' }],
+    ['past its date', { expiresAt: NOW }, { code: 'codeExpired' }],
+    ['another package', { plan: 'idea-standard' as const }, { code: 'codePlan' }],
+    ['another person', { email: 'owner@example.com' }, { email: 'codeEmail' }],
+    ['spent by deleted bookings', { maxUses: 1, usedBefore: 1 }, { code: 'codeUsed' }],
+  ])('refuses a code that is %s and books nothing', async (_n, over, fields) => {
+    const { idea, store } = withCode(over);
+    expect(await book(idea, at('16', '15:00'), CODED)).toEqual({ ok: false, code: 'invalid', fields });
+    expect(store.rows.size).toBe(0);
+  });
+
+  it('takes a personal code from its owner', async () => {
+    const { idea } = withCode({ email: 'owner@example.com' });
+    expect((await book(idea, at('16', '15:00'), { ...CODED, details: details('Owner@Example.com') })).ok).toBe(true);
+  });
+
+  it('keeps its limit under a race, and a cancelled booking gives the use back', async () => {
+    const { idea, store } = withCode({ maxUses: 1 });
+    const r = await Promise.all([at('16', '15:00'), at('17', '15:00'), at('18', '15:00')].map((t) => book(idea, t, CODED)));
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(r.filter((x) => !x.ok).every((x) => 'fields' in x && x.fields?.code === 'codeUsed')).toBe(true);
+    const live = [...store.rows.values()].find((x) => x.status === 'CONFIRMED')!;
+    await store.update(live.id, { status: 'CANCELLED', slotLock: null });
+    expect((await book(idea, at('19', '15:00'), CODED)).ok).toBe(true);
   });
 });

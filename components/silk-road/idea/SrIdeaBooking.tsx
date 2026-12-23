@@ -14,6 +14,8 @@ import { trackBooking } from '@/lib/analytics';
 import { emptyDetails, keepKeyAfter, type DetailsDraft } from '@/lib/booking/flow';
 import { IDEA_PLANS, ideaErrors, normaliseTelegram, type ErrorCode, type IdeaDraft } from '@/lib/booking/schema';
 import type { CancelOutcome, CreateResult, ManageView } from '@/lib/booking/service';
+import type { CodeAnswer } from '@/app/[locale]/(public)/book-meeting/actions';
+import { discountFa, fitsPlan, fullPriceFa, normaliseCode, priceFa, priceWith, type CodeTerms } from '@/lib/idea/codes';
 import type { Slot } from '@/lib/booking/slots';
 import { isValidZone } from '@/lib/booking/time';
 import { ideaBooking } from '@/content/fa/idea-booking';
@@ -28,7 +30,9 @@ import { IdeaBookingCopyProvider, useBookingCopy } from '../booking/own/copy';
 import { GOLD, PRIMARY, QUIET, RING, STEP_H2, STEP_LEAD } from '../booking/own/ui';
 
 type Step = 0 | 1 | 2 | 3;
-type Errors = Partial<Record<keyof IdeaDraft, ErrorCode>>;
+type Errors = Partial<Record<keyof IdeaDraft, ErrorCode | 'codeFailed'>>;
+/** A code the server accepted, for the text it was checked with. */
+type Applied = { code: string; terms: CodeTerms; personal: boolean; moved: boolean };
 type Props = {
   businessZone: string;
   retentionMonths: number;
@@ -36,17 +40,27 @@ type Props = {
   telegramUrl: string;
   fallback: React.ReactNode;
   create: (payload: unknown) => Promise<CreateResult>;
+  checkCode: (code: string, email?: string) => Promise<CodeAnswer>;
   view: (token: string) => Promise<ManageView>;
   cancel: (token: string) => Promise<CancelOutcome>;
 };
 
-const EMPTY: IdeaDraft = { stage: '', name: '', summary: '', country: '', team: '', link: '', plan: '' };
+const EMPTY: IdeaDraft = { stage: '', name: '', summary: '', country: '', team: '', link: '', plan: '', code: '' };
 const STORE = 'vr-idea-booking';
-const FIELDS: (keyof IdeaDraft)[] = ['stage', 'name', 'summary', 'link', 'country', 'team', 'plan'];
+const FIELDS: (keyof IdeaDraft)[] = ['stage', 'name', 'summary', 'link', 'country', 'team', 'plan', 'code'];
 const T = ideaBooking.idea;
 
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), (x) => x.toString(36).padStart(2, '0')).join('').slice(0, 32);
 const track = (event: Parameters<typeof trackBooking>[0], extra: { step?: number; reason?: 'taken' | 'failed' | 'slots' | 'off' | 'rate' | 'exists' | 'closed' | 'pending' } = {}) => trackBooking(event, { locale: 'fa', placement: 'own', ...extra });
+/** Kept in this tab, so a reload loses nothing. */
+const keep = (d: IdeaDraft) => {
+  try {
+    sessionStorage.setItem(STORE, JSON.stringify(d));
+  } catch {
+    /* Not kept: the form still works. */
+  }
+  return d;
+};
 const labelOf = (list: readonly { value: string; label: string }[], v: string) => list.find((o) => o.value === v)?.label ?? '';
 
 function Choices({ field, label, hint, options, value, error, onPick }: { field: string; label: string; hint?: string; options: readonly { value: string; label: string; detail?: string }[]; value: string; error?: string; onPick: (v: string) => void }) {
@@ -82,16 +96,33 @@ function Choices({ field, label, hint, options, value, error, onPick }: { field:
   );
 }
 
-function IdeaStep({ idea, server, onChange, onNext }: { idea: IdeaDraft; server: Errors | null; onChange: (patch: Partial<IdeaDraft>) => void; onNext: () => void }) {
-  const [tried, setTried] = useState(Boolean(server));
+type IdeaStepProps = {
+  idea: IdeaDraft;
+  server: Errors | null;
+  applied: Applied | null;
+  checking: boolean;
+  onChange: (patch: Partial<IdeaDraft>) => void;
+  /** Ask the server about the code; true when it holds. */
+  onCode: () => Promise<boolean>;
+  onNext: () => void;
+};
+
+function IdeaStep({ idea, server, applied, checking, onChange, onCode, onNext }: IdeaStepProps) {
+  const [tried, setTried] = useState(Boolean(server && Object.keys(server).length));
   const summary = useRef<HTMLDivElement>(null);
-  const errors: Errors = tried ? { ...server, ...ideaErrors(idea) } : {};
-  const list = FIELDS.filter((k) => errors[k]);
+  const plan = labelOf(T.plan.options, idea.plan);
+  const fits = applied && fitsPlan(applied.terms, idea.plan);
+  // A code speaks for itself as soon as it is checked; the other fields wait for «next».
+  const codeError = server?.code ?? (applied && idea.plan && !fits ? 'codePlan' : undefined);
+  const errors: Errors = { ...(tried ? { ...server, ...ideaErrors(idea) } : {}), ...(codeError ? { code: codeError } : {}) };
+  const list = tried ? FIELDS.filter((k) => errors[k]) : [];
   const err = (k: keyof IdeaDraft) => (errors[k] ? (T.errors[errors[k] as string] ?? T.errorsTitle) : undefined);
   const need = idea.stage !== 'none';
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (Object.keys(ideaErrors(idea)).length) {
+    if (checking) return;
+    const bad = Object.keys(ideaErrors(idea)).length > 0 || (applied && !fits);
+    if (bad || (idea.code.trim() && !applied && !(await onCode()))) {
       setTried(true);
       requestAnimationFrame(() => summary.current?.focus());
       return;
@@ -99,7 +130,7 @@ function IdeaStep({ idea, server, onChange, onNext }: { idea: IdeaDraft; server:
     onNext();
   };
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-7">
+    <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-7">
       {list.length > 0 && (
         <div ref={summary} tabIndex={-1} role="alert" className="rounded-sr-card bg-sr-danger/[0.06] px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sr-mulberry">
           <p className="text-[14.5px] font-black text-sr-danger">{T.errorsTitle}</p>
@@ -127,8 +158,41 @@ function IdeaStep({ idea, server, onChange, onNext }: { idea: IdeaDraft; server:
       <Choices field="country" label={T.country.label} options={T.country.options} value={idea.country} error={err('country')} onPick={(v) => onChange({ country: v })} />
       <Choices field="team" label={T.team.label} hint={T.team.hint} options={T.team.options} value={idea.team} error={err('team')} onPick={(v) => onChange({ team: v })} />
       <Choices field="plan" label={T.plan.label} hint={T.plan.hint} options={T.plan.options} value={idea.plan} error={err('plan')} onPick={(v) => onChange({ plan: v })} />
+      <div>
+        <div className="flex max-w-[460px] items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <SrField
+              id="idea-code"
+              label={`${T.code.label} (${T.optional})`}
+              hint={T.code.hint}
+              value={idea.code}
+              maxLength={40}
+              dir="ltr"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange({ code: e.target.value })}
+              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                if (e.key !== 'Enter' || !idea.code.trim() || applied) return;
+                e.preventDefault();
+                void onCode();
+              }}
+              error={err('code')}
+            />
+          </div>
+          <button type="button" disabled={checking || !idea.code.trim() || Boolean(applied)} onClick={() => void onCode()} className={`mt-[27px] min-h-12 shrink-0 rounded-full border-[1.5px] border-sr-mulberry px-5 text-[14.5px] font-black text-sr-mulberry hover:bg-sr-blush-tint disabled:border-sr-line-light disabled:text-sr-ink-muted ${RING}`}>
+            {checking ? T.code.checking : T.code.apply}
+          </button>
+        </div>
+        <p role="status" className="mt-2 text-[14.5px] font-extrabold leading-[1.8] text-sr-mulberry">
+          {applied && !idea.plan && T.code.pick(discountFa(applied.terms))}
+          {applied && fits && T.code.done(discountFa(applied.terms), plan, fullPriceFa(idea.plan), priceFa(priceWith(applied.terms, idea.plan)))}
+          {applied && fits && applied.moved && <span className="block text-[13.5px] font-bold">{T.code.moved(plan)}</span>}
+          {applied && fits && applied.personal && <span className="block text-[13.5px] font-bold text-sr-ink-muted">{T.code.personal}</span>}
+        </p>
+      </div>
       <div className="border-t border-sr-line-light pt-4">
-        <button type="submit" className={PRIMARY}>
+        <button type="submit" disabled={checking} className={PRIMARY}>
           {T.next}
           <span aria-hidden="true">←</span>
         </button>
@@ -137,12 +201,14 @@ function IdeaStep({ idea, server, onChange, onNext }: { idea: IdeaDraft; server:
   );
 }
 
-function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallback, create, view, cancel }: Props) {
+function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallback, create, checkCode, view, cancel }: Props) {
   const copy = useBookingCopy();
   const C = copy.flow;
   const [step, setStep] = useState<Step>(0);
   const [reached, setReached] = useState<Step>(0);
   const [idea, setIdea] = useState<IdeaDraft>(EMPTY);
+  const [applied, setApplied] = useState<Applied | null>(null);
+  const [checking, setChecking] = useState(false);
   const [details, setDetails] = useState<DetailsDraft>(emptyDetails);
   const [honeypot, setHoneypot] = useState('');
   const [tz, setTz] = useState(copy.fallbackZone);
@@ -151,7 +217,7 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
   const [start, setStart] = useState<string | null>(null);
   const [slots, setSlots] = useState<SlotsState>({ status: 'loading' });
   const [mode, setMode] = useState<'flow' | 'fallback' | 'closed'>('flow');
-  const [server, setServer] = useState<Partial<Record<string, ErrorCode>> | null>(null);
+  const [server, setServer] = useState<Partial<Record<string, ErrorCode | 'codeFailed'>> | null>(null);
   const [problem, setProblem] = useState<null | 'taken' | 'failed' | 'rate' | 'exists' | 'pending' | 'invalid'>(null);
   const [sending, setSending] = useState(false);
   const [booked, setBooked] = useState<Confirmed | null>(null);
@@ -172,22 +238,48 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
     } catch {
       /* A blocked or damaged store: start empty. */
     }
-    const plan = new URLSearchParams(window.location.search).get('plan');
-    setIdea((d) => ({ ...d, ...saved, ...(IDEA_PLANS.some((p) => p === plan) ? { plan: plan as string } : {}) }));
+    const query = new URLSearchParams(window.location.search);
+    const plan = query.get('plan');
+    const code = normaliseCode((query.get('code') ?? '').slice(0, 40));
+    const first: IdeaDraft = { ...EMPTY, ...saved, ...(IDEA_PLANS.some((p) => p === plan) ? { plan: plan as string } : {}), ...(code ? { code } : {}) };
+    setIdea(first);
+    // A campaign link (or this tab before a reload) brings its code: say at once what it gives.
+    if (first.code.trim()) void askCode(normaliseCode(first.code), first.plan);
     const readHash = () => setManage(/[#&]manage=([A-Za-z0-9_.-]+)/.exec(window.location.hash)?.[1] ?? null);
     readHash();
     window.addEventListener('hashchange', readHash);
     return () => window.removeEventListener('hashchange', readHash);
   }, []);
 
+  // The latest text asked about: an answer for an older one is dropped.
+  const asked = useRef('');
+  async function askCode(code: string, plan: string): Promise<boolean> {
+    asked.current = code;
+    setChecking(true);
+    const r = await checkCode(code).catch(() => ({ ok: false, error: 'codeFailed' }) as const);
+    if (asked.current !== code) return false;
+    setChecking(false);
+    if (!r.ok) {
+      setApplied(null);
+      setServer({ code: r.error });
+      return false;
+    }
+    setServer(null);
+    // The code belongs to one package: choose it for them, and say so when they had chosen another.
+    const other = r.terms.plan !== 'any' && plan !== r.terms.plan;
+    setApplied({ code, terms: r.terms, personal: r.personal, moved: other && plan !== '' });
+    if (other) setIdea((d) => keep({ ...d, plan: r.terms.plan }));
+    return !other && fitsPlan(r.terms, plan);
+  }
+
   const editIdea = (patch: Partial<IdeaDraft>) => {
     const next = { ...idea, ...patch };
-    setIdea(next);
+    setIdea(keep(next));
     setServer(null);
-    try {
-      sessionStorage.setItem(STORE, JSON.stringify(next));
-    } catch {
-      /* Not kept: the form still works. */
+    if (patch.code !== undefined) {
+      asked.current = '';
+      setChecking(false);
+      setApplied(null);
     }
   };
 
@@ -234,7 +326,8 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
   const go = (to: Step) => {
     moved.current = true;
     setProblem(null);
-    const target = to > 0 && Object.keys(ideaErrors(idea)).length ? 0 : to;
+    const codeOk = !idea.code.trim() || (applied !== null && fitsPlan(applied.terms, idea.plan)) || step === 0;
+    const target = to > 0 && (Object.keys(ideaErrors(idea)).length || !codeOk) ? 0 : to;
     setStep(target);
     setReached((r) => (target > r ? target : r));
     if (target > step) track('booking_step', { step: target + 1 });
@@ -270,6 +363,7 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
     if (r.code === 'closed') return setMode('closed');
     if (r.code === 'invalid') {
       setServer(r.fields);
+      if (r.fields.code) setApplied(null);
       const f = Object.keys(r.fields);
       setStep(f.some((k) => k in EMPTY && k !== 'name') || r.fields.name === 'ideaName' ? 0 : f.includes('start') || f.includes('tz') ? 2 : 1);
       setProblem('invalid');
@@ -290,6 +384,8 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
     setManage(null);
     setProblem(null);
     setStart(null);
+    setApplied(null);
+    setIdea((d) => ({ ...d, code: '' }));
     setStep(0);
     setReached(0);
     history.replaceState(null, '', window.location.pathname);
@@ -362,11 +458,11 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
               <p className={STEP_LEAD}>{LEADS[step]}</p>
             </div>
             {step < 3 && alert}
-            {step === 0 && <IdeaStep idea={idea} server={server as Errors | null} onChange={editIdea} onNext={() => go(1)} />}
+            {step === 0 && <IdeaStep idea={idea} server={server as Errors | null} applied={applied} checking={checking} onChange={editIdea} onCode={() => askCode(normaliseCode(idea.code), idea.plan)} onNext={() => go(1)} />}
             {step === 1 && (
               <SrDetailsStep
                 details={details}
-                serverErrors={server}
+                serverErrors={server as Partial<Record<string, ErrorCode>> | null}
                 privacyHref={privacyHref}
                 retentionMonths={retentionMonths}
                 honeypot={honeypot}
@@ -375,7 +471,13 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
                   setDetails((d) => ({ ...d, ...patch }));
                 }}
                 onHoneypot={setHoneypot}
-                onNext={() => go(2)}
+                onNext={() => {
+                  if (!applied?.personal) return go(2);
+                  // A personal code: settle its owner's email before a time is chosen.
+                  void checkCode(applied.code, details.email)
+                    .catch(() => null)
+                    .then((r) => (r && !r.ok && r.error === 'codeEmail' ? setServer({ email: 'codeEmail' }) : go(2)));
+                }}
               />
             )}
             {step === 2 && (
@@ -405,7 +507,7 @@ function Flow({ businessZone, retentionMonths, privacyHref, telegramUrl, fallbac
             {step === 3 && start && (
               <SrReviewStep
                 answers={{ audience: 'person', note: [idea.name.trim(), idea.summary.trim()].filter(Boolean).join('؛ ') }}
-                labels={{ route: labelOf(T.country.options, idea.country), stage: labelOf(T.stage.options, idea.stage), horizon: labelOf(T.plan.options, idea.plan) }}
+                labels={{ route: labelOf(T.country.options, idea.country), stage: labelOf(T.stage.options, idea.stage), horizon: applied ? T.code.withPlan(labelOf(T.plan.options, idea.plan), priceFa(priceWith(applied.terms, idea.plan)), applied.code) : labelOf(T.plan.options, idea.plan) }}
                 details={details}
                 start={start}
                 end={end}

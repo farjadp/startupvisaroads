@@ -6,6 +6,7 @@
 // dashes, dots and brackets are accepted, «00» becomes «+».
 // Client-safe.
 // ============================================================================
+import { CODE_RE, normaliseCode, type CodeError } from '@/lib/idea/codes';
 import { z } from 'zod';
 import { isValidZone } from './time';
 import { isDisposableEmail } from './email-check';
@@ -83,7 +84,8 @@ export type ErrorCode =
   | 'ideaCountry'
   | 'ideaTeam'
   | 'ideaLink'
-  | 'ideaPlan';
+  | 'ideaPlan'
+  | CodeError;
 
 const FA = '۰۱۲۳۴۵۶۷۸۹';
 const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -243,6 +245,14 @@ export const ideaSchema = z
       .transform(normaliseLink)
       .refine((v) => v === '' || isWebLink(v), 'ideaLink'),
     plan: z.enum(IDEA_PLANS, 'ideaPlan'),
+    /** Optional discount code; whether it holds is decided in lib/idea/codes.ts. */
+    code: z
+      .string()
+      .max(60, 'codeUnknown')
+      .optional()
+      .default('')
+      .transform(normaliseCode)
+      .refine((v) => v === '' || CODE_RE.test(v), 'codeUnknown'),
   })
   .superRefine((v, ctx) => {
     if (v.stage === 'none') return;
@@ -250,9 +260,9 @@ export const ideaSchema = z
     if (v.summary.length < 20) ctx.addIssue({ code: 'custom', message: 'ideaSummary', path: ['summary'] });
   });
 export type Idea = z.infer<typeof ideaSchema>;
-export type IdeaDraft = { stage: string; name: string; summary: string; country: string; team: string; link: string; plan: string };
+export type IdeaDraft = { stage: string; name: string; summary: string; country: string; team: string; link: string; plan: string; code: string };
 
-const IDEA_FIELDS = ['stage', 'name', 'summary', 'country', 'team', 'link', 'plan'] as const;
+const IDEA_FIELDS = ['stage', 'name', 'summary', 'country', 'team', 'link', 'plan', 'code'] as const;
 
 /** Every error of step 1 at once: zod runs the «name and summary» rule only once the rest is valid. */
 export function ideaErrors(d: IdeaDraft): Partial<Record<(typeof IDEA_FIELDS)[number], ErrorCode>> {
@@ -276,6 +286,8 @@ export const ideaRequestSchema = z
   .transform(({ idea, ...r }) => ({
     ...r,
     locale: 'fa' as const,
+    plan: idea.plan,
+    code: idea.code,
     intake: { route: idea.country as RouteKey, stage: idea.stage as StageKey, horizon: idea.plan as string, note: ideaNote(idea) },
   }));
 

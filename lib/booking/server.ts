@@ -12,6 +12,7 @@ import { bookingMode, ideaRules, readRules, type Env } from './config';
 import type { BookingKind } from './schema';
 import { liveNotifier } from './notify';
 import type { Deps } from './service';
+import { findCode } from '@/lib/idea/codes-store';
 import { prismaStore } from './store';
 
 /** The live dependencies, or null when own booking is off (the page shows Google's frame). */
@@ -23,6 +24,7 @@ export function liveDeps(kind: BookingKind = 'consult', env: Env = process.env):
     calendar,
     store: prismaStore(prisma),
     kind,
+    codes: kind === 'idea' ? { find: findCode } : undefined,
     rules: kind === 'idea' ? ideaRules(env) : readRules(env),
     siteUrl: SITE_URL,
     // The mock never tells Telegram or sends email: dev and tests stay silent.

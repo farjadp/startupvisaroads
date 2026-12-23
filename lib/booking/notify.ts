@@ -20,6 +20,7 @@ import { ideaBooking } from '@/content/fa/idea-booking';
 import { SITE_URL } from '@/lib/seo';
 import { ALL_HORIZON_OPTIONS, ALL_STAGE_OPTIONS, labelOf, ROUTE_OPTIONS } from '@/content/fa/booking-options';
 import { isBusinessKey } from './schema';
+import { priceFa } from '@/lib/idea/codes';
 import type { Notifier } from './service';
 import { errorCode } from './calendar';
 import type { BookingRow } from './store';
@@ -56,6 +57,7 @@ export function teamNotice(b: BookingRow, kind: 'booked' | 'cancelled', siteUrl:
     `🧭 مقصد: ${labelOf(ROUTE_OPTIONS, b.route)}`,
     isBusinessKey(b.stage) ? `🏢 نوع کسب‌وکار: ${labelOf(ALL_STAGE_OPTIONS, b.stage)}` : `💼 وضعیت: ${labelOf(ALL_STAGE_OPTIONS, b.stage)}`,
     idea ? `📦 پکیج: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}` : isBusinessKey(b.horizon) ? `💬 موضوع: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}` : `⏳ بازه: ${labelOf(ALL_HORIZON_OPTIONS, b.horizon)}`,
+    b.discountCode ? `🏷 کد تخفیف: ${b.discountCode}، مبلغ نهایی: ${priceFa(b.priceAfter ?? 0)}` : '',
     `📝 یادداشت: ${b.note ? 'دارد' : 'ندارد'}`,
     `🎥 Meet: ${b.meetUrl ?? 'در دعوت‌نامه‌ی گوگل'}`,
     b.telegramChatId ? '🔔 یادآوری تلگرام: وصل است' : '',

@@ -41,6 +41,9 @@ export type BookingRow = {
   error: string | null;
   cancelledAt: Date | null;
   purgeAfter: Date;
+  /** Idea session: the discount code used, and the package price after it (dollars). */
+  discountCode: string | null;
+  priceAfter: number | null;
   createdAt: Date;
   /** The event's Google Meet link, when the bridge returned it (older Code.gs deployments do not). */
   meetUrl: string | null;
@@ -92,6 +95,8 @@ export interface BookingStore {
   /** Rows whose retention ended (purgeAfter before `now`), oldest first, at most 200. */
   expired(now: Date): Promise<BookingRow[]>;
   deleteIds(ids: string[]): Promise<number>;
+  /** Live bookings made with a discount code (a cancelled one gives its use back), oldest first. */
+  usesOf(code: string, pendingSince: Date): Promise<{ id: string }[]>;
   /** PENDING rows created before `before`: the reconciler's work list. */
   pendingBefore(before: Date): Promise<BookingRow[]>;
   /** Free slot locks held by PENDING rows older than `before` (a crashed request); rows awaiting a lost calendar answer are left to the reconciler. */
@@ -162,7 +167,17 @@ export function prismaStore(prisma: PrismaClient): BookingStore {
       await prisma.booking.update({ where: { id }, data: { [REMINDER_FIELD[kind]]: null } });
     },
     expired: async (now) => (await prisma.booking.findMany({ where: { purgeAfter: { lt: now } }, orderBy: { purgeAfter: 'asc' }, take: 200 })) as BookingRow[],
-    deleteIds: async (ids) => (ids.length ? (await prisma.booking.deleteMany({ where: { id: { in: ids } } })).count : 0),
+    usesOf: (code, pendingSince) => prisma.booking.findMany({ where: { AND: [live(pendingSince), { discountCode: code }] }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
+    deleteIds: async (ids) => {
+      if (!ids.length) return 0;
+      // A used code stays used after its booking's data is gone.
+      const spent = await prisma.booking.findMany({ where: { id: { in: ids }, status: 'CONFIRMED', discountCode: { not: null } }, select: { discountCode: true } });
+      const done = await prisma.$transaction([
+        prisma.booking.deleteMany({ where: { id: { in: ids } } }),
+        ...spent.map((b) => prisma.discountCode.updateMany({ where: { code: b.discountCode as string }, data: { usedBefore: { increment: 1 } } })),
+      ]);
+      return done[0].count;
+    },
     pendingBefore: async (before) => (await prisma.booking.findMany({ where: { status: 'PENDING', createdAt: { lt: before } }, take: 100 })) as BookingRow[],
     releaseStale: async (before) =>
       (await prisma.booking.updateMany({ where: { status: 'PENDING', createdAt: { lt: before }, OR: [{ error: null }, { error: { not: TIMEOUT_MARK } }] }, data: { status: 'FAILED', slotLock: null, error: 'stale pending' } })).count,
@@ -203,6 +218,8 @@ export function memoryStore(): BookingStore & { rows: Map<string, BookingRow> } 
       rows.set(row.id, row);
       return row;
     },
+    usesOf: async (code, since) =>
+      [...rows.values()].filter((r) => r.discountCode === code && isLive(r, since)).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id)),
     liveForEmail: async (email, now, since) =>
       [...rows.values()]
         .filter((r) => isLive(r, since) && r.email === email.trim().toLowerCase() && r.startsAt > now)
