@@ -45,7 +45,7 @@ export type BookingKind = (typeof BOOKING_KINDS)[number];
 export const bookingKind = (v: unknown): BookingKind => (v === 'idea' ? 'idea' : 'consult');
 
 /** The idea session's answers. The package goes in the horizon column, like the B2B topics. */
-export const IDEA_COUNTRIES = ['denmark', 'finland', 'unsure'] as const;
+export const IDEA_COUNTRIES = ['denmark', 'finland', 'spain', 'netherlands', 'unsure'] as const;
 export const IDEA_STAGES = ['idea', 'mvp', 'revenue', 'none'] as const;
 export const IDEA_TEAM = ['1', '2', '3', '4', '5'] as const;
 export const IDEA_PLANS = ['idea-simple', 'idea-standard', 'idea-premium'] as const;
