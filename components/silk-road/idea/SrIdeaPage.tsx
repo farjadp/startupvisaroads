@@ -10,14 +10,13 @@
 import React from 'react';
 import Image from 'next/image';
 import {
-  ArrowLeft, BadgeCheck, ChartColumn, Check, FileUser, Gauge, Globe, Handshake, Languages, Lightbulb, ListChecks, LockKeyhole, Map as MapIcon,
-  Rocket, Route, Save, ScrollText, SearchCheck, Send, Users, type LucideIcon,
+  ArrowLeft, BadgeCheck, ChartColumn, Check, ClipboardCheck, ClipboardList, FileUser, Gauge, Globe, Handshake, Landmark, Languages, Lightbulb,
+  ListChecks, LockKeyhole, Map as MapIcon, Printer, Puzzle, Radar, Rocket, Route, Rows3, ScrollText, SearchCheck, Send, Table2, TrendingUp, Users, type LucideIcon,
 } from 'lucide-react';
 import { MAIN_CONTACT } from '@/content/contact';
 import { IDEA_APP_URL, ideaPage } from '@/content/fa/idea-assessment';
 import { Link } from '@/navigation';
 import Flag from '@/components/fa/Flag';
-import Reveal from '@/components/fa/motion/Reveal';
 import SrLatin from '../guide/SrLatin';
 import SrTrackedLink from '../SrTrackedLink';
 import { IDEA_BOOK_PATH } from '@/content/fa/idea-booking';
@@ -28,9 +27,10 @@ import { SrIdeaDoors, SrIdeaSample, SrIdeaTour } from './SrIdeaIslands';
 import { SrIdeaClip, SrIdeaRoad, SrIdeaVideo } from './SrIdeaMedia';
 
 const ICONS: Record<string, LucideIcon> = {
-  path: Route, save: Save, team: Users, resume: FileUser, search: SearchCheck, lock: LockKeyhole, verdict: BadgeCheck, next: ListChecks,
+  path: Route, team: Users, resume: FileUser, search: SearchCheck, lock: LockKeyhole, verdict: BadgeCheck, next: ListChecks,
   market: ChartColumn, map: MapIcon, idea: Lightbulb, language: Languages, score: Gauge, check: SearchCheck, patent: ScrollText,
-  rocket: Rocket, globe: Globe, partner: Handshake,
+  rocket: Rocket, globe: Globe, partner: Handshake, papers: ClipboardList, radar: Radar, rows: Rows3, official: Landmark, plan: ClipboardCheck, progress: TrendingUp,
+  feature: Puzzle, stats: Table2, print: Printer,
 };
 
 const BAND = 'px-5 py-14 md:px-[5.5%] md:py-20';
@@ -146,32 +146,70 @@ export default function SrIdeaPage({ left }: { left: OfferLeft | null }) {
             {c.features.title}
           </h2>
           <p className={LEAD}>{c.features.lead}</p>
-          <div className="mt-10 grid gap-12 lg:grid-cols-3 lg:gap-12">
-            {c.features.groups.map((g, n) => (
-              <Reveal key={g.title} delay={n * 0.12}>
-                <h3 className="border-b-2 border-sr-mulberry pb-3 text-xl font-black text-sr-mulberry">{g.title}</h3>
-                <ul>
-                  {g.items.map((f) => {
-                    const Icon = ICONS[f.icon];
-                    return (
-                      <li key={f.name} className="flex gap-4 border-b border-sr-line-light py-5">
-                        <Icon aria-hidden="true" strokeWidth={1.75} className="mt-1 h-6 w-6 shrink-0 text-sr-gold-ink" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-3">
-                            <h4 className="text-[17px] font-black leading-[1.7] text-sr-mulberry">{f.name}</h4>
-                            <span className="mt-0.5 shrink-0 rounded-full bg-sr-blush px-2.5 py-0.5 text-xs font-bold leading-[1.9] text-sr-mulberry">
-                              {f.from === 0 ? c.plans.items[0].price : c.plans.items[f.from].name}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-[15px] leading-[1.9]">{f.body}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Reveal>
+          <table className="mt-10 w-full table-fixed border-collapse text-start">
+            <colgroup>
+              <col />
+              {c.plans.items.map((p) => (
+                <col key={p.name} className="w-[58px] sm:w-[96px] lg:w-[150px]" />
+              ))}
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" className="sticky top-20 z-10 border-b-2 border-sr-mulberry bg-white pb-3 pt-4 text-start align-bottom text-sm font-black text-sr-mulberry">
+                  {c.features.head}
+                </th>
+                {c.plans.items.map((p) => (
+                  <th key={p.name} scope="col" className="sticky top-20 z-10 border-b-2 border-sr-mulberry bg-white pb-3 pt-4 text-center align-bottom text-[13px] font-black leading-[1.6] text-sr-mulberry sm:text-[17px]">
+                    {p.name}
+                    <span className="block text-[11px] font-bold text-sr-gold-ink sm:text-sm">
+                      {p.price} {p.unit}
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {c.features.groups.map((g) => (
+              <tbody key={g.title}>
+                <tr>
+                  <th scope="rowgroup" colSpan={4} className="pb-2 pt-10 text-start text-xl font-black text-sr-mulberry">
+                    {g.title}
+                  </th>
+                </tr>
+                {g.items.map((f) => {
+                  const Icon = ICONS[f.icon];
+                  return (
+                    <tr key={f.name} className="border-b border-sr-line-light">
+                      <th scope="row" className="py-4 pe-3 text-start align-top font-normal">
+                        <span className="flex gap-4">
+                          <Icon aria-hidden="true" strokeWidth={1.75} className="mt-1 hidden h-6 w-6 shrink-0 text-sr-gold-ink sm:block" />
+                          <span className="min-w-0">
+                            <span className="block text-base font-black leading-[1.7] text-sr-mulberry sm:text-[17px]">{f.name}</span>
+                            <span className="mt-0.5 block max-w-[58ch] text-sm leading-[1.85] sm:text-[15px]">{f.body}</span>
+                          </span>
+                        </span>
+                      </th>
+                      {f.in.map((x, n) => (
+                        <td key={c.plans.items[n].name} className="px-1 py-4 text-center align-middle text-[13px] font-extrabold leading-[1.6] text-sr-mulberry sm:text-[15px]">
+                          {typeof x === 'string' ? (
+                            x
+                          ) : (
+                            <>
+                              {x ? (
+                                <Check aria-hidden="true" strokeWidth={3} className="mx-auto h-5 w-5 text-sr-gold-ink" />
+                              ) : (
+                                <span aria-hidden="true" className="mx-auto block h-0.5 w-3 bg-sr-mulberry/25" />
+                              )}
+                              <span className="sr-only">{x ? c.features.yes : c.features.no}</span>
+                            </>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
             ))}
-          </div>
+          </table>
         </div>
       </section>
 
