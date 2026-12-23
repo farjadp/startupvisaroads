@@ -70,6 +70,8 @@ export const ideaBooking = {
       options: [
         { value: 'denmark', label: 'دانمارک' },
         { value: 'finland', label: 'فنلاند' },
+        { value: 'spain', label: 'اسپانیا' },
+        { value: 'netherlands', label: 'هلند' },
         { value: 'unsure', label: 'هنوز نمی‌دانم' },
       ],
     },

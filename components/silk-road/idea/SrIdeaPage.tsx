@@ -3,7 +3,7 @@
 // /fa/idea-assessment: one page that introduces the idea assessment tool.
 // Navy hero with a short recording of the tool, Farjad's video with its
 // chapters, the tool's screens, the three versions of the form with a sample
-// answer, the night road, the feature list, the three packages, the two
+// answer, the night road, the feature list, the three packages, the four
 // countries, what happens to the data, questions, and the two ways in. Copy:
 // content/fa/idea-assessment.ts. JSON-LD is in the route file.
 // ============================================================================
@@ -257,7 +257,7 @@ export default function SrIdeaPage({ left }: { left: OfferLeft | null }) {
         </div>
       </section>
 
-      {/* Two countries */}
+      {/* The four countries */}
       <section aria-labelledby="idea-places" className={`${BAND} border-y border-sr-line-light bg-sr-blush-tint`}>
         <div className={WRAP}>
           <h2 id="idea-places" className={H2}>

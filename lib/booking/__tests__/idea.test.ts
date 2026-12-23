@@ -3,7 +3,9 @@ import { DEFAULT_RULES, IDEA_CONSENT_VERSION, ideaRules } from '../config';
 import { mockAdapter, type MockCalendar } from '../calendar';
 import { memoryStore } from '../store';
 import { availableSlots, clearSlotCache, createBooking, type Deps } from '../service';
-import { ideaErrors, type IdeaDraft } from '../schema';
+import { IDEA_COUNTRIES, ideaErrors, type IdeaDraft } from '../schema';
+import { ideaPage } from '@/content/fa/idea-assessment';
+import { ideaBooking } from '@/content/fa/idea-booking';
 import { confirmationEmail, teamNotice } from '../notify';
 import type { CodeRow } from '@/lib/idea/codes';
 import { guestCancelledText, guestConfirmationText, guestReminderText } from '../telegram';
@@ -106,6 +108,13 @@ describe('idea session', () => {
     expect(Object.keys(ideaErrors({ stage: '', name: '', summary: '', country: '', team: '', link: 'not a link', plan: '', code: '' })).sort()).toEqual(['country', 'link', 'name', 'plan', 'stage', 'summary', 'team']);
     expect(ideaErrors({ ...IDEA, stage: 'none', name: '', summary: '' })).toEqual({});
     expect(ideaErrors({ ...IDEA, link: 'javascript:alert(1)' }).link).toBe('ideaLink');
+  });
+
+  it('takes a booking for every country the page names, and says its name in the choices', async () => {
+    const offered = ideaBooking.idea.country.options;
+    expect(offered.map((o) => o.value)).toEqual([...IDEA_COUNTRIES]);
+    expect(offered.slice(0, -1).map((o) => o.label)).toEqual(ideaPage.places.items.map((p) => p.name));
+    for (const country of IDEA_COUNTRIES) expect(ideaErrors({ ...IDEA, country })).toEqual({});
   });
 
   it('keeps the idea out of Google, Telegram and email, and links back to its own page', async () => {
