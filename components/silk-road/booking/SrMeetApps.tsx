@@ -9,7 +9,7 @@ import React from 'react';
 import { meetApps as FA_MEET } from '@/content/fa/booking';
 
 export const MEET_LINKS = {
-  ios: 'https://apps.apple.com/app/google-meet/id1013231476',
+  ios: 'https://apps.apple.com/app/google-meet/id1096918571',
   android: 'https://play.google.com/store/apps/details?id=com.google.android.apps.tachyon',
   web: 'https://meet.google.com/',
 } as const;

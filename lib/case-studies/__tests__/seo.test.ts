@@ -64,6 +64,22 @@ describe('caseArticleJsonLd', () => {
     }
   });
 
+  it('carries the locale-correct share image, so it can earn Article rich results', () => {
+    expect(caseArticleJsonLd(base).image).toEqual([`${SITE_URL}/en/opengraph-image`]);
+    expect(caseArticleJsonLd({ ...base, locale: 'fa' }).image).toEqual([`${SITE_URL}/fa/opengraph-image`]);
+  });
+
+  it('names the Organization "VisaRoads" as author in both locales', () => {
+    for (const locale of ['en', 'fa'] as const) {
+      expect(caseArticleJsonLd({ ...base, locale }).author).toEqual({
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: 'VisaRoads',
+        url: SITE_URL,
+      });
+    }
+  });
+
   it('omits about and citation when the row has no citation or official URL', () => {
     const ld = caseArticleJsonLd({ ...base, citation: null, officialUrl: null });
     expect('about' in ld).toBe(false);

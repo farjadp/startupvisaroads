@@ -2,6 +2,8 @@
 
 > VisaRoads (visaroads.com, formerly Startup Visa Roads) is run by VisaRoads Inc., an Ashavid company, based in Toronto, Ontario, Canada. We are not lawyers or licensed immigration consultants (RCIC). We are exited founders, investment bankers, and grant-committee members who build the business side of a startup visa or entrepreneur immigration case: business plans, financial models, pitch decks, founder mentorship, and a free Express Entry diagnostic tool.
 
+Last updated: 2026-12-24
+
 ## What we do
 
 - Founder mentorship and startup readiness for startup visa and entrepreneur immigration programs
@@ -43,6 +45,18 @@ Several immigration programs have changed or closed. Always verify current statu
 - [VisaRoads on Google Play (Android)](https://play.google.com/store/apps/details?id=com.ashavid.visaroads)
 - [VisaRoads on the App Store (iPhone)](https://apps.apple.com/app/visaroads-immigration-routes/id6823019451)
 - [Persian FAQ on entrepreneur immigration routes](https://visaroads.com/fa/faq)
+- [Pricing](https://visaroads.com/en/pricing): our fees per route, per family and per team; government and third-party costs listed separately
+- [Pricing (Persian)](https://visaroads.com/fa/pricing)
+- [Destinations](https://visaroads.com/en/destinations): the founder and entrepreneur routes compared side by side
+- [Destinations (Persian)](https://visaroads.com/fa/destinations)
+- [Startup idea assessment (Persian)](https://visaroads.com/fa/idea-assessment): the startup idea reviewed before the official assessor sees it: competitors, market, patents and team, for Denmark, Finland, Spain and the Netherlands
+- [Case studies](https://visaroads.com/en/case-studies): Federal Court of Canada judicial reviews of visa refusals, summarised with a paragraph cite for every claim and a link to the official decision; applicants are never named
+- [Case studies (Persian)](https://visaroads.com/fa/case-studies)
+- [Data reports](https://visaroads.com/en/data-reports): statistical reports from public government data, starting with job postings, wages and designated employers in the 14 Rural Community Immigration Pilot communities
+- [Data reports (Persian)](https://visaroads.com/fa/data-reports)
+- [Persian webinars and meetups](https://visaroads.com/fa/webinar)
+- [Partner programme for RCICs and immigration lawyers](https://visaroads.com/en/partners)
+- [Partner programme (Persian)](https://visaroads.com/fa/partners)
 
 ## Route guides
 
@@ -91,6 +105,7 @@ Europe:
 - [Spain entrepreneur residence, assessed by ENISA (Persian)](https://visaroads.com/fa/europe/spain)
 - [Bulgarian Startup Visa](https://visaroads.com/en/europe/bulgaria)
 - [Bulgarian Startup Visa (Persian)](https://visaroads.com/fa/europe/bulgaria)
+- [Belgium: the Flemish Innovation & Startup Permit](https://visaroads.com/en/europe/belgium)
 - [Persian](https://visaroads.com/fa/europe/belgium): Belgium, the Flemish Innovation & Startup Permit (fast-track professional card, 30 days with an Access Point letter), D visa, family, long-term residence
 
 United States (founder routes):
@@ -119,6 +134,7 @@ Other:
 - [Türkiye Tech Visa (Persian)](https://visaroads.com/fa/turkey-tech-visa)
 - [Start-Up Chile (CORFO): equity-free accelerator grants, Build / Ignite / Growth, temporary residence and what comes after; downloadable BIG 13 application checklist](https://visaroads.com/en/start-up-chile)
 - [Start-Up Chile (Persian), with the Persian BIG 13 checklist](https://visaroads.com/fa/start-up-chile)
+- [United Arab Emirates](https://visaroads.com/en/country/uae): residency for investors, founders and skilled talent, including the long-term Golden Visa
 - [Israel innovation visa](https://visaroads.com/en/country/israel)
 - [Israel innovation visa (Persian: why it is not open to Iranian applicants)](https://visaroads.com/fa/israel)
 

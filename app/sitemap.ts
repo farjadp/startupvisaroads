@@ -9,6 +9,7 @@ import { MIN_INDEXABLE_CATEGORY_ARTICLES } from '@/lib/blog';
 import { listForSitemap } from '@/lib/case-studies/public';
 import { countDataReports, dataReportsUrl } from '@/lib/data-reports';
 import { FA_AUTHORS, authorPath } from '@/content/fa/authors';
+import { staticLastModified } from '@/lib/sitemap-dates';
 
 // Rendered per request. With ISR the build-time version (no database in the
 // Docker build, so no articles) was served to the first visitor after every
@@ -38,6 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const path of paths) {
       entries.push({
         url: `${SITE_URL}/${locale}${path}`,
+        // The page's own review date, or a fixed fallback; never the clock.
+        lastModified: staticLastModified(locale, path),
         changeFrequency: path === '' || path === '/blog' ? 'daily' : 'weekly',
         priority: path === '' ? 1 : 0.7,
         alternates: pairFor(locale, path),
@@ -60,6 +63,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'weekly',
         priority: 0.8,
       });
+    }
+
+    // The blog index changes when an article in its locale does.
+    for (const locale of ['en', 'fa'] as const) {
+      const newest = articles.find((a) => (a.locale === 'fa' ? 'fa' : 'en') === locale);
+      const index = entries.find((e) => e.url === `${SITE_URL}/${locale}/blog`);
+      if (newest && index) index.lastModified = newest.updatedAt;
     }
 
     // Category archives
@@ -100,7 +110,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Author profiles (template 15): Persian, v2 only.
   if (isSiteV2()) {
     for (const a of FA_AUTHORS) {
-      entries.push({ url: `${SITE_URL}/fa${authorPath(a.slug)}`, changeFrequency: 'weekly', priority: 0.5, alternates: { languages: { fa: `${SITE_URL}/fa${authorPath(a.slug)}` } } });
+      entries.push({ url: `${SITE_URL}/fa${authorPath(a.slug)}`, lastModified: staticLastModified('fa', authorPath(a.slug)), changeFrequency: 'weekly', priority: 0.5, alternates: { languages: { fa: `${SITE_URL}/fa${authorPath(a.slug)}` } } });
     }
   }
 
@@ -159,6 +169,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const locale of ['en', 'fa'] as const) {
     entries.push({
       url: `${SITE_URL}/${locale}/data-reports/rcip-employers`,
+      lastModified: staticLastModified(locale, '/data-reports/rcip-employers'),
       changeFrequency: 'monthly',
       priority: 0.7,
       alternates: { languages: { en: `${SITE_URL}/en/data-reports/rcip-employers`, fa: `${SITE_URL}/fa/data-reports/rcip-employers` } },
