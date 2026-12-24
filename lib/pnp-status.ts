@@ -115,17 +115,19 @@ export type StreamFloor = {
   clb?: number;
   french7?: boolean;
   href?: string;
+  /** A Persian guide exists at /fa{href}; without it the Persian gate links the English page. */
+  faGuide?: boolean;
 };
 
 export const OPEN_FLOORS: StreamFloor[] = [
   { code: 'NT', stream: { en: 'NWT Business, outside Yellowknife', fa: 'شمال غربی، بیرون از یلونایف' }, netWorth: 250000, investment: 100000, clb: 4 },
-  { code: 'AB', stream: { en: 'Alberta Rural Entrepreneur', fa: 'کارآفرینی روستایی آلبرتا' }, netWorth: 300000, investment: 100000, clb: 4, href: '/pnp/alberta' },
-  { code: 'BC', stream: { en: 'BC Entrepreneur Regional', fa: 'بریتیش کلمبیا، منطقه‌ای' }, netWorth: 300000, investment: 100000, clb: 4, href: '/pnp/bc' },
-  { code: 'NS', stream: { en: 'Nova Scotia, outside Halifax', fa: 'نوااسکوشیا، بیرون از هالیفکس' }, netWorth: 400000, investment: 100000, clb: 5, href: '/pnp/nova-scotia' },
+  { code: 'AB', stream: { en: 'Alberta Rural Entrepreneur', fa: 'کارآفرینی روستایی آلبرتا' }, netWorth: 300000, investment: 100000, clb: 4, href: '/pnp/alberta', faGuide: true },
+  { code: 'BC', stream: { en: 'BC Entrepreneur Regional', fa: 'بریتیش کلمبیا، منطقه‌ای' }, netWorth: 300000, investment: 100000, clb: 4, href: '/pnp/bc', faGuide: true },
+  { code: 'NS', stream: { en: 'Nova Scotia, outside Halifax', fa: 'نوااسکوشیا، بیرون از هالیفکس' }, netWorth: 400000, investment: 100000, clb: 5, href: '/pnp/nova-scotia', faGuide: true },
   { code: 'NT', stream: { en: 'NWT Business, Yellowknife', fa: 'شمال غربی، یلونایف' }, netWorth: 500000, investment: 200000, clb: 4 },
-  { code: 'NB', stream: { en: 'New Brunswick Business Immigration', fa: 'مهاجرت کسب‌وکار نیوبرانزویک' }, netWorth: 500000, investment: 150000, clb: 4, href: '/pnp/new-brunswick' },
-  { code: 'BC', stream: { en: 'BC Entrepreneur Base', fa: 'بریتیش کلمبیا، پایه' }, netWorth: 600000, investment: 200000, clb: 4, href: '/pnp/bc' },
-  { code: 'NS', stream: { en: 'Nova Scotia, Halifax', fa: 'نوااسکوشیا، هالیفکس' }, netWorth: 600000, investment: 150000, clb: 5, href: '/pnp/nova-scotia' },
+  { code: 'NB', stream: { en: 'New Brunswick Business Immigration', fa: 'مهاجرت کسب‌وکار نیوبرانزویک' }, netWorth: 500000, investment: 150000, clb: 4, href: '/pnp/new-brunswick', faGuide: true },
+  { code: 'BC', stream: { en: 'BC Entrepreneur Base', fa: 'بریتیش کلمبیا، پایه' }, netWorth: 600000, investment: 200000, clb: 4, href: '/pnp/bc', faGuide: true },
+  { code: 'NS', stream: { en: 'Nova Scotia, Halifax', fa: 'نوااسکوشیا، هالیفکس' }, netWorth: 600000, investment: 150000, clb: 5, href: '/pnp/nova-scotia', faGuide: true },
   { code: 'NL', stream: { en: 'Newfoundland and Labrador International Entrepreneur', fa: 'کارآفرین بین‌المللی نیوفاندلند' }, netWorth: 600000, investment: 200000, clb: 5, href: '/pnp/newfoundland' },
   { code: 'QC', stream: { en: 'Quebec Entrepreneur, start-up', fa: 'کارآفرین کبک، راه‌اندازی' }, netWorth: 600000, investment: 150000, french7: true },
 ];

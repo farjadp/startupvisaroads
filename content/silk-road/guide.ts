@@ -75,6 +75,8 @@ export type GuideCopy = {
     sentence: [string, string];
     stamp: string;
   };
+  /** The booking band in the middle of the guide (SrMidGuideCta). */
+  midCta: { eyebrow: string; heading: string; book: string; quiz: string };
   /** Downloads intro when the page has none (null = the component's own default). */
   downloadsIntro: string | null;
   videosIntro: string;
@@ -135,6 +137,12 @@ const FA: GuideCopy = {
     heading: 'منابع رسمی',
     sentence: ['همه‌ی ارقام این صفحه در تاریخ ', ' با این صفحه‌ها تطبیق داده شده است. پیش از هر تصمیم، منبع را خودتان ببینید.'],
     stamp: programmeLabels.sourcesStamp,
+  },
+  midCta: {
+    eyebrow: 'وسط راه',
+    heading: 'سؤال درباره‌ی پرونده‌ی خودتان دارید؟ یک جلسه با منتور رزرو کنید.',
+    book: 'رزرو جلسه با منتور',
+    quiz: 'هنوز مسیرتان را نمی‌دانید؟',
   },
   downloadsIntro: 'گزارش‌ها و اینفوگرافیک‌هایی که این راهنما از آن‌ها ساخته شده — برای خواندن آفلاین و فرستادن برای هم‌بنیان‌گذارتان.',
   videosIntro: 'توضیح ویدیویی همین مسیر، از زبان فرجاد — با جزئیاتی که در متن جا نمی‌گیرد.',
@@ -201,6 +209,12 @@ const EN: GuideCopy = {
       '. Governments change thresholds without notice — confirm on the source before you act.',
     ], // EnGuideLayout
     stamp: 'Last reviewed', // EnGuideLayout header
+  },
+  midCta: {
+    eyebrow: 'Halfway through',
+    heading: 'A question about your own case? Book a session with a mentor.',
+    book: 'Book a mentor session',
+    quiz: 'Not sure which route fits?',
   },
   downloadsIntro: null,
   videosIntro: '',

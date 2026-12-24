@@ -94,6 +94,12 @@ export const page: FaPage = {
       a: 'می‌توانید، اما تا وقتی محدودیت سفر برقرار است و تابعیت دوم ندارید، ثبت پرونده‌ی آمریکا ممکن نیست. پیش از شروع، این را صریح با هم بررسی می‌کنیم.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Employment-based immigration: first preference (EB-1)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1' },
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+  ],
+
   closing: [
     { label: 'ارزیابی آمادگی آمریکا', href: '/usa/assessment' },
     { label: 'چرا پرونده‌های خوب رد می‌شوند', href: '/usa/why-petitions-fail' },

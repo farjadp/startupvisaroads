@@ -45,6 +45,12 @@ export const page: FaPage = {
       a: 'ارزیابی را خودمان می‌خوانیم و ظرف چند روز کاری با ایمیل جواب می‌دهیم. اگر مسیر آمریکا برای شما واقع‌بینانه نباشد، همین را می‌گوییم.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Employment-based immigration: first preference (EB-1)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1' },
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+  ],
+
   closing: [
     { label: 'برنامه‌ی آمادگی پرونده‌ی فاندر', href: '/usa/founder-readiness' },
     { label: 'مقایسه‌ی همه‌ی مسیرهای آمریکا', href: '/usa' },

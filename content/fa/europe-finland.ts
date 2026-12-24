@@ -605,6 +605,11 @@ export const page: FaPage = {
   ],
 
   videos: ['UyEsOpfswjk', '7wbBkrLgRiM', 'cXAWOW-Wdco'],
+  sources: [
+    { label: 'Business Finland — Startup in Finland: applying for the startup permit', url: 'https://www.startupinfinland.com/applying' },
+    { label: 'Finlex — Aliens Act 301/2004 (Ulkomaalaislaki)', url: 'https://www.finlex.fi/fi/lainsaadanto/2004/301' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با دانمارک', href: '/europe/denmark' },

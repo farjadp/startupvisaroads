@@ -470,6 +470,11 @@ export const page: FaPage = {
   ],
 
   videos: ['7nyGJrUgxtw', '-n4lCG2MAK4', 'RSo7Ilu8tWE'],
+  sources: [
+    { label: 'Start-up Denmark (Danish Business Authority) — Application guide for start-ups', url: 'https://startupdenmarkprogramme.dk/application-guide-startups' },
+    { label: 'Start-up Denmark (Danish Business Authority) — Application guide for extension', url: 'https://startupdenmarkprogramme.dk/application-guide-extension' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با فنلاند', href: '/europe/finland' },

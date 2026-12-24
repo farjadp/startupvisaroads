@@ -167,3 +167,33 @@ export function srFlagFor(path: string): FlagCode | undefined {
   if (path === '/usa' || path.startsWith('/usa/') || path.startsWith('/usa-')) return 'us';
   return undefined;
 }
+
+// ---------------------------------------------------------------------------
+// The mid-guide booking band (SrMidGuideCta)
+// ---------------------------------------------------------------------------
+
+/**
+ * Which destination key a guide path pre-selects on /book-meeting (`?route=`,
+ * read by lib/booking/flow.ts prefillFromQuery). Same path in both locales;
+ * null when the page is about no single destination (the form then asks).
+ */
+export function bookingRouteFor(path: string): string | null {
+  const p = path.replace(/\/+$/, '');
+  const europe = /^\/europe\/(denmark|netherlands|finland|estonia|italy|spain|belgium|bulgaria)$/.exec(p);
+  if (europe) return europe[1];
+  const country = /^\/country\/(denmark|netherlands|finland|estonia|italy|spain|belgium|bulgaria|uk|canada|usa|chile|turkey|australia|israel)$/.exec(p);
+  if (country) return country[1];
+  if (/^\/(canada-startup-visa|pnp|high-impact-startup-pilot)(\/|$)/.test(p)) return 'canada';
+  if (/^\/usa(\/|-|$)/.test(p)) return 'usa';
+  if (p.startsWith('/uk/')) return 'uk';
+  if (p === '/start-up-chile') return 'chile';
+  if (p === '/turkey-tech-visa') return 'turkey';
+  if (p === '/australia') return 'australia';
+  if (p === '/israel') return 'israel';
+  return null;
+}
+
+/** Index of the section the band follows: the middle of the guide (none under three sections). */
+export function midGuideIndex(sections: number): number {
+  return sections >= 3 ? Math.floor(sections / 2) - 1 : -1;
+}

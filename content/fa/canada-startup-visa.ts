@@ -289,6 +289,15 @@ export const page: FaPage = {
   ],
 
   videos: ['oJ-00ZIYLEY', 'cXAWOW-Wdco'],
+  sources: [
+    { label: 'IRCC — Start-up Visa Program', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa.html' },
+    { label: 'IRCC — Immigration measures for entrepreneurs (notice)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/news/notices/immigration-measures-entrepreneurs.html' },
+    { label: 'IRCC — About the Start-up Visa Program', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa/about.html' },
+    { label: 'IRCC — Start-up Visa: who can apply', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa/eligibility.html' },
+    { label: 'IRCC — Designated organizations', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa/designated-organizations.html' },
+    { label: 'IRCC — Fee list', url: 'https://ircc.canada.ca/english/information/fees/fees.asp' },
+  ],
+
   closing: [
     { label: 'کدام مسیر امروز باز است؟ ارزیابی رایگان', href: '/which-path' },
     { label: 'ویزای استارتاپ فنلاند', href: '/europe/finland' },

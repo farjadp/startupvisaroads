@@ -148,3 +148,35 @@ describe('srFlagFor', () => {
     expect(srFlagFor('/about')).toBeUndefined();
   });
 });
+
+describe('mid-guide booking band', () => {
+  it('maps guide paths to booking route keys the booking form accepts', async () => {
+    const { bookingRouteFor } = await import('../guide');
+    const { ROUTE_KEYS } = await import('@/lib/booking/schema');
+    const cases: [string, string | null][] = [
+      ['/europe/finland', 'finland'],
+      ['/europe/bulgaria', 'bulgaria'],
+      ['/country/usa', 'usa'],
+      ['/usa/o-1a', 'usa'],
+      ['/usa-eb2-niw', 'usa'],
+      ['/canada-startup-visa/cost', 'canada'],
+      ['/pnp/bc', 'canada'],
+      ['/turkey-tech-visa', 'turkey'],
+      ['/australia', 'australia'],
+      ['/israel', 'israel'],
+      ['/uk/innovator-founder', 'uk'],
+      ['/about', null],
+    ];
+    for (const [p, k] of cases) {
+      expect(bookingRouteFor(p)).toBe(k);
+      if (k) expect((ROUTE_KEYS as readonly string[]).includes(k)).toBe(true);
+    }
+  });
+  it('sits after the middle section, and not on short pages', async () => {
+    const { midGuideIndex } = await import('../guide');
+    expect(midGuideIndex(2)).toBe(-1);
+    expect(midGuideIndex(3)).toBe(0);
+    expect(midGuideIndex(8)).toBe(3);
+    expect(midGuideIndex(9)).toBe(3);
+  });
+});

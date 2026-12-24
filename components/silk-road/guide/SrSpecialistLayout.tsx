@@ -22,7 +22,7 @@ import { faDate } from '@/lib/fa/format';
 import { RULES } from '@/lib/fa/programmes';
 import { IRCC_FEES, IRCC_FEES_READ, IRCC_FEES_SOURCE, SUV_ORGS, SUV_SETTLEMENT_FUNDS, SUV_SETTLEMENT_FUNDS_EXTRA_PER_PERSON, SUV_SETTLEMENT_FUNDS_UPDATED, SUV_SOURCES } from '@/lib/canada-suv';
 import { isCostList, numberedHeading, splitCostItem, widgetFor } from '@/lib/silk-road/specialist';
-import { srFlagFor, SR_ROUTE_THEME, isClosed, shortLabel, stampLabel } from '@/lib/silk-road/guide';
+import { srFlagFor, SR_ROUTE_THEME, isClosed, midGuideIndex, shortLabel, stampLabel } from '@/lib/silk-road/guide';
 import { programmeLabels, specialistLabels } from '@/content/fa/silk-road-labels';
 import { RouteProvider } from '@/components/route/RouteProgress';
 import type { FlagCode as RouteFlag } from '@/components/route/flags';
@@ -34,6 +34,7 @@ import SrSectionNav from './SrSectionNav';
 import SrStop, { type StopMode } from './SrStop';
 import SrGuideFaq from './SrGuideFaq';
 import SrGuideTail from './SrGuideTail';
+import SrMidGuideCta from './SrMidGuideCta';
 import SrGuideClosing from './SrGuideClosing';
 import SrFeeEstimator from './SrFeeEstimator';
 import SrFundsBand from './SrFundsBand';
@@ -183,6 +184,7 @@ export default function SrSpecialistLayout({
                 </div>
               </div>
             )}
+            {i === midGuideIndex(page.sections.length) && <SrMidGuideCta path={page.path} />}
           </React.Fragment>
         ))}
 
