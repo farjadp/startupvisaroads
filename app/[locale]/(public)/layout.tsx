@@ -12,6 +12,7 @@ import SrHeader from "@/components/silk-road/SrHeader";
 import SrCtaBand from "@/components/silk-road/SrCtaBand";
 import SrFooter from "@/components/silk-road/SrFooter";
 import { preloadSrFonts, srShellFontClass } from "@/lib/silk-road/fonts";
+import SrMourningNote from "@/components/silk-road/SrMourningNote";
 
 export default async function PublicLayout({
   children,
@@ -39,6 +40,8 @@ export default async function PublicLayout({
         {/* English: the bar is transparent over the home's v2 hero only when that template is on. The Persian call is unchanged. */}
         {shellLocale === 'en' ? <SrHeader locale="en" {...(siteV2TemplateFor('en', 'home') ? { enHomeHero: true } : {})} /> : <SrHeader locale={shellLocale} />}
         <main id="main-content" tabIndex={-1} className="flex-grow pt-20 focus:outline-none">
+          {/* 17–20 Dey 1405 only, Persian only (lib/mourning.ts). */}
+          {shellLocale === 'fa' && <SrMourningNote />}
           {children}
         </main>
         <SrCtaBand locale={shellLocale} />
@@ -53,6 +56,7 @@ export default async function PublicLayout({
       <PageTracker />
       <Header />
       <main className="flex-grow pt-24 md:pt-32">
+        {locale === 'fa' && <SrMourningNote />}
         {children}
       </main>
       <ContactCTA />

@@ -19,6 +19,7 @@ import { closedDates, extraClosedDates } from './holidays';
 import { hasSigningKey } from './token';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
 import { TEAM_WINDOWS, TEAM_ZONE } from './team-windows';
+import { MOURNING_DAYS } from '@/lib/mourning';
 
 export type Env = Record<string, string | undefined>;
 export type BookingMode = 'bridge' | 'mock' | 'off';
@@ -88,6 +89,11 @@ export function parseClock(s: string): number | null {
   return h <= 24 && min < 60 && h * 60 + min <= 1440 ? h * 60 + min : null;
 }
 
+/** 17–20 Dey 1405 (lib/mourning.ts) are closed for every kind of session, whatever else is set. */
+function withMourning(dates: string[]): string[] {
+  return [...new Set([...dates, ...MOURNING_DAYS])].sort();
+}
+
 /** Rules from env, each invalid value falling back to its default (never a crash at request time). */
 export function readRules(env: Env = process.env): Rules {
   const r: Rules = { ...DEFAULT_RULES };
@@ -119,13 +125,13 @@ export function readRules(env: Env = process.env): Rules {
   r.bufferMin = int(env.BOOKING_BUFFER_MIN, r.bufferMin, 0, 120);
   r.noticeHours = int(env.BOOKING_NOTICE_HOURS, r.noticeHours, 0, 24 * 14);
   r.maxDays = int(env.BOOKING_MAX_DAYS, r.maxDays, 1, 90);
-  r.closed = closedDates(new Date(), env);
+  r.closed = withMourning(closedDates(new Date(), env));
   // Curated days (Farjad, 24 Dec 2026): on unless BOOKING_CURATED=0, which brings back BOOKING_HOURS.
   if (env.BOOKING_CURATED !== '0') {
     r.curated = { zone: TEAM_ZONE, windows: TEAM_WINDOWS.map(({ from, to }) => ({ from, to })), seed: env.BOOKING_SLOT_SEED?.trim() || 'visaroads' };
     if (!days?.length) r.days = [0, 1, 2, 3, 4, 5, 6];
     // The team works through Canada's holidays (Farjad, 24 Dec 2026): only BOOKING_HOLIDAYS closes a curated day.
-    r.closed = extraClosedDates(env);
+    r.closed = withMourning(extraClosedDates(env));
   }
   return r;
 }
@@ -136,7 +142,7 @@ export function readRules(env: Env = process.env): Rules {
  * holidays, buffer, notice and window follow the shared rules above.
  */
 export function ideaRules(env: Env = process.env): Rules {
-  return { ...readRules(env), curated: undefined, closed: closedDates(new Date(), env), zone: 'America/Toronto', days: [0, 1, 2, 3, 4, 5, 6], open: 10 * 60, close: 15 * 60, durationMin: 30, stepMin: 30, perDay: 2 };
+  return { ...readRules(env), curated: undefined, closed: withMourning(closedDates(new Date(), env)), zone: 'America/Toronto', days: [0, 1, 2, 3, 4, 5, 6], open: 10 * 60, close: 15 * 60, durationMin: 30, stepMin: 30, perDay: 2 };
 }
 
 /** Which calendar answers: the real bridge, the in-memory mock, or none (Google's frame). */

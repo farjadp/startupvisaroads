@@ -26,8 +26,8 @@ describe('curated days', () => {
   });
 
   it('stays open on Canadian holidays; only BOOKING_HOLIDAYS closes a day', () => {
-    expect(readRules({}).closed).toEqual([]);
-    expect(readRules({ BOOKING_HOLIDAYS: '2027-01-05' }).closed).toEqual(['2027-01-05']);
+    expect(readRules({}).closed).toEqual(['2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10']);
+    expect(readRules({ BOOKING_HOLIDAYS: '2027-01-05' }).closed?.[0]).toBe('2027-01-05');
     expect(readRules({ BOOKING_CURATED: '0' }).closed).toContain('2026-12-25');
     expect(ideaRules({}).closed).toContain('2026-12-25');
     const days = new Set(generateSlots({ ...readRules({}), noticeHours: 0 }, NOW, []).map((s) => dateKeyIn(Date.parse(s.start), 'Asia/Tehran')));
