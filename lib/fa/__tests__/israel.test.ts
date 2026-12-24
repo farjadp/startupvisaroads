@@ -22,7 +22,7 @@ describe('/fa/israel', () => {
     expect(page.status).toBeDefined();
     expect(page.status!.tone).toBe('closed');
     // The two halves of the bar: Israel's side and Iran's side.
-    expect(page.status!.body).toContain('متخاصم');
+    expect(page.status!.body).toContain('قانون تابعیت و ورود به اسرائیل');
     expect(page.status!.body).toContain('گذرنامه‌ی ایرانی');
   });
 
