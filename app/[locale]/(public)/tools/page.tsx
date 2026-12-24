@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return buildMetadata({
     locale,
     path: '/tools',
-    title: isRtl ? 'ابزارهای مهاجرتی | راه‌های ویزا' : 'Immigration Tools | Visa Roads',
+    title: isRtl ? 'ابزارهای مهاجرتی | راه‌های ویزا' : 'Immigration Tools | VisaRoads',
     description: isRtl
       ? 'ابزارهای ارزیابی شخصی رایگان برای درک مسیرهای مهاجرت به کانادا و دیگر کشورها.'
       : 'Free self-assessment tools to understand your immigration pathways before booking a consultation.',

@@ -106,7 +106,7 @@ export default function MarketingSettingsPage() {
             <Mail className="w-5 h-5 text-[#1a1a1a]/40" /> Sender Information
           </h3>
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Sender Name" k="marketing_sender_name" placeholder="Startup Visa Roads" />
+            <Field label="Sender Name" k="marketing_sender_name" placeholder="VisaRoads" />
             <Field label="Sender Email" k="marketing_sender_email" placeholder="hello@farjadp.info"
               hint="Must be verified in your Resend domain settings." />
           </div>

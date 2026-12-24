@@ -92,7 +92,7 @@ describe('label and date', () => {
 
   it('labels an article with no country by its category alone', () => {
     expect(coverLabel(null, 'Mentorship & Business Planning', 'en')).toBe('Mentorship & Business Planning');
-    expect(coverLabel(null, null, 'fa')).toBe('ویزارودز');
+    expect(coverLabel(null, null, 'fa')).toBe('VisaRoads');
   });
 
   it('dates the Persian cover in the Persian calendar', () => {

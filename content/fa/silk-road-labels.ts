@@ -24,7 +24,7 @@ export const programmeLabels = {
   paperNote: 'این بخش فقط برای مرور خودتان است و پاسخ‌ها جایی ذخیره یا ارسال نمی‌شوند.',
 
   /** Manuscript heading (h3 inside the «نقش ما» stop). Stitch. AWAITING APPROVAL. */
-  manuscriptTitle: 'خروجی کار با ویزارودز',
+  manuscriptTitle: 'خروجی کار با VisaRoads',
   /** Manuscript badge. A positioning claim. HELD (open question 5). */
   manuscriptBadge: { show: false, text: 'پشتیبانی کسب‌وکار (نه مدارک رسمی ویزا)' },
 
@@ -123,7 +123,7 @@ export const destinationsLabels = {
     `${n} مقصد استارتاپ ویزا و مهاجرت کارآفرینی با نهاد ارزیاب، شرط سرمایه و تمکن مالی هر کدام؛ دو کشور را کنار هم ببینید و به راهنمای کامل بروید.`,
   h1: 'مقصد استارتاپ ویزای خود را انتخاب کنید',
   intro: (n: string) =>
-    `${n} مقصدی که ویزارودز برایشان راهنمای فارسی نوشته است. جست‌وجو کنید، منطقه را انتخاب کنید و هر دو کشور را کنار هم ببینید.`,
+    `${n} مقصدی که VisaRoads برایشان راهنمای فارسی نوشته است. جست‌وجو کنید، منطقه را انتخاب کنید و هر دو کشور را کنار هم ببینید.`,
   crumbHome: 'خانه',
   crumb: 'مقصدها',
 
@@ -208,16 +208,16 @@ export const servicesLabels = {
   faqLink: 'سؤالات متداول',
   title: 'خدمات و نحوه‌ی همکاری — انتخاب مسیر، بیزینس‌پلن، مدل مالی و تمرین مصاحبه',
   description:
-    'سه مرحله‌ی کار با Startup Visa Roads برای تیم‌های استارتاپی: انتخاب مسیر، ساخت بیزینس‌پلن و مدل مالی، و آمادگی برای ارائه و مصاحبه. هر مرحله چه خروجی‌ای دارد و چه کاری با وکیل یا مشاور دارای مجوز است.',
+    'سه مرحله‌ی کار با VisaRoads برای تیم‌های استارتاپی: انتخاب مسیر، ساخت بیزینس‌پلن و مدل مالی، و آمادگی برای ارائه و مصاحبه. هر مرحله چه خروجی‌ای دارد و چه کاری با وکیل یا مشاور دارای مجوز است.',
   /** h1; the brand word is drawn in saffron. Stitch. */
-  h1: { before: 'چطور با ', brand: 'ویزارودز', after: ' کار می‌کنید؟' },
+  h1: { before: 'چطور با ', brand: 'VisaRoads', after: ' کار می‌کنید؟' },
   /** Breadcrumb, footer and «درباره‌ی ما» menu entry. */
   crumb: 'خدمات و نحوه‌ی همکاری',
   /** Masthead ghost button → #stages. Stitch «دیدن نمونهٔ خروجی‌ها», without «نمونه» (no samples ship). */
   seeStages: 'دیدن خروجی هر مرحله',
 
   /** Itinerary (SrItinerary). */
-  tablist: 'مراحل همکاری با ویزارودز',
+  tablist: 'مراحل همکاری با VisaRoads',
   tablistWeeks: 'هفته‌های برنامه',
   prev: 'مرحله‌ی قبل',
   next: 'مرحله‌ی بعد',
@@ -226,23 +226,23 @@ export const servicesLabels = {
   stepper: 'جابه‌جایی بین مراحل',
   announce: (n: string, total: string, label: string) => `مرحله‌ی ${n} از ${total}: ${label}`,
   announceWeek: (n: string, total: string, label: string) => `هفته‌ی ${n} از ${total}: ${label}`,
-  rowTeam: 'کار تیم ویزارودز',
+  rowTeam: 'کار تیم VisaRoads',
   rowOutput: 'خروجی',
   /** The sheet (SrDocSheet): the live phrase of mentorship.hero.sub («یک بسته‌ی پذیرش کامل»). */
   sheetTitle: 'بسته‌ی پذیرش',
   sheetKicker: (n: string, total: string) => `مرحله‌ی ${n} از ${total}`,
   sheetKickerWeek: (n: string, total: string) => `هفته‌ی ${n} از ${total}`,
-  sheetBrand: 'Startup Visa Roads',
+  sheetBrand: 'VisaRoads',
   /** Stamp on the mentorship sheet (spec 05 §12.4). */
   weekStamp: (n: string) => `هفته‌ی ${n}`,
 
   /** Responsibility split (SrSplitBand). Stitch heading, column B title edited (spec 05 §9). */
   splitHeading: 'چه کسی مسئول کدام بخش است؟',
-  splitTeam: 'تیم ویزارودز',
+  splitTeam: 'تیم VisaRoads',
   splitLicensed: 'وکیل یا مشاور دارای مجوز',
 
   /** Next band. Stitch. */
-  nextLead: 'مسیرها و تیم ویزارودز را بشناسید یا ارزیابی را شروع کنید:',
+  nextLead: 'مسیرها و تیم VisaRoads را بشناسید یا ارزیابی را شروع کنید:',
   nextNav: 'گام بعدی',
 } as const;
 
@@ -271,7 +271,7 @@ export const pricingLabels = {
   deliverables: (route: string) => `خروجی‌های فاز اول در مسیر ${route}`,
   /** Board foot (Stitch) and its link to the contact page. */
   otherDestinations: 'برای مقصدهای دیگر، شرایط پرداخت را از تیم بپرسید.',
-  askTeam: 'تماس با ویزارودز',
+  askTeam: 'تماس با VisaRoads',
   /** Masthead ghost → /fa/services (Stitch «خدمات و نحوهٔ همکاری»), v2 only. */
   services: 'خدمات و نحوه‌ی همکاری',
 } as const;
@@ -325,8 +325,8 @@ export const assessmentLabels = {
     emailInvalid: 'یک ایمیل معتبر وارد کنید',
   },
   /** One line above each submit button: exactly what the live payload carries. */
-  privacyLead: 'با ارسال، نام، راه تماس و هفت پاسخ شما برای تیم ویزارودز فرستاده می‌شود.',
-  privacyUsa: 'با ارسال، پاسخ‌ها و راه تماس شما برای تیم ویزارودز فرستاده می‌شود.',
+  privacyLead: 'با ارسال، نام، راه تماس و هفت پاسخ شما برای تیم VisaRoads فرستاده می‌شود.',
+  privacyUsa: 'با ارسال، پاسخ‌ها و راه تماس شما برای تیم VisaRoads فرستاده می‌شود.',
   required: 'الزامی',
   noscript: 'ارزیابی به جاوااسکریپت نیاز دارد. می‌توانید مستقیم در تلگرام بپرسید.',
   /** Default desk photograph (public/fa/img/which-path.webp). */
@@ -390,7 +390,7 @@ export const bookingLabels = {
   asideTitle: 'در این جلسه چه می‌گذرد؟',
   asideLead: 'آماده بیایید؛ برداشتی صادقانه از وضعیت خودتان و مسیری که با آن جور است می‌گیرید.',
   asideList: ['رایگان · ۶۰ دقیقه · آنلاین با Google Meet', 'تمرکز بر آماده‌سازی کسب‌وکار است', 'خدمات حقوقی مهاجرت و ثبت پرونده ارائه نمی‌شود'] as const,
-  asideAlt: 'تماس تصویری چهار نفر از تیم ویزارودز',
+  asideAlt: 'تماس تصویری چهار نفر از تیم VisaRoads',
   asideFoot: 'هنوز نمی‌دانید کدام مسیر؟',
   /** The photo strip above the help channels (15 Dec 2026). // در انتظار تأیید فرشاد */
   momentsTitle: 'جلسه‌ها و رویدادهای ما',

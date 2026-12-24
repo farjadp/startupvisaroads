@@ -11,7 +11,7 @@ type MarketingSettings = Record<string, string | undefined>;
 
 export function senderFrom(settings: MarketingSettings) {
   return {
-    name: settings.marketing_sender_name || 'Startup Visa Roads',
+    name: settings.marketing_sender_name || 'VisaRoads',
     email: settings.marketing_sender_email || 'noreply@farjadp.info',
     isFallback: !settings.marketing_sender_email,
   };

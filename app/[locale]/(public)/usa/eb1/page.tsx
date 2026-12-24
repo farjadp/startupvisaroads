@@ -213,7 +213,7 @@ export default async function EB1Page({ params }: { params: Promise<{ locale: st
                <div>
                   <h4 className="font-bold font-sans text-xs uppercase tracking-widest mb-2 text-[#b91c1c]">Scope of Service</h4>
                   <p className="font-serif text-sm leading-relaxed text-[#1a1a1a]/80">
-                     <strong>Startup Visa Roads is a business advisory firm.</strong> We specialize in 
+                     <strong>VisaRoads is a business advisory firm.</strong> We specialize in 
                      <span className="italic"> "Profile Enhancement"</span> and <span className="italic">"Evidence Gathering"</span>. 
                      The EB-1A petition involves complex legal arguments regarding the "totality of the evidence". 
                      We are NOT an immigration law firm. You must retain a licensed US attorney to prepare the legal brief and file the I-140 petition.

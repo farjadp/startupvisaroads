@@ -49,7 +49,7 @@ export const page: FaPage = {
   closing: [home.hero.primary, home.service.cta],
   image: 'mentorship-2',
   imageAlt: mentorshipGallery.alt,
-  entity: { name: 'خدمات و نحوه‌ی همکاری — Startup Visa Roads', type: 'Service' },
+  entity: { name: 'خدمات و نحوه‌ی همکاری — VisaRoads', type: 'Service' },
 };
 
 export const itinerary = {

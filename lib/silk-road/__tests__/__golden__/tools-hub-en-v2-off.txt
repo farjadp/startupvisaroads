@@ -2,7 +2,7 @@
 ---
 {
   "title": {
-    "absolute": "Immigration Tools | Visa Roads | VisaRoads"
+    "absolute": "Immigration Tools | VisaRoads | VisaRoads"
   },
   "description": "Free self-assessment tools to understand your immigration pathways before booking a consultation.",
   "alternates": {
@@ -26,7 +26,7 @@
   "openGraph": {
     "type": "website",
     "url": "https://visaroads.com/en/tools",
-    "title": "Immigration Tools | Visa Roads",
+    "title": "Immigration Tools | VisaRoads",
     "description": "Free self-assessment tools to understand your immigration pathways before booking a consultation.",
     "siteName": "VisaRoads",
     "locale": "en_US",
@@ -35,13 +35,13 @@
         "url": "https://visaroads.com/en/opengraph-image",
         "width": 1200,
         "height": 630,
-        "alt": "Immigration Tools | Visa Roads"
+        "alt": "Immigration Tools | VisaRoads"
       }
     ]
   },
   "twitter": {
     "card": "summary_large_image",
-    "title": "Immigration Tools | Visa Roads",
+    "title": "Immigration Tools | VisaRoads",
     "description": "Free self-assessment tools to understand your immigration pathways before booking a consultation.",
     "images": [
       "https://visaroads.com/en/opengraph-image"

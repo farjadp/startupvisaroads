@@ -61,5 +61,5 @@ export const authorWords = {
   closing: 'سؤالی دربارهٔ مسیر خودتان دارید؟',
   book: 'رزرو جلسهٔ مشاوره',
   metaTitle: (a: FaAuthor) => `${a.name}، ${a.role} — مقاله‌های بازبینی‌شده`,
-  metaDescription: (a: FaAuthor) => `${a.bio} فهرست مقاله‌های مجلهٔ ویزارودز که ${a.name} بازبینی کرده است.`,
+  metaDescription: (a: FaAuthor) => `${a.bio} فهرست مقاله‌های مجلهٔ VisaRoads که ${a.name} بازبینی کرده است.`,
 };

@@ -25,7 +25,7 @@ export type ItineraryStop = {
   sub: string;
   /** Lead line under the panel heading, when the source has one. */
   lead?: string;
-  /** Row «کار تیم ویزارودز». */
+  /** Row «کار تیم VisaRoads». */
   team: string;
   /** Row «خروجی». */
   output: string;

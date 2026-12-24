@@ -24,7 +24,7 @@ const EMAIL_TEMPLATES = [
     label: 'Newsletter',
     body: `<h1>Monthly Newsletter</h1>
 <p>Hello,</p>
-<p>Here are the latest updates from <strong>Startup Visa Roads</strong>:</p>
+<p>Here are the latest updates from <strong>VisaRoads</strong>:</p>
 <h2>🚀 This Month's Highlights</h2>
 <ul>
 <li>Update 1</li>

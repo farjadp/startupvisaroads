@@ -1,5 +1,5 @@
 // ============================================================================
-// Page: /team — the people behind Startup Visa Roads.
+// Page: /team — the people behind VisaRoads.
 // Bilingual: English is rendered here; /fa/team uses FaPageLayout.
 // ============================================================================
 import React from 'react';

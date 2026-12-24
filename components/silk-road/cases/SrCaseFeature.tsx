@@ -2,7 +2,7 @@
 // Component: components/silk-road/cases/SrCaseFeature.tsx
 // The wide navy feature of the v2 case index (spec 13 §5c): the newest case
 // of the current list, with route / outcome / type pills, the title link,
-// three connected steps (ماجرا · حکم دادگاه · نتیجه — never «کار ویزارودز»
+// three connected steps (ماجرا · حکم دادگاه · نتیجه — never «کار VisaRoads»
 // on a court case) and the drawn docket mark in place of a photograph.
 // Not a stretched link: the tabs are controls. Server shell, client tabs.
 // ============================================================================

@@ -28,7 +28,7 @@ export const page: FaPage = {
   gallery: [
     { src: 'mentorship-2', alt: 'وایت‌برد پاک‌شده با رد کم‌رنگ نوشته‌ها و یک ماژیک مشکی', caption: 'هشت هفته کار روی کسب‌وکار شما — نه پر کردن فرم.' },
   ],
-  entity: { name: 'برنامه‌ی منتورشیپ استارتاپ ویزا — Startup Visa Roads', type: 'Service' },
+  entity: { name: 'برنامه‌ی منتورشیپ استارتاپ ویزا — VisaRoads', type: 'Service' },
   facts: [
     { label: 'مدت برنامه', value: '۸ هفته' },
     { label: 'شکل برگزاری', value: 'آنلاین', note: 'از ایران قابل شرکت است' },

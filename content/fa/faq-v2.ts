@@ -56,8 +56,7 @@ export const FAQ_PRICING_LINK: Record<string, { href: string; label: string }> =
  */
 export function v2Brand(text: string): string {
   return text
-    .replace('محصولی از Ashavid در تورنتو است', 'VisaRoads Inc.، یکی از شرکت‌های Ashavid Inc.، است')
-    .replace(/Startup Visa Roads/g, 'ویزارودز');
+    .replace('محصولی از Ashavid در تورنتو است', 'VisaRoads Inc.، یکی از شرکت‌های Ashavid Inc.، است');
 }
 
 export const faqV2Labels = {

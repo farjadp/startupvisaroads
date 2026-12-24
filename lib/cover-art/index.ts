@@ -38,7 +38,7 @@ export function coverLabel(country: CoverCountry | null, category: string | null
       : category.trim()
     : '';
   const name = country ? (locale === 'fa' ? country.fa : country.en) : '';
-  if (!name) return cat || (locale === 'fa' ? 'ویزارودز' : 'VisaRoads');
+  if (!name) return cat || (locale === 'fa' ? 'VisaRoads' : 'VisaRoads');
   if (!cat || cat.toLowerCase().includes(name.toLowerCase())) return cat || name;
   return `${name} · ${cat}`;
 }

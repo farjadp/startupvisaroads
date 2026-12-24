@@ -13,12 +13,12 @@ export type Lang = 'en' | 'fa';
 
 export const DISCLAIMER_A: Record<Lang, string> = {
   en: "An educational summary of a public Federal Court of Canada decision, not legal or immigration advice and not the official version. The official text is on the Court's website (linked). Every case turns on its own facts. VisaRoads Inc. is not affiliated with or endorsed by the Government of Canada or the Court. For your own case, consult a lawyer or a licensed consultant (RCIC).",
-  fa: 'این صفحه خلاصه‌ای آموزشی از یک رأی عمومی دادگاه فدرال کاناداست؛ نه مشاوره حقوقی یا مهاجرتی است و نه نسخه رسمی رأی. متن معتبر را در سایت دادگاه بخوانید (لینک بالا). هر پرونده با شرایط خودش سنجیده می‌شود. ویزا رودز هیچ وابستگی‌ای به دولت کانادا یا دادگاه ندارد. برای پرونده خودتان با وکیل یا مشاور مهاجرت دارای مجوز (RCIC) صحبت کنید.',
+  fa: 'این صفحه خلاصه‌ای آموزشی از یک رأی عمومی دادگاه فدرال کاناداست؛ نه مشاوره حقوقی یا مهاجرتی است و نه نسخه رسمی رأی. متن معتبر را در سایت دادگاه بخوانید (لینک بالا). هر پرونده با شرایط خودش سنجیده می‌شود. VisaRoads هیچ وابستگی‌ای به دولت کانادا یا دادگاه ندارد. برای پرونده خودتان با وکیل یا مشاور مهاجرت دارای مجوز (RCIC) صحبت کنید.',
 };
 
 export const DISCLAIMER_B: Record<Lang, string> = {
   en: "A real VisaRoads client's experience, shared with their written consent; identifying details are removed or generalised. VisaRoads Inc. provides mentorship and business-plan services. It is not an immigration representative and gives no immigration advice. Results depend on each person's circumstances and on government decisions. This story is not a typical result or a promise of any outcome.",
-  fa: 'این تجربه واقعی یکی از مراجعان ویزا رودز است که با رضایت کتبی خودش و بدون جزئیات شناسایی‌کننده منتشر شده. ویزا رودز خدمات منتورینگ و نگارش طرح کسب‌وکار ارائه می‌دهد و نماینده یا مشاور مهاجرتی نیست. نتیجه هر پرونده به شرایط خود فرد و تصمیم مقام دولتی بستگی دارد؛ این تجربه نه نتیجه معمول است و نه تضمینی برای شما.',
+  fa: 'این تجربه واقعی یکی از مراجعان VisaRoads است که با رضایت کتبی خودش و بدون جزئیات شناسایی‌کننده منتشر شده. VisaRoads خدمات منتورینگ و نگارش طرح کسب‌وکار ارائه می‌دهد و نماینده یا مشاور مهاجرتی نیست. نتیجه هر پرونده به شرایط خود فرد و تصمیم مقام دولتی بستگی دارد؛ این تجربه نه نتیجه معمول است و نه تضمینی برای شما.',
 };
 
 export const COPY = {
@@ -171,7 +171,7 @@ export const COPY = {
     officialOnSite: 'متن رسمی رأی در',
     attribution: 'منبع: پایگاه آرای دادگاه فدرال کانادا.',
     noEndorsement: 'این خلاصه با همکاری یا تأیید دولت کانادا تهیه نشده است.',
-    clientSource: 'مراجع ویزا رودز، بدون نام و جزئیات شناسایی‌کننده، با رضایت کتبی',
+    clientSource: 'مراجع VisaRoads، بدون نام و جزئیات شناسایی‌کننده، با رضایت کتبی',
     faq: 'پرسش‌ها',
     back: 'همه پرونده‌ها →',
     sampleTitle: 'داده نمونه',

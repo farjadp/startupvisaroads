@@ -337,7 +337,7 @@ export function faServiceJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
     '@id': `${SITE_URL}/fa#service`,
-    name: 'منتورشیپ استارتاپ ویزا — Startup Visa Roads',
+    name: 'منتورشیپ استارتاپ ویزا — VisaRoads',
     alternateName: SITE_NAME,
     url: `${SITE_URL}/fa`,
     inLanguage: 'fa-IR',
