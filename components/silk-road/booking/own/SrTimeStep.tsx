@@ -23,6 +23,8 @@ import { addDays, dateKeyIn, noonOf, offsetLabel, rowOf, weekdayOf, weekRows, da
 import { msToNextMinute } from '@/lib/silk-road/booking';
 import { GOLD, PRIMARY, QUIET, RING } from './ui';
 import SrTwoClocks from './SrTwoClocks';
+import SrWhoAttends from './SrWhoAttends';
+import type { Attendee } from '@/lib/booking/attendance';
 import { useBookingCopy } from './copy';
 
 /** `open`: working-hour windows from the server, to tell a closed day from a full one (absent = unknown → «پر»). */
@@ -59,6 +61,7 @@ export default function SrTimeStep({
   onFallback,
   telegramUrl,
   businessZone,
+  crew,
 }: {
   state: SlotsState;
   tz: string;
@@ -74,6 +77,8 @@ export default function SrTimeStep({
   onFallback: () => void;
   telegramUrl: string;
   businessZone: string;
+  /** The team for «who attends» under the chosen time; none = no card. */
+  crew?: Attendee[];
 }) {
   const copy = useBookingCopy();
   const { flow: C, zoneNames: ZONE_NAMES, commonZones: COMMON_ZONES, fmt } = copy;
@@ -459,6 +464,7 @@ export default function SrTimeStep({
           {chosen !== null && (
             <div className="-mt-2 flex flex-col gap-2">
               <SrTwoClocks t={chosen} tz={tz} businessZone={businessZone} />
+              <SrWhoAttends t={chosen} crew={crew} />
               <p className="flex flex-wrap items-center gap-x-2 text-[12.5px] font-bold leading-[1.8] text-sr-ink-muted">
                 {C.time.zoneCheck}
                 <button

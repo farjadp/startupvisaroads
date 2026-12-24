@@ -16,6 +16,7 @@
 // ============================================================================
 import { BellRing } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import type { Attendee } from '@/lib/booking/attendance';
 import { trackBooking } from '@/lib/analytics';
 import { STEP_COUNT, flowReducer, initialFlow, keepKeyAfter, reachableStep, searchWithStep, stepFromSearch, prefillFromQuery, routeFromHref, firstOpenQuestion, type Audience, type Step, type Question } from '@/lib/booking/flow';
 import { recall, isFresh } from '@/lib/fa/quiz-memory';
@@ -65,6 +66,7 @@ export default function SrOwnBooking({
   create,
   view,
   cancel,
+  crew,
 }: {
   options: IntakeOptions;
   businessZone: string;
@@ -76,6 +78,8 @@ export default function SrOwnBooking({
   create: (payload: unknown) => Promise<CreateResult>;
   view: (token: string) => Promise<ManageView>;
   cancel: (token: string) => Promise<CancelOutcome>;
+  /** Team for «who attends» under the chosen time (lib/booking/attendance.ts). */
+  crew?: Attendee[];
 }) {
   const copy = useBookingCopy();
   const C = copy.flow;
@@ -490,6 +494,7 @@ export default function SrOwnBooking({
                   onFallback={openFallback}
                   telegramUrl={telegramUrl}
                   businessZone={businessZone}
+                  crew={crew}
                 />
               )}
               {s.step === 2 && (

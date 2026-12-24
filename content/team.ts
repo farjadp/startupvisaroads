@@ -36,6 +36,17 @@ export type TeamMember = {
    * of Hadi, Meysam, Mohammad Ali or Raham may be used.
    */
   photo?: string;
+  /** Public LinkedIn profile, shown on the booking page. Only a URL the person gave us. */
+  linkedin?: string;
+  /**
+   * Who a reader meets in a booked session (booking page, «who attends»).
+   * `sure`: present at every session inside these hours on their own wall clock
+   * (from inclusive, to exclusive, 0–24; to < from wraps past midnight), absent
+   * outside them. `maybe`: may join any session. Unset: never listed there.
+   * Farjad, 24 Dec 2026: Farjad and Mohsen attend unless it is late in their
+   * zone; the other mentors are less likely. The hours are a first guess.
+   */
+  meeting?: { kind: 'sure'; zone: string; from: number; to: number } | { kind: 'maybe' };
 };
 
 /** `+1 (437) 661-1674` -> `+14376611674`, for tel:/sms: links. */
@@ -55,6 +66,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     phone: '+1 (437) 661-1674',
     sms: true,
     photo: '/img/farjad.png',
+    meeting: { kind: 'sure', zone: 'America/Toronto', from: 9, to: 22 },
   },
   {
     id: 'mohsen',
@@ -70,6 +82,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     whatsapp: 'https://wa.me/358417060295',
     whatsappNumber: '+358 41 7060295',
     photo: '/img/team/mohsen.webp',
+    meeting: { kind: 'sure', zone: 'Europe/Helsinki', from: 8, to: 23 },
   },
   {
     id: 'meysam',
@@ -84,6 +97,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     phone: '+45 71 53 97 57',
     whatsapp: 'https://wa.me/4571539757',
     whatsappNumber: '+45 71 53 97 57',
+    meeting: { kind: 'maybe' },
   },
   {
     id: 'hamid',
@@ -98,6 +112,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     whatsapp: 'https://wa.me/989214134435',
     whatsappNumber: '+98 921 413 4435',
     photo: '/img/team/hamid.webp',
+    meeting: { kind: 'maybe' },
   },
   {
     id: 'iman',
@@ -117,6 +132,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     roleFa: 'منتور استارتاپ',
     location: '',
     locationFa: '',
+    meeting: { kind: 'maybe' },
   },
   {
     id: 'hadi',
@@ -126,6 +142,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     roleFa: 'منتور استارتاپ',
     location: '',
     locationFa: '',
+    meeting: { kind: 'maybe' },
   },
   // Added 14 Dec 2026 at Farjad's request. PENDING from Farjad: the spelling
   // of the name (Persian and Latin), a photo, and Raham's consent before any
