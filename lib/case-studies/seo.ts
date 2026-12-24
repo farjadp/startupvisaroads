@@ -11,7 +11,7 @@
 //   one (the unit test feeds one in to prove it).
 // ============================================================================
 import type { Metadata } from 'next';
-import { ORGANIZATION_ID, SITE_URL, WEBSITE_ID, breadcrumbJsonLd, isReviewed, reviewedPageJsonLd, schemaLanguage, stripHtml } from '@/lib/seo';
+import { ORGANIZATION_ID, SITE_URL, WEBSITE_ID, articleAuthorJsonLd, breadcrumbJsonLd, defaultOgImage, isReviewed, reviewedPageJsonLd, schemaLanguage, stripHtml } from '@/lib/seo';
 
 export type CaseLocale = 'en' | 'fa';
 
@@ -104,6 +104,9 @@ export function caseArticleJsonLd(input: CaseJsonLdInput) {
     headline: a.title,
     description: stripHtml(a.description),
     url,
+    // The locale's branded share card (app/[locale]/opengraph-image.tsx):
+    // Article rich results need an image and cases have no cover of their own.
+    image: [defaultOgImage(a.locale)],
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${url}#webpage` },
     inLanguage: schemaLanguage(a.locale),
     datePublished: iso(a.publishedAt),
@@ -111,12 +114,7 @@ export function caseArticleJsonLd(input: CaseJsonLdInput) {
     ...(about ? { about } : {}),
     ...(a.officialUrl ? { citation: a.officialUrl } : {}),
     isPartOf: { '@id': WEBSITE_ID },
-    author: {
-      '@type': 'Organization',
-      '@id': `${SITE_URL}/#editorial-team-${a.locale}`,
-      name: a.locale === 'fa' ? 'تیم تحریریه ویزا رودز' : 'VisaRoads Editorial Team',
-      url: caseIndexUrl(a.locale),
-    },
+    author: articleAuthorJsonLd(),
     publisher: { '@id': ORGANIZATION_ID },
   };
 }

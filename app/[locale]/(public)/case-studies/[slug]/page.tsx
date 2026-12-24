@@ -8,6 +8,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
+import prisma from '@/lib/prisma';
 import JsonLd from '@/components/JsonLd';
 import CaseView from '@/components/case-studies/CaseView';
 import SrCaseView from '@/components/silk-road/cases/SrCaseView';
@@ -17,9 +18,15 @@ import { buildMetadata, clampDescription, faqJsonLd } from '@/lib/seo';
 import { findRedirectTarget, getPair, getPublished, listPublished, type CaseLocale } from '@/lib/case-studies/public';
 import { caseAlternates, caseArticleJsonLd, caseBreadcrumbJsonLd, caseReviewedPageJsonLd } from '@/lib/case-studies/seo';
 
-// Publishing and withdrawing do not call revalidatePath; render per request so
-// a withdrawal disappears on the next hit rather than after an ISR window.
-export const dynamic = 'force-dynamic';
+// ISR: crawlers get a cached page instead of a 1.5–15 s render under load.
+// Publishing and withdrawing do not call revalidatePath (and on Cloud Run it
+// would reach one instance only), so a withdrawal disappears within this
+// window, not on the next hit. Slugs render on first visit, none at build
+// (the Docker build has no database).
+export const revalidate = 300;
+export function generateStaticParams() {
+  return [];
+}
 
 type Args = { params: Promise<{ locale: string; slug: string }> };
 const asLocale = (l: string): CaseLocale => (l === 'fa' ? 'fa' : 'en');
@@ -54,6 +61,10 @@ export default async function CaseStudyPage({ params }: Args) {
   if (!c) {
     const target = await findRedirectTarget(locale, slug);
     if (target) permanentRedirect(target);
+    // Both lookups return null on a database error. Under ISR a 404 rendered
+    // then would replace a good cached page for the whole window; throwing
+    // instead keeps serving the stale copy until the database answers.
+    await prisma.$queryRaw`SELECT 1`;
     notFound();
   }
 

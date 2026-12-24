@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/navigation';
 import { Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
@@ -13,6 +14,13 @@ import { SrCategoryEn } from '@/components/silk-road/journal/SrJournalEn';
 import { renderCategoryV2 } from '@/components/silk-road/journal/SrCategoryArchive';
 
 export const revalidate = 600;
+
+// Without generateStaticParams a dynamic segment renders per request
+// (cache-control: no-store) despite `revalidate`. An empty list renders each
+// category on first visit and caches it (no database in the Docker build).
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -46,6 +54,7 @@ export default async function CategoryArchivePage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
 
   const isRtl = locale === 'fa';
 

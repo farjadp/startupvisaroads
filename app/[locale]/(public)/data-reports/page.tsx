@@ -27,6 +27,11 @@ import {
 
 // Publishing an article does not revalidate this path, so it renders per
 // request; the query is one indexed read.
+// Not ISR (checked 24 Dec 2026): under the [locale] layout this page would be
+// prerendered at build, where there is no database, so the copy each new
+// instance serves first after a deploy would list no reports (and be
+// noindex). generateStaticParams() => [] does not stop that for a page with
+// no dynamic segment of its own.
 export const dynamic = 'force-dynamic';
 
 type Args = { params: Promise<{ locale: string }> };

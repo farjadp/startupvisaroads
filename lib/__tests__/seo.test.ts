@@ -20,6 +20,8 @@ import {
   clampDescription,
   isReviewed,
   reviewedPageJsonLd,
+  articleAuthorJsonLd,
+  editorialByline,
 } from '../seo';
 
 describe('buildAlternates', () => {
@@ -217,11 +219,12 @@ describe('schema identity and localization', () => {
 
     expect(article['@id']).toBe(`${url}#article`);
     expect(article.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': `${url}#webpage` });
+    // No named writer: the author is the Organization node itself, named exactly "VisaRoads".
     expect(article.author).toEqual({
       '@type': 'Organization',
-      '@id': `${SITE_URL}/#editorial-team-fa`,
-      name: 'تیم تحریریه استارتاپ ویزا رودز',
-      url: `${SITE_URL}/fa/blog`,
+      '@id': `${SITE_URL}/#organization`,
+      name: 'VisaRoads',
+      url: SITE_URL,
     });
     expect(article).not.toHaveProperty('reviewedBy');
     expect(article.publisher).toEqual({ '@id': `${SITE_URL}/#organization` });
@@ -296,5 +299,31 @@ describe('article review credit', () => {
     expect(page['@id']).toBe('https://visaroads.com/en/blog/x#webpage');
     expect(page.reviewedBy.name).toBe('Roya Jahanbin');
     expect((reviewedPageJsonLd('https://visaroads.com/fa/blog/y', 'fa') as { reviewedBy: { name: string } }).reviewedBy.name).toBe('رویا جهان‌بین');
+  });
+});
+
+describe('article author', () => {
+  it('is a Person only when a writer with a profile page is given', () => {
+    expect(articleAuthorJsonLd({ name: 'Writer', url: `${SITE_URL}/fa/blog/author/writer` })).toEqual({
+      '@type': 'Person',
+      name: 'Writer',
+      url: `${SITE_URL}/fa/blog/author/writer`,
+    });
+    expect(articleAuthorJsonLd(null)).toMatchObject({ '@type': 'Organization', name: 'VisaRoads' });
+  });
+
+  it('keeps the visible byline on the same brand as the JSON-LD author', () => {
+    expect(editorialByline('fa')).toBe('تیم تحریریه VisaRoads');
+    expect(editorialByline('en')).toBe('VisaRoads editorial team');
+    expect(editorialByline('fa')).toContain(articleAuthorJsonLd().name);
+  });
+
+  it('uses the Person on a BlogPosting when given', () => {
+    const ld = articleJsonLd({
+      title: 't', description: 'd', url: `${SITE_URL}/en/blog/x`,
+      datePublished: '2026-01-01', dateModified: '2026-01-02', locale: 'en',
+      author: { name: 'Writer', url: `${SITE_URL}/en/team` },
+    }) as any;
+    expect(ld.author['@type']).toBe('Person');
   });
 });

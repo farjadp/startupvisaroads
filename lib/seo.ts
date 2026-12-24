@@ -376,6 +376,8 @@ interface ArticleJsonLdInput {
   locale: string;
   section?: string;
   tags?: string[];
+  /** A named writer with a profile page; omitted → the Organization. */
+  author?: ArticleAuthor | null;
 }
 
 export function articleJsonLd(a: ArticleJsonLdInput) {
@@ -394,14 +396,34 @@ export function articleJsonLd(a: ArticleJsonLdInput) {
     inLanguage: schemaLanguage(a.locale),
     ...(a.section ? { articleSection: a.section } : {}),
     ...(a.tags && a.tags.length ? { keywords: a.tags.join(', ') } : {}),
-    author: {
-      '@type': 'Organization',
-      '@id': `${SITE_URL}/#editorial-team-${a.locale === 'fa' ? 'fa' : 'en'}`,
-      name: a.locale === 'fa' ? 'تیم تحریریه استارتاپ ویزا رودز' : 'VisaRoads Editorial Team',
-      url: `${SITE_URL}/${a.locale === 'fa' ? 'fa' : 'en'}/blog`,
-    },
+    author: articleAuthorJsonLd(a.author),
     publisher: { '@id': ORGANIZATION_ID },
   };
+}
+
+/** A named writer with a profile page on the site. */
+export type ArticleAuthor = { name: string; url: string };
+
+/**
+ * `author` for Article / BlogPosting JSON-LD. A Person only when the writer
+ * has a profile page; otherwise the Organization itself, named exactly as the
+ * Organization node so Google reads one entity. Today no article or case has
+ * a named writer (the one profile, /fa/blog/author/roya-jahanbin, is the
+ * reviewer, carried as reviewedBy), so callers pass nothing.
+ */
+export function articleAuthorJsonLd(author?: ArticleAuthor | null) {
+  if (author) return { '@type': 'Person', name: author.name, url: author.url };
+  return { '@type': 'Organization', '@id': ORGANIZATION_ID, name: SITE_NAME, url: SITE_URL };
+}
+
+/** The visible byline when there is no named writer; matches articleAuthorJsonLd(). */
+export const EDITORIAL_BYLINE: Record<'en' | 'fa', string> = {
+  en: `${SITE_NAME} editorial team`,
+  fa: `تیم تحریریه ${SITE_NAME}`,
+};
+
+export function editorialByline(locale: string): string {
+  return EDITORIAL_BYLINE[locale === 'fa' ? 'fa' : 'en'];
 }
 
 /**

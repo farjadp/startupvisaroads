@@ -8,7 +8,7 @@ import * as cheerio from 'cheerio';
 import { Link } from '@/navigation';
 import JsonLd from '@/components/JsonLd';
 import { sanitizeHtml } from '@/lib/sanitize';
-import { SITE_URL, articleJsonLd, breadcrumbJsonLd, buildMetadata, clampDescription, faqJsonLd, isDataImageUrl, isReviewed, reviewedPageJsonLd, selfLocalizedAlternates } from '@/lib/seo';
+import { SITE_URL, articleJsonLd, editorialByline, breadcrumbJsonLd, buildMetadata, clampDescription, faqJsonLd, isDataImageUrl, isReviewed, reviewedPageJsonLd, selfLocalizedAlternates } from '@/lib/seo';
 import { REVIEWER } from '@/content/contact';
 import { blogType } from '@/lib/fa/blog-type';
 import SuvStatusNotice from '@/components/SuvStatusNotice';
@@ -168,7 +168,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
     publishedOn: 'تاریخ انتشار',
     updatedOn: 'آخرین به‌روزرسانی',
     byline: 'نویسنده',
-    author: 'تیم تحریریه استارتاپ ویزا رودز',
+    author: editorialByline('fa'),
     readingTime: 'زمان مطالعه',
     level: 'سطح مقاله',
     suitableFor: 'مناسب برای',
@@ -192,7 +192,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
     publishedOn: 'Published',
     updatedOn: 'Updated',
     byline: 'By',
-    author: 'VisaRoads Editorial Team',
+    author: editorialByline('en'),
     readingTime: 'Reading Time',
     level: 'Article Level',
     suitableFor: 'Suitable For',
