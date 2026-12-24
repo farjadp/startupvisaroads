@@ -65,7 +65,7 @@ describe('curated days', () => {
   it('knows every window start as ours, and tells working days apart from closed ones', () => {
     const offered = offerableSlots(rules, NOW);
     expect(generateSlots(rules, NOW, []).every((s) => offered.some((o) => o.start === s.start))).toBe(true);
-    expect(workingWindows(rules, NOW).length).toBe(3 * (rules.maxDays + 1));
+    expect(workingWindows(rules, NOW).length).toBe(4 * (rules.maxDays + 1));
   });
 
   it('leaves the old hours alone without curated rules', () => {
@@ -94,6 +94,11 @@ describe('who attends, by window', () => {
   });
   it('evening: Farjad and Mohsen; the others may join', () => {
     expect(ids(whoAttends(at('22:00'), crew))).toEqual({ sure: ['farjad', 'mohsen'], maybe: ['meysam', 'hamid', 'mohammadali', 'hadi'] });
+  });
+  it('the hour after midnight belongs to the evening team', () => {
+    expect(windowAt(at('00:00'))?.id).toBe('late');
+    expect(ids(whoAttends(at('00:30'), crew)).sure).toEqual(['farjad', 'mohsen']);
+    expect(windowAt(at('01:00'))).toBeNull();
   });
   it('outside the windows, each person\'s own hours decide', () => {
     expect(windowAt(at('17:30'))).toBeNull();
