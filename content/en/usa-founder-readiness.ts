@@ -82,6 +82,12 @@ export const page: FaPage = {
       a: 'You can, but while the restriction stands and you hold no second citizenship, a US petition cannot proceed to a visa. We go through that plainly before anything starts.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Employment-based immigration: first preference (EB-1)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1' },
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+  ],
+
   closing: [
     { label: 'US readiness assessment', href: '/usa/assessment' },
     { label: 'Why good petitions fail', href: '/usa/why-petitions-fail' },

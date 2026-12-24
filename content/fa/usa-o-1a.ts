@@ -132,6 +132,13 @@ export const page: FaPage = {
       a: 'اگر سه معیار محکم آماده باشد، آماده کردن پرونده چند هفته تا چند ماه طول می‌کشد و USCIS با پردازش سریع (premium processing) ظرف ۱۵ روز کاری تصمیم می‌گیرد. اگر معیارها هنوز ساخته نشده، ۹ تا ۱۲ ماه برای ساختن شواهد واقع‌بینانه است.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Form I-129, Petition for a Nonimmigrant Worker', url: 'https://www.uscis.gov/i-129' },
+    { label: 'USCIS — How do I request premium processing?', url: 'https://www.uscis.gov/forms/all-forms/how-do-i-request-premium-processing' },
+    { label: 'eCFR — 8 CFR 214.2 (special requirements for nonimmigrant classes, incl. E and O)', url: 'https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2' },
+  ],
+
   closing: [
     { label: 'ارزیابی آمادگی آمریکا', href: '/usa/assessment' },
     { label: 'مقایسه‌ی همه‌ی مسیرهای آمریکا', href: '/usa' },

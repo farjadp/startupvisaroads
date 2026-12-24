@@ -34,7 +34,7 @@ import { flagForLocale } from '@/lib/fa/flags';
 import { enGuideJsonLd } from '@/components/guide/EnGuideLayout';
 import { guideCopy, type GuideLocale } from '@/content/silk-road/guide';
 import { RULES } from '@/lib/fa/programmes';
-import { srFlagFor, SR_ROUTE_THEME, gallerySlot, ghostTarget, isClosed, offersSelfCheck, shortLabel, stampLabel } from '@/lib/silk-road/guide';
+import { srFlagFor, SR_ROUTE_THEME, gallerySlot, ghostTarget, isClosed, midGuideIndex, offersSelfCheck, shortLabel, stampLabel } from '@/lib/silk-road/guide';
 import { RouteProvider, RouteRail } from '@/components/route/RouteProgress';
 import type { FlagCode as RouteFlag } from '@/components/route/flags';
 import Eligibility from '@/components/fa/Eligibility';
@@ -49,6 +49,7 @@ import { SR_ROUTE_LABELS as LABELS, SR_ROUTE_LABELS_EN as LABELS_EN, navStatusFo
 import { SR_GREY_REMAP } from './remap';
 import { SR_LTR_LEADING } from '../ltr-leading';
 import SrGuideClosing from './SrGuideClosing';
+import SrMidGuideCta from './SrMidGuideCta';
 import SrToolCard from '../tools/SrToolCard';
 import { guideCard, requirementsIndex } from '@/lib/silk-road/tool-map';
 import { checkRouteFor } from '@/lib/fa/tools-data';
@@ -94,6 +95,8 @@ export default function SrGuideLayout({
     ...(page.faqs.length > 0 ? [{ id: 'faq', label: c.faq.rail }] : []),
   ];
   const visual = page.sections.some((s) => s.lead || s.widget);
+  // The booking band after the middle stop.
+  const midAt = midGuideIndex(page.sections.length);
   // English keeps numbered bullets as a list, so its ghost goes only to a steps visual.
   const enSteps = page.sections.findIndex((s) => s.lead?.type === 'steps');
   const ghost = overview ? overview.id : en ? (stopped || enSteps < 0 ? null : `s${enSteps + 1}`) : ghostTarget(page);
@@ -166,6 +169,7 @@ export default function SrGuideLayout({
                   </figcaption>
                 </figure>
               )}
+              {i === midAt && <SrMidGuideCta path={page.path} locale={locale} />}
             </React.Fragment>
           );
         })}

@@ -408,6 +408,12 @@ export const page: FaPage = {
   ],
 
   videos: ['yKUnvR4dTbE', 'aDAvrHfP3LI'],
+  sources: [
+    { label: 'Türkiye Tech Visa (Ministry of Industry and Technology)', url: 'https://turkiyetechvisa.gov.tr/' },
+    { label: 'Türkiye Tech Visa — Start-up track', url: 'https://turkiyetechvisa.gov.tr/en/start-up' },
+    { label: 'Ministry of Labour and Social Security — Work permit evaluation criteria', url: 'https://calismaizni.csgb.gov.tr/calisma-izni/-calisma-izni-degerlendirme-kriterleri/' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با دانمارک', href: '/europe/denmark' },

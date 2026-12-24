@@ -434,6 +434,15 @@ export const page: FaPage = {
   ],
 
   videos: ['WG9QFxaw0tI', 'cXAWOW-Wdco'],
+  sources: [
+    { label: 'IND — Residence permit for a start-up', url: 'https://ind.nl/en/residence-permits/work/start-up' },
+    { label: 'IND — Residence permit for a self-employed person', url: 'https://ind.nl/en/residence-permits/work/residence-permit-self-employed-person' },
+    { label: 'IND — Required amounts and income requirements', url: 'https://ind.nl/en/required-amounts-income-requirements' },
+    { label: 'IND — Fees: costs of an application', url: 'https://ind.nl/en/fees-costs-of-an-application' },
+    { label: 'RVO — Residence permit for foreign start-ups', url: 'https://english.rvo.nl/topics/residence-permit-foreign-startups' },
+    { label: 'RVO — Facilitator for start-ups', url: 'https://english.rvo.nl/topics/residence-permit-foreign-startups/facilitator-startups' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با دانمارک', href: '/europe/denmark' },

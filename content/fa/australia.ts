@@ -430,6 +430,13 @@ export const page: FaPage = {
     { heading: 'دعوت‌نامه، اولویت‌ها و شواهد — با جزئیات', faqs: DEEP_DIVE_FAQS },
   ],
 
+  sources: [
+    { label: 'Department of Home Affairs — National Innovation visa (subclass 858)', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/national-innovation-visa-858' },
+    { label: 'Department of Home Affairs — National Innovation visa', url: 'https://immi.homeaffairs.gov.au/visas/working-in-australia/visas-for-innovation/national-innovation-visa' },
+    { label: 'Department of Home Affairs — National Innovation visa: priorities', url: 'https://immi.homeaffairs.gov.au/visas/working-in-australia/visas-for-innovation/national-innovation-visa/priorities' },
+    { label: 'Department of Home Affairs — National Innovation visa: current invitation round', url: 'https://immi.homeaffairs.gov.au/visas/working-in-australia/visas-for-innovation/national-innovation-visa/current-invitation-round' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'اگر پژوهشگرید: EB-2 NIW آمریکا', href: '/usa-eb2-niw' },

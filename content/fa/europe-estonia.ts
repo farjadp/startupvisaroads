@@ -430,6 +430,15 @@ export const page: FaPage = {
   ],
 
   videos: ['cXAWOW-Wdco', 'WG9QFxaw0tI'],
+  sources: [
+    { label: 'Police and Border Guard Board — Residence permit for start-up entrepreneurs', url: 'https://www.politsei.ee/en/instructions/residence-permit-for-business/for-start-up-entrepreneurs' },
+    { label: 'Police and Border Guard Board — State fees: residence permit and right of residence', url: 'https://www.politsei.ee/en/instructions/state-fee-amounts/residence-permit-and-rights-of-residence' },
+    { label: 'Police and Border Guard Board — Long-term resident\'s residence permit', url: 'https://www.politsei.ee/en/instructions/residence-permit-for-a-permanent-resident/long-term-resident-s-residence-permit' },
+    { label: 'Police and Border Guard Board — Estonian citizenship for an adult', url: 'https://www.politsei.ee/en/instructions/estonian-citizenship-for-an-adult' },
+    { label: 'Riigi Teataja — 2026 State Budget Act (subsistence level)', url: 'https://www.riigiteataja.ee/akt/118122025022' },
+    { label: 'Startup Estonia — Startup visa', url: 'https://startupestonia.ee/startup-visa/' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با دانمارک', href: '/europe/denmark' },

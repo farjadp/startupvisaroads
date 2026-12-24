@@ -529,6 +529,13 @@ export const page: FaPage = {
     { heading: 'ENISA، مهلت‌ها، خانواده و تمدید — با جزئیات', faqs: DEEP_DIVE_FAQS },
   ],
 
+  sources: [
+    { label: 'BOE — Ley 14/2013 (consolidated text)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-10074' },
+    { label: 'Ministerio de Inclusión (UGE) — Emprendedores', url: 'https://www.inclusion.gob.es/web/unidadgrandesempresas/emprendedores' },
+    { label: 'Oficina Nacional de Emprendimiento — Application for an entrepreneur visa', url: 'https://one.gob.es/en/procedures/application-entrepreneur-visa' },
+    { label: 'Consulate General of Spain in London — Entrepreneur visa', url: 'https://www.exteriores.gob.es/Consulados/londres/en/ServiciosConsulares/Paginas/Consular/Visado-para-emprendedor.aspx' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با ایتالیا', href: '/europe/italy' },

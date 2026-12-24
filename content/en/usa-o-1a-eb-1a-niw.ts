@@ -78,6 +78,14 @@ export const page: FaPage = {
       a: 'Not as standalone requirements. For a founder, investment, revenue, customers and expert support help show you are well positioned, and a real business plan is needed.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Employment-based immigration: first preference (EB-1)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1' },
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+    { label: 'USCIS Policy Manual — Volume 6, Part F, Chapter 2 (extraordinary ability)', url: 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-2' },
+    { label: 'USCIS Policy Manual — Volume 6, Part F, Chapter 5 (advanced degree or exceptional ability, NIW)', url: 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-5' },
+  ],
+
   closing: [
     { label: 'US readiness assessment', href: '/usa/assessment' },
     { label: 'EB-2 NIW guide', href: '/usa/eb2-niw' },
