@@ -141,6 +141,11 @@ export function applyCitations(
   const dropped: string[] = [];
   const position = new Map(used.map((ref, i) => [ref, i + 1]));
 
+  // A marker the model wrapped in a link (<a href="…">[S1]</a>) would become
+  // a link inside a link; the parser splits those, leaving an empty external
+  // <a><sup></sup></a> before the citation (60 empty links, audit 24 Dec 2026).
+  // The [n] link already leads to the source, so the outer link goes.
+  html = html.replace(/<a\b[^>]*>\s*(\[S\d{1,2}\])\s*<\/a>/g, '$1');
   let out = html.replace(/\s*\[(S\d{1,2})\]/g, (_whole, ref: string) => {
     const n = position.get(ref);
     if (!n) {

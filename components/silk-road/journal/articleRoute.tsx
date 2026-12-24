@@ -19,6 +19,8 @@ import { ROUTES_V2 } from '@/lib/routes-v2';
 import { SITE_URL } from '@/lib/seo';
 import { buildAtlas } from '@/lib/silk-road/atlas';
 import { normaliseBody } from '@/lib/silk-road/article-body';
+import { repairArticleHtml } from '@/lib/autopilot/article-repair';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { toolCardHtml, toolForArticle, withToolCard } from '@/lib/silk-road/tool-map';
 import { checkRouteFor } from '@/lib/fa/tools-data';
 import { toolCardCopy, toolsCommon } from '@/content/fa/tools';
@@ -67,6 +69,10 @@ export async function renderArticleV2({
   /** `en`: /en/blog/[slug] (siteV2TemplateFor('en', 'blog')). */
   locale?: 'fa' | 'en';
 }): Promise<React.ReactElement> {
+  // Render-time repairs of stored bodies (Key note label, empty links, raw
+  // Markdown, redirected/dead links, brand slips); the database is not touched.
+  // Re-sanitised: the repair builds HTML from article text.
+  safeContent = sanitizeHtml(repairArticleHtml(safeContent, { locale }));
   if (locale === 'en') return renderEnglish({ article, safeContent, structuredData, reviewed, quickFacts, readingTime, keyTakeaway, faqs, suv, service });
   const normalised = normaliseBody(safeContent);
   const guide = guideFromLinks(article.internalLinks, buildAtlas());
