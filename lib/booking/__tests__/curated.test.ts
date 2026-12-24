@@ -25,6 +25,15 @@ describe('curated days', () => {
     expect(ideaRules({}).curated).toBeUndefined();
   });
 
+  it('stays open on Canadian holidays; only BOOKING_HOLIDAYS closes a day', () => {
+    expect(readRules({}).closed).toEqual([]);
+    expect(readRules({ BOOKING_HOLIDAYS: '2027-01-05' }).closed).toEqual(['2027-01-05']);
+    expect(readRules({ BOOKING_CURATED: '0' }).closed).toContain('2026-12-25');
+    expect(ideaRules({}).closed).toContain('2026-12-25');
+    const days = new Set(generateSlots({ ...readRules({}), noticeHours: 0 }, NOW, []).map((s) => dateKeyIn(Date.parse(s.start), 'Asia/Tehran')));
+    expect(days.has('2026-12-25') && days.has('2027-01-01')).toBe(true);
+  });
+
   it('offers one to four times a day, every one inside a team window, mostly three or four', () => {
     const slots = generateSlots(rules, NOW, []);
     const counts = [...byDay(slots).values()];

@@ -15,7 +15,7 @@
 //            shows Google's own appointment frame, as before (template 08).
 // Server only (reads env; the signing-key check uses node:crypto via ./token).
 // ============================================================================
-import { closedDates } from './holidays';
+import { closedDates, extraClosedDates } from './holidays';
 import { hasSigningKey } from './token';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
 import { TEAM_WINDOWS, TEAM_ZONE } from './team-windows';
@@ -124,6 +124,8 @@ export function readRules(env: Env = process.env): Rules {
   if (env.BOOKING_CURATED !== '0') {
     r.curated = { zone: TEAM_ZONE, windows: TEAM_WINDOWS.map(({ from, to }) => ({ from, to })), seed: env.BOOKING_SLOT_SEED?.trim() || 'visaroads' };
     if (!days?.length) r.days = [0, 1, 2, 3, 4, 5, 6];
+    // The team works through Canada's holidays (Farjad, 24 Dec 2026): only BOOKING_HOLIDAYS closes a curated day.
+    r.closed = extraClosedDates(env);
   }
   return r;
 }
@@ -134,7 +136,7 @@ export function readRules(env: Env = process.env): Rules {
  * holidays, buffer, notice and window follow the shared rules above.
  */
 export function ideaRules(env: Env = process.env): Rules {
-  return { ...readRules(env), curated: undefined, zone: 'America/Toronto', days: [0, 1, 2, 3, 4, 5, 6], open: 10 * 60, close: 15 * 60, durationMin: 30, stepMin: 30, perDay: 2 };
+  return { ...readRules(env), curated: undefined, closed: closedDates(new Date(), env), zone: 'America/Toronto', days: [0, 1, 2, 3, 4, 5, 6], open: 10 * 60, close: 15 * 60, durationMin: 30, stepMin: 30, perDay: 2 };
 }
 
 /** Which calendar answers: the real bridge, the in-memory mock, or none (Google's frame). */
