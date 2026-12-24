@@ -22,7 +22,7 @@ describe('team profiles from admin', () => {
     const sure = applyProfile(hadi, { memberId: 'hadi', ...empty, meetingKind: 'sure', meetingZone: 'Asia/Tehran', meetingFrom: 9, meetingTo: 18 });
     expect(sure.meeting).toEqual({ kind: 'sure', zone: 'Asia/Tehran', from: 9, to: 18 });
     // 10:00 Tehran = 06:30 UTC: Hadi is now sure.
-    expect(whoAttends(Date.parse('2027-01-12T06:30:00Z'), [toAttendee(sure)]).sure.map((x) => x.id)).toEqual(['hadi']);
+    expect(whoAttends(Date.parse('2027-01-12T06:30:00Z'), [toAttendee(sure)], []).sure.map((x) => x.id)).toEqual(['hadi']);
   });
 
   it('rejects a link that is not a LinkedIn profile', () => {

@@ -18,9 +18,20 @@
 import { closedDates } from './holidays';
 import { hasSigningKey } from './token';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
+import { TEAM_WINDOWS, TEAM_ZONE } from './team-windows';
 
 export type Env = Record<string, string | undefined>;
 export type BookingMode = 'bridge' | 'mock' | 'off';
+
+/** Curated days: a few random times a day inside the team's windows (lib/booking/team-windows.ts). */
+export type Curated = {
+  /** Zone the windows are written in (Iran). */
+  zone: string;
+  /** Minutes after midnight in `zone`; a meeting must end by `to`. */
+  windows: { from: number; to: number }[];
+  /** Mixed into the daily draw; BOOKING_SLOT_SEED changes every day's picks. Not a secret. */
+  seed: string;
+};
 
 export type Rules = {
   /** IANA zone the working hours are written in. DEFAULT America/Toronto. */
@@ -44,6 +55,8 @@ export type Rules = {
   maxDays: number;
   /** Most meetings of this kind on one day (in `zone`). Unset: no such limit. */
   perDay?: number;
+  /** When set, the free session offers a few random times a day inside the team's windows. */
+  curated?: Curated;
 };
 
 export const DEFAULT_RULES: Rules = {
@@ -107,6 +120,11 @@ export function readRules(env: Env = process.env): Rules {
   r.noticeHours = int(env.BOOKING_NOTICE_HOURS, r.noticeHours, 0, 24 * 14);
   r.maxDays = int(env.BOOKING_MAX_DAYS, r.maxDays, 1, 90);
   r.closed = closedDates(new Date(), env);
+  // Curated days (Farjad, 24 Dec 2026): on unless BOOKING_CURATED=0, which brings back BOOKING_HOURS.
+  if (env.BOOKING_CURATED !== '0') {
+    r.curated = { zone: TEAM_ZONE, windows: TEAM_WINDOWS.map(({ from, to }) => ({ from, to })), seed: env.BOOKING_SLOT_SEED?.trim() || 'visaroads' };
+    if (!days?.length) r.days = [0, 1, 2, 3, 4, 5, 6];
+  }
   return r;
 }
 
@@ -116,7 +134,7 @@ export function readRules(env: Env = process.env): Rules {
  * holidays, buffer, notice and window follow the shared rules above.
  */
 export function ideaRules(env: Env = process.env): Rules {
-  return { ...readRules(env), zone: 'America/Toronto', days: [0, 1, 2, 3, 4, 5, 6], open: 10 * 60, close: 15 * 60, durationMin: 30, stepMin: 30, perDay: 2 };
+  return { ...readRules(env), curated: undefined, zone: 'America/Toronto', days: [0, 1, 2, 3, 4, 5, 6], open: 10 * 60, close: 15 * 60, durationMin: 30, stepMin: 30, perDay: 2 };
 }
 
 /** Which calendar answers: the real bridge, the in-memory mock, or none (Google's frame). */

@@ -17,17 +17,17 @@ describe('who attends a booking slot', () => {
   });
 
   it('2 a.m. Toronto (10:30 Tehran): Mohsen sure, Farjad absent', () => {
-    const { sure } = whoAttends(Date.parse('2027-01-12T07:00:00Z'), crew);
+    const { sure } = whoAttends(Date.parse('2027-01-12T07:00:00Z'), crew, []);
     expect(ids(sure)).toEqual(['mohsen']);
   });
 
   it('a Toronto afternoon that is still evening in Finland: both sure', () => {
-    const { sure } = whoAttends(Date.parse('2027-01-12T15:00:00Z'), crew);
+    const { sure } = whoAttends(Date.parse('2027-01-12T15:00:00Z'), crew, []);
     expect(ids(sure)).toEqual(['farjad', 'mohsen']);
   });
 
   it('lists only mentors marked maybe; never Iman or Raham', () => {
-    const { maybe } = whoAttends(Date.parse('2027-01-12T15:00:00Z'), crew);
+    const { maybe } = whoAttends(Date.parse('2027-01-12T15:00:00Z'), crew, []);
     expect(ids(maybe)).toEqual(['meysam', 'hamid', 'mohammadali', 'hadi']);
   });
 });
