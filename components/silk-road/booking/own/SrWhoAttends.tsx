@@ -51,7 +51,7 @@ export default function SrWhoAttends({ t, crew }: { t: number; crew?: Attendee[]
                   {m.linkedin && (
                     <a href={m.linkedin} target="_blank" rel="noopener noreferrer" className="w-fit text-[12.5px] font-bold text-sr-mulberry underline decoration-sr-saffron underline-offset-4">
                       {C.linkedin}
-                      <span className="sr-only"> ({name(m)}, {copy.newWindow})</span>
+                      <span className="sr-only"> {name(m)} {copy.newWindow}</span>
                     </a>
                   )}
                 </div>
@@ -72,7 +72,7 @@ export default function SrWhoAttends({ t, crew }: { t: number; crew?: Attendee[]
                   {m.linkedin ? (
                     <a href={m.linkedin} target="_blank" rel="noopener noreferrer" className="text-[13px] font-bold text-sr-mulberry-ink underline decoration-sr-saffron/60 underline-offset-4">
                       {name(m)}
-                      <span className="sr-only"> ({C.linkedin}, {copy.newWindow})</span>
+                      <span className="sr-only"> {C.linkedin} {copy.newWindow}</span>
                     </a>
                   ) : (
                     <span className="text-[13px] font-bold text-sr-mulberry-ink">{name(m)}</span>
