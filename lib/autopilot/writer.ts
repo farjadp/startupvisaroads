@@ -18,6 +18,7 @@ import { officialSourcePromptForBrief } from './official-sources';
 import { PILLAR_READER, classifyPillar, pillarForToday, pillarTag, pillarsByNeed } from './pillars';
 import { decidePlannedPublication, enforceLinks, sameSubject, wordCountHtml } from './text';
 import { applyCitations, buildEvidence, figureContexts, gateFigures, officialEvidenceCitations, recordEvidenceUse, type Evidence } from './evidence';
+import { repairArticleHtml } from './article-repair';
 import { classify, seedTags } from './diversity';
 import { closestOwnArticle, qualityVerdict, type OwnArticle } from './quality';
 import { ownCorpus } from './own-corpus';
@@ -213,7 +214,7 @@ async function writeOne(brief: Brief, inv: Inventory, opts: RunOpts, result: Gen
     }
 
     const cited = applyCitations(body, evidence.pack, inv.locale);
-    body = cited.html;
+    body = repairArticleHtml(cited.html, { locale: inv.locale });
     if (cited.dropped.length) console.warn(`autopilot/writer: dropped citation markers naming nothing: ${cited.dropped.join(', ')}`);
 
     // "The number": the article's own key figure drawn in code, after the

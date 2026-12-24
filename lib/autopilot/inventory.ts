@@ -155,7 +155,7 @@ export const FA_SITE_PAGES: FaPage[] = [
 ];
 
 /** Facts about us the writer may state. Nothing else about us may be claimed. */
-export const BRAND_FACTS = `VisaRoads (visaroads.com) is a product of Ashavid, based in Toronto, Ontario. We are not lawyers or licensed immigration consultants; we are exited founders, investment bankers and grant-committee members who build the business side of a case: business plans, financial models, pitch decks, founder mentorship, and a free Express Entry diagnostic tool. Our journal serves anyone planning a move — professionals, students, families and business owners — many of them Persian-speaking.`;
+export const BRAND_FACTS = `VisaRoads (visaroads.com) is run by VisaRoads Inc., an Ontario company owned by Ashavid Inc. The brand is always the one word VisaRoads, in Latin script in every language. We are not lawyers or licensed immigration consultants; we are exited founders, investment bankers and grant-committee members who build the business side of a case: business plans, financial models, pitch decks, founder mentorship, and a free Express Entry diagnostic tool. Our journal serves anyone planning a move — professionals, students, families and business owners — many of them Persian-speaking.`;
 
 /** How long a backlog topic that ended up as a DRAFT stays out of the planner's hands. */
 const HELD_TOPIC_DAYS = 30;
