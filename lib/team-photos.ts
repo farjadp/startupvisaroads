@@ -11,6 +11,7 @@
 // ============================================================================
 import prisma from '@/lib/prisma';
 import { TEAM_MEMBERS, type TeamMember } from '@/content/team';
+import { applyProfile, type ProfileRow } from '@/lib/team-profiles';
 
 export type TeamPhotoKind = 'portrait' | 'moment';
 export const TEAM_PHOTO_KINDS: readonly TeamPhotoKind[] = ['portrait', 'moment'];
@@ -56,9 +57,27 @@ export async function getMoments(n = 8): Promise<Moment[]> {
   return [...db, ...STATIC_MOMENTS].slice(0, n);
 }
 
-/** Team members with each one's photo replaced by their newest admin portrait, if any. */
+async function profiles(): Promise<Map<string, ProfileRow>> {
+  try {
+    const list = await prisma.teamProfile.findMany();
+    return new Map(list.map((p) => [p.memberId, p]));
+  } catch (e) {
+    console.error('team-profiles: read failed', e);
+    return new Map();
+  }
+}
+
+/**
+ * Team members with the admin profile (name, role, LinkedIn, attendance)
+ * laid over content/team.ts, and each one's photo replaced by their newest
+ * admin portrait, if any.
+ */
 export async function getTeamWithPhotos(): Promise<TeamMember[]> {
+  const [portraits, byProfile] = await Promise.all([rows('portrait'), profiles()]);
   const byMember = new Map<string, string>();
-  for (const r of await rows('portrait')) if (!byMember.has(r.memberId)) byMember.set(r.memberId, r.url);
-  return TEAM_MEMBERS.map((m) => (byMember.has(m.id) ? { ...m, photo: byMember.get(m.id) } : m));
+  for (const r of portraits) if (!byMember.has(r.memberId)) byMember.set(r.memberId, r.url);
+  return TEAM_MEMBERS.map((base) => {
+    const m = applyProfile(base, byProfile.get(base.id));
+    return byMember.has(m.id) ? { ...m, photo: byMember.get(m.id) } : m;
+  });
 }

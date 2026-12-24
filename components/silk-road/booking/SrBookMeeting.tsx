@@ -34,6 +34,7 @@ import SrBookingChannels from './SrBookingChannels';
 import SrOwnBooking from './own/SrOwnBooking';
 import SrMomentsStrip from './SrMomentsStrip';
 import type { Moment } from '@/lib/team-photos';
+import type { Attendee } from '@/lib/booking/attendance';
 import { BOOKING_PHOTO } from '@/lib/booking/photo';
 import { bookingMode, readRules, retentionMonths } from '@/lib/booking/config';
 import * as FA_OPTIONS from '@/content/fa/booking-options';
@@ -50,12 +51,15 @@ export default function SrBookMeeting({
   image,
   photos: allPhotos = [],
   locale = 'fa',
+  crew,
 }: {
   title: string;
   description: string;
   image: string;
   photos?: Moment[];
   locale?: 'fa' | 'en';
+  /** Team for «who attends» under the chosen time. */
+  crew?: Attendee[];
 }) {
   const en = locale === 'en';
   const photos = en ? momentsForEn(allPhotos) : allPhotos;
@@ -105,6 +109,7 @@ export default function SrBookMeeting({
       create={createBookingAction}
       view={viewBookingAction}
       cancel={cancelBookingAction}
+      crew={crew}
     />
   );
   const own = bookingMode() !== 'off';

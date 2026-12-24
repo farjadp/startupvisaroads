@@ -55,6 +55,8 @@ const NOT_LINK_TARGETS: readonly string[] = [
   // Legal pages (template 24): linked from the footer, never from article prose.
   '/privacy',
   '/terms',
+  // The memorial for Dey 1404 (noindex): reached from the band on 17–20 Dey, never from articles.
+  '/yad',
   // v2 only (spec tools.md): the tools section is linked from articles by the tool card, not by the writer.
   ...TOOL_PATHS,
   // v2 only (specs 17, 18): 404 while the switch is off; adding the library to the writer is a later decision.

@@ -58,6 +58,12 @@ export const flow = {
     zoneLine: 'زمان‌ها به وقت',
     nowThere: (t: string) => `اکنون ${t}`,
     zoneChange: 'تغییر',
+    /** «Who attends» under the chosen time (lib/booking/attendance.ts). */
+    attendTitle: 'چه کسانی در جلسه‌اند',
+    attendSure: 'حضورشان قطعی است',
+    attendMaybe: 'ممکن است به جلسه بپیوندند',
+    attendNote: 'بسته به مسیر و موضوع شما، یکی از این منتورها هم ممکن است بیاید.',
+    linkedin: 'لینکدین',
     prevWeek: 'هفته‌ی قبل',
     nextWeek: 'هفته‌ی بعد',
     weekRange: (a: string, b: string) => `${a} تا ${b}`,

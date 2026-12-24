@@ -176,7 +176,7 @@ describe('/en/book-meeting behind its v2 template switch', () => {
     const connection = vi.fn(async () => {});
     vi.doMock('next/server', () => ({ connection }));
     vi.doMock('@/navigation', () => ({ Link: () => null }));
-    vi.doMock('@/lib/team-photos', () => ({ getMoments: async () => [] }));
+    vi.doMock('@/lib/team-photos', () => ({ getMoments: async () => [], getTeamWithPhotos: async () => [] }));
     const SrBookMeeting = vi.fn(() => null);
     vi.doMock('@/components/silk-road/booking/SrBookMeeting', () => ({ default: SrBookMeeting }));
     const prev = process.env.NEXT_PUBLIC_SITE_V2_LOCALES;

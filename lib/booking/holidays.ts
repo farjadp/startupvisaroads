@@ -79,3 +79,8 @@ export function closedDates(now: Date, env: Record<string, string | undefined> =
   const all = new Set([...ontarioHolidays(y), ...ontarioHolidays(y + 1), ...list(env.BOOKING_HOLIDAYS)]);
   return [...all].filter((d) => !open.has(d)).sort();
 }
+
+/** Only the dates BOOKING_HOLIDAYS closes by hand (curated days ignore statutory holidays). */
+export function extraClosedDates(env: Record<string, string | undefined> = process.env): string[] {
+  return [...new Set(list(env.BOOKING_HOLIDAYS))].sort();
+}

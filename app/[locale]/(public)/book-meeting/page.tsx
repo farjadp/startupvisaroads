@@ -11,7 +11,8 @@ import { buildMetadata } from '@/lib/seo';
 import { faImageUrl } from '@/lib/fa/content';
 import { bookMeetingAvailable, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrBookMeeting from '@/components/silk-road/booking/SrBookMeeting';
-import { getMoments } from '@/lib/team-photos';
+import { getMoments, getTeamWithPhotos } from '@/lib/team-photos';
+import { toAttendee } from '@/lib/booking/attendance';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
    const { locale } = await params;
@@ -36,7 +37,7 @@ export default async function BookMeetingPage({ params }: { params: Promise<{ lo
     setRequestLocale(locale);
     const copy = pageCopy('/book-meeting', 'fa');
     if (!copy) notFound();
-    return <SrBookMeeting title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} />;
+    return <SrBookMeeting title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} crew={(await getTeamWithPhotos()).map(toAttendee)} />;
   }
   // English v2 (template 08 in English): the same own-booking flow in English, behind
   // its own template switch; off = the live English page below, unchanged.
@@ -45,7 +46,7 @@ export default async function BookMeetingPage({ params }: { params: Promise<{ lo
     setRequestLocale(locale);
     const copy = pageCopy('/book-meeting', 'en');
     if (!copy) notFound();
-    return <SrBookMeeting locale="en" title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} />;
+    return <SrBookMeeting locale="en" title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} crew={(await getTeamWithPhotos()).map(toAttendee)} />;
   }
   return <BookMeetingEn />;
 }

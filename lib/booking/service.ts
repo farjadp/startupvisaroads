@@ -20,7 +20,7 @@ import type { Env, Rules } from './config';
 import { CONSENT_VERSION, IDEA_CONSENT_VERSION, readLimits, retentionMonths, teamGuests } from './config';
 import { domainReceivesMail } from './email-mx';
 import { errorCode, type CalendarAdapter } from './calendar';
-import { generateSlots, isOffered, slotWindow, type Interval, type Slot } from './slots';
+import { generateSlots, isOffered, offerableSlots, slotWindow, type Interval, type Slot } from './slots';
 import { bookingLocale, calendarName, fieldErrors, ideaRequestSchema, requestSchema, type BookingKind, type ErrorCode } from './schema';
 import { dateKeyIn } from './time';
 import { eventEn } from '@/content/en/booking-bot';
@@ -199,7 +199,7 @@ export async function createBooking(raw: unknown, ctx: { ip: string }, deps: Dep
   }
   if (!slot) {
     // A real slot that is busy now → taken; a past, off-hours or out-of-window time was never ours to offer.
-    const inHours = isOffered(generateSlots(deps.rules, now, []), req.start);
+    const inHours = isOffered(offerableSlots(deps.rules, now), req.start);
     return inHours ? { ok: false, code: 'taken' } : { ok: false, code: 'invalid', fields: { start: 'start' } };
   }
   const start = new Date(slot.start);

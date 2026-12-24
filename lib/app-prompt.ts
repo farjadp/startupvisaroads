@@ -125,6 +125,8 @@ export const BAR_EXCLUDED = [
   '/startupworkpermit',
   '/tools',
   '/usa/assessment',
+  // The memorial page for Dey 1404 (lib/mourning): no promotion there.
+  '/yad',
 ] as const;
 
 /** Blog articles carry the inline card instead; the blog index gets the bar. */

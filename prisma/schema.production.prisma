@@ -756,3 +756,20 @@ model TeamPhoto {
   @@index([memberId, kind])
   @@index([kind, active])
 }
+
+/// «همکاران» (24 Dec 2026): what Farjad edits per team member in admin. Each
+/// field set here overrides content/team.ts; empty fields keep the file value.
+model TeamProfile {
+  memberId    String   @id
+  name        String?
+  nameFa      String?
+  role        String?
+  roleFa      String?
+  linkedin    String?
+  /// "sure" (inside the hours below), "maybe" (may join any session), "none" (not listed), null = keep the file value.
+  meetingKind String?
+  meetingZone String?
+  meetingFrom Int?
+  meetingTo   Int?
+  updatedAt   DateTime @updatedAt
+}
