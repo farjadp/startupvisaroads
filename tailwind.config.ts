@@ -126,8 +126,43 @@ const config: Config = {
         "fade-up": "fadeUp .4s ease-out both",
         pop: "pop .6s ease-out both",
         flutter: "flutter 2.6s ease-in-out infinite",
+        // 404 departures (components/silk-road/not-found): planes take off, land and cruise; a board cell flips.
+        "sr-takeoff": "srTakeoff 18s cubic-bezier(0.45,0,0.75,1) infinite",
+        "sr-landing": "srLanding 18s cubic-bezier(0.2,0.6,0.4,1) 9s infinite both",
+        "sr-cruise": "srCruise 42s linear infinite",
+        "sr-cruise-slow": "srCruise 64s linear -20s infinite",
+        "sr-flap": "srFlap 0.12s ease-out both",
+        "sr-blink": "srBlink 1.6s steps(1, end) infinite",
       },
       keyframes: {
+        srTakeoff: {
+          "0%": { transform: "translate(-22vw, 0) rotate(0deg) scale(1)", opacity: "0" },
+          "4%": { opacity: "1" },
+          "34%": { transform: "translate(38vw, 0) rotate(0deg) scale(1)" },
+          "42%": { transform: "translate(52vw, -5vh) rotate(-11deg) scale(0.95)" },
+          "62%": { transform: "translate(84vw, -42vh) rotate(-14deg) scale(0.7)", opacity: "1" },
+          "72%, 100%": { transform: "translate(112vw, -64vh) rotate(-14deg) scale(0.55)", opacity: "0" },
+        },
+        srLanding: {
+          "0%": { transform: "translate(-28vw, -52vh) rotate(9deg) scale(0.5)", opacity: "0" },
+          "8%": { opacity: "1" },
+          "46%": { transform: "translate(24vw, -7vh) rotate(6deg) scale(0.85)" },
+          "56%": { transform: "translate(38vw, 0) rotate(0deg) scale(0.9)" },
+          "84%": { transform: "translate(72vw, 0) rotate(0deg) scale(0.9)", opacity: "1" },
+          "94%, 100%": { transform: "translate(80vw, 0) rotate(0deg) scale(0.9)", opacity: "0" },
+        },
+        srCruise: {
+          "0%": { transform: "translate(-30vw, 0)" },
+          "100%": { transform: "translate(130vw, -8vh)" },
+        },
+        srFlap: {
+          "0%": { transform: "rotateX(90deg)", opacity: "0.4" },
+          "100%": { transform: "rotateX(0deg)", opacity: "1" },
+        },
+        srBlink: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.15" },
+        },
         // The pricing page's cost-layers bars grow in once (components/pricing/PricingPage.tsx).
         pricingGrow: {
           "0%": { transform: "scaleX(0)" },
