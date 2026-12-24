@@ -206,6 +206,24 @@ const UNIT =
   '%|percent|درصد|month|months|week|weeks|day|days|year|years|ماه|هفته|روز|سال|CAD|USD|EUR|CHF|AUD|GBP|dollar|dollars|euro|euros|دلار|یورو|پوند|CLB|IELTS|NOC|points|امتیاز|نفر|applicants|cases|پرونده';
 
 /**
+ * A grouped amount read as one value, whichever convention wrote it:
+ * "2,337.00" (English), "€2.337,00" (Dutch, Italian, German — how ind.nl
+ * publishes every income requirement) and «۲٬۳۳۷٫۰۰» or «2٬337,00» (Persian).
+ * Before 15 Dec 2026 the European form read as 233700 while the article's
+ * Persian rendering of the same figure read as 2337, so a figure copied
+ * correctly from IND was refused as unsupported. Cents are kept when they
+ * are not zero, so 2,337.50 and 2,337 stay different figures.
+ */
+function readGrouped(raw: string): string | null {
+  const m = raw.match(/^(\d{1,3})([.,٬])(\d{3}(?:\2\d{3})*)(?:([.,٫])(\d{1,2}))?$/);
+  if (!m) return null;
+  const [, head, sep, rest, dec, cents] = m;
+  if (dec && dec === sep) return null;
+  const whole = String(Number(head + rest.split(sep).join('')));
+  return cents && Number(cents) !== 0 ? `${whole}.${cents.padEnd(2, '0')}` : whole;
+}
+
+/**
  * The figures that make a factual claim, as digit tokens.
  *
  * Not every digit: "5–8 sections" of prose contains counts that are not
@@ -221,6 +239,11 @@ export function factualNumbers(text: string): string[] {
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   const found = new Set<string>();
   const add = (raw: string) => {
+    const grouped = readGrouped(raw);
+    if (grouped) {
+      found.add(grouped);
+      return;
+    }
     const digits = raw.replace(/[^\d]/g, '');
     if (digits && digits.length <= 9) found.add(String(Number(digits)));
   };
@@ -234,6 +257,9 @@ export function factualNumbers(text: string): string[] {
   for (const m of t.matchAll(/[$€£]\s*(\d[\d.,٬]*)/g)) add(m[1]);
   // thousands separator, or any number of four digits or more
   for (const m of t.matchAll(/\b\d{1,3}(?:[,٬]\d{3})+\b/g)) add(m[0]);
+  // European grouping with decimals, "2.337,00": the decimal part is what
+  // tells it apart from an English decimal such as 2.337.
+  for (const m of t.matchAll(/\b\d{1,3}(?:\.\d{3})+,\d{1,2}\b/g)) add(m[0]);
   for (const m of t.matchAll(/\b\d{4,}\b/g)) add(m[0]);
   return [...found];
 }
