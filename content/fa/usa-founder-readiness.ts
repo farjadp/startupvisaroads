@@ -27,7 +27,7 @@ export const page: FaPage = {
   keywords: ['آماده سازی پرونده O-1A', 'مشاوره ویزای O1 فاندر', 'بیزنس پلن NIW', 'ساختن شواهد EB-1A', 'منتورشیپ ویزای آمریکا'],
   updated: '2026-10-12',
   status: USA_IRAN_STATUS_FA,
-  entity: { name: 'آماده‌سازی پرونده‌ی فاندر برای آمریکا', provider: 'Startup Visa Roads', country: 'United States', type: 'Service' },
+  entity: { name: 'آماده‌سازی پرونده‌ی فاندر برای آمریکا', provider: 'VisaRoads', country: 'United States', type: 'Service' },
   facts: [
     { label: 'مدت برنامه', value: '۹ تا ۱۲ ماه', note: 'بسته به نقطه‌ی شروع' },
     { label: 'ثبت پتیشن', value: 'وکیل دارای مجوز در آمریکا', note: 'نه ما' },

@@ -15,7 +15,7 @@ export const page: FaPage = {
   keywords: ['O-1A petition preparation', 'O-1 evidence building founder', 'NIW business plan', 'EB-1A evidence strategy', 'US visa mentorship founder'],
   updated: '2026-10-12',
   status: USA_IRAN_STATUS_EN,
-  entity: { name: 'US founder petition readiness', provider: 'Startup Visa Roads', country: 'United States', type: 'Service' },
+  entity: { name: 'US founder petition readiness', provider: 'VisaRoads', country: 'United States', type: 'Service' },
   facts: [
     { label: 'Duration', value: '9–12 months', note: 'depending on where you start' },
     { label: 'Who files', value: 'A US-licensed attorney', note: 'not us' },
