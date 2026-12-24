@@ -15,3 +15,6 @@ const tehranDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', ye
 export function isMourning(now: Date | number = Date.now()): boolean {
   return (MOURNING_DAYS as readonly string[]).includes(tehranDay.format(now));
 }
+
+/** The memorial page, under /fa only: the reel, clips and portraits of Dey 1404. */
+export const MEMORIAL_PATH = '/yad';

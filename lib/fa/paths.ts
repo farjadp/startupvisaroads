@@ -64,6 +64,8 @@ export const FA_PATHS = [
   '/idea-assessment',
   // v2 only, Persian only: its own 30-minute booking (not /book-meeting).
   '/idea-assessment/book',
+  // Persian only, noindex: the memorial for Dey 1404 (content/fa/yad.ts, lib/mourning).
+  '/yad',
   '/destinations',
   '/book-meeting',
   // Template 24 (17 Dec 2026): the Persian privacy policy and terms (content/fa/legal.ts).
@@ -115,7 +117,7 @@ export const FA_V2_OFF_TO_EN: ReadonlySet<string> = new Set(['/destinations', '/
  * › servicesLabels.noindexTodo). /idea-assessment/book: a form reached
  * from /idea-assessment, nothing to find in search.
  */
-export const FA_NOINDEX: ReadonlySet<string> = new Set(['/services', '/idea-assessment/book']);
+export const FA_NOINDEX: ReadonlySet<string> = new Set(['/services', '/idea-assessment/book', '/yad']);
 
 /**
  * The v2 switch, read here directly (not through lib/silk-road/site-v2) so
@@ -205,6 +207,7 @@ export const FA_PAIRED: Record<FaPath, string | null> = {
   // Persian only: /en/idea-assessment redirects here too.
   '/idea-assessment': null,
   '/idea-assessment/book': null,
+  '/yad': null,
   // v2 only in Persian; paired with the English route comparison since 17 Dec 2026.
   '/destinations': '/destinations',
   // v2 only (spec 08 §1): the Persian booking page, paired with /en/book-meeting while the switch is on.
