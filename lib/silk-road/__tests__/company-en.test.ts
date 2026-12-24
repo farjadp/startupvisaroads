@@ -271,8 +271,9 @@ describe('/en/contact v2 (template 22 in English)', () => {
     const v1 = await render('contact', 'en');
     const v2 = await expectParity('contact', 'contact', 'id="contact-title"');
     // Same field names, placeholders and option values as the live form.
+    // v2 adds two hidden fields the action reads: `locale` and the `website` honeypot.
     const fields = (h: string) => [...h.matchAll(/<(?:input|textarea|select)[^>]*name="([^"]+)"/g)].map((m) => m[1]).sort();
-    expect(fields(v2)).toEqual(fields(v1));
+    expect(fields(v2)).toEqual([...fields(v1), 'locale', 'website'].sort());
     const placeholders = (h: string) => [...h.matchAll(/placeholder="([^"]+)"/g)].map((m) => m[1]).sort();
     expect(placeholders(v2)).toEqual(placeholders(v1));
     const options = (h: string) => [...h.matchAll(/<option[^>]*value="([^"]*)"/g)].map((m) => m[1]).sort();

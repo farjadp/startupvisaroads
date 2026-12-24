@@ -773,3 +773,23 @@ model TeamProfile {
   meetingTo   Int?
   updatedAt   DateTime @updatedAt
 }
+
+/// Contact-form leads (/contact, /fa/contact). Saved before the Telegram notice,
+/// so a lead survives a Telegram outage. Read-only list at /admin/contact-leads.
+model ContactLead {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  locale       String
+  name         String
+  email        String
+  phone        String?
+  company      String?
+  objective    String?
+  brief        String?
+  /// The on-site link the lead came from (lib/lead-source.ts), if any.
+  source       String?
+  telegramSent Boolean  @default(false)
+  status       String   @default("new")
+
+  @@index([createdAt])
+}
