@@ -134,7 +134,7 @@ function sentencesOf(d: Draft): Sentence[] {
   ];
 }
 
-export type TraceInput = { en: Draft; fa: Draft; claims: StoredClaim[]; partyNames: string[]; judge?: string | null };
+export type TraceInput = { en: Draft; fa: Draft; claims: StoredClaim[]; partyNames: string[]; businessNames?: string[]; judge?: string | null };
 
 export function traceCheck(input: TraceInput): { ok: boolean; problems: TraceProblem[] } {
   const problems: TraceProblem[] = [];
@@ -159,8 +159,8 @@ export function traceCheck(input: TraceInput): { ok: boolean; problems: TracePro
     }
     const text = draftPlainText(d);
     const allow = input.judge ? [`Justice ${input.judge}`, `Judge ${input.judge}`, input.judge] : [];
-    for (const f of findPii(text, { mode: 'A', names: input.partyNames, allow })) {
-      if (f.kind === 'name' || f.kind === 'initials') problems.push({ kind: 'party_name', locale, finding: f });
+    for (const f of findPii(text, { mode: 'A', names: input.partyNames, terms: input.businessNames ?? [], allow })) {
+      if (f.kind === 'name' || f.kind === 'initials' || f.kind === 'term') problems.push({ kind: 'party_name', locale, finding: f });
     }
   }
   const enIds = usedClaimIds(input.en);
