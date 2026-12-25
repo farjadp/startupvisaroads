@@ -23,8 +23,9 @@ import Image from 'next/image';
 import { Link } from '@/navigation';
 import type { InstalmentRoute } from '@/lib/silk-road/instalments';
 import { nextIndex } from '@/lib/silk-road/keys';
-import { toPersianDigits as fa } from '@/lib/fa/format';
-import { pricingLabels as L } from '@/content/fa/silk-road-labels';
+import { toPersianDigits as faDigits } from '@/lib/fa/format';
+import { pricingLabels } from '@/content/fa/silk-road-labels';
+import { pricingLabelsEn } from '@/content/en/pricing-board';
 import SrLatin from './guide/SrLatin';
 import SrRefundSlip from './SrRefundSlip';
 
@@ -43,7 +44,21 @@ function instalmentNumbers(route: InstalmentRoute): (number | null)[] {
   return route.phases.map((p) => (p.instalment ? ++n : null));
 }
 
-export default function SrInstalmentBoard({ columns, caption, sub }: { columns: BoardColumn[]; caption: string; sub: string }) {
+export default function SrInstalmentBoard({
+  columns,
+  caption,
+  sub,
+  locale = 'fa',
+}: {
+  columns: BoardColumn[];
+  caption: string;
+  sub: string;
+  /** English (/en/pricing): content/en/pricing-board labels, Latin digits, left-to-right keys. */
+  locale?: 'fa' | 'en';
+}) {
+  const en = locale === 'en';
+  const L = en ? pricingLabelsEn : pricingLabels;
+  const fa = (s: string) => (en ? s : faDigits(s));
   const multi = columns.length > 1;
   // 0 = both (when offered), k = column k-1.
   const options = multi ? [L.both, ...columns.map((c) => c.name)] : [];
@@ -75,7 +90,7 @@ export default function SrInstalmentBoard({ columns, caption, sub }: { columns: 
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const pos = offeredIdx.indexOf(i);
-    const next = nextIndex(pos, e.key, offeredIdx.length, 'rtl');
+    const next = nextIndex(pos, e.key, offeredIdx.length, en ? 'ltr' : 'rtl');
     if (next === null) return;
     e.preventDefault();
     choose(offeredIdx[next], true);
@@ -188,11 +203,11 @@ export default function SrInstalmentBoard({ columns, caption, sub }: { columns: 
                     </p>
                     {i === 1 && (
                       <span className="mb-2 inline-flex rounded-full border border-sr-gold-ink/40 bg-white px-2.5 py-0.5 text-[11.5px] font-extrabold text-sr-gold-ink">
-                        <SrLatin text={r.approvalLabel} />
+                        <SrLatin text={r.approvalLabel} locale={locale} />
                       </span>
                     )}
                     <p className="text-sm leading-[1.75] text-sr-mulberry-ink">
-                      <SrLatin text={p.text} />
+                      <SrLatin text={p.text} locale={locale} />
                     </p>
                     {/* The luggage tag: a short saffron thread and a chip; the unpaid phase gets an empty dashed tag. */}
                     <div className="mt-2.5 flex items-center gap-0">
@@ -201,7 +216,7 @@ export default function SrInstalmentBoard({ columns, caption, sub }: { columns: 
                       {p.instalment ? (
                         <span className="rounded-full border border-sr-saffron bg-white px-3 py-1 text-[12.5px] font-extrabold text-sr-mulberry">
                           {n[i] !== null && <span className="sr-only">{L.instalment(fa(String(n[i])))}: </span>}
-                          <SrLatin text={p.instalment} />
+                          <SrLatin text={p.instalment} locale={locale} />
                         </span>
                       ) : (
                         <span className="rounded-full border border-dashed border-sr-control-edge px-3 py-1 text-[12.5px] text-sr-ink-muted">{L.noPayment}</span>
@@ -211,7 +226,7 @@ export default function SrInstalmentBoard({ columns, caption, sub }: { columns: 
                 ))}
               </ol>
               <div className="bg-sr-blush-tint px-5 py-5">
-                <SrRefundSlip refund={r.refund} route={c.name} guideHref={r.guidePath} />
+                <SrRefundSlip refund={r.refund} route={c.name} guideHref={r.guidePath} {...(en ? { locale } : {})} />
               </div>
             </section>
           );
@@ -224,7 +239,7 @@ export default function SrInstalmentBoard({ columns, caption, sub }: { columns: 
           <ul className="mt-2 flex flex-wrap gap-2">
             {one.route.deliverables.map((d) => (
               <li key={d} className="rounded-full border border-sr-line-light bg-white px-3 py-1 text-[12.5px] font-bold text-sr-mulberry">
-                <SrLatin text={d} />
+                <SrLatin text={d} locale={locale} />
               </li>
             ))}
           </ul>

@@ -2,7 +2,7 @@
 // The English v2 pricing page (/en/pricing, SrPricingPage locale="en",
 // template 'pricing'): the switch, search parity with the live English page
 // (every visible text, link, image alt and the JSON-LD), English only, no
-// instalment board (its text is the Persian guides'), and the Persian v2
+// Persian text, the English instalment board (content/en/pricing-board), and the Persian v2
 // pricing page byte-identical to the branch point (golden rendered from
 // ae39eef; regenerate only on purpose with WRITE_GOLDEN=1).
 // ============================================================================
@@ -105,10 +105,14 @@ describe('/en/pricing in website v2', () => {
     expect(b.match(/<h1[\s>]/g)).toHaveLength(1);
   });
 
-  it('is English only and leaves out the Persian instalment board', async () => {
+  it('is English only and shows the English instalment board', async () => {
     const b = await v2();
     expect(noScripts(b)).not.toMatch(ARABIC_SCRIPT);
-    expect(b).not.toContain('role="radiogroup"');
+    expect(b).toContain('role="radiogroup"');
+    expect(b).toContain('Four phases, three instalments, a twelve-month contract');
+    expect(b).toContain('Approval from the Start-up Denmark panel.');
+    expect(b).toContain('What we undertake is a facilitator&#x27;s approval, and only that.');
+    expect(b).toContain('href="/europe/spain"');
     expect(b).toContain('Helsinki harbour at sunrise');
     expect(b).toContain('-scale-x-100');
   });
