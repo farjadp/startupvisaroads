@@ -9,10 +9,12 @@
 //
 // locale="en" (/en/pricing, siteV2TemplateFor('en', 'pricing')): the same
 // sections from the English admin copy and CHROME.en, English line spacing,
-// the masthead arc mirrored. The instalment board is left out in English: its
-// phases and refund lines are parsed from the Persian route guides and have no
-// English source. The live English page's two collage photos (and their alts)
-// sit beside the payment heading instead.
+// the masthead arc mirrored. The live English page's two collage photos (and
+// their alts) sit beside the payment heading. Since 25 Dec 2026 the English
+// page has its own instalment board: the Denmark and Netherlands columns in
+// English (content/en/pricing-board, translated from the Persian guides'
+// sections, approved by Farjad), the same active-group gate, and links to the
+// English guides that publish the same structure (Spain, Bulgaria, Estonia).
 //
 // Order (spec 06 §3): inset masthead + three-costs figure → #routes cards →
 // comparison → payment (admin line + board) → costs band (navy) → FAQ →
@@ -32,6 +34,7 @@ import { withLeadSource } from '@/lib/lead-source';
 import { NAV } from '@/lib/nav';
 import { BOARD_KEYS, instalmentRoutes, type InstalmentRoute } from '@/lib/silk-road/instalments';
 import { pricingLabels as L } from '@/content/fa/silk-road-labels';
+import { EN_BOARD_ROUTES, EN_COLUMN_IMAGE, EN_ROUTE_NAME, EN_SAME_STRUCTURE, pricingLabelsEn } from '@/content/en/pricing-board';
 import SrMasthead from './SrMasthead';
 import { localeless } from '@/lib/silk-road/links';
 import SrCostLayers from './SrCostLayers';
@@ -104,11 +107,18 @@ export default function SrPricingPage({
   // Board gate (spec 06 §5.1): only routes whose admin group is active.
   const active = new Set(groups.filter((g) => g.status === 'active').map((g) => g.key));
   const routes = instalmentRoutes(active);
-  // English: no board (its text is the Persian guides').
-  const columns: BoardColumn[] = (en ? [] : routes)
-    .filter((r) => BOARD_KEYS.includes(r.key))
-    .map((r) => ({ route: r, name: routeName(r), image: COLUMN_IMAGE[r.key] }));
-  const others = en ? [] : routes.filter((r) => !BOARD_KEYS.includes(r.key));
+  // English: the same gate on content/en/pricing-board's translated columns.
+  const columns: BoardColumn[] = en
+    ? EN_BOARD_ROUTES.filter((r) => active.has(r.group)).map((r) => ({
+        route: r,
+        name: EN_ROUTE_NAME[r.key],
+        image: EN_COLUMN_IMAGE[r.key],
+      }))
+    : routes.filter((r) => BOARD_KEYS.includes(r.key)).map((r) => ({ route: r, name: routeName(r), image: COLUMN_IMAGE[r.key] }));
+  const others: { name: string; href: string }[] = en
+    ? EN_SAME_STRUCTURE.filter((r) => active.has(r.group))
+    : routes.filter((r) => !BOARD_KEYS.includes(r.key)).map((r) => ({ name: routeName(r), href: `${r.guidePath}${r.anchor}` }));
+  const BL = en ? pricingLabelsEn : L;
   const axis = columns[0]?.route;
 
   const pricing = navLabel('/pricing', locale);
@@ -261,6 +271,7 @@ export default function SrPricingPage({
             {en ? (
               <div className="grid items-center gap-8 lg:grid-cols-[1.3fr_.7fr]">
                 <Reveal>
+                  {columns.length > 0 && <p className="mb-2 text-[13px] font-extrabold text-sr-gold-ink">{pricingLabelsEn.boardEyebrow}</p>}
                   <h2 id="payment-heading" className={H2}>
                     <Txt s={copy.payment.title} />
                   </h2>
@@ -298,21 +309,21 @@ export default function SrPricingPage({
             )}
             {axis && (
               <div className="mt-14">
-                <SrInstalmentBoard columns={columns} caption={axis.caption ?? ''} sub={axis.rule ?? ''} />
+                <SrInstalmentBoard columns={columns} caption={axis.caption ?? ''} sub={axis.rule ?? ''} {...(en ? { locale } : {})} />
                 {others.length > 0 && (
                   <div className="mt-6">
-                    <p className="text-[13.5px] font-bold text-sr-mulberry">{L.sameStructureLead}</p>
+                    <p className="text-[13.5px] font-bold text-sr-mulberry">{BL.sameStructureLead}</p>
                     <ul className="mt-2 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
                       {others.map((r) => {
-                        const name = routeName(r);
+                        const name = r.name;
                         return (
-                          <li key={r.key}>
+                          <li key={r.href}>
                             <SrTrackedLink
-                              href={`${r.guidePath}${r.anchor}`}
+                              href={r.href}
                               area="page"
                               className={`inline-flex min-h-11 items-center rounded-sm text-[13.5px] font-extrabold text-sr-gold-ink underline underline-offset-4 hover:decoration-2 ${focusNavy}`}
                             >
-                              {L.sameStructure(name)}
+                              {BL.sameStructure(name)}
                             </SrTrackedLink>
                           </li>
                         );
@@ -321,13 +332,13 @@ export default function SrPricingPage({
                   </div>
                 )}
                 <p className="mt-6 flex flex-wrap items-center gap-x-3 border-t border-dashed border-sr-line-light pt-5 text-[14px] leading-[1.8] text-sr-mulberry-ink">
-                  <span>{L.otherDestinations}</span>
+                  <span>{BL.otherDestinations}</span>
                   <SrTrackedLink
                     href={withLeadSource('/contact', 'pricing', 'board')}
                     area="cta"
                     className={`inline-flex min-h-11 items-center rounded-sm font-extrabold text-sr-gold-ink underline underline-offset-4 hover:decoration-2 ${focusNavy}`}
                   >
-                    {L.askTeam}
+                    {BL.askTeam}
                   </SrTrackedLink>
                 </p>
               </div>
