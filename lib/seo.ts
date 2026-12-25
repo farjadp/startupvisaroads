@@ -287,7 +287,7 @@ export function organizationJsonLd() {
     ],
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'Toronto',
+      addressLocality: 'Newmarket',
       addressRegion: 'ON',
       addressCountry: 'CA',
     },

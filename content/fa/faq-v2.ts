@@ -51,12 +51,12 @@ export const FAQ_PRICING_LINK: Record<string, { href: string; label: string }> =
 
 /**
  * Spec 23 Q4, coordinator's call (15 Dec 2026): the old brand «Startup Visa
- * Roads» and «محصولی از Ashavid در تورنتو» give way to the footer's
+ * Roads» and «محصولی از Ashavid در نیومارکت» give way to the footer's
  * legal-reviewed naming. Applied to visible text and FAQPage alike, v2 only.
  */
 export function v2Brand(text: string): string {
   return text
-    .replace('محصولی از Ashavid در تورنتو است', 'VisaRoads Inc.، یکی از شرکت‌های Ashavid Inc.، است');
+    .replace('محصولی از Ashavid در نیومارکت است', 'VisaRoads Inc.، یکی از شرکت‌های Ashavid Inc.، است');
 }
 
 export const faqV2Labels = {

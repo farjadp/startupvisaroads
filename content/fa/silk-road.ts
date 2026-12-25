@@ -123,7 +123,7 @@ export const ui = {
   footerTelegramSupportShort: 'پشتیبانی',
   footerTelegramChannelShort: 'کانال',
   footerOfficeLabel: 'دفتر',
-  footerOffice: 'منطقه‌ی مالی تورنتو، انتاریو، کانادا',
+  footerOffice: 'نیومارکت، انتاریو، کانادا',
   footerAppsLabel: 'اپ VisaRoads',
   footerLegalLabel: 'اطلاعات حقوقی',
   /** Copyright line: the year is filled in, in Persian digits. VisaRoads Inc. is one word (memory: company-entities). */

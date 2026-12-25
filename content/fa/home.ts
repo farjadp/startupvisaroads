@@ -26,7 +26,7 @@ export const CONTACT = {
   linkedin: FOUNDER.linkedin,
   instagram: FOUNDER.instagram,
   youtube: MAIN_CONTACT.youtube,
-  location: 'تورنتو، کانادا',
+  location: 'نیومارکت، کانادا',
 };
 
 export type PathCard = {
