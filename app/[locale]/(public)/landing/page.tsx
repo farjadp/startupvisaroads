@@ -143,7 +143,7 @@ export default function CanadaFastTrackPage() {
 
       {/* Footer Minimal */}
       <footer className="py-8 text-center text-[10px] uppercase tracking-widest opacity-40">
-         Ashavid Inc. © 2025 • Toronto • Dubai
+         Ashavid Inc. © 2025 • Newmarket • Dubai
       </footer>
 
     </div>

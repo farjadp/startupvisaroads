@@ -680,7 +680,7 @@ export default function PersianPNPPage() {
       <footer className="py-10 bg-[#1E3A8A] text-[#Fdfbf7] text-center border-t border-[#D4AF37]">
          <div className="flex items-center justify-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
              <Map className="w-4 h-4" />
-             <span className="text-xs font-bold tracking-widest uppercase">طراحی شده در تورنتو، برای مدیران ایران</span>
+             <span className="text-xs font-bold tracking-widest uppercase">طراحی شده در نیومارکت، برای مدیران ایران</span>
          </div>
       </footer>
 
