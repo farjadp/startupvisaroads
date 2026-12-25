@@ -106,14 +106,10 @@ describe('isSafeToInsert', () => {
 describe('hasEngaged (the bar)', () => {
   const base = { pagesThisVisit: 1, dwellMs: 0, scrolledPx: 0, viewportPx: 800 };
   it('is false at first paint', () => expect(hasEngaged(base)).toBe(false));
-  it('needs both time and scroll on the first page', () => {
-    expect(hasEngaged({ ...base, dwellMs: 60_000 })).toBe(false);
-    expect(hasEngaged({ ...base, scrolledPx: 5_000, dwellMs: 3_000 })).toBe(false);
-    expect(hasEngaged({ ...base, scrolledPx: 800, dwellMs: 15_000 })).toBe(true);
-  });
-  it('accepts a second page after a short pause', () => {
-    expect(hasEngaged({ ...base, pagesThisVisit: 2, dwellMs: 1_000 })).toBe(false);
-    expect(hasEngaged({ ...base, pagesThisVisit: 2, dwellMs: 4_000 })).toBe(true);
+  it('appears after five seconds on any page, without scrolling', () => {
+    expect(hasEngaged({ ...base, dwellMs: 4_000 })).toBe(false);
+    expect(hasEngaged({ ...base, dwellMs: 5_000 })).toBe(true);
+    expect(hasEngaged({ ...base, pagesThisVisit: 2, dwellMs: 5_000 })).toBe(true);
   });
 });
 

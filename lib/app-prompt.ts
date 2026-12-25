@@ -93,18 +93,14 @@ export function isSafeToInsert(slotTopInViewport: number, viewportHeight: number
   return viewportHeight > 0 && slotTopInViewport >= viewportHeight * SAFE_MARGIN_SCREENS;
 }
 
-/** Second page of the visit: a few seconds, so the bar never lands mid-navigation. */
-export const SECOND_PAGE_DWELL_MS = 4_000;
-/** First page: a screen read, over at least fifteen seconds. */
-export const FIRST_PAGE_DWELL_MS = 15_000;
-export const FIRST_PAGE_SCROLL_SCREENS = 1;
+/** Any page: five seconds on it, no scroll needed (Farjad, 24 Dec 2026). */
+export const DWELL_MS = 5_000;
 
 export type Engagement = { pagesThisVisit: number; dwellMs: number; scrolledPx: number; viewportPx: number };
 
-/** When the bar may appear: never at first paint, only after real interest. */
-export function hasEngaged({ pagesThisVisit, dwellMs, scrolledPx, viewportPx }: Engagement): boolean {
-  if (pagesThisVisit >= 2 && dwellMs >= SECOND_PAGE_DWELL_MS) return true;
-  return dwellMs >= FIRST_PAGE_DWELL_MS && viewportPx > 0 && scrolledPx >= viewportPx * FIRST_PAGE_SCROLL_SCREENS;
+/** When the bar may appear: never at first paint, after five seconds on the page. */
+export function hasEngaged({ dwellMs }: Engagement): boolean {
+  return dwellMs >= DWELL_MS;
 }
 
 /**
