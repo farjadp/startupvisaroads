@@ -88,6 +88,10 @@ const config: Config = {
       },
       animation: {
         marquee: "marquee 30s linear infinite",
+        // English Christmas layer (components/silk-road/seasonal/SrChristmas.tsx).
+        "sr-twinkle": "srTwinkle 3s ease-in-out infinite",
+        "sr-drift": "srDrift 5s ease-in-out infinite",
+        "sr-shooting": "srShooting 11s ease-out 3s infinite",
         // Silk Road hero: the dashed route draws itself once (components/silk-road/home/SrHero.tsx).
         "sr-route": "srRoute 1.6s cubic-bezier(0.16,1,0.3,1) 0.2s both",
         // The same draw in user units (--sr-len = the path's length), for masks
@@ -135,6 +139,20 @@ const config: Config = {
         "sr-blink": "srBlink 1.6s steps(1, end) infinite",
       },
       keyframes: {
+        srDrift: {
+          "0%, 100%": { transform: "translate(0, 0)" },
+          "50%": { transform: "translate(4px, -3px)" },
+        },
+        srTwinkle: {
+          "0%, 100%": { opacity: "0.35", transform: "scale(0.85)" },
+          "50%": { opacity: "1", transform: "scale(1.1)" },
+        },
+        srShooting: {
+          "0%": { transform: "translate(0, 0) rotate(-18deg)", opacity: "0" },
+          "3%": { opacity: "1" },
+          "10%": { transform: "translate(-40vw, 14vh) rotate(-18deg)", opacity: "0" },
+          "100%": { transform: "translate(-40vw, 14vh) rotate(-18deg)", opacity: "0" },
+        },
         srTakeoff: {
           "0%": { transform: "translate(-22vw, 0) rotate(0deg) scale(1)", opacity: "0" },
           "4%": { opacity: "1" },
