@@ -13,6 +13,7 @@ import SrCtaBand from "@/components/silk-road/SrCtaBand";
 import SrFooter from "@/components/silk-road/SrFooter";
 import { preloadSrFonts, srShellFontClass } from "@/lib/silk-road/fonts";
 import SrMourningNote from "@/components/silk-road/SrMourningNote";
+import SrChristmas from "@/components/silk-road/seasonal/SrChristmas";
 
 export default async function PublicLayout({
   children,
@@ -42,6 +43,8 @@ export default async function PublicLayout({
         <main id="main-content" tabIndex={-1} className="flex-grow pt-20 focus:outline-none">
           {/* 17–20 Dey 1405 only, Persian only (lib/mourning.ts). */}
           {shellLocale === 'fa' && <SrMourningNote />}
+          {/* English only, until 14 Jan 2027 (lib/christmas.ts). */}
+          {shellLocale === 'en' && <SrChristmas />}
           {children}
         </main>
         <SrCtaBand locale={shellLocale} />
