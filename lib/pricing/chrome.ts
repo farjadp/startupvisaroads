@@ -27,6 +27,9 @@ export const CHROME = {
     included: 'Included',
     excluded: 'Billed separately',
     milestones: 'Payment milestones',
+    /** The price list's row toggle (website v2). */
+    details: 'Details',
+    hideDetails: 'Hide details',
     duration: 'Approximate duration',
     showMilestones: 'Show payment milestones',
     hideMilestones: 'Hide payment milestones',
@@ -50,6 +53,8 @@ export const CHROME = {
     included: 'شامل',
     excluded: 'جدا پرداخت می‌شود',
     milestones: 'مراحل پرداخت',
+    details: 'جزئیات',
+    hideDetails: 'بستن جزئیات',
     duration: 'مدت تقریبی',
     showMilestones: 'دیدن مراحل پرداخت',
     hideMilestones: 'بستن مراحل پرداخت',

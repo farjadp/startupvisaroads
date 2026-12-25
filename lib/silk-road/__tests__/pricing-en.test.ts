@@ -95,7 +95,11 @@ describe('/en/pricing in website v2', () => {
   it('keeps every visible text, link, image alt and the JSON-LD of the live English page', async () => {
     const [a, b] = [await v1(), await v2()];
     const all = flat(b);
-    for (const t of texts(a)) expect(all, `missing text: ${t}`).toContain(t);
+    // The price list (SrPriceLedger, 25 Dec 2026) replaces the card's milestones toggle with a
+    // "Payment milestones" heading in each row's details; that button label is the only text dropped.
+    const DROPPED = new Set(['Show payment milestones']);
+    for (const t of texts(a)) if (!DROPPED.has(t)) expect(all, `missing text: ${t}`).toContain(t);
+    expect(all).toContain('Payment milestones');
     // next-intl's Link adds /en in the app (mocked here), so compare without the locale prefix.
     const hrefs = new Set(attrs(b, 'href').map(localeless));
     for (const h of attrs(a, 'href').map(localeless)) expect(hrefs.has(h), `missing link: ${h}`).toBe(true);
