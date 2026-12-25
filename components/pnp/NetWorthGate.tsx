@@ -104,8 +104,14 @@ export default function NetWorthGate({ lang, fill = '#CCFF00' }: { lang: Lang; f
 
         <ol className="grid content-start gap-2">
           {rows.map(({ f, moneyOk, langOk, ok }, i) => {
-            const name = f.href ? (
+            // A stream with no Persian guide links its English page directly (marked), never /fa{href}, which 301s.
+            const name = f.href && (fa ? f.faGuide : true) ? (
               <Link href={f.href} className="underline decoration-[#1a1a1a]/30 underline-offset-4 hover:decoration-[#1a1a1a]">{f.stream[lang]}</Link>
+            ) : f.href ? (
+              <>
+                <a href={`/en${f.href}`} hrefLang="en" className="underline decoration-[#1a1a1a]/30 underline-offset-4 hover:decoration-[#1a1a1a]">{f.stream[lang]}</a>{' '}
+                <span className="text-sm font-normal text-[#1a1a1a]/60">(انگلیسی)</span>
+              </>
             ) : (
               f.stream[lang]
             );

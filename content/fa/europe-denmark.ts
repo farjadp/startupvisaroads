@@ -451,7 +451,7 @@ export const page: FaPage = {
       bullets: [
         'بازگشت وجه نداریم اگر SIRI یا سفارت درخواست اقامت را رد کند یا افسر پرونده ایراد بگیرد. تصمیم اقامت با نهاد دیگری است و بیرون از تعهد ماست.',
         'بازگشت وجه نداریم اگر رد به‌دلیل مسائل فردی و هویتی خودتان باشد: اشکال در شناسنامه و ترجمه‌ها، اشکال در پاسپورت، جعل سند، سوءپیشینه، یا نداشتن و ناتوانی در تهیه‌ی گواهی تمکن مالی.',
-        'بازگشت وجه نداریم اگر هزینه‌های دولتی، سفارت و بایومتریک را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت دانمارک را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع ویزارودز فسخ می‌شود.',
+        'بازگشت وجه نداریم اگر هزینه‌های دولتی، سفارت و بایومتریک را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت دانمارک را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع VisaRoads فسخ می‌شود.',
         'اگر در هر مرحله انصراف بدهید، اقساط باقی‌مانده ظرف هفت روز کاری باید تسویه شود.',
       ],
       callout:
@@ -470,6 +470,11 @@ export const page: FaPage = {
   ],
 
   videos: ['7nyGJrUgxtw', '-n4lCG2MAK4', 'RSo7Ilu8tWE'],
+  sources: [
+    { label: 'Start-up Denmark (Danish Business Authority) — Application guide for start-ups', url: 'https://startupdenmarkprogramme.dk/application-guide-startups' },
+    { label: 'Start-up Denmark (Danish Business Authority) — Application guide for extension', url: 'https://startupdenmarkprogramme.dk/application-guide-extension' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با فنلاند', href: '/europe/finland' },

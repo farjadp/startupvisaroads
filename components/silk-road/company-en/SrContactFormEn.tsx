@@ -105,6 +105,12 @@ export default function SrContactFormEn() {
   const req = 'required';
   return (
     <form method="post" noValidate onSubmit={onSubmit} aria-busy={pending || undefined} className="grid gap-4">
+      <input type="hidden" name="locale" value="en" />
+      {/* Honeypot: off-screen, out of the tab order, hidden from assistive tech. Filled = the server pretends success and stores nothing. */}
+      <div aria-hidden="true" className="absolute -start-[9999px] top-auto size-px overflow-hidden">
+        <label htmlFor="ct-website">Website</label>
+        <input id="ct-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <SrField id="ct-name" name="name" label="Full Name" placeholder="Your Name" required requiredLabel={req} autoComplete="name" ref={refs.name} onInput={recheck('name')} error={errs.name ? ERRORS.name : undefined} />
         <SrField id="ct-company" name="company" label="Company / Startup" placeholder="Current Venture" autoComplete="organization" />

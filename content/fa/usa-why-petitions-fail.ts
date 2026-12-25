@@ -91,6 +91,13 @@ export const page: FaPage = {
       a: 'بهترین نامه‌ها از متخصصان مستقلی است که با شما همکاری مستقیم نداشته‌اند اما کارتان را می‌شناسند و می‌توانند بگویند دقیقاً چه چیزی را تغییر داده است.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS Policy Manual — Volume 6, Part F, Chapter 2 (extraordinary ability)', url: 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-2' },
+    { label: 'USCIS Policy Manual — Volume 6, Part F, Chapter 5 (advanced degree or exceptional ability, NIW)', url: 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-5' },
+    { label: 'eCFR — 8 CFR 214.2 (special requirements for nonimmigrant classes, incl. E and O)', url: 'https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2' },
+  ],
+
   closing: [
     { label: 'ارزیابی آمادگی آمریکا', href: '/usa/assessment' },
     { label: 'برنامه‌ی آمادگی پرونده‌ی فاندر', href: '/usa/founder-readiness' },

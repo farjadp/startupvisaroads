@@ -122,6 +122,13 @@ export const page: FaPage = {
       a: 'With three strong criteria ready, assembling the petition takes weeks to a few months, and premium processing gets a USCIS decision within 15 business days. If the criteria still need building, nine to twelve months is realistic.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Form I-129, Petition for a Nonimmigrant Worker', url: 'https://www.uscis.gov/i-129' },
+    { label: 'USCIS — How do I request premium processing?', url: 'https://www.uscis.gov/forms/all-forms/how-do-i-request-premium-processing' },
+    { label: 'eCFR — 8 CFR 214.2 (special requirements for nonimmigrant classes, incl. E and O)', url: 'https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2' },
+  ],
+
   closing: [
     { label: 'US readiness assessment', href: '/usa/assessment' },
     { label: 'Compare every US route', href: '/country/usa' },

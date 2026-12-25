@@ -120,7 +120,7 @@ const META: Record<string, Entry> = {
   },
   '/team': {
     en: { title: 'Our Team — Startup Mentors & Advisors', description: 'Meet the VisaRoads team: startup mentors, product managers, and operations leads who prepare founders for startup visa and entrepreneur immigration pathways.' },
-    fa: { title: 'تیم ما — منتورهای استارتاپ و مشاوران', description: 'با تیم استارتاپ ویزا رودز آشنا شوید: منتورهای استارتاپ، پروداکت منیجرها و مسئولان عملیات که بنیان‌گذاران را برای ویزای استارتاپ و مسیرهای مهاجرت کارآفرینی آماده می‌کنند.' },
+    fa: { title: 'تیم ما — منتورهای استارتاپ و مشاوران', description: 'با تیم VisaRoads آشنا شوید: منتورهای استارتاپ، پروداکت منیجرها و مسئولان عملیات که بنیان‌گذاران را برای ویزای استارتاپ و مسیرهای مهاجرت کارآفرینی آماده می‌کنند.' },
   },
   '/startup-visa-canada': {
     en: {

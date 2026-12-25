@@ -28,6 +28,7 @@ import { generateCover, imagesBlocked } from './images';
 import { markDocument, pendingCount, writableDocumentById, writableDocuments, type WritableDocument } from '@/lib/knowledge/queue';
 import { decidePlannedPublication, enforceLinks, sameSubject, wordCountHtml } from './text';
 import { applyCitations, buildEvidence, gateFigures, recordEvidenceUse, type Evidence } from './evidence';
+import { repairArticleHtml } from './article-repair';
 import { classify, seedTags } from './diversity';
 import { closestOwnArticle, qualityVerdict, type OwnArticle } from './quality';
 import { ownCorpus } from './own-corpus';
@@ -349,7 +350,7 @@ export async function runFromSources(n: number, locale: Locale, opts: RunOpts = 
       const cited = applyCitations(body, evidence.pack, inv.locale, [
         { title: article.title, url: article.url, note: [article.sourceName, article.publishedAt?.toISOString().slice(0, 10)].filter(Boolean).join(', ') },
       ]);
-      body = cited.html;
+      body = repairArticleHtml(cited.html, { locale: inv.locale });
       if (cited.dropped.length) console.warn(`autopilot/source-writer: dropped citation markers naming nothing: ${cited.dropped.join(', ')}`);
 
       if (opts.dryRun) {

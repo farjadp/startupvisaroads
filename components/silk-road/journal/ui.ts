@@ -110,7 +110,7 @@ export const journalWords = {
   faqLink: 'سؤالات متداول',
   resultsPager: 'صفحه‌بندی نتایج',
   // 12 (spec 12 §9)
-  author: 'تیم تحریریه استارتاپ ویزا رودز',
+  author: 'تیم تحریریه VisaRoads',
   reviewed: 'بازبینی:',
   published: 'انتشار:',
   updated: 'به‌روزرسانی:',

@@ -418,7 +418,7 @@ export const page: FaPage = {
       bullets: [
         'بازگشت وجه نداریم اگر IND یا سفارت اقامت را رد کند یا افسر پرونده ایراد بگیرد. تصمیم اقامت با نهاد دیگری است و بیرون از تعهد ماست.',
         'بازگشت وجه نداریم اگر رد به‌دلیل مسائل فردی و هویتی خودتان باشد: اشکال در شناسنامه و ترجمه‌ها، اشکال در پاسپورت، جعل سند، سوءپیشینه، یا نداشتن و ناتوانی در تهیه‌ی مدرک تمکن مالی.',
-        'بازگشت وجه نداریم اگر هزینه‌های دولتی، سفارت و بایومتریک را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت هلند را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع ویزارودز فسخ می‌شود.',
+        'بازگشت وجه نداریم اگر هزینه‌های دولتی، سفارت و بایومتریک را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت هلند را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع VisaRoads فسخ می‌شود.',
         'اگر در هر مرحله انصراف بدهید، اقساط باقی‌مانده ظرف هفت روز کاری باید تسویه شود.',
       ],
       callout:
@@ -434,6 +434,15 @@ export const page: FaPage = {
   ],
 
   videos: ['WG9QFxaw0tI', 'cXAWOW-Wdco'],
+  sources: [
+    { label: 'IND — Residence permit for a start-up', url: 'https://ind.nl/en/residence-permits/work/start-up' },
+    { label: 'IND — Residence permit for a self-employed person', url: 'https://ind.nl/en/residence-permits/work/residence-permit-self-employed-person' },
+    { label: 'IND — Required amounts and income requirements', url: 'https://ind.nl/en/required-amounts-income-requirements' },
+    { label: 'IND — Fees: costs of an application', url: 'https://ind.nl/en/fees-costs-of-an-application' },
+    { label: 'RVO — Residence permit for foreign start-ups', url: 'https://english.rvo.nl/topics/residence-permit-foreign-startups' },
+    { label: 'RVO — Facilitator for start-ups', url: 'https://english.rvo.nl/topics/residence-permit-foreign-startups/facilitator-startups' },
+  ],
+
   closing: [
     { label: 'ارزیابی رایگان مسیر', href: '/which-path' },
     { label: 'مقایسه با دانمارک', href: '/europe/denmark' },

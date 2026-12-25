@@ -174,7 +174,7 @@ export async function renderCover(spec: CoverSpec): Promise<Buffer> {
   const label = await text(sharp, labelText, f.label, { colour: C.ink, tracking: rtl ? 0 : 3000 });
   const title = await fitTitle(sharp, spec, inner);
   const footMark = await asset(sharp, 'mark-ink.png', { width: G.footerMark });
-  const wordmark = await text(sharp, rtl ? 'ویزارودز' : 'VISAROADS', f.wordmark, { colour: C.ink, tracking: rtl ? 0 : 2000 });
+  const wordmark = await text(sharp, rtl ? 'VisaRoads' : 'VISAROADS', f.wordmark, { colour: C.ink, tracking: rtl ? 0 : 2000 });
   const date = await text(sharp, spec.date, f.date, { colour: C.muted });
 
   const headH = Math.max(flagBox.h, label.height);
@@ -197,7 +197,7 @@ export async function renderCover(spec: CoverSpec): Promise<Buffer> {
   );
 
   // ── the giant faint name behind everything ──
-  const giantWord = spec.country ? (rtl ? spec.country.fa : spec.country.en) : rtl ? 'ویزارودز' : 'VisaRoads';
+  const giantWord = spec.country ? (rtl ? spec.country.fa : spec.country.en) : rtl ? 'VisaRoads' : 'VisaRoads';
   const giant = await text(sharp, giantWord, f.giant(f.giantPx), { colour: '#FFFFFF', alpha: 0.13 });
   const giantY = rtl ? Math.round(f.giantPx * 0.02) : -Math.round(f.giantPx * 0.1);
   const giantX = rtl ? W - giant.width + 24 : -24;

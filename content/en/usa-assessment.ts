@@ -43,6 +43,12 @@ export const page: FaPage = {
       a: 'We read it ourselves and reply by email within a few working days. If the US route is not realistic for you, we say so.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Employment-based immigration: first preference (EB-1)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1' },
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+  ],
+
   closing: [
     { label: 'Founder readiness programme', href: '/usa/founder-readiness' },
     { label: 'Compare every US route', href: '/country/usa' },

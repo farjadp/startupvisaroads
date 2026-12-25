@@ -17,6 +17,12 @@ describe('faRedirectTarget', () => {
     expect(faRedirectTarget('/fa/')).toBeNull();
   });
 
+  it('serves the Persian share image instead of redirecting it to English', () => {
+    expect(faRedirectTarget('/fa/opengraph-image')).toBeNull();
+    expect(faRedirectTarget('/fa/opengraph-image', false)).toBeNull();
+    expect(faRedirectTarget('/fa/opengraph-image', true)).toBeNull();
+  });
+
   it('leaves Persian blog articles alone', () => {
     expect(faRedirectTarget('/fa/blog/some-article')).toBeNull();
   });

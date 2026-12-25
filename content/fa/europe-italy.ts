@@ -522,7 +522,7 @@ export const page: FaPage = {
       bullets: [
         'بازگشت وجه نداریم اگر کنسولگری یا Questura ویزا یا اقامت را رد کند یا افسر پرونده ایراد بگیرد. تصمیم اقامت با نهاد دیگری است و بیرون از تعهد ماست.',
         'بازگشت وجه نداریم اگر رد به‌دلیل مسائل فردی و هویتی خودتان باشد: اشکال در شناسنامه و ترجمه‌ها، اشکال در پاسپورت، جعل سند، سوءپیشینه، یا نداشتن و ناتوانی در تهیه‌ی مدرک تمکن مالی.',
-        'بازگشت وجه نداریم اگر هزینه‌های دولتی، کنسولگری و بیومتریک را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت ایتالیا را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع ویزارودز فسخ می‌شود.',
+        'بازگشت وجه نداریم اگر هزینه‌های دولتی، کنسولگری و بیومتریک را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت ایتالیا را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع VisaRoads فسخ می‌شود.',
         'اگر در هر مرحله انصراف بدهید، اقساط باقی‌مانده ظرف هفت روز کاری باید تسویه شود.',
       ],
       callout:
@@ -535,6 +535,12 @@ export const page: FaPage = {
   faqGroups: [
     { heading: 'پرسش‌های پرتکرار', faqs: COMMON_FAQS },
     { heading: 'سازوکار کمیته، تیم، تمدید و سهمیه — با جزئیات', faqs: DEEP_DIVE_FAQS },
+  ],
+
+  sources: [
+    { label: 'Consulate General of Italy in Chicago — Italia Start-up Visa (national long-term visa)', url: 'https://conschicago.esteri.it/en/servizi-consolari-e-visti/servizi-per-il-cittadino-straniero/visti/visa-categories-and-requirements/italia-start-up-visanational-long-term-visa/' },
+    { label: 'Prefettura (Ministry of the Interior) — DPCM 2 October 2025, entry quotas 2026–2028', url: 'https://prefettura.interno.gov.it/it/prefetture/macerata/comunicazioni/dpcm-2-ottobre-2025-programmazione-dei-flussi-dingresso-2026-2028' },
+    { label: 'Normattiva — Legge 16 dicembre 2024, n. 193, art. 28', url: 'https://www.normattiva.it/atto/caricaDettaglioAtto?atto.dataPubblicazioneGazzetta=2024-12-17&atto.codiceRedazionale=24G00215&atto.articolo.numero=28&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=0' },
   ],
 
   closing: [

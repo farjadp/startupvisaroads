@@ -383,7 +383,7 @@ export const finder = {
     chip: (q: string, a: string) => `${q}: ${a}. تغییر پاسخ`,
   },
   caption: 'مسیرتان را با چند پاسخ روشن کنید',
-  privacyLead: 'با ارسال، نام، راه تماس، پاسخ‌ها و نتیجه‌ی شما برای تیم ویزارودز فرستاده می‌شود.',
+  privacyLead: 'با ارسال، نام، راه تماس، پاسخ‌ها و نتیجه‌ی شما برای تیم VisaRoads فرستاده می‌شود.',
   // Labels of the tabbed atlas / compare / checker block (15 Dec 2026).
   tabs: {
     atlas: 'اطلس مسیرها',

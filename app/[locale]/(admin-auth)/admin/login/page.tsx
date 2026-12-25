@@ -35,7 +35,7 @@ export default async function AdminLoginPage({ params, searchParams }: PageProps
         
         <div className="relative z-10">
           <Link href={`/${locale}`} className="inline-block mb-12 font-serif text-3xl font-bold tracking-tight text-[#F2F0E9] hover:text-[#CCFF00] transition-colors">
-            Visa Roads.
+            VisaRoads.
           </Link>
           <div className="mt-8">
             <span className="font-sans text-[10px] font-bold text-[#CCFF00] uppercase tracking-[0.2em] bg-[#CCFF00]/10 px-3 py-1.5 rounded-full">

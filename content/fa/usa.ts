@@ -117,6 +117,14 @@ export const page: FaPage = {
       a: 'دستورالعمل اجرایی آن در ژوئن ۲۰۲۶ با حکم دادگاه ماساچوست لغو شد، اما تجدیدنظرها هنوز در جریان است، دادگاه دیگری در واشنگتن آن را تأیید کرده، و فرمان سپتامبر ۲۰۲۶ آن را تا سپتامبر ۲۰۲۷ تمدید کرده است. پیش از ثبت، وضعیت روز را با وکیل بررسی کنید.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Employment-based immigration: first preference (EB-1)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1' },
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+    { label: 'eCFR — 8 CFR 214.2 (special requirements for nonimmigrant classes, incl. E and O)', url: 'https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2' },
+    { label: 'Federal Register — Proclamation restricting and limiting the entry of foreign nationals (19 Dec 2025)', url: 'https://www.federalregister.gov/documents/2025/12/19/2025-23570/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states' },
+  ],
+
   closing: [
     { label: 'ارزیابی آمادگی آمریکا', href: '/usa/assessment' },
     { label: 'برنامه‌ی آمادگی پرونده‌ی فاندر', href: '/usa/founder-readiness' },

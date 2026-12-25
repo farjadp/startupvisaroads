@@ -242,7 +242,7 @@ export default async function EB2NIWPage({ params }: { params: Promise<{ locale:
                <div className="text-red-900">
                   <h4 className="font-bold font-sans text-xs uppercase tracking-widest mb-2">Non-Legal Service Notice</h4>
                   <p className="font-serif text-sm leading-relaxed">
-                     Startup Visa Roads provides <span className="font-bold">technical writing and business consulting</span> services. 
+                     VisaRoads provides <span className="font-bold">technical writing and business consulting</span> services. 
                      The EB-2 NIW petition involves complex legal arguments. We are not a law firm. 
                      We work alongside your retained immigration attorney to ensure the business documentation supports their legal strategy.
                   </p>

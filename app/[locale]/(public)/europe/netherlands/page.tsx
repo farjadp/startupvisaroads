@@ -848,7 +848,7 @@ export default async function NetherlandsPage({ params }: { params: Promise<{ lo
           <div className="flex items-start gap-4">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#1a1a1a]/30" />
             <p className="font-sans text-[11px] leading-relaxed text-[#1a1a1a]/55">
-              <strong>Non-Legal Service Notice:</strong> Startup Visa Roads assists with business modeling and facilitator introductions. We are{' '}
+              <strong>Non-Legal Service Notice:</strong> VisaRoads assists with business modeling and facilitator introductions. We are{' '}
               <span className="underline">NOT</span> an immigration law firm. Final decisions are made by the IND (Immigration and Naturalisation Service) based
               on advice from the RVO.
             </p>

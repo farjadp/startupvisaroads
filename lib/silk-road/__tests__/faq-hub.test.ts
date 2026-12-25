@@ -58,9 +58,9 @@ describe('faq-hub (spec 23)', () => {
     const us = hubGroups(page)[7].items;
     expect(us.every((i) => !/Startup Visa Roads|محصولی از Ashavid در تورنتو/.test(i.q + i.a))).toBe(true);
     expect(us[0].a).toContain('VisaRoads Inc.، یکی از شرکت‌های Ashavid Inc.، است');
-    expect(us[0].q).toBe('ویزارودز چه کاری انجام می‌دهد؟');
+    expect(us[0].q).toBe('VisaRoads چه کاری انجام می‌دهد؟');
     // The live content is untouched (v1 renders it).
-    expect(page.faqGroups![7].faqs[0].q).toBe('Startup Visa Roads چه کاری انجام می‌دهد؟');
+    expect(page.faqGroups![7].faqs[0].q).toBe('VisaRoads چه کاری انجام می‌دهد؟');
     expect(v2Brand('بدون برند')).toBe('بدون برند');
   });
 });
@@ -103,7 +103,7 @@ describe('/fa/faq route', () => {
     expect(out.match(/<details[^>]*\sopen=""/g)).toHaveLength(1);
     expect(out).toMatch(/<details[^>]*id="suv-what"[^>]*open=""|<details[^>]*open=""[^>]*id="suv-what"/);
     expect(out.match(/name="fa-faq"/g)).toHaveLength(45);
-    for (const href of ['https://t.me/startupvisamentor', 'https://wa.me/16135150727', '/fa/which-path', '/fa/canada-startup-visa', '/fa/pricing']) expect(out).toContain(`href="${href}"`);
+    for (const href of ['https://t.me/startupvisamentor', 'https://wa.me/14372860787', '/fa/which-path', '/fa/canada-startup-visa', '/fa/pricing']) expect(out).toContain(`href="${href}"`);
     expect(t).not.toContain('Startup Visa Roads');
     // No live region speaks on load.
     expect(out).not.toMatch(/role="status"[^>]*>[^<]+</);

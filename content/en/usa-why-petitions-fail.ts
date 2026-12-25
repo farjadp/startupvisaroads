@@ -88,6 +88,13 @@ export const page: FaPage = {
       a: 'The strongest come from independent experts who have not worked directly with you but know your work and can say exactly what it changed.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS Policy Manual — Volume 6, Part F, Chapter 2 (extraordinary ability)', url: 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-2' },
+    { label: 'USCIS Policy Manual — Volume 6, Part F, Chapter 5 (advanced degree or exceptional ability, NIW)', url: 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-5' },
+    { label: 'eCFR — 8 CFR 214.2 (special requirements for nonimmigrant classes, incl. E and O)', url: 'https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2' },
+  ],
+
   closing: [
     { label: 'US readiness assessment', href: '/usa/assessment' },
     { label: 'Founder readiness programme', href: '/usa/founder-readiness' },

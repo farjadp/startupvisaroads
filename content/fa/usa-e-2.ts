@@ -110,6 +110,11 @@ export const page: FaPage = {
       a: 'بله. همسر دارنده‌ی E-2 به‌واسطه‌ی وضعیت خود اجازه‌ی کار دارد.',
     },
   ],
+  sources: [
+    { label: 'eCFR — 8 CFR 214.2 (special requirements for nonimmigrant classes, incl. E and O)', url: 'https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2' },
+    { label: 'Federal Register — Termination of E-1 and E-2 eligibility for nationals of Iran (23 Jan 2020)', url: 'https://www.federalregister.gov/documents/2020/01/23/2020-01110/notice-concerning-termination-of-eligibility-for-e-1-and-e-2-nonimmigrant-classification-based-on' },
+  ],
+
   closing: [
     { label: 'ارزیابی آمادگی آمریکا', href: '/usa/assessment' },
     { label: 'مقایسه‌ی همه‌ی مسیرهای آمریکا', href: '/usa' },

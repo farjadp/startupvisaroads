@@ -151,6 +151,13 @@ export const page: FaPage = {
   ],
 
   videos: ['qODv_KLFGbk'],
+  sources: [
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+    { label: 'USCIS Policy Manual — Volume 6, Part F, Chapter 5 (advanced degree or exceptional ability, NIW)', url: 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-5' },
+    { label: 'USCIS — Form I-140, Immigrant Petition for Alien Workers', url: 'https://www.uscis.gov/i-140' },
+    { label: 'Federal Register — Proclamation restricting and limiting the entry of foreign nationals (19 Dec 2025)', url: 'https://www.federalregister.gov/documents/2025/12/19/2025-23570/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states' },
+  ],
+
   closing: [
     { label: 'ارزیابی آمادگی آمریکا', href: '/usa/assessment' },
     { label: 'برنامه‌ی آمادگی پرونده‌ی فاندر', href: '/usa/founder-readiness' },

@@ -50,7 +50,7 @@ export default async function Footer() {
            <div className="col-span-2 md:col-span-3 lg:col-span-1">
               <Link href="/" className="inline-block mb-6 group">
                  <h2 className={`${display} text-5xl leading-none tracking-tighter group-hover:text-[#CCFF00] transition-colors duration-500`}>
-                    Visa Roads
+                    VisaRoads
                  </h2>
               </Link>
               <p className="font-sans text-sm text-[#F2F0E9]/70 leading-relaxed max-w-sm">

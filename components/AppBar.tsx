@@ -4,7 +4,7 @@
 // The slim "get the app" bar for phones, on every public page except blog
 // articles (they carry ArticleAppCard), forms, booking, sign-in, unsubscribe,
 // campaign landings and /app. Nothing is in the server HTML. It appears only
-// after real interest (lib/app-prompt.ts hasEngaged), is fixed to the bottom
+// after five seconds on the page (lib/app-prompt.ts hasEngaged), is fixed to the bottom
 // so it moves nothing, covers 56px, and steps aside while the keyboard or the
 // menu is open. One answer silences both prompts.
 // ============================================================================

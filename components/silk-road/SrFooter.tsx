@@ -18,7 +18,7 @@
 // Its strings live in content/fa/silk-road.ts, so the old footer and
 // messages/fa.json are untouched (v2-off parity).
 //
-// Heading outline (spec §5): an sr-only h2 «Visa Roads» opens the footer; the
+// Heading outline (spec §5): an sr-only h2 «VisaRoads» opens the footer; the
 // column h3s, the contact h3 and the disclaimer h3 sit under it.
 // ============================================================================
 import React from 'react';
@@ -67,12 +67,14 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
   // The same profiles each live footer links to (components/Footer.tsx).
   const socials = fa
     ? [
+        { Icon: Send, href: MAIN_CONTACT.telegramChannel, label: 'Telegram' },
         { Icon: Youtube, href: MAIN_CONTACT.youtube, label: 'YouTube' },
         { Icon: Instagram, href: CONTACT.instagram, label: 'Instagram' },
         { Icon: Linkedin, href: CONTACT.linkedin, label: 'LinkedIn' },
         { Icon: MessageCircle, href: MAIN_CONTACT.whatsapp, label: 'WhatsApp' },
       ]
     : [
+        { Icon: Send, href: MAIN_CONTACT.telegramChannel, label: 'Telegram' },
         { Icon: Linkedin, href: 'https://www.linkedin.com/company/ashavid/', label: 'LinkedIn' },
         { Icon: Twitter, href: 'https://x.com/ashavidgroup', label: 'X (Twitter)' },
         { Icon: Instagram, href: 'https://www.instagram.com/ashavidgroup/', label: 'Instagram' },
@@ -84,7 +86,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
 
   return (
     <footer className="relative overflow-hidden border-t border-sr-mulberry-deep/20 bg-sr-mulberry px-[5.5%] font-sr text-[15px] leading-[1.85] text-sr-parchment">
-      <h2 className="sr-only">Visa Roads</h2>
+      <h2 className="sr-only">VisaRoads</h2>
       <div className="relative z-10 mx-auto max-w-[1180px] pb-8 pt-16 md:pt-20">
         {/* 1. Brand | apps + socials */}
         <div className="flex flex-col gap-8 border-b border-white/10 pb-12 lg:flex-row lg:items-end lg:justify-between">
@@ -107,7 +109,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className={`flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition-colors duration-150 hover:border-sr-gold hover:bg-sr-gold hover:text-sr-navy ${focusRing}`}
+                    className={`flex h-12 w-12 items-center justify-center rounded-full border border-sr-gold/60 bg-white/5 text-sr-gold transition-colors duration-150 hover:border-sr-gold hover:bg-sr-gold hover:text-sr-navy ${focusRing}`}
                   >
                     <Icon size={20} aria-hidden="true" />
                   </a>

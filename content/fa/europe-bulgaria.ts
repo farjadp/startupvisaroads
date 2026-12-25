@@ -480,7 +480,7 @@ export const page: FaPage = {
       bullets: [
         'بازگشت وجه نداریم اگر سفارت یا اداره‌ی مهاجرت ویزا یا اقامت را رد کند. تصمیم اقامت با نهاد دیگری است و بیرون از تعهد ماست.',
         'بازگشت وجه نداریم اگر رد به‌دلیل مسائل فردی و هویتی خودتان باشد: اشکال در پاسپورت یا ترجمه‌ها، جعل سند، سوءپیشینه، ناتوانی در گرفتن امضای الکترونیکی، یا نداشتن و ناتوانی در تهیه‌ی مدرک تمکن ۳۰ روزه.',
-        'بازگشت وجه نداریم اگر هزینه‌های دولتی، ترجمه و امضا را به‌موقع پرداخت نکنید یا مدارک شخصی را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع ویزارودز فسخ می‌شود.',
+        'بازگشت وجه نداریم اگر هزینه‌های دولتی، ترجمه و امضا را به‌موقع پرداخت نکنید یا مدارک شخصی را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع VisaRoads فسخ می‌شود.',
         'اگر در هر مرحله انصراف بدهید، اقساط باقی‌مانده ظرف هفت روز کاری باید تسویه شود.',
       ],
       callout:
@@ -493,6 +493,14 @@ export const page: FaPage = {
   faqGroups: [
     { heading: 'پرسش‌های پرتکرار', faqs: COMMON_FAQS },
     { heading: 'امتیازها، مدارک، امضا و تمدید — با جزئیات', faqs: DEEP_DIVE_FAQS },
+  ],
+
+  sources: [
+    { label: 'Ministry of Innovation and Growth — Certificate for a high-tech and/or innovative project (startup visa)', url: 'https://www.mig.government.bg/3263-issuance-of-a-sertificate-for-a-high-tech-and-or-innovative-project-startup-visa/?lang=en' },
+    { label: 'Ministry of Innovation and Growth — Ordinance on the terms and conditions for issuing the certificate (DOCX)', url: 'https://www.mig.government.bg/wp-content/uploads/2022/11/ordinance-on-the-terms-and-conditions-for-issuing.docx' },
+    { label: 'Ministry of Innovation and Growth — Guidelines for the online application form (DOCX)', url: 'https://www.mig.government.bg/wp-content/uploads/2022/11/guidelines-on-how-to-complete-the-online-application-form-2.docx' },
+    { label: 'Foreigners in the Republic of Bulgaria Act (PDF, via mig.government.bg)', url: 'https://www.mig.government.bg/wp-content/uploads/2022/11/foreigners_in_the_republic_of_bulgaria_act.pdf' },
+    { label: 'Council of Ministers public consultation portal — 2026 minimum wage decree (draft)', url: 'https://www.strategy.bg/bg/public-consultations/11485/export' },
   ],
 
   closing: [

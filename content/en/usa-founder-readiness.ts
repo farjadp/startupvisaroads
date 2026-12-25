@@ -15,7 +15,7 @@ export const page: FaPage = {
   keywords: ['O-1A petition preparation', 'O-1 evidence building founder', 'NIW business plan', 'EB-1A evidence strategy', 'US visa mentorship founder'],
   updated: '2026-10-12',
   status: USA_IRAN_STATUS_EN,
-  entity: { name: 'US founder petition readiness', provider: 'Startup Visa Roads', country: 'United States', type: 'Service' },
+  entity: { name: 'US founder petition readiness', provider: 'VisaRoads', country: 'United States', type: 'Service' },
   facts: [
     { label: 'Duration', value: '9–12 months', note: 'depending on where you start' },
     { label: 'Who files', value: 'A US-licensed attorney', note: 'not us' },
@@ -82,6 +82,12 @@ export const page: FaPage = {
       a: 'You can, but while the restriction stands and you hold no second citizenship, a US petition cannot proceed to a visa. We go through that plainly before anything starts.',
     },
   ],
+  sources: [
+    { label: 'USCIS — O-1 visa: individuals with extraordinary ability or achievement', url: 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/o-1-visa-individuals-with-extraordinary-ability-or-achievement' },
+    { label: 'USCIS — Employment-based immigration: first preference (EB-1)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-first-preference-eb-1' },
+    { label: 'USCIS — Employment-based immigration: second preference (EB-2, incl. national interest waiver)', url: 'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-second-preference-eb-2' },
+  ],
+
   closing: [
     { label: 'US readiness assessment', href: '/usa/assessment' },
     { label: 'Why good petitions fail', href: '/usa/why-petitions-fail' },

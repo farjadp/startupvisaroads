@@ -514,7 +514,7 @@ export const page: FaPage = {
       bullets: [
         'بازگشت وجه نداریم اگر UGE، کنسولگری یا پلیس اقامت یا ویزا را به دلیلی جز گزارش ENISA رد کند. تصمیم اقامت با نهاد دیگری است و بیرون از تعهد ماست.',
         'بازگشت وجه نداریم اگر رد به‌دلیل مسائل فردی و هویتی خودتان باشد: اشکال در شناسنامه و ترجمه‌ها، اشکال در پاسپورت، جعل سند، سوءپیشینه، یا نداشتن و ناتوانی در تهیه‌ی مدرک تمکن مالی.',
-        'بازگشت وجه نداریم اگر هزینه‌های دولتی و کنسولی را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت اسپانیا را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع ویزارودز فسخ می‌شود.',
+        'بازگشت وجه نداریم اگر هزینه‌های دولتی و کنسولی را به‌موقع پرداخت نکنید یا مدارک شخصی و الزامات دولت اسپانیا را فراهم نکنید و این تأخیر از دو ماه بگذرد؛ در آن صورت قرارداد یک‌طرفه به نفع VisaRoads فسخ می‌شود.',
         'اگر در هر مرحله انصراف بدهید، اقساط باقی‌مانده ظرف هفت روز کاری باید تسویه شود.',
       ],
       callout:
@@ -527,6 +527,13 @@ export const page: FaPage = {
   faqGroups: [
     { heading: 'پرسش‌های پرتکرار', faqs: COMMON_FAQS },
     { heading: 'ENISA، مهلت‌ها، خانواده و تمدید — با جزئیات', faqs: DEEP_DIVE_FAQS },
+  ],
+
+  sources: [
+    { label: 'BOE — Ley 14/2013 (consolidated text)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-10074' },
+    { label: 'Ministerio de Inclusión (UGE) — Emprendedores', url: 'https://www.inclusion.gob.es/web/unidadgrandesempresas/emprendedores' },
+    { label: 'Oficina Nacional de Emprendimiento — Application for an entrepreneur visa', url: 'https://one.gob.es/en/procedures/application-entrepreneur-visa' },
+    { label: 'Consulate General of Spain in London — Entrepreneur visa', url: 'https://www.exteriores.gob.es/Consulados/londres/en/ServiciosConsulares/Paginas/Consular/Visado-para-emprendedor.aspx' },
   ],
 
   closing: [

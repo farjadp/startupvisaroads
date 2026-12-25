@@ -81,9 +81,9 @@ const ALLOWED_NUMBERS: Record<string, string> = {
   '8': 'week 8, content/fa/silk-road-home.ts → journey',
   '99': '99% online, content/fa/silk-road-home.ts → proof.stats[4]',
   '300': 'about 300 declined, content/fa/silk-road-home.ts → proof.declined',
-  '613': 'phone, content/contact.ts → MAIN_CONTACT',
-  '515': 'phone, content/contact.ts → MAIN_CONTACT',
-  '0727': 'phone, content/contact.ts → MAIN_CONTACT',
+  '437': 'phone, content/contact.ts → MAIN_CONTACT',
+  '286': 'phone, content/contact.ts → MAIN_CONTACT',
+  '0787': 'phone, content/contact.ts → MAIN_CONTACT',
   '300,000': 'live English FAQ (Alberta), content/en/pnp-alberta.ts',
   '500,000': 'live English FAQ (Manitoba), content/en/pnp-manitoba.ts',
 };

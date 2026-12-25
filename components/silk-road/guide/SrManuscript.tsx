@@ -2,7 +2,7 @@
 
 // ============================================================================
 // Component: components/silk-road/guide/SrManuscript.tsx
-// «خروجی کار با ویزارودز» — the clipped manuscript beside the self-check
+// «خروجی کار با VisaRoads» — the clipped manuscript beside the self-check
 // (spec 03 §5.6, §12.4; Stitch .fi-manuscript and its tab script). A white
 // sheet with a 4px saffron top edge, held by the binder clip (SrClip), with
 // one tab per piece of the service. The tabs and their text are the live

@@ -390,6 +390,10 @@ export const page: FaPage = {
     { heading: 'سکوی فرود، بودجه و تبدیل ویزا — با جزئیات', faqs: DEEP_DIVE_FAQS },
   ],
 
+  sources: [
+    { label: 'Population and Immigration Authority (PIBA) — Visa options for entering Israel', url: 'https://israel-entry.piba.gov.il/visa-option' },
+  ],
+
   closing: [
     { label: 'کدام مسیر برای من باز است؟', href: '/which-path' },
     { label: 'ترکیه — تکنوپارک و مجوز سه‌ساله', href: '/turkey-tech-visa' },

@@ -15,6 +15,12 @@ import SrAuthorPage from '@/components/silk-road/journal/SrAuthorPage';
 
 export const revalidate = 600;
 
+// Without generateStaticParams a dynamic segment renders per request
+// (cache-control: no-store) despite `revalidate`; empty = render on first visit, then cache.
+export function generateStaticParams() {
+  return [];
+}
+
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

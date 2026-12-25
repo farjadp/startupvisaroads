@@ -7,8 +7,8 @@
 // labels, the action's own name/email rule checked before sending (focus to
 // the first invalid field), a pending state, a focused success block and an
 // error box with Telegram. `?topic=` prefills the route (contactTopic) on
-// mount only, so the server HTML is the empty form. No honeypot or rate
-// limit yet (owner decision pending). 22-1: `picked` (from the chooser) sets
+// mount only, so the server HTML is the empty form. A hidden `website`
+// honeypot and a server-side rate limit guard it (contact/actions.ts). 22-1: `picked` (from the chooser) sets
 // the objective; the paused Canada SUV option shows «(متوقف)» in its label
 // while its submitted value stays the live string.
 // ============================================================================
@@ -105,6 +105,12 @@ export default function SrContactForm({ picked }: { picked?: { value: string; n:
   const emailErr = errs.email ? E.emailInvalid : undefined;
   return (
     <form method="post" noValidate onSubmit={onSubmit} aria-busy={pending || undefined} className="grid gap-4">
+      <input type="hidden" name="locale" value="fa" />
+      {/* Honeypot: off-screen, out of the tab order, hidden from assistive tech. Filled = the server pretends success and stores nothing. */}
+      <div aria-hidden="true" className="absolute -start-[9999px] top-auto size-px overflow-hidden">
+        <label htmlFor="ct-website">Website</label>
+        <input id="ct-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <SrField id="ct-name" name="name" label={f.name} required requiredLabel={assessmentLabels.required} autoComplete="name" ref={nameRef} onInput={recheck('name')} error={errs.name ? E.name : undefined} />
         <SrField

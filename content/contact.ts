@@ -8,10 +8,10 @@
 
 export const MAIN_CONTACT = {
   /** The main line. Phone and WhatsApp on the same number. */
-  phone: '+1 (613) 515-0727',
-  phoneE164: '+16135150727',
-  tel: 'tel:+16135150727',
-  whatsapp: 'https://wa.me/16135150727',
+  phone: '+1 (437) 286-0787',
+  phoneE164: '+14372860787',
+  tel: 'tel:+14372860787',
+  whatsapp: 'https://wa.me/14372860787',
   /** Since 15 Dec 2026 (Farjad): the organisation's address only; personal addresses are not published. */
   emails: ['info@visaroads.com'] as const,
   email: 'info@visaroads.com',

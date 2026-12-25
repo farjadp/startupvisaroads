@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LayoutDashboard, FileText, Settings, LogOut, BookOpen, Sparkles, FolderOpen, Megaphone, Bot, Library, ClipboardList, Scale, Tag, Users, Linkedin, Handshake, Camera, CalendarCheck, TicketPercent } from 'lucide-react';
+import { LayoutDashboard, FileText, Settings, LogOut, BookOpen, Sparkles, FolderOpen, Megaphone, Bot, Library, ClipboardList, Scale, Tag, Users, Linkedin, Handshake, Camera, CalendarCheck, TicketPercent, Inbox } from 'lucide-react';
 
 export default function AdminSidebar() {
   const router = useRouter();
@@ -80,6 +80,10 @@ export default function AdminSidebar() {
         <Link href="/en/admin/bookings" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors">
           <CalendarCheck className="w-5 h-5" />
           Bookings
+        </Link>
+        <Link href="/en/admin/contact-leads" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors">
+          <Inbox className="w-5 h-5" />
+          Contact leads (پیام‌ها)
         </Link>
         <Link href="/en/admin/discount-codes" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-white/70 hover:text-white transition-colors">
           <TicketPercent className="w-5 h-5" />
