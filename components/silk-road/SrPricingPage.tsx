@@ -16,14 +16,16 @@
 // sections, approved by Farjad), the same active-group gate, and links to the
 // English guides that publish the same structure (Spain, Bulgaria, Estonia).
 //
-// Order (spec 06 §3): inset masthead + three-costs figure → #routes cards →
+// Since 25 Dec 2026 the #routes section is a price list (SrPriceLedger,
+// Farjad's option C) with the two repeated card lines shown once above it.
+//
+// Order (spec 06 §3): inset masthead + three-costs figure → #routes list →
 // comparison → payment (admin line + board) → costs band (navy) → FAQ →
 // final (navy). The shell adds SrCtaBand and the footer.
 // ============================================================================
 import React from 'react';
 import { Check } from 'lucide-react';
 import Reveal from '@/components/fa/motion/Reveal';
-import PriceCard from '@/components/pricing/PriceCard';
 import PaymentTimeline from '@/components/pricing/PaymentTimeline';
 import PricingFaq from '@/components/pricing/PricingFaq';
 import { PartnerLink, PricingCta, Txt } from '@/components/pricing/Tracked';
@@ -36,6 +38,7 @@ import { BOARD_KEYS, instalmentRoutes, type InstalmentRoute } from '@/lib/silk-r
 import { pricingLabels as L } from '@/content/fa/silk-road-labels';
 import { EN_BOARD_ROUTES, EN_COLUMN_IMAGE, EN_ROUTE_NAME, EN_SAME_STRUCTURE, pricingLabelsEn } from '@/content/en/pricing-board';
 import SrMasthead from './SrMasthead';
+import SrPriceLedger from './SrPriceLedger';
 import { localeless } from '@/lib/silk-road/links';
 import SrCostLayers from './SrCostLayers';
 import SrSplitBand from './SrSplitBand';
@@ -164,24 +167,31 @@ export default function SrPricingPage({
               </p>
             )}
           </Reveal>
-          <div className="mt-9 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {groups.map((g) => {
-              const meta = groupMeta(g.key, locale);
-              return (
-                <PriceCard
-                  key={g.key}
-                  skin="silk"
-                  g={g}
-                  locale={locale}
-                  chrome={cardChrome}
-                  theme={meta.theme}
-                  guides={meta.guides}
-                  flag={meta.flag}
-                  prices={g.prices.map((p) => ({ label: p.label, amount: p.amount ? num(p.amount) : null }))}
-                  currency={{ name: CURRENCY_NAME[locale][g.currency], code: g.currency }}
-                />
-              );
-            })}
+          {/* The two lines every card used to repeat, once (Farjad, 25 Dec 2026). */}
+          <ul className="mt-5 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 text-[13.5px] leading-[1.7] text-sr-mulberry">
+            {[cardChrome.assessmentFirst, cardChrome.feeOnly].map((t) => (
+              <li key={t} className="flex items-start gap-2">
+                <span className="mt-[0.55em] h-2 w-2 shrink-0 rounded-[2px] bg-sr-saffron" aria-hidden />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8">
+            <SrPriceLedger
+              locale={locale}
+              chrome={cardChrome}
+              rows={groups.map((g) => {
+                const meta = groupMeta(g.key, locale);
+                return {
+                  g,
+                  theme: meta.theme,
+                  guides: meta.guides,
+                  flag: meta.flag,
+                  prices: g.prices.map((p) => ({ label: p.label, amount: p.amount ? num(p.amount) : null })),
+                  currency: { name: CURRENCY_NAME[locale][g.currency], code: g.currency },
+                };
+              })}
+            />
           </div>
         </div>
       </section>
