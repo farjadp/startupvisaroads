@@ -67,12 +67,14 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
   // The same profiles each live footer links to (components/Footer.tsx).
   const socials = fa
     ? [
+        { Icon: Send, href: MAIN_CONTACT.telegramChannel, label: 'Telegram' },
         { Icon: Youtube, href: MAIN_CONTACT.youtube, label: 'YouTube' },
         { Icon: Instagram, href: CONTACT.instagram, label: 'Instagram' },
         { Icon: Linkedin, href: CONTACT.linkedin, label: 'LinkedIn' },
         { Icon: MessageCircle, href: MAIN_CONTACT.whatsapp, label: 'WhatsApp' },
       ]
     : [
+        { Icon: Send, href: MAIN_CONTACT.telegramChannel, label: 'Telegram' },
         { Icon: Linkedin, href: 'https://www.linkedin.com/company/ashavid/', label: 'LinkedIn' },
         { Icon: Twitter, href: 'https://x.com/ashavidgroup', label: 'X (Twitter)' },
         { Icon: Instagram, href: 'https://www.instagram.com/ashavidgroup/', label: 'Instagram' },
@@ -107,7 +109,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className={`flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition-colors duration-150 hover:border-sr-gold hover:bg-sr-gold hover:text-sr-navy ${focusRing}`}
+                    className={`flex h-12 w-12 items-center justify-center rounded-full border border-sr-gold/60 bg-white/5 text-sr-gold transition-colors duration-150 hover:border-sr-gold hover:bg-sr-gold hover:text-sr-navy ${focusRing}`}
                   >
                     <Icon size={20} aria-hidden="true" />
                   </a>

@@ -102,7 +102,7 @@ describe('POST /api/telegram/booking-webhook', () => {
     expect(text).toContain(row.meetUrl);
     expect(text).toContain('https://visaroads.com/fa/book-meeting#manage=');
     expect(text).toContain('@startupvisamentor');
-    expect(text).toContain('wa.me/16135150727');
+    expect(text).toContain('wa.me/14372860787');
     expect(text).toContain('فنلاند');
     expect(text).not.toContain('sara');
   });
