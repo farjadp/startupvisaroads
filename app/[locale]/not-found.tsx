@@ -3,9 +3,9 @@
 // The 404 page: an airport departures board over a night airfield
 // (components/silk-road/not-found). Rendered inside app/[locale]/layout.tsx,
 // so it brings no <html> of its own. Next.js serves it with status 404 and a
-// noindex robots tag. Note: middleware sends a /fa path with no Persian page
-// to its /en twin first (lib/fa/redirects.ts), so most missing addresses end
-// here in English; the English board links to the Persian site.
+// noindex robots tag. Note: middleware sends a /fa path to /en only when that
+// English page exists (lib/fa/redirects.ts), so a missing /fa address ends
+// here in Persian.
 // ============================================================================
 import React from 'react';
 import { getLocale } from 'next-intl/server';

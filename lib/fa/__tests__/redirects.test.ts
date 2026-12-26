@@ -1,4 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { EN_ONLY_PATHS } from '../en-only-paths';
+import { FA_PATHS, isFaPath } from '../paths';
 import { faRedirectTarget } from '../redirects';
 import { TOOL_PATHS, TOOL_CHECK_PATHS } from '../tool-paths';
 
@@ -6,6 +10,17 @@ describe('faRedirectTarget', () => {
   it('redirects a retired Persian mirror path to English', () => {
     expect(faRedirectTarget('/fa/pnp/ontario')).toBe('/en/pnp/ontario');
     expect(faRedirectTarget('/fa/country/denmark')).toBe('/en/country/denmark');
+  });
+
+  it('leaves an address with no page in either language to the Persian 404', () => {
+    for (const p of ['/xyz-not-real', '/uk', '/404', '/europe/xyz', '/pnp/xyz', '/country/xyz', '/startup-visa-canada/xyz']) {
+      expect(faRedirectTarget(`/fa${p}`, true), p).toBeNull();
+      expect(faRedirectTarget(`/fa${p}`, false), p).toBeNull();
+    }
+  });
+
+  it('keeps the trailing slash rule for English-only pages', () => {
+    expect(faRedirectTarget('/fa/country/')).toBe('/en/country/');
   });
 
   it('leaves a real Persian page alone', () => {
@@ -39,7 +54,7 @@ describe('faRedirectTarget', () => {
 
 describe('/fa/tools/* behind the v2 switch', () => {
   it('v2 off: every tools URL keeps its 301 to the English path, as today', () => {
-    for (const p of [...TOOL_PATHS, '/tools/', '/tools/check/unknown-route', '/tools/anything']) {
+    for (const p of [...TOOL_PATHS, '/tools/']) {
       expect(faRedirectTarget(`/fa${p}`, false)).toBe(`/en${p}`);
     }
   });
@@ -49,7 +64,27 @@ describe('/fa/tools/* behind the v2 switch', () => {
     expect(TOOL_CHECK_PATHS.length).toBeGreaterThan(10);
   });
 
-  it('v2 on: an unknown checker slug still goes to English (no Persian page, no soft 404)', () => {
-    expect(faRedirectTarget('/fa/tools/check/unknown-route', true)).toBe('/en/tools/check/unknown-route');
+  it('an unknown checker slug gets the Persian 404: there is no English checker to send it to', () => {
+    expect(faRedirectTarget('/fa/tools/check/unknown-route', true)).toBeNull();
+    expect(faRedirectTarget('/fa/tools/check/unknown-route', false)).toBeNull();
+  });
+});
+
+describe('EN_ONLY_PATHS matches the page files', () => {
+  // Persian sub-trees that are routed outside FA_PATHS (DYNAMIC_PREFIXES in redirects.ts).
+  const FA_ELSEWHERE = ['/case-studies', '/data-reports', '/data-reports/rcip-employers'];
+
+  function staticPages(dir: string, base = ''): string[] {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      if (e.isDirectory()) return e.name.startsWith('[') ? [] : staticPages(path.join(dir, e.name), `${base}/${e.name}`);
+      return e.name === 'page.tsx' ? [base] : [];
+    });
+  }
+
+  it('lists every static public page that is not Persian, and nothing else', () => {
+    const pages = staticPages(path.join(process.cwd(), 'app/[locale]/(public)'));
+    expect(pages.length).toBeGreaterThan(FA_PATHS.length / 2);
+    const enOnly = pages.filter((p) => !isFaPath(p) && !FA_ELSEWHERE.includes(p));
+    expect([...EN_ONLY_PATHS].sort()).toEqual(enOnly.sort());
   });
 });

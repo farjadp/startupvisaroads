@@ -59,9 +59,10 @@ export default async function middleware(request: NextRequest) {
     }
   }
 
-  // A /fa path with no Persian page goes to English with a 301, so the
-  // signal is permanent for crawlers and the reader never sees English
-  // rendered inside the Persian shell.
+  // A /fa path whose page exists only in English goes there with a 301, so
+  // the signal is permanent for crawlers and the reader never sees English
+  // rendered inside the Persian shell. Unknown /fa paths fall through to the
+  // Persian 404.
   const faTarget = faRedirectTarget(pathname);
   if (faTarget) {
     return NextResponse.redirect(new URL(faTarget, request.url), 301);

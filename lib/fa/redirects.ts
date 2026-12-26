@@ -1,9 +1,11 @@
 // ============================================================================
 // lib/fa/redirects.ts
-// A /fa URL that has no Persian page must go to English, not render English
-// copy inside the Persian shell. Serving English under /fa is what made the
+// A /fa URL whose page exists only in English must go to English, not render
+// English copy inside the Persian shell. Serving English under /fa is what made the
 // old mirror worthless: the reader loses trust and Google sees a duplicate.
+// A /fa URL with no page in either language stays put and gets the Persian 404.
 // ============================================================================
+import { EN_ONLY_PATHS } from './en-only-paths';
 import { isFaPath, FA_V2_OFF_TO_EN } from './paths';
 
 /**
@@ -14,7 +16,7 @@ import { isFaPath, FA_V2_OFF_TO_EN } from './paths';
  */
 const DYNAMIC_PREFIXES = ['/blog/', '/case-studies/', '/data-reports/', '/admin', '/opengraph-image'];
 
-/** `/fa/<retired>` -> `/en/<retired>`; null when the request should proceed. */
+/** `/fa/<English-only page>` -> `/en/<same>`; null when the request should proceed (a Persian page, or the Persian 404). */
 export function faRedirectTarget(pathname: string, v2: boolean = process.env.NEXT_PUBLIC_SITE_V2 === '1'): string | null {
   if (!pathname.startsWith('/fa')) return null;
 
@@ -29,5 +31,6 @@ export function faRedirectTarget(pathname: string, v2: boolean = process.env.NEX
   if (!v2 && FA_V2_OFF_TO_EN.has(rest.replace(/\/$/, ''))) return `/en${rest}`;
   if (isFaPath(rest)) return null;
 
-  return `/en${rest}`;
+  // Only when the English page exists: otherwise the reader would land on the English 404.
+  return EN_ONLY_PATHS.has(rest.replace(/\/$/, '')) ? `/en${rest}` : null;
 }
