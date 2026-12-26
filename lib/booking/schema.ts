@@ -59,6 +59,15 @@ export const BOOKING_LOCALES = ['fa', 'en'] as const;
 export type BookingLocale = (typeof BOOKING_LOCALES)[number];
 export const bookingLocale = (v: unknown): BookingLocale => (v === 'en' ? 'en' : 'fa');
 
+/**
+ * The language of what the guest receives (Google invitation and our email).
+ * Farjad, 26 Dec 2026: a guest booking from Iran gets Persian; anyone else
+ * gets English only, with no Persian at all, whichever site they booked on.
+ * "From Iran" is read from the time zone the visitor chose.
+ */
+export const IRAN_TZS: readonly string[] = ['Asia/Tehran', 'Iran'];
+export const guestLang = (inviteeTz: string): BookingLocale => (IRAN_TZS.includes(inviteeTz) ? 'fa' : 'en');
+
 export type RouteKey = (typeof ROUTE_KEYS)[number];
 export type StageKey = (typeof STAGE_KEYS)[number];
 export type HorizonKey = (typeof HORIZON_KEYS)[number];

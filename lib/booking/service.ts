@@ -21,7 +21,7 @@ import { CONSENT_VERSION, IDEA_CONSENT_VERSION, readLimits, retentionMonths, tea
 import { domainReceivesMail } from './email-mx';
 import { errorCode, type CalendarAdapter } from './calendar';
 import { generateSlots, isOffered, offerableSlots, slotWindow, type Interval, type Slot } from './slots';
-import { bookingLocale, calendarName, fieldErrors, ideaRequestSchema, requestSchema, type BookingKind, type ErrorCode } from './schema';
+import { bookingLocale, guestLang, calendarName, fieldErrors, ideaRequestSchema, requestSchema, type BookingKind, type ErrorCode } from './schema';
 import { dateKeyIn } from './time';
 import { eventEn } from '@/content/en/booking-bot';
 import { ideaBooking } from '@/content/fa/idea-booking';
@@ -312,20 +312,17 @@ const safeCode = (s: string) => (/^[a-z0-9-]{1,20}$/.test(s) ? s : 'calendar-fai
  */
 async function finishCreate(row: BookingRow, deps: Deps): Promise<CreateResult> {
   const env = deps.env ?? process.env;
-  const en = bookingLocale(row.locale) === 'en';
-  const link = manageUrl(deps.siteUrl, manageToken(row.id, env), en ? 'en' : 'fa', bookingPath(row.meetingType));
+  // The manage link opens the page the guest booked on; the invitation's words follow guestLang.
+  const link = manageUrl(deps.siteUrl, manageToken(row.id, env), bookingLocale(row.locale), bookingPath(row.meetingType));
+  const en = guestLang(row.inviteeTz) === 'en';
+  const idea = row.meetingType === 'idea';
   const input = {
     start: row.startsAt,
     end: row.endsAt,
-    title: en ? eventEn.title(row.ref) : row.meetingType === 'idea' ? ideaBooking.flow.eventTitle(row.ref) : `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
-    description: en ? eventEn.description(row.ref, link) : [
-      `شماره‌ی رزرو: ${row.ref}`,
-      'لینک Google Meet همین دعوت‌نامه است.',
-      `لغو یا رزرو دوباره: ${link}`,
-      '',
-      `Booking reference: ${row.ref}`,
-      `Cancel or rebook: ${link}`,
-    ].join('\n'),
+    title: en ? (idea ? eventEn.ideaTitle(row.ref) : eventEn.title(row.ref)) : idea ? ideaBooking.flow.eventTitle(row.ref) : `جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`,
+    description: en
+      ? eventEn.description(row.ref, link)
+      : [`شماره‌ی رزرو: ${row.ref}`, 'لینک Google Meet همین دعوت‌نامه است.', `لغو یا رزرو دوباره: ${link}`].join('\n'),
     guestEmail: row.email,
     // The visitor's own invitees, then the team (BOOKING_TEAM_GUESTS): Google invites them all to the same Meet.
     extraGuests: [...(row.guests ? row.guests.split(',').filter(Boolean) : []), ...teamGuests(env)],

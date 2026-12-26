@@ -219,7 +219,7 @@ describe('reminders', () => {
 });
 
 describe('notices', () => {
-  it('the team notice has both times, route, stage, first name, the Meet link and the admin link, and no contact data', async () => {
+  it('the team notice has both times, route, stage, first name, the Meet link, the admin link and the contact data', async () => {
     const { row } = await booked();
     const text = teamNotice(row, 'booked', 'https://visaroads.com');
     expect(text).toContain('تورنتو');
@@ -228,7 +228,7 @@ describe('notices', () => {
     expect(text).toContain('فنلاند');
     expect(text).toContain(row.meetUrl);
     expect(text).toContain(`https://visaroads.com/en/admin/bookings#${row.ref}`);
-    for (const secret of [row.email, '+989121234567', 'sara_a', 'احمدی']) expect(text).not.toContain(secret);
+    for (const field of [row.email, '+989121234567', 'sara_a', 'احمدی']) expect(text).toContain(field);
   });
 
   it('the guest cancel message and the prepare list are Persian and route-aware', async () => {

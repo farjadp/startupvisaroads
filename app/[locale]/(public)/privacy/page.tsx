@@ -26,7 +26,7 @@ import { ConsentSettingsButton } from '@/components/consent/SrConsentBanner';
 const faLegal = (locale: string) => locale === 'fa' && siteV2For('fa') && isPublishable(privacyFa);
 
 const EFFECTIVE = 'December 17, 2026';
-const LAST_UPDATED = 'December 17, 2026';
+const LAST_UPDATED = 'December 26, 2026';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -59,14 +59,14 @@ const FORMS: [string, string, string][] = [
   ['PNP assessment', 'Name, email, phone, net worth, liquid funds, education, English level, and the score the form calculates', 'Telegram'],
   ['Startup work permit and file recovery form', 'Name, team, phone, email, file status, supporting organization, filing and refusal dates, officer notes, and the file you upload', 'Text and file to Telegram'],
   ['Co-founder match', 'Name, contact details (email, Telegram, WhatsApp), budget, role, skills, languages, countries, time frame, nationality, notes, and a record of your consent', 'Site database; Telegram receives only your first name and a one-line summary, without contact details'],
-  ['Booking a session', 'Name, email, phone, optional WhatsApp and Telegram, guests’ emails, route and stage, note, time zone, and the time and version of your consent', 'Site database; Google Calendar receives name, email and guests’ emails to create the Meet; Telegram receives your first name and answers, without contact details'],
+  ['Booking a session', 'Name, email, phone, optional WhatsApp and Telegram, guests’ emails, route and stage, note, time zone, and the time and version of your consent', 'Site database; Google Calendar receives name, email and guests’ emails to create the Meet; Telegram carries everything you entered, contact details and note included, to our team chat'],
   ['RCIP employer finder', 'Email, NOC code, experience, language level, steps completed, employers you revealed, reports you send, and your newsletter choice', 'Site database; the sign-in link is sent by email'],
 ];
 
 const PROCESSORS: [string, string, string][] = [
   ['Google Cloud (Cloud Run and Cloud SQL, region europe-west1, Belgium)', 'Everything stored in the site database, and server request logs', 'Hosting the site and database'],
   ['Cloudflare', 'Your browser’s requests to the site, including IP address', 'Delivering the site, security, cookieless visit statistics'],
-  ['Telegram', 'Form messages and the work-permit form’s file; booking and co-founder summaries without contact details; meeting reminders if you connect the bot yourself', 'Getting your request to the team; reminders'],
+  ['Telegram', 'Form messages and the work-permit form’s file; the full booking; the co-founder summary without contact details; meeting reminders if you connect the bot yourself', 'Getting your request to the team; reminders'],
   ['Google (Calendar, Meet, Apps Script)', 'Name, email and guests’ emails for bookings; name and email for the Persian meetup sign-up', 'Creating meetings and sending invitations'],
   ['Google Analytics', 'Pages viewed, events such as a form being sent (no name or contact details), a cookie identifier and browser details', 'Visit statistics, only with your consent'],
   ['OpenAI (OpenAI Ads)', 'When a form is sent: SHA-256 hashes of email, phone and name, plus IP address, browser, the page and the advertising cookie identifier', 'Measuring our ads, only with your consent'],
