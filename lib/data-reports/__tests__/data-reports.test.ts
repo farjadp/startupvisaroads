@@ -127,7 +127,7 @@ describe('index SEO', () => {
 describe('Persian routing', () => {
   it('lets /fa/data-reports through instead of redirecting it to English', () => {
     expect(faRedirectTarget('/fa/data-reports')).toBeNull();
-    expect(faRedirectTarget('/fa/data-reportsx')).toBe('/en/data-reportsx');
+    expect(faRedirectTarget('/fa/data-reportsx')).toBeNull(); // no such page: Persian 404
   });
 
   it('switches language to the twin index', () => {
