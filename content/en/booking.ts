@@ -149,7 +149,7 @@ export const flow: FlowCopy = {
     consent: 'I agree that VisaRoads Inc. keeps the information in this form only to arrange this session and to contact me.',
     /** Names every recipient (security review M3): Google, Telegram, Resend. */
     privacy: (months: number) =>
-      `These services receive part of your information: Google (Calendar and Meet) gets your name and email and your companions' emails, to create the meeting and send the invitation; Telegram carries a booking summary to our team, with your first name only and no contact details or note; Resend, our email service, gets your name and email if we send a confirmation email. Your information is kept for ${plural(months, 'month', 'months')} after the session and then deleted.`,
+      `These services receive part of your information: Google (Calendar and Meet) gets your name and email and your companions' emails, to create the meeting and send the invitation; Telegram carries your booking to our team chat, with everything you entered, contact details and note included; Resend, our email service, gets your name and email if we send a confirmation email. Your information is kept for ${plural(months, 'month', 'months')} after the session and then deleted.`,
     privacyLink: 'Privacy policy',
     next: 'Next: review',
     errorsTitle: 'Please fix these',

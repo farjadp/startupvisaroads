@@ -117,7 +117,7 @@ describe('idea session', () => {
     for (const country of IDEA_COUNTRIES) expect(ideaErrors({ ...IDEA, country })).toEqual({});
   });
 
-  it('keeps the idea out of Google, Telegram and email, and links back to its own page', async () => {
+  it('keeps the idea out of Google and the guest\'s messages, shows it to the team, and links back to its own page', async () => {
     const { idea, calendar, store } = setup();
     const r = await book(idea, at('16', '15:00'));
     expect(r.ok && r.booking.manageUrl).toMatch(/^https:\/\/visaroads\.com\/fa\/idea-assessment\/book#manage=/);
@@ -129,12 +129,13 @@ describe('idea session', () => {
     const link = 'https://visaroads.com/fa/idea-assessment/book#manage=x';
     const out = [
       JSON.stringify(event),
-      teamNotice(row, 'booked'),
       JSON.stringify(confirmationEmail(row, link)),
       guestConfirmationText(row, 'https://visaroads.com', ENV),
       guestReminderText(row, '24h', 'https://visaroads.com', ENV),
       guestCancelledText(row, 'https://visaroads.com'),
     ];
+    // Farjad, 26 Dec 2026: the team's Telegram shows everything the visitor entered, the idea included.
+    expect(teamNotice(row, 'booked')).toContain('چوب‌یار');
     for (const text of out) {
       expect(text).not.toContain('چوب‌یار');
       expect(text).not.toContain('/book-meeting');
@@ -142,7 +143,7 @@ describe('idea session', () => {
       expect(text).not.toContain('۶۰ دقیقه');
     }
     expect(JSON.stringify(event)).toContain('ارزیابی ایده');
-    expect(out[1]).toContain('پریمیوم');
+    expect(teamNotice(row, 'booked')).toContain('پریمیوم');
   });
 });
 

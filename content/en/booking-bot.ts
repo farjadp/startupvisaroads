@@ -72,6 +72,7 @@ export const emailEn = {
   time: 'Time',
   length: 'Length',
   lengthValue: '60 minutes · Google Meet',
+  ideaLengthValue: '30 minutes · Google Meet',
   meet: 'The meeting link is in the Google invitation.',
   manage: 'Cancel or rebook',
   telegramLine: 'For reminders on Telegram, open this link and press "Start":',
@@ -82,5 +83,6 @@ export const emailEn = {
 /** The Google Calendar event (lib/booking/service.ts). */
 export const eventEn = {
   title: (ref: string) => `VisaRoads consultation · ${ref}`,
+  ideaTitle: (ref: string) => `VisaRoads idea assessment · ${ref}`,
   description: (ref: string, link: string) => [`Booking reference: ${ref}`, 'The Google Meet link is in this invitation.', `Cancel or rebook: ${link}`].join('\n'),
 } as const;

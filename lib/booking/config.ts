@@ -183,7 +183,7 @@ export function retentionMonths(env: Env = process.env): number {
 }
 
 /** Version of the consent text the visitor agreed to; bump when the wording changes. */
-export const CONSENT_VERSION = 'fa-2026-12-14b';
+export const CONSENT_VERSION = 'fa-2026-12-26';
 /** The same for the idea-assessment session's own wording. */
 export const IDEA_CONSENT_VERSION = 'fa-idea-2026-12-22';
 

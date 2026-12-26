@@ -221,12 +221,12 @@ describe('mode and rules', () => {
 });
 
 describe('what leaves the server', () => {
-  it('the team notice carries no email, phone, WhatsApp, Telegram id or note', async () => {
+  it('the team notice carries everything the visitor entered (Farjad, 26 Dec 2026)', async () => {
     const { deps, store } = setup();
     await createBooking(request({ intake: { route: 'finland', stage: 'mvp', horizon: 'medium', note: 'passport X123' } }), { ip: ip() }, deps);
     const [row] = [...store.rows.values()];
     const text = teamNotice(row, 'booked');
-    for (const secret of ['sara@example.com', '+989121234567', 'sara_a', 'passport', 'احمدی']) expect(text).not.toContain(secret);
+    for (const field of ['sara@example.com', '+989121234567', 'sara_a', 'passport X123', 'احمدی']) expect(text).toContain(field);
     expect(text).toContain(row.ref);
     expect(text).toContain('فنلاند');
   });

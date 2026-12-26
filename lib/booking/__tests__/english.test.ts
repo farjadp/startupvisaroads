@@ -22,21 +22,21 @@ const SLOT = '2026-12-16T14:00:00.000Z'; // Wednesday 09:00 Toronto
 const PERSIAN = /[؀-ۿ]/;
 
 let n = 0;
-const request = (locale?: 'fa' | 'en') => ({
+const request = (locale?: 'fa' | 'en', tz = 'America/Toronto') => ({
   intake: { route: 'finland', stage: 'mvp', horizon: 'medium', note: '' },
   details: { name: 'Sara Ahmadi', email: `sara${++n}@example.com`, phone: '+14165550123', whatsappSame: true, whatsapp: '', telegram: '', consent: true },
   start: SLOT,
-  tz: 'America/Toronto',
+  tz,
   idempotencyKey: `key-${Math.random().toString(36).slice(2)}-abcdefgh`,
   website: '',
   ...(locale ? { locale } : {}),
 });
 
-async function booked(locale?: 'fa' | 'en') {
+async function booked(locale?: 'fa' | 'en', tz?: string) {
   const calendar = mockAdapter() as MockCalendar;
   const store = memoryStore();
   const deps: Deps = { calendar, store, rules: { ...DEFAULT_RULES }, siteUrl: 'https://visaroads.com', now: () => NOW, env: ENV };
-  const r = await createBooking(request(locale), { ip: `10.7.0.${++n}` }, deps);
+  const r = await createBooking(request(locale, tz), { ip: `10.7.0.${++n}` }, deps);
   if (!r.ok) throw new Error(`booking failed: ${r.code}`);
   const row = [...store.rows.values()][0];
   const event = [...calendar.events.values()][0];
@@ -83,7 +83,7 @@ describe('an English booking', () => {
     const en = await booked('en');
     expect(teamNotice(en.row, 'booked')).toContain('جلسه به انگلیسی');
     const fa = await booked();
-    expect(teamNotice(fa.row, 'booked')).not.toContain('انگلیسی');
+    expect(teamNotice(fa.row, 'booked')).not.toContain('جلسه به انگلیسی');
   });
 
   it('gets the Telegram confirmation, reminders and cancel notice in English', async () => {
@@ -116,9 +116,28 @@ describe('an English booking', () => {
   });
 });
 
-describe('a Persian booking is unchanged', () => {
+describe('the guest language follows where they book from (Farjad, 26 Dec 2026)', () => {
+  it('a guest in Iran gets a Persian-only invitation and email', async () => {
+    const { row, event, confirmation } = await booked(undefined, 'Asia/Tehran');
+    expect(event.title).toBe(`جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`);
+    expect(event.description).not.toContain('Booking reference');
+    expect(confirmationEmail(row, confirmation.manageUrl).html).toContain('dir="rtl"');
+    expect(teamNotice(row, 'booked')).toContain('فارسی (از ایران)');
+  });
+
+  it('a guest outside Iran gets no Persian at all, even from the Persian page', async () => {
+    const { row, event, confirmation } = await booked(undefined, 'Asia/Kuala_Lumpur');
+    expect(row.locale).toBe('fa');
+    expect(event.title + event.description).not.toMatch(PERSIAN);
+    const mail = confirmationEmail(row, confirmation.manageUrl);
+    expect(mail.subject + mail.html).not.toMatch(PERSIAN);
+    expect(teamNotice(row, 'booked')).toContain('انگلیسی (خارج از ایران)');
+  });
+});
+
+describe('a Persian booking from Iran is unchanged', () => {
   it('keeps the Persian event, /fa manage link and Persian bot texts', async () => {
-    const { row, event, confirmation } = await booked();
+    const { row, event, confirmation } = await booked(undefined, 'Asia/Tehran');
     expect(row.locale).toBe('fa');
     expect(confirmation.manageUrl).toMatch(/\/fa\/book-meeting#manage=/);
     expect(event.title).toBe(`جلسه‌ی مشاوره‌ی VisaRoads · ${row.ref}`);
