@@ -12,6 +12,8 @@ import type { FaFaq } from '@/lib/fa/content';
 
 export const IDEA_PATH = '/idea-assessment';
 export const IDEA_APP_URL = 'https://idea.visaroads.com/start';
+/** What is ready and what comes next, kept with the tool itself. */
+export const IDEA_ROADMAP_URL = 'https://idea.visaroads.com/roadmap';
 
 export const ideaPage = {
   meta: {
@@ -236,6 +238,7 @@ export const ideaPage = {
   places: {
     title: 'فعلاً دانمارک، فنلاند، اسپانیا و هلند',
     lead: 'در هر چهار کشور، یک نهاد تخصصی درباره‌ی کسب‌وکار شما نظر می‌دهد. ما ایده را با شرط‌های همان نهاد می‌سنجیم.',
+    roadmap: { lead: 'می‌خواهید بدانید چه چیزی آماده است و بعدش چه می‌آید؟', action: 'نقشه‌ی راه ابزار' },
     items: [
       {
         name: 'دانمارک',
