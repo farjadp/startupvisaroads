@@ -15,4 +15,11 @@ describe('the package table of /fa/idea-assessment', () => {
   it('names each feature once', () => {
     expect(new Set(items.map((f) => f.name)).size).toBe(items.length);
   });
+
+  it('shows six known rows before the drawer, and they tell the packages apart', () => {
+    const first = ideaPage.features.first.map((name) => items.find((f) => f.name === name));
+    expect(first).toHaveLength(6);
+    expect(first.every(Boolean)).toBe(true);
+    expect(first.filter((f) => new Set(f!.in as readonly unknown[]).size > 1).length).toBeGreaterThanOrEqual(3);
+  });
 });
