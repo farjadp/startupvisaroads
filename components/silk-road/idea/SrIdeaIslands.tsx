@@ -117,18 +117,38 @@ export function SrIdeaDoors() {
   );
 }
 
+/** The sample report: a silent film of it, then its parts one by one. Phones get the tool's own phone layout, so the text stays readable. */
 export function SrIdeaTour() {
   const t = ideaPage.tour;
   const { active, tab, panel } = useTabs(t.items.length);
   return (
     <div className="mt-8">
-      <div role="tablist" aria-label={t.listLabel} className="grid grid-cols-4 gap-1 rounded-full bg-sr-blush p-1 sm:max-w-[520px]">
+      <figure>
+        {(['wide', 'tall'] as const).map((size) => (
+          <video
+            key={size}
+            src={t.film[size].src}
+            poster={t.film[size].poster}
+            width={size === 'wide' ? 1600 : 864}
+            height={size === 'wide' ? 900 : 1080}
+            controls
+            muted
+            playsInline
+            preload="none"
+            aria-label={t.film.label}
+            className={`h-auto w-full rounded-sr-panel bg-sr-mulberry-deep shadow-sr-panel ${size === 'wide' ? 'hidden md:block' : 'md:hidden'}`}
+          />
+        ))}
+        <figcaption className="mt-3 text-sm leading-[1.8]">{t.film.note}</figcaption>
+      </figure>
+      <h3 className="mt-12 text-[22px] font-black leading-[1.5] text-sr-mulberry md:text-[26px]">{t.closer}</h3>
+      <div role="tablist" aria-label={t.listLabel} className="mt-5 flex flex-wrap gap-2">
         {t.items.map((it, i) => (
           <button
             key={it.key}
             {...tab(i)}
-            className={`min-h-11 rounded-full px-2 text-sm font-extrabold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry sm:text-[15px] ${
-              active === i ? 'bg-sr-mulberry text-white' : 'text-sr-mulberry hover:bg-white'
+            className={`min-h-11 rounded-full border px-5 text-[15px] font-extrabold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry ${
+              active === i ? 'border-sr-mulberry bg-sr-mulberry text-white' : 'border-sr-line-light bg-white text-sr-mulberry hover:border-sr-mulberry'
             }`}
           >
             {it.tab}
@@ -140,9 +160,13 @@ export function SrIdeaTour() {
           <figure key={it.key} {...panel(i)}>
             <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)] lg:gap-12">
               <div className="overflow-hidden rounded-sr-panel border border-sr-line-light bg-white shadow-sr-panel">
-                <Image src={it.src} alt={it.alt} width={1500} height={862} sizes="(min-width: 1024px) 800px, 100vw" className="aspect-[1500/862] h-auto w-full object-cover object-top" />
+                <Image src={it.src} alt={it.alt} width={1640} height={1200} sizes="(min-width: 1024px) 800px, 100vw" className="hidden h-auto w-full md:block" />
+                <Image src={it.small} alt={it.alt} width={860} height={1040} sizes="100vw" className="h-auto w-full md:hidden" />
               </div>
-              <figcaption className="text-lg font-bold leading-[1.95] text-sr-mulberry lg:text-[21px]">{it.text}</figcaption>
+              <figcaption className="text-lg font-bold leading-[1.95] text-sr-mulberry lg:text-[21px]">
+                {it.text}
+                <span className="mt-3 block text-[15px] font-extrabold text-sr-gold-ink">{it.plan}</span>
+              </figcaption>
             </div>
           </figure>
         ))}
