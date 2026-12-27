@@ -20,6 +20,8 @@ export const CRS_TOOL_PATH = '/tools/express-entry';
 export const FUNDS_TOOL_PATH = '/tools/settlement-funds';
 /** The route map is the existing /which-path page (its URL and equity are kept). */
 export const ROUTE_MAP_PATH = '/which-path';
+/** The page that introduces the idea assessment tool (idea.visaroads.com). */
+export const IDEA_TOOL_PATH = '/idea-assessment';
 
 /** Checker slug → routes-v2 route key. Slugs are readable English, as the rest of the /fa URLs. */
 export const TOOL_CHECKS = {

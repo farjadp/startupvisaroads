@@ -7,7 +7,7 @@ import React from 'react';
 import JsonLd from '@/components/JsonLd';
 import { SITE_URL } from '@/lib/seo';
 import { breadcrumbJsonLd, faqJsonLd } from '@/lib/fa/content';
-import { CRS_TOOL_PATH, FUNDS_TOOL_PATH, ROUTE_MAP_PATH, TOOLS_HUB_PATH, checkPath } from '@/lib/fa/tool-paths';
+import { CRS_TOOL_PATH, FUNDS_TOOL_PATH, IDEA_TOOL_PATH, ROUTE_MAP_PATH, TOOLS_HUB_PATH, checkPath } from '@/lib/fa/tool-paths';
 import { allCheckRoutes } from '@/lib/fa/tools-data';
 import { checkerCopy, crsCopy, fundsCopy, toolsCommon as T, toolsHub as H } from '@/content/fa/tools';
 import SrToolsHub from '@/components/silk-road/tools/SrToolsHub';
@@ -18,6 +18,7 @@ export default function SrToolsHubPage() {
   const checks = allCheckRoutes();
   const items = [
     { name: H.cards.map.title, path: ROUTE_MAP_PATH },
+    { name: H.cards.idea.title, path: IDEA_TOOL_PATH },
     { name: crsCopy.h1, path: CRS_TOOL_PATH },
     { name: fundsCopy.h1, path: FUNDS_TOOL_PATH },
     ...checks.map((c) => ({ name: checkerCopy.h1(c.name), path: checkPath(c.slug as never) })),

@@ -14,7 +14,7 @@ import {
   ListChecks, LockKeyhole, Map as MapIcon, Printer, Puzzle, Radar, Rocket, Route, Rows3, ScrollText, SearchCheck, Send, Table2, TrendingUp, Users, type LucideIcon,
 } from 'lucide-react';
 import { MAIN_CONTACT } from '@/content/contact';
-import { IDEA_APP_URL, ideaPage } from '@/content/fa/idea-assessment';
+import { IDEA_APP_URL, IDEA_ROADMAP_URL, ideaPage } from '@/content/fa/idea-assessment';
 import { Link } from '@/navigation';
 import Flag from '@/components/fa/Flag';
 import SrLatin from '../guide/SrLatin';
@@ -329,6 +329,12 @@ export default function SrIdeaPage({ left }: { left: OfferLeft | null }) {
               </div>
             ))}
           </div>
+          <p className="mt-10 border-t border-sr-mulberry/20 pt-5 text-base leading-[1.95]">
+            {c.places.roadmap.lead}{' '}
+            <a href={IDEA_ROADMAP_URL} className={textLink}>
+              {c.places.roadmap.action}
+            </a>
+          </p>
         </div>
       </section>
 
