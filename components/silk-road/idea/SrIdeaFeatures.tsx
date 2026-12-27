@@ -6,7 +6,7 @@
 // ============================================================================
 import React from 'react';
 import {
-  BadgeCheck, ChartColumn, Check, ClipboardCheck, ClipboardList, FileUser, Gauge, Globe, Handshake, Landmark, Languages, Lightbulb, ListChecks, LockKeyhole, Map as MapIcon, Printer, Puzzle, Radar, Rocket, Route, Rows3, ScrollText, SearchCheck, Table2, TrendingUp, Users, type LucideIcon,
+  BadgeCheck, ChartColumn, Check, ClipboardCheck, Coins, ClipboardList, FileUser, Gauge, Globe, Handshake, Landmark, Languages, Lightbulb, ListChecks, LockKeyhole, Map as MapIcon, Printer, Puzzle, Radar, Rocket, Route, Rows3, ScrollText, SearchCheck, Table2, TrendingUp, Users, type LucideIcon,
 } from 'lucide-react';
 import { ideaPage } from '@/content/fa/idea-assessment';
 import { toPersianDigits as fa } from '@/lib/fa/format';
@@ -16,7 +16,7 @@ const ICONS: Record<string, LucideIcon> = {
   path: Route, team: Users, resume: FileUser, search: SearchCheck, lock: LockKeyhole, verdict: BadgeCheck, next: ListChecks,
   market: ChartColumn, map: MapIcon, idea: Lightbulb, language: Languages, score: Gauge, check: SearchCheck, patent: ScrollText,
   rocket: Rocket, globe: Globe, partner: Handshake, papers: ClipboardList, radar: Radar, rows: Rows3, official: Landmark, plan: ClipboardCheck, progress: TrendingUp,
-  feature: Puzzle, stats: Table2, print: Printer,
+  feature: Puzzle, earning: Coins, stats: Table2, print: Printer,
 };
 
 type Item = (typeof ideaPage.features.groups)[number]['items'][number];
