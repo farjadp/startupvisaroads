@@ -72,6 +72,7 @@ export const ideaBooking = {
         { value: 'finland', label: 'فنلاند' },
         { value: 'spain', label: 'اسپانیا' },
         { value: 'netherlands', label: 'هلند' },
+        { value: 'turkey', label: 'ترکیه' },
         { value: 'unsure', label: 'هنوز نمی‌دانم' },
       ],
     },

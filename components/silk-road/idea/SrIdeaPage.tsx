@@ -302,11 +302,12 @@ export default function SrIdeaPage({ left }: { left: OfferLeft | null }) {
             {c.places.title}
           </h2>
           <p className={LEAD}>{c.places.lead}</p>
-          <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-14">
-            {c.places.items.map((p) => (
-              <div key={p.name}>
+          {/* Two large, then three: five countries fill both rows. */}
+          <div className="mt-8 grid gap-10 md:grid-cols-6 md:gap-x-10 md:gap-y-14">
+            {c.places.items.map((p, i) => (
+              <div key={p.name} className={i < 2 ? 'md:col-span-3' : 'md:col-span-2'}>
                 <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-sr-panel">
-                  <Image src={p.photo.src} alt={p.photo.alt} fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+                  <Image src={p.photo.src} alt={p.photo.alt} fill sizes={i < 2 ? '(min-width: 768px) 45vw, 100vw' : '(min-width: 768px) 30vw, 100vw'} className="object-cover" />
                 </div>
                 <h3 className="flex items-center gap-3 text-2xl font-black text-sr-mulberry">
                   <Flag code={p.flag} className="h-6 w-auto" />
