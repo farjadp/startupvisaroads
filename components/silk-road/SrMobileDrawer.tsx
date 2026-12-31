@@ -17,6 +17,7 @@ import { flagForLocale, sharedFlagForLocale } from '@/lib/fa/flags';
 import { trackNav } from '@/lib/analytics';
 import type { NavCopy } from '@/lib/nav';
 import { SrStatusTag } from './SrDestinationsPanel';
+import SrLanguageSwitcher from './SrLanguageSwitcher';
 
 type Props = {
   id: string;
@@ -24,14 +25,12 @@ type Props = {
   onClose: () => void;
   nav: NavCopy;
   pathname: string;
-  langHref: string;
   locale?: ShellLocale;
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langHref, locale = 'fa' }: Props) {
-  const otherLocale: ShellLocale = locale === 'fa' ? 'en' : 'fa';
+export default function SrMobileDrawer({ id, open, onClose, nav, pathname, locale = 'fa' }: Props) {
   const copy = shellCopy(locale);
   const all = copy.allDestinations;
   // Flag names are Persian («پرچم کانادا»); beside an English label the flag is decoration only.
@@ -293,16 +292,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
             </Link>
           )}
           <span className="flex items-center gap-4">
-            <Link
-              href={langHref}
-              locale={otherLocale}
-              hrefLang={otherLocale}
-              lang={otherLocale}
-              onClick={() => go(nav.ui.otherLanguage, langHref)}
-              className={`py-2 ${otherLocale === 'en' ? 'font-sans' : 'font-sr'} text-white/80 hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold`}
-            >
-              {nav.ui.otherLanguage}
-            </Link>
+            <SrLanguageSwitcher locale={locale} variant="drawer" onNavigate={go} />
             {nav.login && (
               <Link
                 href={nav.login.href}

@@ -35,6 +35,7 @@ import { toPersianDigits } from '@/lib/fa/format';
 import { Link } from '@/navigation';
 import FooterLink from '@/components/nav/FooterLink';
 import AppleMark from '@/components/AppleMark';
+import SrLanguageSwitcher from './SrLanguageSwitcher';
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 const quietLink = `transition-colors duration-150 hover:text-sr-gold ${focusRing}`;
@@ -248,6 +249,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
               <span aria-hidden="true" className="mx-2 text-white/35">·</span>
               {ownership(ui.footerOwnership)}
             </p>
+            <SrLanguageSwitcher locale={locale} variant="footer" />
             <nav aria-label={ui.footerLegalLabel} className="flex items-center gap-6">
               <Link href="/privacy" className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}>
                 {t('privacy')}
