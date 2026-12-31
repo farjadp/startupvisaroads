@@ -18,7 +18,8 @@
 import { programmeLabels } from '@/content/fa/silk-road-labels';
 import { faDate, isoDate, toPersianDigits } from '@/lib/fa/format';
 
-export type GuideLocale = 'fa' | 'en';
+/** 'ru' (31 Dec 2026): the English template, left to right, with the Russian words below. */
+export type GuideLocale = 'fa' | 'en' | 'ru';
 
 export type GuideCopy = {
   /** Breadcrumb root, and the JSON-LD breadcrumb's first item. */
@@ -231,17 +232,89 @@ const EN: GuideCopy = {
   },
 };
 
+/** Russian (31 Dec 2026): the English words above, translated; same blanks (null, '') where English has none. */
+const RU: GuideCopy = {
+  home: 'Главная',
+  itinerary: 'На этой странице',
+  seeSteps: 'Посмотреть шаги',
+  byline: null,
+  reviewed: 'Последняя проверка:',
+  checked: 'Цифры сверены с официальными источниками',
+  stamp: { paused: 'Приостановлена', closed: 'Закрыта', closedPassport: 'Закрыта' },
+  newWindow: '(откроется в новой вкладке)',
+  slogan: { plain: 'Мы не иммиграционные юристы.', accent: '' },
+  facts: {
+    aria: 'Ключевые факты',
+    heading: 'Ключевые факты',
+    more: ' ещё; пролистайте, чтобы увидеть',
+    moreAria: 'Ещё ключевые факты',
+    note: 'Цифры приведены на дату проверки, указанную выше; официальный источник каждой из них может их изменить.',
+  },
+  stop: {
+    counter: ['Раздел ', ' из '],
+    task: {
+      visual: 'Посмотрите этот раздел',
+      check: 'Сверьте требования с вашей ситуацией',
+      steps: 'Пройдите по шагам',
+      read: 'Прочитайте этот раздел',
+    },
+    donePrefix: null,
+    doneMessage: 'Контрольная точка пройдена',
+    more: ['Подробнее · около ', ' мин'],
+    close: 'Закрыть подробности',
+  },
+  faq: {
+    rail: 'Вопросы',
+    eyebrow: 'Вопросы и ответы',
+    heading: 'Частые вопросы',
+    task: 'Откройте любой вопрос',
+    done: 'Ответы получены',
+    more: ['Ещё вопросы (', ')'],
+    moreClose: 'Скрыть эти вопросы',
+  },
+  sources: {
+    eyebrow: 'Откуда эти цифры',
+    heading: 'Официальные источники',
+    sentence: [
+      'Каждая цифра выше сверена с этими страницами ',
+      '. Государства меняют пороговые значения без предупреждения — проверьте источник, прежде чем действовать.',
+    ],
+    stamp: 'Последняя проверка',
+  },
+  midCta: {
+    eyebrow: 'Половина пути',
+    heading: 'Есть вопрос о вашей ситуации? Запишитесь на сессию с ментором (на английском языке).',
+    book: 'Записаться на сессию с ментором',
+    quiz: 'Не знаете, какой маршрут подходит?',
+  },
+  downloadsIntro: null,
+  videosIntro: '',
+  closing: {
+    eyebrow: 'Свяжитесь с нами',
+    heading: 'Не уверены, что этот маршрут — ваш?',
+    body: 'Мы не иммиграционные юристы.',
+    direct: 'Как с нами связаться',
+    telegram: 'Telegram',
+    open: 'Открыть',
+    whatsappRow: 'Телефон и WhatsApp',
+    whatsapp: 'WhatsApp',
+    copy: { idle: 'Копировать', done: 'Скопировано', failed: 'Не удалось скопировать' },
+  },
+};
+
 export function guideCopy(locale: GuideLocale = 'fa'): GuideCopy {
+  if (locale === 'ru') return RU;
   return locale === 'en' ? EN : FA;
 }
 
 /** Numerals in the template's own labels: Persian digits in Persian, Latin in English. */
 export function guideNum(n: number | string, locale: GuideLocale = 'fa'): string {
-  return locale === 'en' ? String(n) : toPersianDigits(n);
+  return locale === 'fa' ? toPersianDigits(n) : String(n);
 }
 
 /** A review date for display: Jalali in Persian, "15 December 2026" in English. */
 export function guideDate(date: string, locale: GuideLocale = 'fa'): string {
+  if (locale === 'ru') return new Date(`${isoDate(date)}T12:00:00Z`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   if (locale !== 'en') return faDate(date);
   return new Date(`${isoDate(date)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }

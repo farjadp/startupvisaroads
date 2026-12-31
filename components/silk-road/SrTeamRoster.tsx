@@ -8,6 +8,7 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import { TEAM_MEMBERS, hasDirectLine, type TeamMember } from '@/content/team';
+import { TEAM_RU } from '@/content/team.ru';
 import TeamContactLinks from '@/components/TeamContactLinks';
 import Reveal from '@/components/fa/motion/Reveal';
 
@@ -17,7 +18,7 @@ type Props = {
   /** h2 on /en/team v2: the live English page has the names as h2. */
   nameLevel?: 'h2' | 'h3' | 'h4';
   /** English v2: the English name, role and location, and English contact labels. */
-  locale?: 'fa' | 'en';
+  locale?: 'fa' | 'en' | 'ru';
 };
 
 /**
@@ -39,7 +40,10 @@ export function rosterCell(i: number, n: number): string {
 export default function SrTeamRoster({ variant, members = TEAM_MEMBERS, nameLevel = 'h3', locale = 'fa' }: Props) {
   const H = nameLevel;
   const full = variant === 'full';
-  const en = locale === 'en';
+  // ru: the English names with Russian roles and places (content/team.ru.ts).
+  const en = locale !== 'fa';
+  const role = (m: TeamMember) => (locale === 'ru' ? (TEAM_RU[m.id]?.role ?? m.role) : en ? m.role : m.roleFa);
+  const place = (m: TeamMember) => (locale === 'ru' ? (TEAM_RU[m.id]?.location ?? m.location) : en ? m.location : m.locationFa);
   return (
     <ul className={`grid gap-[18px] ${full ? 'sm:grid-cols-4 lg:grid-cols-6' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
       {members.map((m, i) => (
@@ -54,13 +58,13 @@ export default function SrTeamRoster({ variant, members = TEAM_MEMBERS, nameLeve
                 )}
                 <div className="min-w-0">
                   <H className="text-[16.5px] font-black leading-[1.5] text-sr-mulberry">{en ? m.name : m.nameFa}</H>
-                  <p className="text-[13.5px] font-bold leading-[1.7] text-sr-ink-muted">{en ? m.role : m.roleFa}</p>
+                  <p className="text-[13.5px] font-bold leading-[1.7] text-sr-ink-muted">{role(m)}</p>
                 </div>
               </div>
-              {(en ? m.location : m.locationFa) && (
+              {place(m) && (
                 <p className="mt-3 flex items-center gap-1.5 text-[13.5px] text-sr-ink">
                   <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-sr-gold-ink" />
-                  {en ? m.location : m.locationFa}
+                  {place(m)}
                 </p>
               )}
               {full && hasDirectLine(m) && (

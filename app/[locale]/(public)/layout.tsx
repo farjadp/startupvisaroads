@@ -11,7 +11,7 @@ import { siteV2ShellFor, siteV2TemplateFor } from "@/lib/silk-road/site-v2";
 import SrHeader from "@/components/silk-road/SrHeader";
 import SrCtaBand from "@/components/silk-road/SrCtaBand";
 import SrFooter from "@/components/silk-road/SrFooter";
-import { preloadSrFonts, srShellFontClass } from "@/lib/silk-road/fonts";
+import { preloadSrFonts, preloadSrCyrillicFonts, srShellFontClass, SR_CYRILLIC_CSS } from "@/lib/silk-road/fonts";
 import SrMourningNote from "@/components/silk-road/SrMourningNote";
 import SrChristmas from "@/components/silk-road/seasonal/SrChristmas";
 
@@ -33,13 +33,17 @@ export default async function PublicLayout({
   // data-sr-shell marks the v2 shell (globals.css: focus ring, selection) and
   // carries its two fonts (lib/silk-road/fonts.ts) and the 15px / 1.85 body.
   if (siteV2ShellFor(locale)) {
-    const shellLocale = locale === 'fa' ? 'fa' : 'en';
+    // Russian (31 Dec 2026) is laid out like English, with its own words; the app bar stays off there (the app has no Russian).
+    const shellLocale = locale === 'fa' ? 'fa' : locale === 'ru' ? 'ru' : 'en';
     preloadSrFonts();
+    if (shellLocale === 'ru') preloadSrCyrillicFonts();
     return (
       <div data-sr-shell="" className={`flex min-h-screen flex-grow flex-col bg-sr-parchment text-sr-mulberry ${srShellFontClass}`}>
+        {/* Cyrillic faces, /ru only (React hoists the link into <head>). */}
+        {shellLocale === 'ru' && <link rel="stylesheet" href={SR_CYRILLIC_CSS} precedence="default" />}
         <PageTracker />
         {/* English: the bar is transparent over the home's v2 hero only when that template is on. The Persian call is unchanged. */}
-        {shellLocale === 'en' ? <SrHeader locale="en" {...(siteV2TemplateFor('en', 'home') ? { enHomeHero: true } : {})} /> : <SrHeader locale={shellLocale} />}
+        {shellLocale === 'en' ? <SrHeader locale="en" {...(siteV2TemplateFor('en', 'home') ? { enHomeHero: true } : {})} /> : shellLocale === 'ru' ? <SrHeader locale="ru" {...(siteV2TemplateFor('ru', 'home') ? { enHomeHero: true } : {})} /> : <SrHeader locale={shellLocale} />}
         <main id="main-content" tabIndex={-1} className="flex-grow pt-20 focus:outline-none">
           {/* 17–20 Dey 1405 only, Persian only (lib/mourning.ts). */}
           {shellLocale === 'fa' && <SrMourningNote />}
@@ -49,7 +53,7 @@ export default async function PublicLayout({
         </main>
         <SrCtaBand locale={shellLocale} />
         <SrFooter locale={shellLocale} />
-        <AppBar locale={shellLocale} copy={appBarCopy(shellLocale, ROUTES_V2.length)} />
+        {shellLocale !== 'ru' && <AppBar locale={shellLocale} copy={appBarCopy(shellLocale, ROUTES_V2.length)} />}
       </div>
     );
   }

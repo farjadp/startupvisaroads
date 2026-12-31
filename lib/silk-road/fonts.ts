@@ -65,6 +65,9 @@ export const SR_CYRILLIC_FONT_FILES = [
   '/fonts/silk-road/manrope-latin-400.v1.woff2',
 ] as const;
 
+/** The Cyrillic stylesheet (public/), linked from the ru branch of the public layout only. */
+export const SR_CYRILLIC_CSS = '/fonts/silk-road/cyrillic.v1.css';
+
 /** Preload the Cyrillic faces. Call it from the ru branch of a v2 layout only. */
 export function preloadSrCyrillicFonts(): void {
   for (const href of SR_CYRILLIC_FONT_FILES) {

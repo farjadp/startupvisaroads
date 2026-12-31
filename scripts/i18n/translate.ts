@@ -11,6 +11,9 @@
 //   npx tsx scripts/i18n/translate.ts --locale ru --batch submit        # same requests as a batch (50% off)
 //   npx tsx scripts/i18n/translate.ts --locale ru --batch collect       # fetch results, check, write
 //   npx tsx scripts/i18n/translate.ts --locale ru --review [--batch …]  # review pass over written files
+//   npx tsx scripts/i18n/translate.ts --locale ru --verify-only         # no API: fact-lock every written
+//                                                                       # copy against its source (translations
+//                                                                       # made outside the API, e.g. by agents)
 //
 // Each request: one cached system block (style + glossary), one file. The
 // reply is the whole file with only prose translated. lib/i18n/translate/
@@ -24,6 +27,7 @@
 // cap (default $25, Farjad 31 Dec 2026) is not sent.
 // ============================================================================
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import { checkCodeFile, checkJson, type Problem } from '@/lib/i18n/translate/factlock';
@@ -382,7 +386,21 @@ async function batchCollect(kind: 'translate' | 'review') {
   }
 }
 
+/**
+ * --verify-only: no API call, no key needed. Runs the fact lock over every
+ * written copy (scripts/i18n/slots.ts verify, the same check apply runs) and
+ * exits non-zero if any file fails or is missing. Used for the 31 Dec 2026
+ * wave, translated by agents with no API run (Farjad: "Agents here, no API").
+ */
+function verifyOnly(): void {
+  // slots.ts knows only ru and filters by --only; --group is not applied here.
+  const args = ['tsx', path.join('scripts', 'i18n', 'slots.ts'), 'verify', ...(ONLY ? ['--only', ONLY] : [])];
+  const r = spawnSync('npx', args, { stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
+
 async function main() {
+  if (flag('verify-only')) return verifyOnly();
   console.log(`${LOCALE}: ${entries.length} files${GROUP ? ` (group ${GROUP})` : ''}; spent $${ledger.spentUsd.toFixed(2)} of $${CAP}`);
   if (flag('estimate')) return estimate();
   if (flag('count')) return count();

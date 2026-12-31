@@ -18,8 +18,9 @@ import { ArrowLeft, ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, usePathname } from '@/navigation';
 import { NAV } from '@/lib/nav';
+import { NAV_RU } from '@/lib/i18n/ru/shell';
 import { trackNav } from '@/lib/analytics';
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import SrDestinationsPanel from './SrDestinationsPanel';
 import SrMobileDrawer from './SrMobileDrawer';
 import SrLanguageSwitcher from './SrLanguageSwitcher';
@@ -38,7 +39,7 @@ export default function SrHeader({
 }) {
   // Persian: v2 adds /services and «ابزارها» (lib/silk-road/nav.ts); NAV.fa stays as the old header reads it.
   // English: NAV.en exactly as the live English header has it, so no link is lost or added.
-  const nav = useMemo(() => (locale === 'fa' ? v2Nav(NAV.fa) : NAV.en), [locale]);
+  const nav = useMemo(() => (locale === 'fa' ? v2Nav(NAV.fa) : locale === 'ru' ? NAV_RU : NAV.en), [locale]);
   const copy = shellCopy(locale);
   const rtl = copy.dir === 'rtl';
   const Arrow = rtl ? ArrowLeft : ArrowRight;
@@ -134,7 +135,7 @@ export default function SrHeader({
   // Only a home with the v2 hero has that photograph: Persian, and English once its
   // v2 home is on; otherwise the home is its light v1 page, where a transparent
   // bar would leave white links on parchment.
-  const homeHero = pathname === '/' && (locale === 'fa' || (locale === 'en' && enHomeHero));
+  const homeHero = pathname === '/' && (locale === 'fa' || ((locale === 'en' || locale === 'ru') && enHomeHero));
   const overHero = (homeHero || heroPage) && !scrolled && !drawerOpen && openMenu === null;
 
   return (

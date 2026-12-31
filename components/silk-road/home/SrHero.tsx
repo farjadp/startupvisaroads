@@ -32,7 +32,8 @@ import { Link } from '@/navigation';
 import { home } from '@/content/fa/home';
 import { heroSecondary, imageAlt, ui } from '@/content/fa/silk-road';
 import { heroIntro, heroMapNote } from '@/content/fa/silk-road-home';
-import { heroEn, uiEn } from '@/content/silk-road/home-en';
+import * as HOME_EN from '@/content/silk-road/home-en';
+import * as HOME_RU from '@/content/silk-road/home-en.ru';
 import SrFlightPath from './SrFlightPath';
 
 const rise = 'block animate-sr-rise motion-reduce:animate-none';
@@ -42,8 +43,10 @@ const loop =
 const focusGold = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sr-saffron';
 const textCta = `group inline-flex min-h-11 items-center gap-2 border-b border-sr-saffron/50 px-[14px] py-2 text-sm font-bold text-sr-parchment transition-colors duration-200 hover:text-sr-saffron ${focusGold}`;
 
-export default function SrHero({ locale = 'fa' }: { locale?: 'fa' | 'en' }) {
-  const en = locale === 'en';
+export default function SrHero({ locale = 'fa' }: { locale?: 'fa' | 'en' | 'ru' }) {
+  // ru: the English layout with Russian words (content/silk-road/home-en.ru.ts).
+  const en = locale !== 'fa';
+  const { heroEn, uiEn } = locale === 'ru' ? HOME_RU : HOME_EN;
   const h = en ? heroEn : { ...home.hero, note: heroMapNote, imageAlt: imageAlt.home, secondary: heroSecondary };
   const r = en ? heroEn.roadmap : home.hero.roadmap;
   const Arrow = en ? ArrowRight : ArrowLeft;

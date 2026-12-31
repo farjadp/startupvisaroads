@@ -17,9 +17,9 @@ import type { FaChoice, FaFigure, FaKeyFact, FaLead, FaTerm, FaTimeline } from '
 import Flag, { FLAGS, type FlagCode } from '@/components/route/flags';
 import { CheckRows, CompareCards, MoneyBar, NumberTiles, StepLine, TrackCards, WhyWatch, YearsLine, type Surface } from '@/components/guide/visual';
 
-export function KeyFacts({ facts, lang = 'fa' }: { facts: FaKeyFact[]; lang?: 'fa' | 'en' }) {
+export function KeyFacts({ facts, lang = 'fa' }: { facts: FaKeyFact[]; lang?: 'fa' | 'en' | 'ru' }) {
   return (
-    <ul className="mb-7 grid grid-cols-2 gap-3 md:grid-cols-4" aria-label={lang === 'en' ? 'Key figures in this section' : 'اعداد کلیدی این بخش'}>
+    <ul className="mb-7 grid grid-cols-2 gap-3 md:grid-cols-4" aria-label={lang === 'ru' ? 'Ключевые цифры этого раздела' : lang === 'en' ? 'Key figures in this section' : 'اعداد کلیدی این بخش'}>
       {facts.map((f, i) => (
         <li key={i} className="rounded-2xl border border-[#1a1a1a]/12 bg-white px-4 py-4">
           <p className="font-estedad text-2xl font-black leading-none text-[var(--rd,#1a1a1a)] md:text-[1.7rem]">{f.value}</p>
@@ -67,10 +67,10 @@ function ChoiceCta({ cta, lang = 'fa' }: { cta: NonNullable<FaChoice['options'][
   return ext ? <a href={cta.href} className={cls}>{inner}</a> : <Link href={cta.href} className={cls}>{inner}</Link>;
 }
 
-export function Choice({ choice, lang = 'fa' }: { choice: FaChoice; lang?: 'fa' | 'en' }) {
+export function Choice({ choice, lang = 'fa' }: { choice: FaChoice; lang?: 'fa' | 'en' | 'ru' }) {
   const n = choice.options.length;
   return (
-    <section className="my-2 max-w-[68ch]" aria-label={choice.question ?? (lang === 'en' ? 'Choice' : 'انتخاب')}>
+    <section className="my-2 max-w-[68ch]" aria-label={choice.question ?? (lang === 'ru' ? 'Выбор' : lang === 'en' ? 'Choice' : 'انتخاب')}>
       {choice.question && (
         <p className="mb-3 flex items-center gap-3 font-estedad text-lg font-bold">
           <span className="h-2 w-2 bg-[var(--ra,#CCFF00)] border border-[#1a1a1a]" aria-hidden />
@@ -82,7 +82,7 @@ export function Choice({ choice, lang = 'fa' }: { choice: FaChoice; lang?: 'fa' 
           <div key={i} className="flex flex-col rounded-2xl border border-[#1a1a1a]/12 bg-white p-5">
             <p className="font-estedad text-lg font-black leading-snug text-[var(--rd,#1a1a1a)]">{o.title}</p>
             <p className="mt-2 flex-1 text-base leading-[1.9] text-[#1a1a1a]/80">{o.body}</p>
-            {o.cta && <ChoiceCta cta={o.cta} lang={lang} />}
+            {o.cta && <ChoiceCta cta={o.cta} lang={lang === 'fa' ? 'fa' : 'en'} />}
           </div>
         ))}
       </div>

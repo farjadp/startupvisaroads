@@ -18,8 +18,16 @@ import { ROUTES_V2, type RouteV2, type V2Country, type V2Family } from '@/lib/ro
 import type { MoneyBasis, RouteStatus, V2Currency } from '@/lib/routes-v2/types';
 import { FX, toUsdExact } from '@/lib/fx';
 import { isFaListed } from '@/lib/fa/paths';
+import { pageState } from '@/lib/i18n/paths';
 
-export type CompareLocale = 'en' | 'fa';
+export type CompareLocale = 'en' | 'fa' | 'ru';
+
+/**
+ * Russian words of the table (content/i18n/routes-v2.ru.json, 31 Dec 2026),
+ * by route key: only the fields the table shows. Passed in by the server
+ * wrapper, so the English and Persian bundles never carry it.
+ */
+export type RouteWordsRu = Record<string, { name: string; agency: string; fact: string; processing?: string; pr: string; money: Record<string, string>; blocked?: string }>;
 
 /** How the first money line is put on one axis: one-off, per year, or 12 × a monthly line. */
 export type UsdBasis = 'once' | 'year' | 'month12' | 'prevYear';
@@ -59,7 +67,8 @@ export type RouteRow = {
 /** Family money lines (English label). Not "partner" alone: Türkiye's partner capital is a business partner. */
 const FAMILY_RE = /famil|spouse|child|dependa|dependen/i;
 
-function t(l: { en: string; fa?: string }, locale: CompareLocale): string {
+function t(l: { en: string; fa?: string }, locale: CompareLocale, ru?: string): string {
+  if (locale === 'ru') return ru ?? l.en;
   return locale === 'fa' ? l.fa ?? l.en : l.en;
 }
 
@@ -130,6 +139,11 @@ const FA_COUNTRY_HREF: Partial<Record<V2Country, string>> = {
 
 export function guideHref(route: RouteV2, locale: CompareLocale, faV2 = true): string | null {
   if (locale === 'en') return EN_ROUTE_HREF[route.key] ?? EN_COUNTRY_HREF[route.country] ?? null;
+  // Russian: only a guide that has a Russian version (lib/i18n/paths.ts); no link to a page that would 301.
+  if (locale === 'ru') {
+    const href = EN_ROUTE_HREF[route.key] ?? EN_COUNTRY_HREF[route.country] ?? null;
+    return href && pageState('ru', href) !== 'absent' ? href : null;
+  }
   const href = FA_ROUTE_HREF[route.key] ?? FA_COUNTRY_HREF[route.country] ?? null;
   return href && isFaListed(href, faV2) ? href : null;
 }
@@ -139,30 +153,32 @@ function latest(dates: string[]): string {
 }
 
 /** Every route, in the data's order, read in one locale. */
-export function buildRouteRows(locale: CompareLocale, routes: RouteV2[] = ROUTES_V2, faV2 = true): RouteRow[] {
+export function buildRouteRows(locale: CompareLocale, routes: RouteV2[] = ROUTES_V2, faV2 = true, ruWords: RouteWordsRu = {}): RouteRow[] {
   const rows: RouteRow[] = routes.map((r) => {
-    const money = r.money.map((m) => ({ label: t(m.label, locale), amount: m.amount, currency: m.currency, basis: m.basis }));
+    const w = locale === 'ru' ? ruWords[r.key] : undefined;
+    if (locale === 'ru' && !w) throw new Error(`route-compare: no Russian words for ${r.key} (scripts/i18n/routes-v2-extract.ts)`);
+    const money = r.money.map((m) => ({ label: t(m.label, locale, w?.money[m.key]), amount: m.amount, currency: m.currency, basis: m.basis }));
     const u = usdOf(r);
     return {
       key: r.key,
       country: r.country,
       family: r.family,
       status: r.status,
-      name: t(r.name, locale),
-      agency: t(r.agency, locale),
-      fact: t(r.fact, locale),
-      processing: r.processing ? t(r.processing.text, locale) : null,
-      pr: t(r.pr, locale),
+      name: t(r.name, locale, w?.name),
+      agency: t(r.agency, locale, w?.agency),
+      fact: t(r.fact, locale, w?.fact),
+      processing: r.processing ? t(r.processing.text, locale, w?.processing) : null,
+      pr: t(r.pr, locale, w?.pr),
       money,
       usd: u?.usd ?? null,
       usdBasis: u?.basis ?? null,
-      familyLines: r.money.filter((m, i) => i > 0 && FAMILY_RE.test(m.label.en)).map((m) => ({ label: t(m.label, locale), amount: m.amount, currency: m.currency, basis: m.basis })),
+      familyLines: r.money.filter((m, i) => i > 0 && FAMILY_RE.test(m.label.en)).map((m) => ({ label: t(m.label, locale, w?.money[m.key]), amount: m.amount, currency: m.currency, basis: m.basis })),
       criteria: r.criteria.length,
       deciding: r.criteria.filter((c) => c.weight === 3).length,
       sources: r.sources.length,
       checked: latest(r.sources.map((s) => s.checked)),
       verified: r.verified,
-      blocked: r.blockedCitizenships ? { codes: r.blockedCitizenships.codes, reason: t(r.blockedCitizenships.reason, locale) } : null,
+      blocked: r.blockedCitizenships ? { codes: r.blockedCitizenships.codes, reason: t(r.blockedCitizenships.reason, locale, w?.blocked) } : null,
       href: guideHref(r, locale, faV2),
       badges: [],
     };

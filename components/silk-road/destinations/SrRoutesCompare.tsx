@@ -9,15 +9,16 @@ import React from 'react';
 import JsonLd from '@/components/JsonLd';
 import SrRouteExplorer from './SrRouteExplorer';
 import { ROUTES_V2 } from '@/lib/routes-v2';
-import { buildRouteRows, FX_SOURCE, type CompareLocale, type RouteRow } from '@/lib/silk-road/route-compare';
+import { buildRouteRows, FX_SOURCE, type CompareLocale, type RouteRow, type RouteWordsRu } from '@/lib/silk-road/route-compare';
+import RU_ROUTE_WORDS from '@/content/i18n/routes-v2.ru.json';
 import { ORGANIZATION_ID, SITE_URL } from '@/lib/seo';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
-import { routeCompareCopy } from '@/content/silk-road/route-compare';
+import { routeCompareCopy } from '@/lib/i18n/ru/compare';
 
 const PATH = '/destinations';
 
 export function routeRows(locale: CompareLocale): RouteRow[] {
-  return buildRouteRows(locale, ROUTES_V2, isSiteV2());
+  return buildRouteRows(locale, ROUTES_V2, isSiteV2(), locale === 'ru' ? (RU_ROUTE_WORDS as RouteWordsRu) : undefined);
 }
 
 export function routesDatasetJsonLd(locale: CompareLocale, rows: RouteRow[]) {
@@ -33,7 +34,7 @@ export function routesDatasetJsonLd(locale: CompareLocale, rows: RouteRow[]) {
     name: C.heading,
     description: C.intro(C.digits(String(rows.length)), C.digits(String(countries.length))),
     url: `${pageUrl}#${C.sectionId}`,
-    inLanguage: locale === 'fa' ? 'fa-IR' : 'en',
+    inLanguage: locale === 'fa' ? 'fa-IR' : locale === 'ru' ? 'ru' : 'en',
     creator: { '@id': ORGANIZATION_ID },
     publisher: { '@id': ORGANIZATION_ID },
     isAccessibleForFree: true,
@@ -51,7 +52,7 @@ export function routesItemListJsonLd(locale: CompareLocale, rows: RouteRow[]) {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: C.heading,
-    inLanguage: locale === 'fa' ? 'fa-IR' : 'en',
+    inLanguage: locale === 'fa' ? 'fa-IR' : locale === 'ru' ? 'ru' : 'en',
     numberOfItems: rows.length,
     itemListElement: rows.map((r, i) => ({
       '@type': 'ListItem',

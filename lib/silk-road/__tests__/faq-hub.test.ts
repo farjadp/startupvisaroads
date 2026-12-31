@@ -7,6 +7,7 @@ vi.mock('@/navigation', () => ({
 }));
 vi.mock('next-intl/server', () => ({ setRequestLocale: vi.fn() }));
 vi.mock('@/app/[locale]/(public)/faq/FaqEn', () => ({ default: () => React.createElement('div', null, 'EN') }));
+vi.mock('@/app/[locale]/(public)/faq/FaqEn.ru', () => ({ default: () => React.createElement('div', null, 'RU') }));
 
 import { page } from '@/content/fa/faq';
 import { FAQ_GUIDE_LINKS, FAQ_IDS, v2Brand } from '@/content/fa/faq-v2';

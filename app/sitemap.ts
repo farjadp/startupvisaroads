@@ -10,6 +10,8 @@ import { listForSitemap } from '@/lib/case-studies/public';
 import { countDataReports, dataReportsUrl } from '@/lib/data-reports';
 import { FA_AUTHORS, authorPath } from '@/content/fa/authors';
 import { staticLastModified } from '@/lib/sitemap-dates';
+import { NEW_LOCALE_PAGES, newLocalesIndexedFor } from '@/lib/i18n/paths';
+import { isSiteLocale, localeMeta } from '@/lib/i18n/locales';
 
 // Rendered per request. With ISR the build-time version (no database in the
 // Docker build, so no articles) was served to the first visitor after every
@@ -26,6 +28,8 @@ function pairFor(locale: 'en' | 'fa', path: string) {
   const languages: Record<string, string> = {};
   if (en != null) languages.en = `${SITE_URL}/en${en}`;
   if (fa != null) languages.fa = `${SITE_URL}/fa${fa}`;
+  // A launched new locale (ru since 31 Dec 2026) joins where its page is indexed, at the English path.
+  if (en != null) for (const l of newLocalesIndexedFor(en)) languages[localeMeta(l).hreflang] = `${SITE_URL}/${l}${en}`;
   return { languages };
 }
 
@@ -44,6 +48,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: path === '' || path === '/blog' ? 'daily' : 'weekly',
         priority: path === '' ? 1 : 0.7,
         alternates: pairFor(locale, path),
+      });
+    }
+  }
+
+  // New locales (ru): only their indexed wave-1 pages, each with its real en/fa twins.
+  for (const [locale, pages] of Object.entries(NEW_LOCALE_PAGES)) {
+    if (!isSiteLocale(locale)) continue;
+    for (const [path, state] of pages) {
+      if (state !== 'indexed') continue;
+      entries.push({
+        url: `${SITE_URL}/${locale}${path}`,
+        lastModified: staticLastModified('en', path),
+        changeFrequency: path === '' ? 'daily' : 'weekly',
+        priority: path === '' ? 0.9 : 0.6,
+        alternates: pairFor('en', path),
       });
     }
   }

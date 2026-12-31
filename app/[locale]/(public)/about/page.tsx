@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 
-import { metaFor } from '@/lib/pageMeta';
+import { metaFor } from '@/lib/i18n/ru/meta';
 import { buildMetadata } from '@/lib/seo';
 import { setRequestLocale } from 'next-intl/server';
 import FaPageLayout from '@/components/fa/FaPageLayout';
@@ -29,6 +29,7 @@ import { SrAboutBoundary, SrAboutTeam } from '@/components/silk-road/about/SrAbo
 import { aboutPageV2 } from '@/lib/silk-road/about';
 import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrAboutEn from '@/components/silk-road/company-en/SrAboutEn';
+import SrAboutEnRu from '@/components/silk-road/company-en/SrAboutEn.ru';
 import { ABOUT_EN as A } from '@/content/about-en';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -52,6 +53,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   }
 
   // English v2 (template 19 in English): behind its own switch; off = the live page below.
+  if (locale === 'ru') return <SrAboutEnRu />;
   if (siteV2TemplateFor(locale, 'about')) return <SrAboutEn />;
 
    return (

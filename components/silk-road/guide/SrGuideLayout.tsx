@@ -32,9 +32,10 @@ import { SITE_URL } from '@/lib/seo';
 import { faqJsonLd, breadcrumbJsonLd, faWebPageJsonLd, type FaPage } from '@/lib/fa/content';
 import { flagForLocale } from '@/lib/fa/flags';
 import { enGuideJsonLd } from '@/components/guide/EnGuideLayout';
+import { enGuideJsonLd as ruGuideJsonLd } from '@/components/guide/EnGuideLayout.ru';
 import { guideCopy, type GuideLocale } from '@/content/silk-road/guide';
 import { RULES } from '@/lib/fa/programmes';
-import { srFlagFor, SR_ROUTE_THEME, gallerySlot, ghostTarget, isClosed, midGuideIndex, offersSelfCheck, shortLabel, stampLabel } from '@/lib/silk-road/guide';
+import { srFlagFor, SR_ROUTE_LABELS_RU, SR_ROUTE_THEME, gallerySlot, ghostTarget, isClosed, midGuideIndex, offersSelfCheck, shortLabel, stampLabel } from '@/lib/silk-road/guide';
 import { RouteProvider, RouteRail } from '@/components/route/RouteProgress';
 import type { FlagCode as RouteFlag } from '@/components/route/flags';
 import Eligibility from '@/components/fa/Eligibility';
@@ -76,7 +77,7 @@ export default function SrGuideLayout({
   beforeClosing?: React.ReactNode;
   widgets?: Record<string, React.ReactNode>;
 }) {
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   const c = guideCopy(locale);
   const flag = en ? (flagForLocale(page.path, 'en') ?? srFlagFor(page.path)) : srFlagFor(page.path);
   const gallery = page.gallery ?? [];
@@ -128,8 +129,8 @@ export default function SrGuideLayout({
         en ? ` [--font-serif:var(--font-sr-text)] [--font-space:var(--font-sr-text)] ${SR_LTR_LEADING}` : ''
       }`}
     >
-      <JsonLd data={en ? enGuideJsonLd(page, trail) : [faWebPageJsonLd(page), faqJsonLd(page.faqs), breadcrumbJsonLd(SITE_URL, [{ name: c.home, path: '' }, ...trail])]} />
-      <RouteProvider stops={stops} flag={flag as RouteFlag | undefined} theme={SR_ROUTE_THEME} labels={en ? LABELS_EN : LABELS}>
+      <JsonLd data={locale === 'ru' ? ruGuideJsonLd(page, trail) : en ? enGuideJsonLd(page, trail) : [faWebPageJsonLd(page), faqJsonLd(page.faqs), breadcrumbJsonLd(SITE_URL, [{ name: c.home, path: '' }, ...trail])]} />
+      <RouteProvider stops={stops} flag={flag as RouteFlag | undefined} theme={SR_ROUTE_THEME} labels={locale === 'ru' ? SR_ROUTE_LABELS_RU : en ? LABELS_EN : LABELS}>
         <SrGuideHero page={page} trail={trail} flag={flag} ghost={ghost} ghostLabel={overview?.label} navStatus={navStatus} locale={locale} />
 
         {afterHero}

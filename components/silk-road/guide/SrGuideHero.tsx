@@ -55,7 +55,7 @@ export default function SrGuideHero({
   /** English (LTR): its words, Latin digits, the scrim and the arc mirrored, no Persian-only parts. */
   locale?: GuideLocale;
 }) {
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   const c = guideCopy(locale);
   const fa = (n: number) => guideNum(n, locale);
   const img = page.image ? `/fa/img/${page.image}.webp` : null;

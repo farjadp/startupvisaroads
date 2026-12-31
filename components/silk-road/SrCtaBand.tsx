@@ -21,7 +21,7 @@
 // ============================================================================
 import React from 'react';
 import { ArrowLeft, ArrowRight, Mail, MessageCircle, Phone, Send } from 'lucide-react';
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import { MAIN_CONTACT } from '@/content/contact';
 import SrTrackedLink from './SrTrackedLink';
 import SrUnlessHere from './SrUnlessHere';
@@ -105,5 +105,6 @@ export default function SrCtaBand({ locale = 'fa' }: { locale?: ShellLocale }) {
   );
   // The Persian home has its own closing band (SrHomeClosing); so has the English home once its v2 template is on.
   if (locale === 'fa') return <SrOnHome home={<SrHomeClosing />}>{band}</SrOnHome>;
+  if (locale === 'ru') return siteV2TemplateFor('ru', 'home') ? <SrOnHome home={<SrHomeClosing locale="ru" />}>{band}</SrOnHome> : band;
   return siteV2TemplateFor(locale, 'home') ? <SrOnHome home={<SrHomeClosing locale="en" />}>{band}</SrOnHome> : band;
 }

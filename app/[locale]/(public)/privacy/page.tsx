@@ -15,6 +15,7 @@ import { Shield, AlertTriangle } from 'lucide-react';
 import type { Metadata } from 'next';
 
 import { metaFor } from '@/lib/pageMeta';
+import PrivacyPageRu, { generateMetadata as generateMetadataRu } from './page.ru';
 import { buildMetadata } from '@/lib/seo';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 import { isPublishable } from '@/lib/silk-road/legal';
@@ -30,6 +31,7 @@ const LAST_UPDATED = 'December 26, 2026';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
+  if (locale === 'ru') return generateMetadataRu({ params });
   if (faLegal(locale)) return buildMetadata({ locale, path: privacyFa.path, title: privacyFa.title, description: privacyFa.description });
   return metaFor('/privacy', locale);
 }
@@ -127,6 +129,7 @@ function Section({ n, id, title, children }: { n: number; id: string; title: str
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (locale === 'ru') return PrivacyPageRu({ params });
   if (faLegal(locale)) return <SrLegalPage doc={privacyFa} />;
 
   return (

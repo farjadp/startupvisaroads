@@ -18,6 +18,7 @@ import SrHome from '@/components/silk-road/home/SrHome';
 import { loadChannelVideos } from '@/lib/silk-road/youtube-feed';
 import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import { HOME_FAQ_EN } from '@/content/silk-road/home-en';
+import { HOME_FAQ_EN as HOME_FAQ_RU } from '@/content/silk-road/home-en.ru';
 import { home as faHome } from '@/content/fa/home';
 import { faImageUrl } from '@/lib/fa/content';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
@@ -33,6 +34,7 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const isRtl = locale === 'fa';
+  if (locale === 'ru') return buildMetadata({ locale, path: '/', title: RU_HOME_META.title, description: RU_HOME_META.description });
   return buildMetadata({
     locale,
     path: '/',
@@ -43,6 +45,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       : 'We mentor startup teams through startup visa and entrepreneur immigration routes in Denmark, the Netherlands, Finland and Canada: business plan, financial model, pitch deck and interview practice. Not immigration lawyers — we build the business case the evaluating body reads.',
   });
 }
+
+/** The Russian home's title and description (31 Dec 2026), translated from the English ones above. */
+const RU_HOME_META = {
+  title: 'Менторство по стартап-визам для команд основателей',
+  description:
+    'Мы ведём команды стартапов через стартап-визы и иммиграционные программы для предпринимателей в Дании, Нидерландах, Финляндии и Канаде: бизнес-план, финансовая модель, питч-дек и подготовка к собеседованию. Мы не иммиграционные юристы — мы готовим бизнес-обоснование, которое читает оценивающая организация.',
+};
 
 // Rendered on the page and emitted as FAQPage, so both say the same thing.
 // No VisaRoads figure appears here, by rule: thresholds are the authorities'.
@@ -73,6 +82,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       // same JSON-LD builders, same articles query.
       // v2 reads the channel's RSS feed (6 h revalidate; null → the hand-kept list).
       return siteV2For(locale) ? <SrHome articles={latestArticles} videos={await loadChannelVideos()} /> : <FaHome articles={latestArticles} />;
+   }
+
+   // Russian (31 Dec 2026): the English v2 home with Russian words; no v1 fallback,
+   // the template is on wherever ru is served (lib/silk-road/site-v2.ts).
+   if (locale === 'ru') {
+      return (
+         <>
+            <JsonLd
+               data={[
+                  webPageJsonLd({ title: 'Менторство по стартап-визам', description: t('subtitle'), url: `${SITE_URL}/ru`, locale: 'ru' }),
+                  faqJsonLd(HOME_FAQ_RU.map((f) => ({ question: f.q, answer: f.a })), 'ru'),
+               ]}
+            />
+            <SrHome articles={latestArticles} locale="ru" />
+         </>
+      );
    }
 
    // The /en home's JSON-LD, the same nodes for v1 and v2.

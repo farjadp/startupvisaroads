@@ -16,7 +16,7 @@ import SrTrackedLink from '../SrTrackedLink';
 
 export default function SrMidGuideCta({ path, locale = 'fa' }: { path: string; locale?: GuideLocale }) {
   const c = guideCopy(locale).midCta;
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   const route = bookingRouteFor(path);
   const href = route ? `/book-meeting?route=${route}` : '/book-meeting';
   const Arrow = en ? ArrowRight : ArrowLeft;

@@ -1,0 +1,704 @@
+{
+  "ca-start-up-visa": {
+    "name": "Start-up Visa Program",
+    "agency": "IRCC",
+    "fact": "Closed to new applicants since 30 June 2026; canada.ca names no successor programme. Files accepted before the pause are still processed.",
+    "pr": "Direct permanent residence; the work permit was optional.",
+    "money": {
+      "settlement-1": "Settlement funds, family of 1",
+      "settlement-2": "Settlement funds, family of 2",
+      "settlement-3": "Settlement funds, family of 3",
+      "settlement-4": "Settlement funds, family of 4",
+      "settlement-5": "Settlement funds, family of 5",
+      "settlement-6": "Settlement funds, family of 6",
+      "settlement-7": "Settlement funds, family of 7",
+      "settlement-extra": "Settlement funds, each additional family member above 7"
+    }
+  },
+  "ca-express-entry": {
+    "name": "Express Entry (Federal Skilled Worker, Canadian Experience Class, Federal Skilled Trades)",
+    "agency": "IRCC",
+    "fact": "Your CRS score against the cut-off of the round you are eligible for. The latest CEC round (15 Oct 2026) needed 519; a provincial nomination adds 600.",
+    "processing": "Service standard: 180 days for 80% of complete files (CEC, FSW, FST, PNP-EE). Actual at 30 Sep 2025: CEC 5.1 months, FSW 5.1 months, PNP-EE 9.0 months. FST met 0% in FY 2024–25; live data shows \"Not enough data\".",
+    "pr": "Direct permanent residence.",
+    "money": {
+      "settlement-1": "Settlement funds, family of 1",
+      "settlement-2": "Settlement funds, family of 2",
+      "settlement-3": "Settlement funds, family of 3",
+      "settlement-4": "Settlement funds, family of 4",
+      "settlement-5": "Settlement funds, family of 5",
+      "settlement-6": "Settlement funds, family of 6",
+      "settlement-7": "Settlement funds, family of 7",
+      "settlement-extra": "Settlement funds, each additional family member above 7"
+    }
+  },
+  "ca-pnp-nova-scotia": {
+    "name": "Nova Scotia Entrepreneur",
+    "agency": "Nova Scotia Nominee Program (NSNP), then IRCC",
+    "fact": "Choosing a location outside Halifax (HRM) lowers both money thresholds and adds 10 points. 2026 draws: 9 Apr (18 invited, lowest 88), 19 May (9, 100), 24 Jun (8, 99), 23 Jul (9, 101); none listed after July as of 12 Oct.",
+    "processing": "IRCC service standard for paper PNP applications is 11 months (67% met in FY 2024–25; 14 months actual at 30 Sep 2025), excluding the province’s own processing.",
+    "pr": "Work permit → operate the business → nomination → IRCC paper PR application (apply within 12 months of nomination).",
+    "money": {
+      "net-worth": "Net worth (CAD 400,000 outside HRM)",
+      "investment": "Investment in your own business (CAD 100,000 outside HRM)"
+    }
+  },
+  "ca-pnp-new-brunswick": {
+    "name": "New Brunswick Business Immigration Stream",
+    "agency": "New Brunswick Provincial Nominee Program, then IRCC",
+    "fact": "Assessed outside a draw system: the 65/100 points grid is the gate. No business draws are published.",
+    "processing": "IRCC service standard for paper PNP applications is 11 months (67% met in FY 2024–25; 14 months actual at 30 Sep 2025), excluding the province’s own processing.",
+    "pr": "Work permit → operate the business → provincial nomination → IRCC paper PR application.",
+    "money": {
+      "net-worth": "Net worth (CAD 300,000 for agriculture)",
+      "investment": "Investment in your own business"
+    }
+  },
+  "ca-pnp-alberta": {
+    "name": "Alberta Rural Entrepreneur Stream",
+    "agency": "Alberta Advantage Immigration Program (AAIP), then IRCC",
+    "fact": "You need a rural community endorsement before you can enter the pool. No 2026 places are left: all 41 entrepreneur nominations were issued by 16 Dec.",
+    "processing": "IRCC service standard for paper PNP applications is 11 months (67% met in FY 2024–25; 14 months actual at 30 Sep 2025), excluding the province’s own processing.",
+    "pr": "Work permit → operate the business → nomination → IRCC paper PR application (apply within 6 months of nomination).",
+    "money": {
+      "net-worth": "Net worth",
+      "investment": "Investment in your own business"
+    }
+  },
+  "ca-pnp-manitoba": {
+    "name": "Manitoba Business Investor Stream: Entrepreneur Pathway",
+    "agency": "Manitoba Provincial Nominee Program (MPNP), then IRCC",
+    "fact": "There are no BIS draws: a paper EOI is emailed and reviewed within 4 weeks. Investment is CAD 250,000 in Winnipeg Metro and CAD 150,000 outside it.",
+    "processing": "MPNP targets 6 months or less after a complete application. Then IRCC: paper PNP service standard 11 months.",
+    "pr": "Work permit → operate the business → provincial nomination → IRCC paper PR application.",
+    "money": {
+      "net-worth": "Net worth",
+      "investment": "Investment in your own business (CAD 150,000 outside Winnipeg Metro)"
+    }
+  },
+  "ca-pnp-pei": {
+    "name": "Prince Edward Island Work Permit Stream (Entrepreneur)",
+    "agency": "PEI Office of Immigration, then IRCC",
+    "fact": "Zero entrepreneur invitations in all ten 2026 draws (15 Jan to 7 Oct), against 1,319 worker invitations. Treat it as closed.",
+    "processing": "IRCC service standard for paper PNP applications is 11 months (67% met in FY 2024–25; 14 months actual at 30 Sep 2025), excluding the province’s own processing.",
+    "pr": "Work permit → operate the business → provincial nomination → IRCC paper PR application.",
+    "money": {
+      "net-worth": "Net worth",
+      "investment": "Investment within 12 months of landing",
+      "operating-expenses": "Eligible operating expenses (minimum)"
+    }
+  },
+  "ca-study-permit": {
+    "name": "Study permit (with PGWP as the bridge to PR)",
+    "agency": "IRCC (Quebec: MIFI issues the CAQ)",
+    "fact": "Whether you need a provincial attestation letter (PAL) and can get one. A master’s or PhD student at a public DLI skips the PAL and the cap entirely.",
+    "processing": "Service standard 60 days from outside Canada (81% met; 63 days actual at 30 Sep 2025). Live tool on 14 Oct 2026: Iran 16 weeks, India 7 weeks, Nigeria 10 weeks.",
+    "pr": "Study → PGWP → 1 year of skilled Canadian work → Canadian Experience Class (or a PNP graduate stream).",
+    "money": {
+      "living-1": "Living costs (excluding tuition and travel), family of 1",
+      "living-2": "Living costs (excluding tuition and travel), family of 2",
+      "living-3": "Living costs (excluding tuition and travel), family of 3",
+      "living-4": "Living costs (excluding tuition and travel), family of 4",
+      "living-5": "Living costs (excluding tuition and travel), family of 5",
+      "living-6": "Living costs (excluding tuition and travel), family of 6",
+      "living-7": "Living costs (excluding tuition and travel), family of 7",
+      "living-extra": "Living costs (excluding tuition and travel), each additional family member above 7"
+    }
+  },
+  "us-eb2-niw": {
+    "name": "EB-2 National Interest Waiver (NIW)",
+    "agency": "USCIS (I-140), then DOS or USCIS",
+    "fact": "Degree gate first (a master’s, or a bachelor’s plus 5 years), then whether the national importance of your work can be shown beyond one employer. No job offer needed. For Iranian nationals, the entry suspension under Proclamation 10998 decides it before any of this.",
+    "processing": "Premium processing: 45 business days for the I-140. Normal times not captured. After approval the case waits until your priority date is current in the monthly Visa Bulletin (travel.state.gov).",
+    "pr": "An approved I-140 plus a current priority date gives a green card (I-485 in the US, or an immigrant visa abroad).",
+    "money": {},
+    "blocked": "From 1 Jan 2026 the entry of Iranian nationals as immigrants and non-immigrants is fully suspended for those who were outside the US without a valid visa on that date. Exceptions include green-card holders, dual nationals travelling on a non-listed passport, and immigrant visas for persecuted religious and ethnic minorities from Iran; case-by-case national-interest exceptions also exist. Evaluate this first."
+  },
+  "us-eb1a": {
+    "name": "EB-1A Extraordinary Ability",
+    "agency": "USCIS (I-140)",
+    "fact": "How many of the 10 criteria you can document (at least 3), then the final-merits test. Self-petition; no job offer or labor certification.",
+    "processing": "Premium processing: 15 business days for the I-140. Normal times not captured. The green card then depends on your priority date in the monthly Visa Bulletin (travel.state.gov).",
+    "pr": "Direct green card.",
+    "money": {},
+    "blocked": "From 1 Jan 2026 the entry of Iranian nationals as immigrants and non-immigrants is fully suspended for those who were outside the US without a valid visa on that date. Exceptions include green-card holders, dual nationals travelling on a non-listed passport, and immigrant visas for persecuted religious and ethnic minorities from Iran; case-by-case national-interest exceptions also exist. Evaluate this first."
+  },
+  "us-eb2-advanced-degree": {
+    "name": "EB-2 Advanced Degree or Exceptional Ability (with a job offer)",
+    "agency": "DOL (PERM), then USCIS (I-140), then DOS or USCIS",
+    "fact": "You need a US employer willing to sponsor you through PERM labor certification.",
+    "processing": "DOL PERM (flag.dol.gov, as of 5 Oct 2026): analyst review is on files with January 2026 priority dates, about 336 days on average (August 2026); prevailing-wage requests from June 2026 are being processed. Then premium processing: 15 business days for the I-140. The green card waits until your priority date is current in the monthly Visa Bulletin (travel.state.gov).",
+    "pr": "PERM → I-140 → green card when the priority date is current.",
+    "money": {},
+    "blocked": "From 1 Jan 2026 the entry of Iranian nationals as immigrants and non-immigrants is fully suspended for those who were outside the US without a valid visa on that date. Exceptions include green-card holders, dual nationals travelling on a non-listed passport, and immigrant visas for persecuted religious and ethnic minorities from Iran; case-by-case national-interest exceptions also exist. Evaluate this first."
+  },
+  "us-o1a": {
+    "name": "O-1A Extraordinary Ability (temporary)",
+    "agency": "USCIS (I-129), visa at a US consulate",
+    "fact": "At least 3 of 8 criteria and a US petitioner or agent. You cannot self-petition.",
+    "processing": "Premium processing: 15 business days. Initial stay up to 3 years; extensions in steps of up to 1 year, with no total cap.",
+    "pr": "No built-in path. The common next step is EB-1A, since the same evidence maps onto it.",
+    "money": {},
+    "blocked": "From 1 Jan 2026 the entry of Iranian nationals as immigrants and non-immigrants is fully suspended for those who were outside the US without a valid visa on that date. Exceptions include green-card holders, dual nationals travelling on a non-listed passport, and immigrant visas for persecuted religious and ethnic minorities from Iran; case-by-case national-interest exceptions also exist. Evaluate this first."
+  },
+  "us-f1": {
+    "name": "F-1 student visa",
+    "agency": "SEVP/ICE, the school (I-20), DOS (visa), CBP (admission)",
+    "fact": "Funds covering the full amount on your I-20, plus a credible intent to return home. For Iranian nationals, the entry suspension under Proclamation 10998 applies.",
+    "processing": "Visa wait times vary by consulate (not captured). OPT premium processing: 30 business days.",
+    "pr": "No direct path. OPT (12 months, plus a 24-month STEM extension) leads to H-1B, O-1 or EB-2/NIW.",
+    "money": {},
+    "blocked": "From 1 Jan 2026 the entry of Iranian nationals as immigrants and non-immigrants is fully suspended for those who were outside the US without a valid visa on that date. Exceptions include green-card holders, dual nationals travelling on a non-listed passport, and immigrant visas for persecuted religious and ethnic minorities from Iran; case-by-case national-interest exceptions also exist. Evaluate this first."
+  },
+  "us-international-entrepreneur-rule": {
+    "name": "International Entrepreneur Parole (International Entrepreneur Rule)",
+    "agency": "USCIS (I-941); CBP grants parole at the port of entry",
+    "fact": "The US has no startup visa. This parole needs USD 311,071 from qualified US investors within 18 months (or USD 124,429 in government grants). Without it the route does not exist. Approvals are discretionary and few.",
+    "processing": "Not published.",
+    "pr": "None: parole is not admission, so you generally cannot adjust or change status inside the US; a later green card usually goes through a consulate abroad. Usual next routes are EB-1A, EB-2 NIW, O-1 or EB-5.",
+    "money": {
+      "qualified-investment": "Qualified US investor investment in the company",
+      "government-grants": "Or: government grants or awards to the company",
+      "re-parole": "Re-parole (another 2.5 years, 5 maximum): investment or grants, or US revenue with ≥20% annual growth; or ≥5 qualified jobs instead"
+    },
+    "blocked": "Proclamation 10998 (from 1 Jan 2026) suspends the entry of Iranian nationals as immigrants and non-immigrants if they were outside the US without a valid visa on that date. Parole is neither, and the text does not say whether it bars entrepreneur parole; entry restrictions apply and CBP and USCIS keep their discretion. Exceptions include green-card holders and dual nationals on a non-listed passport. Evaluate this first."
+  },
+  "dk-startup": {
+    "name": "Start-up Denmark",
+    "agency": "Danish Business Authority (expert panel); SIRI (permit)",
+    "fact": "The expert panel must give your business plan an average score of at least 3.5 out of 5. Without panel approval you cannot apply to SIRI.",
+    "processing": "The expert panel usually takes up to 6 weeks (longer in holidays or at high caseload). SIRI then normally takes 2 months, up to 4 if more information is needed.",
+    "pr": "Permit for up to 2 years, then 3 years at a time after panel re-evaluation. Permanent residence after 8 years of uninterrupted legal residence plus at least 2 of the 4 supplementary requirements (4 years if all 4 are met), with Danish test 2 and 3.5 years of full-time work or self-employment in the last 4.",
+    "money": {
+      "single": "Single applicant",
+      "with-spouse": "With a spouse",
+      "with-spouse-children": "With a spouse and children",
+      "with-children-no-spouse": "With children, no spouse"
+    }
+  },
+  "dk-study": {
+    "name": "Residence permit for higher education",
+    "agency": "SIRI",
+    "fact": "For applications filed on or after 1 Oct 2026, the post-study job-seeking period is 6 months or 1 year (3 years for PhDs), down from up to 3 years.",
+    "processing": "Normally 2 months, up to 3.",
+    "pr": "Study alone does not lead to permanent residence: the general rule needs 8 years of uninterrupted legal residence and also 3.5 years of full-time work in the last 4.",
+    "money": {
+      "per-month": "Living costs per month of study",
+      "cap": "Maximum (12 months)"
+    }
+  },
+  "fi-startup": {
+    "name": "Residence permit for a start-up entrepreneur",
+    "agency": "Migri (permit), after an Eligibility Statement from Business Finland",
+    "fact": "You need a positive Eligibility Statement from Business Finland first, no more than 4 months old when you apply. If it is negative, only the slower entrepreneur permit is left.",
+    "processing": "Usually 2 weeks via fast track (first permits applied for from abroad). In a minority of cases 2 months, the legal maximum.",
+    "pr": "Since 8 Jan 2026: 6 years plus 2 years’ work history and Finnish or Swedish B1, or 4 years with high income, a Finnish master’s or C1 language.",
+    "money": {
+      "helsinki": "Helsinki metropolitan area, net",
+      "large-city": "Other large municipalities, net",
+      "other-city": "Other municipalities, net",
+      "helsinki-2nd-adult": "Helsinki: second adult in the family, add",
+      "helsinki-1st-child": "Helsinki: first child, add",
+      "helsinki-2nd-child": "Helsinki: second child, add",
+      "helsinki-3rd-child": "Helsinki: third to fifth child, each, add"
+    }
+  },
+  "fi-self-employed": {
+    "name": "Residence permit for an entrepreneur",
+    "agency": "Elinvoimakeskus (formerly the ELY Centre; partial decision); Migri (permit)",
+    "fact": "The elinvoimakeskus (formerly the ELY Centre) must find that the business can be profitable and support you. A negative partial decision means a negative Migri decision; over 70% of first applications end negative.",
+    "processing": "Usually 1 month at Migri, in a minority of cases 2 months. The two-stage process (elinvoimakeskus, then Migri) adds time.",
+    "pr": "Since 8 Jan 2026: 6 years plus 2 years’ work history and Finnish or Swedish B1, or 4 years with high income, a Finnish master’s or C1 language.",
+    "money": {
+      "helsinki": "Helsinki metropolitan area, net",
+      "large-city": "Other large municipalities, net",
+      "other-city": "Other municipalities, net"
+    }
+  },
+  "fi-study": {
+    "name": "Residence permit for studies",
+    "agency": "Migri",
+    "fact": "EUR 9,600 plus first-year tuition must be in your own account when you apply. Doubt about funds is the most common cause of delay.",
+    "processing": "About 82% of positive decisions within 30 days; otherwise about 90 days. Legal maximum 3 months.",
+    "pr": "A Finnish university degree (or a UAS master’s) plus developing Finnish or Swedish (YKI level 2, or 15 ECTS of Finnish or Swedish) gives a path to permanent residence with no residence period, if your permit stayed valid throughout the degree and you have not lived abroad since graduating other than briefly. Student years count toward the general rule only if the degree is completed.",
+    "money": {
+      "per-month": "Living costs per month",
+      "year": "For a stay of a year or more, at application"
+    }
+  },
+  "ee-startup": {
+    "name": "Temporary residence permit for a start-up entrepreneur",
+    "agency": "Police and Border Guard Board (PPA); Startup Estonia’s Startup Committee evaluates the company",
+    "fact": "The Startup Committee’s approval decides it. Personal funds are only self-declared when you sign the application.",
+    "processing": "PPA decides within 90 days; the card follows within 30 days.",
+    "pr": "First permit for up to 5 years; extensions up to 10 years at a time. Long-term resident permit after 5 years, with stable income, health insurance and Estonian B1.",
+    "money": {
+      "per-month": "Income per applicant"
+    },
+    "blocked": "Estonia’s Ministry of Foreign Affairs (vm.ee) does not issue visas to Belarusian citizens for engaging in business, including start-up business. For Russian citizens, restrictions apply to all types of visas, with narrow exceptions."
+  },
+  "ee-entrepreneur": {
+    "name": "Temporary residence permit for business (shareholder or sole proprietor)",
+    "agency": "Police and Border Guard Board (PPA)",
+    "fact": "As a shareholder you need EUR 65,000 actually invested in the company’s activities in Estonia, not just held as share capital.",
+    "processing": "90 days, plus 30 days for the card.",
+    "pr": "First permit for up to 5 years; extensions up to 10 years at a time. Long-term resident permit after 5 years, with stable income, health insurance and Estonian B1.",
+    "money": {
+      "investment-shareholder": "Investment, shareholder",
+      "investment-sole-proprietor": "Investment, sole proprietor",
+      "income-shareholder": "Income, shareholder or sole proprietor"
+    }
+  },
+  "ee-study": {
+    "name": "Temporary residence permit for study",
+    "agency": "Police and Border Guard Board (PPA)",
+    "fact": "You need the school’s admission and invitation, plus a declared income of EUR 880 a month.",
+    "processing": "90 days, plus 30 days for the card.",
+    "pr": "Permit for the study period, up to 5 years. Long-term residence needs 5 years plus Estonian B1.",
+    "money": {
+      "per-month": "Income per month"
+    }
+  },
+  "nl-startup": {
+    "name": "Residence permit for a start-up",
+    "agency": "IND, on the advice of RVO",
+    "fact": "You need a signed contract with an RVO-listed facilitator. The permit lasts 1 year and cannot be extended; then you switch to the self-employed permit.",
+    "processing": "Decision within 90 days (can be extended).",
+    "pr": "After the start-up year, switch to the self-employed permit. Permanent residence after 5 continuous years, with the income test and civic integration at A2.",
+    "money": {
+      "gross-per-month": "Per month, gross, including holiday allowance",
+      "year": "For 1 year, about"
+    }
+  },
+  "nl-self-employed": {
+    "name": "Residence permit for a self-employed person (points system)",
+    "agency": "IND; RVO scores the essential interest to the Dutch economy",
+    "fact": "You need at least 30 points in each of three areas (personal experience, business plan, added value), or 45 + 45 in the first two. US and Japanese nationals can use their treaty instead, with an investment of at least EUR 4,500 for most business forms.",
+    "processing": "90 days, extendable by up to 6 months if RVO or OCW advice is requested.",
+    "pr": "Permit for up to 2 years at a time. Permanent residence after 5 continuous years, with the income test and civic integration at A2.",
+    "money": {
+      "business-profit": "Gross profit from the business, per month, including holiday allowance",
+      "daft-investment": "US (DAFT) or Japanese treaty nationals: investment"
+    }
+  },
+  "nl-study": {
+    "name": "Student residence permit (university or higher professional education)",
+    "agency": "IND; the recognised institution applies as sponsor",
+    "fact": "EUR 1,130.77 a month, in practice EUR 13,569.24 for the first year, must be available before the institution files your application.",
+    "processing": "60 days (can be extended).",
+    "pr": "Permit for the study length plus 3 months (max 5 years), then the orientation-year permit. Study is a temporary purpose for permanent residence.",
+    "money": {
+      "per-month": "Study norm per month, excluding tuition",
+      "year": "For the first year"
+    }
+  },
+  "it-startup": {
+    "name": "Italia Startup Visa",
+    "agency": "ISV Technical Committee at MIMIT (nulla osta); consulate (visa); Questura (permit)",
+    "fact": "The Committee’s nulla osta decides it. Within it, certified project funds of EUR 50,000 and previous-year income above about EUR 8,500 are hard floors.",
+    "processing": "Nulla osta usually within 30 days. Consular visa time varies by consulate. After entry, apply for the permit within 8 working days at the Questura of your province.",
+    "pr": "1-year visa, then a 1-year permit, renewable for 2 years. EU long-term permit after 5 years of legal residence, with income at least the assegno sociale and Italian A2.",
+    "money": {
+      "project-funds": "Project funds, per project",
+      "prev-year-income": "Previous-year income, per applicant"
+    }
+  },
+  "it-self-employed": {
+    "name": "Self-employment visa (lavoro autonomo)",
+    "agency": "Questura (nulla osta); consulate (visa); quotas set by the DPCM flussi",
+    "fact": "Entries are capped at 650 a year for 2026–2028. What decides it is whether quota is left when the Questura issues the nulla osta.",
+    "pr": "EU long-term permit after 5 years of legal residence, with income at least the assegno sociale and Italian A2.",
+    "money": {
+      "prev-year-income": "Previous-year income",
+      "activity-resources": "Resources for the activity",
+      "investor-plan": "Investor route"
+    }
+  },
+  "it-study": {
+    "name": "Study visa (university enrolment)",
+    "agency": "Italian consulate (visa); pre-enrolment through Universitaly (MUR)",
+    "fact": "You need EUR 10,179.85 of traceable funds for the year plus a pre-enrolment validated on Universitaly. Apply by 30 Nov 2026 for 2026/27.",
+    "processing": "Up to 90 days (Paris consulate). Apply by 30 Nov 2026 for 2026/27.",
+    "pr": "EU long-term permit after 5 years of legal residence, with income at least the assegno sociale and Italian A2.",
+    "money": {
+      "year": "Living costs per academic year"
+    }
+  },
+  "tr-tech-visa": {
+    "name": "Türkiye Tech Visa",
+    "agency": "Ministry of Industry and Technology (programme; a technopark evaluates); Ministry of Labour and Social Security (work permit); Presidency of Migration Management (family residence)",
+    "fact": "The deciding step is whether a technopark (technology development zone) committee accepts the venture.",
+    "processing": "Work permit processed within a maximum of 30 days; the work-permit exemption must be filed within 30 days; the company must be set up within 3 months.",
+    "pr": "A 3-year work permit; long-term residence after 8 years of continuous residence (Law 6458, Art. 42–43); the Turquoise Card is a separate application.",
+    "money": {
+      "partner-capital": "Capital contributed per foreign partner (possibly waived inside a technopark, B.5.2)",
+      "usd-alternative": "Alternative capital share that waives the TRY test"
+    }
+  },
+  "tr-turquoise-card": {
+    "name": "Turquoise Card (Turkuaz Kart)",
+    "agency": "Ministry of Labour and Social Security, General Directorate of International Labour Force",
+    "fact": "The ministry decides by a points score whose criteria it does not publish.",
+    "pr": "A 3-year transition period; apply in its last 180 days and the card becomes indefinite. Holders are also eligible for exceptional citizenship (Law 5901, Art. 12).",
+    "money": {}
+  },
+  "tr-company-formation": {
+    "name": "Company formation: short-term residence and work permit",
+    "agency": "Presidency of Migration Management (residence, Law 6458 Art. 31(1)(c)); Ministry of Labour and Social Security (work permit)",
+    "fact": "The residence permit alone does not allow work; a managing foreign partner needs a work permit, which turns on TRY 500,000 of partner capital or the USD 100,000 alternative.",
+    "pr": "Short-term permits run up to 2 years at a time; long-term residence after 8 years of continuous residence (Art. 42–43), with every short-term year counting in full.",
+    "money": {
+      "partner-capital": "Partner capital",
+      "usd-waiver": "Alternative partner capital (waiver)"
+    }
+  },
+  "tr-student": {
+    "name": "Student residence permit (Öğrenci İkamet İzni)",
+    "agency": "Presidency of Migration Management (Law 6458, Art. 38–39)",
+    "fact": "You need admission to a degree programme at a Turkish higher-education institution; a Turkish language course alone does not qualify.",
+    "pr": "Only half of student-permit time counts toward the 8 years for long-term residence (Art. 28(2)); a one-off short-term permit of up to 1 year can be requested within 6 months of graduating (Art. 31(1)(i)).",
+    "money": {}
+  },
+  "il-innovation-visa": {
+    "name": "Innovation Visa for a Foreign Technology Entrepreneur",
+    "agency": "Israel Innovation Authority (recommends); Population and Immigration Authority, PIBA (grants the B/2 stay permit)",
+    "fact": "The Israel Innovation Authority CEO's recommendation decides, after an examiner reviews the founder and the supporting framework.",
+    "pr": "No permanent-residence route. The B/2 stay permit lasts up to 2 years; the next step is the B/1 high-tech expert visa, granted for up to 1 year at a time and up to 5 years in total.",
+    "money": {}
+  },
+  "il-expert-b1": {
+    "name": "B/1 Foreign High-Tech Expert visa",
+    "agency": "Israel Innovation Authority with the Population and Immigration Authority (procedure 5.3.0041)",
+    "fact": "The employer applies, not you: you need an IIA-authorised high-tech employer paying at least twice the average wage.",
+    "processing": "6–10 business days on the expedited track.",
+    "pr": "No permanent-residence route. Up to 1 year, extendable yearly up to 5 years; the 2016 PIBA procedure gives 63 months in total.",
+    "money": {
+      "salary": "Monthly gross salary (calculated as 2 × the average wage)"
+    }
+  },
+  "il-student": {
+    "name": "Student visa (A/2)",
+    "agency": "Population and Immigration Authority (PIBA)",
+    "fact": "You need an admission letter from an Israeli higher-education institution or yeshiva, with tuition paid.",
+    "pr": "No permanent-residence route. Up to 1 year, renewable yearly.",
+    "money": {}
+  },
+  "ae-golden-investor": {
+    "name": "Golden Visa: Investor",
+    "agency": "Federal Authority for Identity, Citizenship, Customs & Port Security (ICP); in Dubai, GDRFA Dubai (GDRFAD)",
+    "fact": "AED 2 million placed in one qualifying asset (bank deposit or fund, company capital, or property) is enough on its own.",
+    "processing": "5 days.",
+    "pr": "No permanent residence exists. A 10-year residence, renewable while the conditions are met, with no sponsor needed; citizenship is by nomination only.",
+    "money": {
+      "qualifying-asset": "Deposit, company capital or property",
+      "federal-tax": "Federal tax paid by the business"
+    }
+  },
+  "ae-golden-entrepreneur": {
+    "name": "Golden Visa: Entrepreneur",
+    "agency": "ICP or GDRFA Dubai; in Dubai, nomination by Dubai Future Foundation (DFF) is required",
+    "fact": "The two main ways in are an endorsement from an accredited incubator or authority, or AED 1 million in yearly revenue, and official sources disagree on whether the endorsement alone is enough.",
+    "processing": "5 days.",
+    "pr": "No permanent residence. A 10-year renewable residence (u.ae says 5 years for entrepreneurs).",
+    "money": {
+      "sme-revenue": "Annual SME revenue",
+      "incubator-income": "Annual income on the incubator route (GDRFAD only; ICP sets none)",
+      "prior-exit": "Prior exit value"
+    }
+  },
+  "ae-golden-talent": {
+    "name": "Golden Visa: Specialists and Outstanding Talent",
+    "agency": "ICP or GDRFA Dubai",
+    "fact": "You need a recommendation from a ministry or authority, or, as a specialist, a UAE job paying AED 30,000 a month at MOHRE level 1 or 2.",
+    "processing": "5 days (GDRFAD talents page).",
+    "pr": "No permanent residence. A 10-year renewable residence.",
+    "money": {
+      "salary": "Monthly salary, or the foreign-currency equivalent"
+    }
+  },
+  "ae-green-freelancer": {
+    "name": "Green Visa: Freelancer / Self-employed",
+    "agency": "ICP or GDRFA Dubai; a MOHRE freelance or self-employment permit is a prerequisite",
+    "fact": "You need a degree and freelance income of at least AED 360,000 in each of the previous two years, or proof of financial solvency for the whole stay.",
+    "processing": "48 hours.",
+    "pr": "No permanent residence. A 5-year renewable residence that allows family sponsorship, with a 180-day grace period after expiry or cancellation.",
+    "money": {
+      "income": "Freelance income, in each of the past 2 years"
+    }
+  },
+  "ae-student": {
+    "name": "Study: Golden Visa for outstanding students, and the standard student residence",
+    "agency": "ICP or GDRFA Dubai; for the standard permit, GDRFAD with the institution as sponsor",
+    "fact": "The Golden route needs 95% at school, or a GPA of at least 3.5 from a top-100 or UAE Category A university, within 2 years of graduating; the standard permit needs enrolment at an accredited institution.",
+    "processing": "Golden: 5 days. Standard student permit: 48 hours.",
+    "pr": "No permanent residence. Golden: 10-year residence (u.ae says 5 years for school achievers); GDRFAD says student golden permits are not renewed after they expire.",
+    "money": {}
+  },
+  "au-niv": {
+    "name": "National Innovation visa (subclass 858)",
+    "agency": "Department of Home Affairs",
+    "fact": "Invitation only, and a permanent visa from day one. In April to June 2026 the Department received 2,166 expressions of interest and issued 248 invitations; most went to Tier One sectors such as critical technologies.",
+    "processing": "No fixed time. Invitation rounds run monthly; an EOI stays active for 2 years. Once invited you have 60 days to apply, and that cannot be extended.",
+    "pr": "Permanent residence on grant. Citizenship after 4 years of lawful residence in Australia, the last 12 months as a permanent resident, with no more than 12 months away in total (90 days in the last year).",
+    "money": {}
+  },
+  "au-biip": {
+    "name": "Business Innovation and Investment Program (subclass 188/888)",
+    "agency": "Department of Home Affairs",
+    "fact": "Closed to new applications on 31 July 2024. Applications made before that date are still processed. For founders and investors, the National Innovation visa is now the route.",
+    "pr": "Closed to new applicants. Applications lodged before 31 July 2024 are still decided under the old rules.",
+    "money": {}
+  },
+  "au-skilled-189": {
+    "name": "Skilled Independent visa (subclass 189, points-tested)",
+    "agency": "Department of Home Affairs (SkillSelect)",
+    "fact": "65 points is only the floor. In the 4 June 2026 round (10,000 invitations) the lowest score invited ran from 65 for some trades to 90–95 for occupations such as actuary, biotechnologist and electronics engineer.",
+    "processing": "Under Ministerial Direction No. 122 the Department was processing (Oct 2026) applications lodged up to November 2025 from outside Australia, and up to June 2026 for priority sectors and onshore applicants.",
+    "pr": "Permanent residence on grant. Citizenship after 4 years of lawful residence in Australia, the last 12 months as a permanent resident, with no more than 12 months away in total (90 days in the last year).",
+    "money": {}
+  },
+  "au-skilled-190": {
+    "name": "Skilled Nominated visa (subclass 190)",
+    "agency": "State or territory government (nomination); Department of Home Affairs (visa)",
+    "fact": "A state or territory must nominate you; each sets its own criteria and the nomination itself triggers the invitation. No occupation ceilings apply to 190.",
+    "processing": "Under Ministerial Direction No. 122 the Department was processing (Oct 2026) offshore applications lodged up to February 2025, onshore up to January 2026 and priority sectors up to March 2026.",
+    "pr": "Permanent residence on grant. Citizenship after 4 years of lawful residence in Australia, the last 12 months as a permanent resident, with no more than 12 months away in total (90 days in the last year).",
+    "money": {}
+  },
+  "au-student": {
+    "name": "Student visa (subclass 500)",
+    "agency": "Department of Home Affairs",
+    "fact": "Since 2 October 2026 most students can no longer bring a partner or children, and family cannot follow later. Funds: AUD 29,710 a year for living costs, plus a year of course fees and travel.",
+    "processing": "No fixed time; offshore applications lodged from 14 November 2025 are processed under Ministerial Direction No. 115.",
+    "pr": "Temporary (up to 6 years, in line with the course). No direct path: graduates move to a Temporary Graduate visa (subclass 485) or a skilled or employer visa, then PR.",
+    "money": {
+      "living": "Living costs, student, 12 months",
+      "travel": "Travel (applying from outside Australia)"
+    }
+  },
+  "at-startup": {
+    "name": "Red-White-Red Card for start-up founders",
+    "agency": "Residence authority (Austrian embassy abroad, or the district/city authority in Austria); AMS gives the expert opinion",
+    "fact": "You need at least 50 of 85 points, company capital of at least €30,000 and an equity share of at least 50%. The AMS judges the macroeconomic benefit within three weeks.",
+    "processing": "The AMS gives its opinion within three weeks of receiving the file; the page gives no total time.",
+    "pr": "Card valid up to 24 months, then a Red-White-Red Card plus (open labour market). Long-term residence (Daueraufenthalt – EU) after five uninterrupted years with German at B1 (Module 2).",
+    "money": {
+      "capital": "Company capital",
+      "bonus-capital": "Extra investment capital for 10 bonus points (optional)"
+    }
+  },
+  "at-self-employed": {
+    "name": "Red-White-Red Card for self-employed key workers",
+    "agency": "Residence authority (Austrian embassy abroad, or the district/city authority in Austria); AMS gives the expert opinion",
+    "fact": "There is no points test. The business must bring a macroeconomic benefit, for example a lasting transfer of at least €100,000 of investment capital to Austria, or new jobs.",
+    "processing": "The AMS gives its opinion within three weeks; the page gives no total time.",
+    "pr": "Card valid 24 months, then a settlement permit (Niederlassungsbewilligung), later for three years. Long-term residence after five uninterrupted years with German at B1 (Module 2).",
+    "money": {
+      "investment": "Investment capital transferred to Austria (one of four ways to show benefit)"
+    }
+  },
+  "at-very-highly-qualified": {
+    "name": "Red-White-Red Card for very highly qualified workers",
+    "agency": "Austrian embassy (job-seeker visa); AMS checks the points; residence authority issues the card",
+    "fact": "At least 70 of 100 points lets you come for six months on a job-seeker visa. The card itself needs a job offer that matches your qualifications.",
+    "pr": "Card generally 24 months; Red-White-Red Card plus after 21 months of qualifying work in 24. Long-term residence after five uninterrupted years with German at B1 (Module 2).",
+    "money": {}
+  },
+  "at-study": {
+    "name": "Residence permit – Students",
+    "agency": "Austrian embassy for the first application; district/city authority (MA 35 in Vienna) in Austria",
+    "fact": "After graduating you can get a one-time 12-month extension to look for work or start a business. Study time counts only half toward long-term residence.",
+    "pr": "Switch to a Red-White-Red Card after graduating. Student years count half toward the five years for long-term residence, if you then hold a settlement permit.",
+    "money": {
+      "under-24": "Living costs per month, under 24",
+      "from-24": "Living costs per month, 24 and over"
+    }
+  },
+  "no-self-employed": {
+    "name": "Self-employed with a company in Norway",
+    "agency": "UDI (Norwegian Directorate of Immigration)",
+    "fact": "The business must normally be your own sole proprietorship and be likely to earn a profit of at least NOK 341,373 a year before tax. You may work only in it.",
+    "pr": "Permit one year at a time. Permanent residence after three years, with an oral Norwegian test at A2, a social studies test and own income of at least NOK 341,373 in the past year.",
+    "money": {
+      "profit": "Expected yearly profit before tax"
+    }
+  },
+  "no-skilled-worker": {
+    "name": "Skilled worker with a Norwegian employer",
+    "agency": "UDI",
+    "fact": "You need a concrete offer from one employer in Norway, normally full-time (80% accepted), with pay and conditions no poorer than normal in Norway. A founder who sets up an AS uses this route, employed by the company.",
+    "pr": "University-level jobs: permit normally up to three years; vocational level up to one year at a time. Permanent residence after three years, with Norwegian A2 (oral) and a social studies test.",
+    "money": {}
+  },
+  "no-study": {
+    "name": "Study permit (university or university college)",
+    "agency": "UDI",
+    "fact": "You must show NOK 170,368 for the academic year. Time on a study permit does not count toward permanent residence.",
+    "pr": "Study time does not count toward permanent residence. After graduating you need a work permit (for example as a skilled worker) and then three years on it.",
+    "money": {
+      "year": "Living costs for the academic year",
+      "month": "Per month"
+    }
+  },
+  "ie-step": {
+    "name": "Start-up Entrepreneur Programme (STEP)",
+    "agency": "Immigration Service Delivery, Department of Justice, Home Affairs and Migration (evaluation committee)",
+    "fact": "EUR 50,000 is necessary but not enough: the committee must judge the plan a high-potential start-up, able to create 10 jobs in Ireland and reach EUR 1 million in sales within 3 years. Refusals cannot be appealed.",
+    "processing": "Applications can be sent at any time; the evaluation committee considers proposals quarterly.",
+    "pr": "Permission for 2 years, renewable for 3 if the business is viable, then in 5-year steps. Long-term residence after 5 years. Citizenship on the normal 5-year reckonable-residence rule; STEP gives no shortcut.",
+    "money": {
+      "first-founder": "Funding, first founder",
+      "each-further-founder": "Funding, each further founder"
+    },
+    "blocked": "The Minister for Justice has instructed that no further STEP applications from Russian or Belarusian citizens be accepted."
+  },
+  "ie-critical-skills": {
+    "name": "Critical Skills Employment Permit",
+    "agency": "Department of Enterprise, Employment Permits section (permit); Immigration Service Delivery (residence)",
+    "fact": "After 2 years on the permit you can apply for Stamp 4, which lets you work without a permit. The job offer must be for at least 2 years and pay at least EUR 40,904 (listed occupations, with a degree) or EUR 68,911 (most other occupations).",
+    "processing": "Apply at least 12 weeks before the start date; processed in date order by employer type (Trusted Partner or Standard).",
+    "pr": "Stamp 4 after 2 years on the permit (no permit needed after that), long-term residence after 60 months. Citizenship after 5 years of reckonable residence; Stamp 1 and Stamp 4 both count.",
+    "money": {}
+  },
+  "ie-study": {
+    "name": "Study permission (Stamp 2) and Graduate Programme (Stamp 1G)",
+    "agency": "Immigration Service Delivery",
+    "fact": "Show EUR 10,000 for each year of study. After a level 8 degree you get 12 months on Stamp 1G to find work; after a master’s or higher, up to 24 months. Study years do not count toward citizenship.",
+    "pr": "No direct path. Stamp 2 is not reckonable for citizenship. Graduates move to Stamp 1G, then an employment permit (often Critical Skills) and Stamp 4.",
+    "money": {
+      "living": "Living costs, each year of study"
+    }
+  },
+  "ie-iip": {
+    "name": "Immigrant Investor Programme (IIP)",
+    "agency": "Department of Justice, Home Affairs and Migration",
+    "fact": "Closed to new applications at close of business on 15 February 2023. STEP was not affected and remains open.",
+    "pr": "Closed. People already approved keep their status, subject to the programme’s monitoring.",
+    "money": {}
+  },
+  "se-self-employed": {
+    "name": "Residence permit to run your own business",
+    "agency": "Swedish Migration Agency (Migrationsverket)",
+    "fact": "You must own at least 51% of the business, run it yourself and show SEK 200,000 of your own money for two years of living costs, on top of the money the business needs. Expect a long wait: 75% of recent incomplete files took up to 11 months.",
+    "processing": "Too few complete files to show a time; 75% of incomplete files were decided within 11 months.",
+    "pr": "Permit up to two years. Permanent residence after at least two years of running the business in Sweden, if it supports you from taxed profit (at least SEK 6,243 a month left after housing in 2026). Family members need three years.",
+    "money": {
+      "applicant": "Applicant, two years of living costs",
+      "spouse": "Accompanying spouse or partner",
+      "child": "Each accompanying child"
+    }
+  },
+  "se-blue-card": {
+    "name": "EU Blue Card (highly qualified employment)",
+    "agency": "Swedish Migration Agency (Migrationsverket)",
+    "fact": "Salary of at least SEK 53,625 a month since 15 July 2026, a job of at least six months, and a degree of 180 credits or five years of relevant experience. Complete files: 75% decided within one month.",
+    "processing": "75% of complete files within 1 month; incomplete within 2 months.",
+    "pr": "First card 9 months to 4 years. Permanent residence after 36 months on a Swedish Blue Card (48 if combined with a work permit), with taxed income that supports you.",
+    "money": {
+      "salary": "Minimum gross salary"
+    }
+  },
+  "se-study": {
+    "name": "Residence permit for higher education studies",
+    "agency": "Swedish Migration Agency (Migrationsverket)",
+    "fact": "For permits granted from 11 June 2026, bachelor’s and master’s students may work at most 15 hours a week in term time. After graduating you can get up to 12 months to look for work or start a business.",
+    "processing": "75% of recent cases decided within 3 months.",
+    "pr": "Bachelor’s and master’s study does not lead to permanent residence by itself. Switch to a work permit or Blue Card after graduating.",
+    "money": {
+      "month": "Living costs per month (2026)",
+      "spouse": "Spouse or partner, per month",
+      "child": "Each child, per month"
+    }
+  },
+  "es-entrepreneur": {
+    "name": "Residence permit for entrepreneurs (Ley 14/2013)",
+    "agency": "Large Companies and Strategic Groups Unit (UGE), Ministry of Inclusion; report by ENISA",
+    "fact": "No minimum investment and no job-creation quota: the permit turns on a favourable ENISA report that your activity is innovative and/or of special economic interest for Spain. The UGE must decide within 20 days of electronic filing, or the permit counts as granted.",
+    "processing": "ENISA report within 10 working days; UGE decision within 20 days of electronic filing, silence means granted; consular visa within 10 working days, except applicants subject to Visa Code art. 22 consultation.",
+    "pr": "Permit of three years, then two-year renewals while the business stays active; permanent residence possible after five years (art. 69).",
+    "money": {
+      "applicant": "Means, applicant (100% of IPREM)",
+      "family": "Each family member (50% of IPREM)"
+    }
+  },
+  "es-digital-nomad": {
+    "name": "International teleworker (digital nomad) visa and permit",
+    "agency": "UGE (permit in Spain) or a Spanish consulate (visa)",
+    "fact": "For remote work for companies outside Spain: you need a degree or three years of experience, a remote job or clients of at least three months with a company active for at least a year, and income of 200% of the minimum wage, EUR 34,188 a year in 2026.",
+    "processing": "Permit filed in Spain: UGE decides within 20 days, silence means granted. Visa from abroad: 10 working days, with the Visa Code art. 22 exception.",
+    "pr": "Visa up to one year, permit up to three years, renewals of two; long-term residence after five years of legal, continuous residence.",
+    "money": {
+      "income": "Applicant, 200% of SMI",
+      "second": "Household of two, added (75% of SMI)",
+      "further": "Each further member (25% of SMI)"
+    }
+  },
+  "es-blue-card": {
+    "name": "EU Blue Card / highly qualified professional",
+    "agency": "Large Companies and Strategic Groups Unit (UGE)",
+    "fact": "A job offer of at least six months paying EUR 41,356.36 a year (June 2026 threshold), or EUR 33,085.09 for shortage occupations and recent graduates. The UGE decides within 20 days, silence means granted.",
+    "processing": "UGE decision within 20 days of electronic filing; silence means granted.",
+    "pr": "Permit of three years (or the contract plus three months), renewals of two; long-term residence after five years (art. 71.3).",
+    "money": {
+      "salary": "Minimum gross salary, general threshold",
+      "salary-reduced": "Reduced threshold (shortage occupations, recent graduates)"
+    }
+  },
+  "es-study": {
+    "name": "Long-term stay for higher education studies",
+    "agency": "Spanish consulate (from abroad) or the provincial Immigration Office (from Spain)",
+    "fact": "Since the 2025 regulation, higher-education students may work up to 30 hours a week without a separate permit. After a degree at EQF level 6 or above you can stay up to 24 months to look for work or start a business.",
+    "processing": "Consulate: decision within one month of a complete application, filed at least two months before studies start. From Spain: two months; no answer means refused.",
+    "pr": "Study years count at 50% towards EU long-term residence. Graduates switch to a work or Ley 14/2013 permit, or take the 24-month job-search permit first.",
+    "money": {
+      "month": "Student, per month (100% of IPREM)",
+      "first-family": "First family member, per month (75%)",
+      "further-family": "Each further member, per month (50%)"
+    }
+  },
+  "bg-startup-visa": {
+    "name": "Startup Visa certificate, then a D visa and a residence permit",
+    "agency": "Ministry of Innovation and Growth (certificate); Ministry of Interior, Migration Directorate (residence)",
+    "fact": "An expert council scores your project on six criteria; you need 8 of 14 points. The certificate is free, decided within 30 days and valid one year. The only money required is three Bulgarian minimum wages held for 30 days: €1,860.60 in 2026. After the D visa you must own at least 50% of a Bulgarian company.",
+    "processing": "Certificate: the expert council reviews within 30 days; 14 days to fix gaps; the minister’s decision is notified within 7 days. The D visa and residence permit take their own time.",
+    "pr": "Certificate one year, extended by two on a progress report. Permanent residence after five years of lawful, continuous residence with no more than 30 months away (Foreigners Act art. 25(1)(5)).",
+    "money": {
+      "funds": "Personal funds, three minimum wages (2026)"
+    }
+  },
+  "bg-trade-10-jobs": {
+    "name": "Long-term residence for commercial activity (10 jobs for Bulgarian citizens)",
+    "agency": "Ministry of Interior, Migration Directorate",
+    "fact": "There is no minimum investment, but your business must create at least ten full-time jobs for Bulgarian citizens and keep them for as long as you live there. The condition applies to each partner and each manager separately.",
+    "pr": "Permanent residence after five years of lawful, continuous residence with no more than 30 months away.",
+    "money": {}
+  },
+  "bg-investor-pr": {
+    "name": "Permanent residence for investing €255,645.94 in a Bulgarian company",
+    "agency": "Ministry of Innovation and Growth (certificate); Ministry of Interior, Migration Directorate (permit)",
+    "fact": "Put at least BGN 500,000 (€255,645.94) into the capital of a Bulgarian company you own at least 50% of; the company must buy new fixed assets of the same value and create at least ten jobs for Bulgarian citizens. MIG certifies it, and the permit is permanent from the start.",
+    "processing": "The Migration Directorate decides a permanent residence application within two months; longer in complex cases.",
+    "pr": "The permit is permanent residence from the start (Foreigners Act art. 25(1)(16)).",
+    "money": {
+      "investment": "Capital contribution (BGN 500,000)"
+    }
+  },
+  "bg-blue-card": {
+    "name": "EU Blue Card (highly qualified employment)",
+    "agency": "Ministry of Interior, Migration Directorate, with the Employment Agency",
+    "fact": "Gross salary of at least 1.5 times Bulgaria’s average gross salary (last 12 months of data), a contract of at least six months, and a degree of at least three years or, for most jobs, five years of comparable experience. The card lasts 24 months to 5 years.",
+    "processing": "The whole procedure may not exceed three months, plus 15 days in complex cases.",
+    "pr": "Card valid 24 months to 5 years. Permanent residence after five years of lawful, continuous residence with no more than 30 months away.",
+    "money": {}
+  },
+  "bg-study": {
+    "name": "Residence permit for full-time university study",
+    "agency": "Ministry of Education and Science (admission); Ministry of Interior, Migration Directorate (permit)",
+    "fact": "A permit of up to one year at a time for full-time students admitted through the Ministry of Education and Science. You must show at least the minimum monthly wage for each month of stay (€620.20 in 2026). After graduating you can stay up to nine months to look for work.",
+    "processing": "Extensions are decided within 14 days. First-permit times were not found on an official page.",
+    "pr": "Only half of the time as a student counts toward the five years needed for permanent residence.",
+    "money": {
+      "month": "Means per month (minimum wage, 2026)"
+    }
+  }
+}

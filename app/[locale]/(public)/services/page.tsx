@@ -21,11 +21,12 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { permanentRedirect } from 'next/navigation';
-import { metaFor } from '@/lib/pageMeta';
+import { metaFor } from '@/lib/i18n/ru/meta';
 import { buildMetadata } from '@/lib/seo';
 import { faMeta } from '@/lib/fa/content';
 import { faServicesAvailable, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrServicesEn from '@/components/silk-road/company-en/SrServicesEn';
+import SrServicesEnRu from '@/components/silk-road/company-en/SrServicesEn.ru';
 import { page as faPage } from '@/content/fa/services';
 import SrServicesPage from '@/components/silk-road/SrServicesPage';
 import BookingCTA from '@/components/BookingCTA';
@@ -57,6 +58,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   }
   setRequestLocale(locale);
   // English v2: behind its own switch (siteV2TemplateFor 'services'); off = the live page below.
+  if (locale === 'ru') return <SrServicesEnRu />;
   if (siteV2TemplateFor(locale, 'services')) return <SrServicesEn />;
   return (
     <div className="w-full bg-[#F2F0E9] text-[#1a1a1a]">

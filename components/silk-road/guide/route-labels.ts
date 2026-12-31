@@ -5,6 +5,7 @@
 // ============================================================================
 import type { RouteLabels } from '@/components/route/RouteProgress';
 import { NAV } from '@/lib/nav';
+import { NAV_RU } from '@/lib/i18n/ru/shell';
 
 export const SR_ROUTE_LABELS: Partial<RouteLabels> = {
   rail: 'پیشرفت شما در این راهنما',
@@ -24,7 +25,7 @@ export const SR_ROUTE_LABELS: Partial<RouteLabels> = {
 export const SR_ROUTE_LABELS_EN: Partial<RouteLabels> = { font: 'font-sr' };
 
 /** The header's status tag for this route (lib/nav.ts), the stamp's first choice. */
-export function navStatusFor(path: string, locale: 'fa' | 'en' = 'fa'): string | undefined {
-  for (const r of NAV[locale].regions) for (const l of r.links) if (l.href === path && l.status) return l.status;
+export function navStatusFor(path: string, locale: 'fa' | 'en' | 'ru' = 'fa'): string | undefined {
+  for (const r of (locale === 'ru' ? NAV_RU : NAV[locale]).regions) for (const l of r.links) if (l.href === path && l.status) return l.status;
   return undefined;
 }

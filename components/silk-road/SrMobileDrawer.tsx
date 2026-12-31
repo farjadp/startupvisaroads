@@ -8,7 +8,7 @@
 // ============================================================================
 'use client';
 
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { Link } from '@/navigation';
@@ -182,7 +182,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, local
                       {nav.regions.map((r) => {
                         const rOpen = region === r.key;
                         const rId = `${subId}-${r.key}`;
-                        const flag = sharedFlagForLocale(r.links, locale);
+                        const flag = sharedFlagForLocale(r.links, locale === 'fa' ? 'fa' : 'en');
                         return (
                           <li key={r.key}>
                             <button
@@ -203,7 +203,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, local
                             </button>
                             <ul id={rId} hidden={!rOpen} className={`mb-2 ms-3 flex-col border-s border-white/15 ps-4 ${rOpen ? 'flex' : 'hidden'}`}>
                               {r.links.map((l) => {
-                                const own = !flag ? flagForLocale(l.href, locale) : null;
+                                const own = !flag ? flagForLocale(l.href, locale === 'fa' ? 'fa' : 'en') : null;
                                 return (
                                   <li key={l.href}>
                                     <Link

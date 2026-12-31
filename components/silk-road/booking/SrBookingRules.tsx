@@ -39,7 +39,7 @@ export default function SrBookingRules({
   checklistTitle: string;
   checklist: readonly string[];
   /** Checklist language (counter, reset) and its storage key. */
-  lang?: 'fa' | 'en';
+  lang?: 'fa' | 'en' | 'ru';
 }) {
   return (
     <section aria-labelledby="booking-rules" className="bg-white px-4 py-20 md:px-[5.5%]">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCodeFile, checkJson, lockedTokens } from '@/lib/i18n/translate/factlock';
+import { checkCodeFile, checkJson, checkSlot, lockedTokens, renderSlot, slotNodesOf } from '@/lib/i18n/translate/factlock';
 
 const SRC = `import Link from 'next/link';
 export default function A({ v2 }: { v2?: boolean }) {
@@ -76,5 +76,44 @@ describe('lockedTokens', () => {
     expect(lockedTokens('Apply to USCIS for EB-1A or O-1A; see https://uscis.gov/x. VisaRoads', ['VisaRoads']).sort()).toEqual(
       ['EB-1A', 'O-1A', 'USCIS', 'VisaRoads', 'https://uscis.gov/x'].sort(),
     );
+  });
+});
+
+describe('slot write-back (agent translations, no API)', () => {
+  it('finds the same text slots in order, with positions, and writes them back by code only', () => {
+    const nodes = slotNodesOf(SRC, 'a.tsx');
+    const texts = nodes.map((n) => n.text);
+    expect(texts).toContain('Read the Spain guide');
+    expect(texts).toContain('Fee: EUR 423 (2026)');
+    const tr = new Map<string, string>([
+      ['Fee: EUR 423 (2026)', 'Сбор: EUR 423 (2026)'],
+      ['Spain startup visa', 'Стартап-виза Испании'],
+      ['IRCC asks for CAD 21,200 for 12 months.', 'IRCC требует CAD 21 200 на 12 месяцев.'],
+      ['Read the Spain guide', 'Читать путеводитель по Испании'],
+    ]);
+    let out = SRC;
+    for (const n of [...nodes].sort((a, b) => b.start - a.start)) {
+      const t = tr.get(n.text);
+      if (t) out = out.slice(0, n.start) + renderSlot(n, t, SRC) + out.slice(n.end);
+    }
+    expect(out).toBe(GOOD);
+    expect(checkCodeFile(SRC, out, 'a.tsx').ok).toBe(true);
+  });
+
+  it('escapes quotes and keeps JSX whitespace; refuses braces in JSX text', () => {
+    const src = `const a = 'it is';\nconst b = <p>\n  Hello\n</p>;\n`;
+    const [lit, jsx] = slotNodesOf(src, 'b.tsx');
+    expect(renderSlot(lit, "l'été", src)).toBe("'l\\'été'");
+    expect(renderSlot(jsx, 'Привет', src)).toBe('\n  Привет\n');
+    expect(() => renderSlot(jsx, 'a {b}', src)).toThrow();
+  });
+
+  it('accepts a listed equivalent for a locked term, and nothing else', () => {
+    expect(checkSlot('Apply to IRCC', 'Подайте в IRCC', 's')).toEqual([]);
+    expect(checkSlot('Start-up Visa', 'Стартап-виза', 's', ['Start-up Visa'], undefined, { 'Start-up Visa': ['Стартап-виза'] })).toEqual([]);
+    expect(checkSlot('Start-up Visa', 'Виза', 's', ['Start-up Visa'], undefined, { 'Start-up Visa': ['Стартап-виза'] }).map((p) => p.message)).toEqual([
+      'locked term missing: Start-up Visa',
+    ]);
+    expect(checkSlot('CAD 200,000', 'CAD 300 000', 's').some((p) => p.message.startsWith('numbers'))).toBe(true);
   });
 });

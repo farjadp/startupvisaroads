@@ -1,16 +1,15 @@
 /* ============================================================================
-   app/silk-road-cyrillic.css
+   public/fonts/silk-road/cyrillic.v1.css
    Website v2 faces for Cyrillic-script locales (ru). Vazirmatn and Fraunces
    have no Cyrillic glyphs, so a ru page would fall back to a system face.
    Manrope carries the body (font-sr) and Playfair Display the Cyrillic part of
    the numeral/display stack (font-sr-num), both self-hosted (OFL, see
    public/fonts/silk-road/LICENSE.txt).
 
-   Not imported anywhere yet on purpose: app/globals.css stays byte-equal so
-   /en and /fa do not change. The ru launch imports this file from the ru
-   branch of the layout and calls preloadSrCyrillicFonts() (lib/silk-road/fonts.ts).
-   Scoped to [lang="ru"]: the whole ru page, and the «Русский» label of the
-   language switcher on other pages once this file is loaded site-wide.
+   A static file, linked by the ru branch of the public layout only
+   (app/[locale]/(public)/layout.tsx), with preloadSrCyrillicFonts()
+   (lib/silk-road/fonts.ts): /en and /fa never load it, so their CSS bundle
+   and <head> are unchanged. Scoped to [lang="ru"] all the same.
    ========================================================================= */
 @font-face {
   font-family: 'SrManrope';
@@ -111,7 +110,7 @@
 /* Cyrillic body: Manrope first; Vazirmatn's stack stays behind it for any
    Persian or Arabic quoted inside a Russian page. Line height is left to the
    templates (15px / 1.85 already suits Cyrillic). */
-[lang='ru'] {
+html[lang='ru'] {
   --font-sr-text: 'SrManrope', 'SrVazirmatn', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 }
 /* The numeral face keeps Fraunces for digits and Latin. Playfair comes

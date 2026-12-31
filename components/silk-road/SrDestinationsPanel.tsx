@@ -6,7 +6,7 @@
 // ============================================================================
 'use client';
 
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/navigation';
@@ -50,7 +50,7 @@ export default function SrDestinationsPanel({ id, nav, pathname, onNavigate, loc
     <div id={id} className="rounded-sr-card border-t-2 border-sr-gold bg-sr-navy p-7 text-white shadow-2xl">
       <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.2fr)] gap-7">
         {nav.regions.map((region) => {
-          const flag = sharedFlagForLocale(region.links, locale);
+          const flag = sharedFlagForLocale(region.links, locale === 'fa' ? 'fa' : 'en');
           return (
             <div key={region.key} className="min-w-0">
               <p id={`${id}-${region.key}`} className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs font-bold text-sr-gold">
@@ -62,7 +62,7 @@ export default function SrDestinationsPanel({ id, nav, pathname, onNavigate, loc
               </p>
               <ul aria-labelledby={`${id}-${region.key}`} className="flex flex-col gap-2">
                 {region.links.map((l) => {
-                  const own = !flag ? flagForLocale(l.href, locale) : null;
+                  const own = !flag ? flagForLocale(l.href, locale === 'fa' ? 'fa' : 'en') : null;
                   const current = pathname === l.href;
                   return (
                     <li key={l.href}>

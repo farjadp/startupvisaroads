@@ -12,6 +12,9 @@
 // ============================================================================
 import type { Prisma } from '@prisma/client';
 import { PRUNE_GONE, PRUNE_MERGED } from './blog-prune';
+import { SITE_LOCALE_PATTERN } from './i18n/locales';
+
+const SERVED_PREFIX = new RegExp(`^/(${SITE_LOCALE_PATTERN})(/|$)`);
 
 /** Root-level routes that are not pages under a locale. */
 const LEAVE_ALONE = ['/admin', '/icon', '/apple-icon'];
@@ -19,7 +22,8 @@ const LEAVE_ALONE = ['/admin', '/icon', '/apple-icon'];
 /** `/blog/x` -> `/en/blog/x`; null when the request should proceed. */
 export function unprefixedTarget(pathname: string): string | null {
   if (pathname === '' || pathname === '/') return null;
-  if (/^\/(en|fa)(\/|$)/.test(pathname)) return null;
+  // Any served locale (en, fa and, since 31 Dec 2026, ru): lib/i18n/locales.ts.
+  if (SERVED_PREFIX.test(pathname)) return null;
   if (LEAVE_ALONE.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
   return `/en${pathname}`;
 }

@@ -28,8 +28,8 @@ const ICONS: Record<HomeChannel['icon'] | EnChannel['icon'], LucideIcon> = {
 const card =
   'group flex h-full min-h-[17rem] flex-col rounded-sr-card border border-sr-line-light bg-sr-blush-tint p-6 shadow-sr-card transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out hover:border-sr-saffron hover:bg-white hover:shadow-sr-card-hover motion-safe:hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-navy';
 
-export default function SrChannels({ items, locale = 'fa' }: { items: (HomeChannel | EnChannel)[]; locale?: 'fa' | 'en' }) {
-  const en = locale === 'en';
+export default function SrChannels({ items, locale = 'fa' }: { items: (HomeChannel | EnChannel)[]; locale?: 'fa' | 'en' | 'ru' }) {
+  const en = locale !== 'fa';
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {items.map((c, i) => {

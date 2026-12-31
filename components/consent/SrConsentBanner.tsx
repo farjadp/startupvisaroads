@@ -41,7 +41,7 @@ function clearNonEssential() {
 }
 
 export default function SrConsentBanner({ locale }: { locale: string }) {
-  const w = CONSENT_WORDS[locale === 'fa' ? 'fa' : 'en'];
+  const w = CONSENT_WORDS[locale === 'fa' ? 'fa' : locale === 'ru' ? 'ru' : 'en'];
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<ConsentValue | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -115,7 +115,7 @@ export default function SrConsentBanner({ locale }: { locale: string }) {
 
 /** «تنظیمات کوکی» / "Cookie settings": reopens the banner. */
 export function ConsentSettingsButton({ locale, className = '' }: { locale: string; className?: string }) {
-  const w = CONSENT_WORDS[locale === 'fa' ? 'fa' : 'en'];
+  const w = CONSENT_WORDS[locale === 'fa' ? 'fa' : locale === 'ru' ? 'ru' : 'en'];
   return (
     <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))} className={className}>
       {w.settings}

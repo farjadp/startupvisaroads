@@ -52,8 +52,12 @@ export const VISAROADS_SAME_AS = [
 ];
 
 export const LOCALES = SITE_LOCALES;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = DEFAULT_SITE_LOCALE;
+/**
+ * The locales with articles, the blog and the autopilot: English and Persian.
+ * Russian (served since 31 Dec 2026) has wave-1 pages only, no articles.
+ */
+export type Locale = 'en' | 'fa';
+export const DEFAULT_LOCALE: Locale = DEFAULT_SITE_LOCALE as Locale;
 
 export function ogLocale(locale: string): string {
   return localeMeta(locale).ogLocale;

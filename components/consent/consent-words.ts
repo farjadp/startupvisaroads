@@ -13,7 +13,7 @@ export type ConsentWords = {
   settings: string;
 };
 
-export const CONSENT_WORDS: Record<'fa' | 'en', ConsentWords> = {
+export const CONSENT_WORDS: Record<'fa' | 'en' | 'ru', ConsentWords> = {
   fa: {
     region: 'انتخاب کوکی‌ها',
     title: 'کوکی‌های آماری و تبلیغاتی',
@@ -31,5 +31,15 @@ export const CONSENT_WORDS: Record<'fa' | 'en', ConsentWords> = {
     accept: 'Allow',
     reject: 'Essential only',
     settings: 'Cookie settings',
+  },
+  // Russian (31 Dec 2026): the names match the Russian privacy policy's cookie section.
+  ru: {
+    region: 'Выбор cookie',
+    title: 'Аналитические и рекламные cookie',
+    body: 'Cookie, без которых сайт не работает, включены всегда. С вашего разрешения мы также загружаем Google Analytics для статистики посещений и пиксель OpenAI Ads для оценки нашей рекламы. Без разрешения не загружается ни то, ни другое, и сайт работает полностью.',
+    more: 'Подробнее в политике конфиденциальности',
+    accept: 'Разрешить',
+    reject: 'Только необходимые',
+    settings: 'Настройки cookie',
   },
 };

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { Clock, Video, ShieldCheck, BadgeCheck, Handshake, Info, Mail, Phone, MessageSquare, Send, Youtube, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { MAIN_CONTACT } from '@/content/contact';
 import { Link } from '@/navigation';
-import { metaFor, pageCopy } from '@/lib/pageMeta';
+import { metaFor, pageCopy } from '@/lib/i18n/ru/meta';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { setRequestLocale } from 'next-intl/server';
@@ -47,6 +47,14 @@ export default async function BookMeetingPage({ params }: { params: Promise<{ lo
     const copy = pageCopy('/book-meeting', 'en');
     if (!copy) notFound();
     return <SrBookMeeting locale="en" title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} crew={(await getTeamWithPhotos()).map(toAttendee)} />;
+  }
+  // Russian (31 Dec 2026): the English own-booking flow with Russian words; the session is in English.
+  if (locale === 'ru') {
+    await connection();
+    setRequestLocale(locale);
+    const copy = pageCopy('/book-meeting', 'ru');
+    if (!copy) notFound();
+    return <SrBookMeeting locale="ru" title={copy.title} description={copy.description} image={faImageUrl('contact') ?? ''} photos={await getMoments(6)} crew={(await getTeamWithPhotos()).map(toAttendee)} />;
   }
   return <BookMeetingEn />;
 }

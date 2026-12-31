@@ -26,10 +26,11 @@ import { getTranslations } from 'next-intl/server';
 import { ConsentSettingsButton } from '@/components/consent/SrConsentBanner';
 import { ArrowUpLeft, ArrowUpRight, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Play, Send, Twitter, Youtube } from 'lucide-react';
 import { CONTACT } from '@/content/fa/home';
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import { MAIN_CONTACT } from '@/content/contact';
 import { APP_STORE_LINKS } from '@/lib/app-links';
 import { footerColumns } from '@/lib/nav';
+import { footerColumnsRu } from '@/lib/i18n/ru/shell';
 import { IDEA_LINK, SERVICES_LINK, TOOLS_LINK, withIdeaLink, withServicesLink, withToolsLink, withoutFooterHidden } from '@/lib/silk-road/nav';
 import { toPersianDigits } from '@/lib/fa/format';
 import { Link } from '@/navigation';
@@ -61,7 +62,9 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
           .map((g) => ({ ...g, links: withoutFooterHidden(withIdeaLink(withToolsLink(withServicesLink(g.links, SERVICES_LINK), TOOLS_LINK), IDEA_LINK)) }))
           .filter((g) => g.links.length > 0),
       }))
-    : footerColumns('en');
+    : locale === 'ru'
+      ? footerColumnsRu()
+      : footerColumns('en');
   const year = fa ? toPersianDigits(new Date().getFullYear()) : String(new Date().getFullYear());
   const OutArrow = fa ? ArrowUpLeft : ArrowUpRight;
 

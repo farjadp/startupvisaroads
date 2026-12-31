@@ -12,6 +12,7 @@
 import srTokens from '@/design/silk-road/tokens.json';
 import type { FaPage, FaSection, FaStatus } from '@/lib/fa/content';
 import { flagFor, type FlagCode } from '@/lib/fa/flags';
+import type { RouteLabels } from '@/components/route/RouteProgress';
 
 const color = (k: keyof typeof srTokens.color) => srTokens.color[k].$value;
 
@@ -23,6 +24,21 @@ const color = (k: keyof typeof srTokens.color) => srTokens.color[k].$value;
  * arc's destination carry the country (open question 1).
  * `accentText` is navy, not gold: saffron on white is 2.40:1.
  */
+/**
+ * The route-progress words on the Russian guides (31 Dec 2026), translated
+ * from RouteProgress's English defaults, in the Silk font.
+ */
+export const SR_ROUTE_LABELS_RU: RouteLabels = {
+  rail: 'Ваш прогресс по этому путеводителю',
+  railTitle: 'Пройдите маршрут, чтобы поднять флаг',
+  routeComplete: 'Маршрут пройден',
+  flagRaised: 'Флаг поднят. Маршрут пройден.',
+  checkpoints: '{n} из {total} разделов',
+  count: '{n}/{total}',
+  digits: 'latin',
+  font: 'font-sr',
+};
+
 export const SR_ROUTE_THEME = {
   accent: color('saffron'),
   accentInk: color('mulberry-deep'),

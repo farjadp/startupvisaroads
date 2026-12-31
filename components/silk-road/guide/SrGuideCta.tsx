@@ -15,7 +15,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href) || href.startsWit
 
 export default function SrGuideCta({ cta, className, icon = true, locale = 'fa' }: { cta: FaCta; className: string; icon?: boolean; locale?: GuideLocale }) {
   const web = /^https?:/.test(cta.href);
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   // The arrow points the way the line reads: left in Persian, right in English.
   const Icon = web ? Send : en ? ArrowRight : ArrowLeft;
   const nudge = en ? 'motion-safe:group-hover:translate-x-0.5' : 'motion-safe:group-hover:-translate-x-0.5';

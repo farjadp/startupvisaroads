@@ -107,6 +107,74 @@ export function skeletonOf(source: string, fileName = 'x.tsx'): { skeleton: stri
   return { skeleton, slots, parseErrors };
 }
 
+export type SlotNode = Slot & { kind: ts.SyntaxKind; start: number; end: number; quote?: string; line: number };
+
+/**
+ * The same text slots as skeletonOf, in the same order, with their source
+ * positions, so a translation produced outside the repo (by a person or an
+ * agent) can be written back into the file by code: only these ranges change.
+ */
+export function slotNodesOf(source: string, fileName = 'x.tsx'): SlotNode[] {
+  const kind = fileName.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  const out: SlotNode[] = [];
+  const visit = (node: ts.Node) => {
+    switch (node.kind) {
+      case ts.SyntaxKind.StringLiteral:
+      case ts.SyntaxKind.NoSubstitutionTemplateLiteral:
+      case ts.SyntaxKind.TemplateHead:
+      case ts.SyntaxKind.TemplateMiddle:
+      case ts.SyntaxKind.TemplateTail: {
+        const text = (node as ts.LiteralLikeNode).text;
+        const ctx = contextOf(ts.isTemplateLiteralToken(node) || node.kind === ts.SyntaxKind.TemplateHead ? node.parent : node);
+        const start = node.getStart(sf);
+        out.push({ text, ...ctx, kind: node.kind, start, end: node.getEnd(), quote: source[start], line: sf.getLineAndCharacterOfPosition(start).line + 1 });
+        return;
+      }
+      case ts.SyntaxKind.JsxText: {
+        const text = (node as ts.JsxText).text.replace(/\s+/g, ' ').trim();
+        if (!text) return;
+        out.push({ text, context: 'jsx', code: false, kind: node.kind, start: node.pos, end: node.end, line: sf.getLineAndCharacterOfPosition(node.pos).line + 1 });
+        return;
+      }
+      default:
+    }
+    node.forEachChild(visit);
+  };
+  visit(sf);
+  return out;
+}
+
+/** Writes `text` back as the source form of a slot node (quotes, escapes, JSX whitespace kept). */
+export function renderSlot(node: SlotNode, text: string, source: string): string {
+  switch (node.kind) {
+    case ts.SyntaxKind.StringLiteral: {
+      const q = node.quote === '"' ? '"' : "'";
+      const body = text.replace(/\\/g, '\\\\').replace(new RegExp(q, 'g'), `\\${q}`).replace(/\n/g, '\\n').replace(/\r/g, '\\r');
+      return `${q}${body}${q}`;
+    }
+    case ts.SyntaxKind.NoSubstitutionTemplateLiteral:
+    case ts.SyntaxKind.TemplateHead:
+    case ts.SyntaxKind.TemplateMiddle:
+    case ts.SyntaxKind.TemplateTail: {
+      const body = text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+      if (node.kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral) return `\`${body}\``;
+      if (node.kind === ts.SyntaxKind.TemplateHead) return `\`${body}\${`;
+      if (node.kind === ts.SyntaxKind.TemplateMiddle) return `}${body}\${`;
+      return `}${body}\``;
+    }
+    case ts.SyntaxKind.JsxText: {
+      if (/[{}<>]/.test(text)) throw new Error(`JSX text may not contain { } < >: "${text.slice(0, 60)}"`);
+      const raw = source.slice(node.start, node.end);
+      const lead = raw.match(/^\s*/)?.[0] ?? '';
+      const trail = raw.match(/\s*$/)?.[0] ?? '';
+      return `${lead}${text}${trail}`;
+    }
+    default:
+      throw new Error(`not a text slot: ${ts.SyntaxKind[node.kind]}`);
+  }
+}
+
 /** Acronyms and codes that must survive translation verbatim: IRCC, CAD, EB-1A, O-1A, NIW, PNP. */
 export function lockedTokens(text: string, lockedTerms: readonly string[] = []): string[] {
   const out = new Set<string>();
@@ -116,8 +184,15 @@ export function lockedTokens(text: string, lockedTerms: readonly string[] = []):
   return [...out];
 }
 
+/**
+ * Accepted target-language forms of a few common acronyms (glossary
+ * `equivalents`, e.g. EU → ЕС, USA → США). Only these may replace the Latin
+ * token; programme names, codes and currencies never have one.
+ */
+export type Equivalents = Readonly<Record<string, readonly string[]>>;
+
 /** Checks one changed text slot. */
-export function checkSlot(src: string, dst: string, where: string, lockedTerms: readonly string[] = [], targetScript: RegExp = CYRILLIC): Problem[] {
+export function checkSlot(src: string, dst: string, where: string, lockedTerms: readonly string[] = [], targetScript: RegExp = CYRILLIC, equivalents: Equivalents = {}): Problem[] {
   const problems: Problem[] = [];
   if (!targetScript.test(dst)) problems.push({ where, message: 'changed text is not in the target script' });
   if (URL_LIKE.test(src.trim())) problems.push({ where, message: 'a path or URL was changed' });
@@ -128,7 +203,7 @@ export function checkSlot(src: string, dst: string, where: string, lockedTerms: 
   if (missing.length) problems.push({ where, message: `numbers lost: ${missing.join(', ')}` });
   if (invented.length) problems.push({ where, message: `numbers added: ${invented.join(', ')}` });
   for (const tok of lockedTokens(src, lockedTerms)) {
-    if (!dst.includes(tok)) problems.push({ where, message: `locked term missing: ${tok}` });
+    if (!dst.includes(tok) && !(equivalents[tok] ?? []).some((alt) => dst.includes(alt))) problems.push({ where, message: `locked term missing: ${tok}` });
   }
   return problems;
 }
@@ -136,7 +211,7 @@ export function checkSlot(src: string, dst: string, where: string, lockedTerms: 
 export type CheckResult = { ok: boolean; problems: Problem[]; changed: number; unchanged: number; slots: number };
 
 /** Source TS/TSX file vs its translation. */
-export function checkCodeFile(source: string, translated: string, fileName: string, lockedTerms: readonly string[] = [], targetScript: RegExp = CYRILLIC): CheckResult {
+export function checkCodeFile(source: string, translated: string, fileName: string, lockedTerms: readonly string[] = [], targetScript: RegExp = CYRILLIC, equivalents: Equivalents = {}): CheckResult {
   const a = skeletonOf(source, fileName);
   const b = skeletonOf(translated, fileName);
   const problems: Problem[] = [];
@@ -157,7 +232,7 @@ export function checkCodeFile(source: string, translated: string, fileName: stri
       problems.push({ where, message: 'code string was changed' });
       continue;
     }
-    problems.push(...checkSlot(s.text, t.text, where, lockedTerms, targetScript));
+    problems.push(...checkSlot(s.text, t.text, where, lockedTerms, targetScript, equivalents));
   }
   return { ok: problems.length === 0, problems, changed, unchanged: a.slots.length - changed, slots: a.slots.length };
 }
@@ -165,7 +240,7 @@ export function checkCodeFile(source: string, translated: string, fileName: stri
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 
 /** A JSON value (UI catalogue, shell copy) vs its translation. */
-export function checkJson(source: Json, translated: Json, lockedTerms: readonly string[] = [], targetScript: RegExp = CYRILLIC): CheckResult {
+export function checkJson(source: Json, translated: Json, lockedTerms: readonly string[] = [], targetScript: RegExp = CYRILLIC, equivalents: Equivalents = {}): CheckResult {
   const problems: Problem[] = [];
   let changed = 0;
   let slots = 0;
@@ -177,7 +252,7 @@ export function checkJson(source: Json, translated: Json, lockedTerms: readonly 
       if (a === b) return;
       changed++;
       if (CODE_KEYS.has(path[path.length - 1] ?? '')) return void problems.push({ where, message: 'code value was changed' });
-      problems.push(...checkSlot(a, b, where, lockedTerms, targetScript));
+      problems.push(...checkSlot(a, b, where, lockedTerms, targetScript, equivalents));
       return;
     }
     if (Array.isArray(a)) {
