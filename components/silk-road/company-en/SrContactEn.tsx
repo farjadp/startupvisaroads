@@ -7,7 +7,8 @@
 // LinkedIn, Instagram), the protocol, the direct lines (members with a
 // direct line, content/team.ts), the booking call, the clarifications and
 // the closing line. Server component; the form and the copy buttons are the
-// only client islands. Only the breadcrumb is new chrome.
+// only client islands. Only the breadcrumb is new chrome. The team's photos
+// fan beside the hero, as on /fa/contact (24 Dec 2026, Farjad's pick).
 // ============================================================================
 import React from 'react';
 import { ArrowRight, Clock, FileSearch, Handshake, MapPin, MessageCircle, PenTool, Phone, Rocket, Send, Youtube } from 'lucide-react';
@@ -23,6 +24,8 @@ import { companyWordsEn as w } from './words';
 import { SrBookingCtaEn } from './SrEnBands';
 import SrContactFormEn from './SrContactFormEn';
 import SrCopyEmail from './SrCopyEmail';
+import SrPhotoStack from '../contact/SrPhotoStack';
+import type { Moment } from '@/lib/team-photos';
 
 const BAND = 'px-4 md:px-[5.5%]';
 const H2 = 'text-[26px] font-black leading-[1.35] text-sr-mulberry md:text-[32px]';
@@ -68,7 +71,7 @@ const CLARIFICATIONS = [
   },
 ];
 
-export default function SrContactEn() {
+export default function SrContactEn({ moments = [] }: { moments?: Moment[] }) {
   return (
     <article className={`font-sr ${SR_LTR_LEADING}`}>
       <SrIceHero
@@ -93,6 +96,7 @@ export default function SrContactEn() {
           </span>
         }
         wrap="wide"
+        aside={moments.length > 0 ? <SrPhotoStack photos={moments} /> : undefined}
       />
 
       {/* Channels beside the form. */}
