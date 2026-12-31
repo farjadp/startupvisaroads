@@ -241,7 +241,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
           </div>
           <p className="max-w-4xl text-xs leading-6 text-white/65">{ui.footerDisclaimer}</p>
 
-          <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/65 md:flex-row md:items-center md:justify-between">
+          <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/65 lg:flex-row lg:items-center lg:justify-between">
             <p className="leading-6">
               <span className="text-white/85">
                 © {year} <bdi dir="ltr">VisaRoads Inc.</bdi>

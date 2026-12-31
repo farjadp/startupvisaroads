@@ -85,7 +85,7 @@ export default function SrLanguageSwitcher({
     return (
       <>
         {others.map((o) => (
-          <Link key={o.locale} {...linkProps(o)} className={`py-2 ${face(o, variant)} text-white/80 hover:text-sr-gold ${drawerRing}`}>
+          <Link key={o.locale} {...linkProps(o)} className={`py-2 ${others.length > 1 && o.locale === 'en' ? 'font-sr' : face(o, variant)} text-white/80 hover:text-sr-gold ${drawerRing}`}>
             {o.label}
           </Link>
         ))}
