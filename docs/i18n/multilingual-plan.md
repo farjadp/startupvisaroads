@@ -278,3 +278,21 @@ Farjad's go, 31 Dec 2026: «شروع کن. همه ایندکس بشن». Cap $25
 **Gates on this branch so far:** seo-parity-guard PASS (no loss on /en or /fa; footer gains a language nav, header/drawer links gain `dir`). web-design-qa BLOCK at 768 (footer row crowded) fixed in `a3c26b1e`; header at 1024 with three languages fixed in `e49f353f`. Tests 2,627 pass, tsc clean, lockfile verified with npm 10.
 
 **Cost so far:** $0.
+
+### 8.6 Russian wave 1 done without the API (31 Dec 2026, PR #174)
+
+Farjad, 31 Dec 2026: "Agents here, no API". The blocker in 8.5 is gone: no key, no paid run. **Spend: $0.** The API script stays for later languages.
+
+**How it was translated.** Agents in this session wrote the Russian slot by slot (`.i18n-out/slots/ru/*.tr*.json`, not committed); `scripts/i18n/slots.ts apply` writes each `.ru` copy by code, so only string literals and JSX text change. A second agent read every file as reviewer; its list was applied. `npx tsx scripts/i18n/translate.ts --locale ru --verify-only` runs the fact lock with no key: **37 files, 0 failing.** Manifest fields: `renames` (import paths), `replace` (source edits before slotting; never add string literals there, it shifts slots), `post` (edits on the output for strings the slots do not reach; the lock still checks them). Four manifest entries were dropped: two files hold class strings only, `SrDestinationsPageEn` was replaced by a hand-written `SrDestinationsPageRu`, and `PriceCard` belongs to the held /pricing.
+
+**Live on merge (indexed, model-only review per 8.3):** `/ru`, `/ru/destinations`, `/ru/contact`, `/ru/book-meeting`, `/ru/about`, `/ru/faq`, `/ru/mentorship`, `/ru/services`, `/ru/privacy`, `/ru/terms`, `/ru/europe/spain`, `/ru/usa/o-1a-eb-1a-niw`, `/ru/pnp/alberta`, `/ru/pnp/manitoba`, `/ru/pnp/bc` (15). Each is self-canonical, `lang=ru`, in the sitemap with hreflang to its real en/fa twins and x-default. Everything else under `/ru` (and `/ru/admin`) 301s to its `/en` page. Cyrillic faces load on `/ru` only (`public/fonts/silk-road/cyrillic.v1.css`). Production needs `NEXT_PUBLIC_SITE_V2_LOCALES=en,ru` (set in the Dockerfile ARG).
+
+**Held:**
+- `/ru/pricing`: the admin-edited pricing document has English and Persian fields only. Options: add `ru` fields to the admin editor, or keep /ru linking to /en/pricing.
+- Netherlands: as in 8.5, waits for Farjad's word on the English corrections.
+
+**Gates:** tsc clean; vitest 236 files / 2,630 tests pass. seo-parity-guard (localhost, origin/main vs branch, 40 en/fa pages): **no loss**; additions only (ru hreflang on twin pages, ru in WebSite JSON-LD `inLanguage`, the language links). web-design-qa on the 15 pages at 375/768/1280/1536: first verdict BLOCK (system-font fallback for Cyrillic in the banner, faq, privacy and terms; those three pages missing the v2 frame; privacy headline overflow; leftover English labels); all fixed in `a64aa01c` and re-checked on a fresh build.
+
+**For the lawyer:** privacy and terms (ru) say the English version governs; the Persian pages say the more protective version applies. One rule for all languages is needed.
+
+**Owner review (copy carried over from English, not changed):** contact says a 45-minute session, booking says 60; booking rules contain a line on legal action and the parent-company line. Consultations are in English, said on /ru/contact and /ru/book-meeting.
