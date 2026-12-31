@@ -58,17 +58,20 @@ export default function SrLanguageSwitcher({
         </Link>
       );
     }
+    // Two or more: one face for every name, so the pill reads as one row (the
+    // numeral face's tracked English was 18 px wider and crowded fa at lg),
+    // and each link the full 44 px of the pill.
     return (
       <nav
         aria-label={LABEL[locale] ?? LABEL.en}
-        className="hidden min-h-11 items-center rounded-full border border-sr-saffron/45 px-[6px] transition-colors duration-200 hover:border-sr-saffron lg:inline-flex"
+        className="hidden min-h-11 items-center rounded-full border border-sr-saffron/45 px-1 transition-colors duration-200 hover:border-sr-saffron lg:inline-flex"
       >
         {others.map((o, i) => (
           <React.Fragment key={o.locale}>
             {i > 0 && <span aria-hidden="true" className="h-1 w-1 rounded-full bg-sr-saffron/50" />}
             <Link
               {...linkProps(o)}
-              className={`inline-flex min-h-9 items-center rounded-full px-2 ${face(o, variant)} text-xs font-semibold text-sr-saffron transition-colors duration-150 hover:text-white ${headerRing}`}
+              className={`-my-px inline-flex min-h-11 items-center rounded-full px-1.5 font-sr text-xs font-semibold text-sr-saffron transition-colors duration-150 hover:text-white ${headerRing}`}
             >
               {o.label}
             </Link>
