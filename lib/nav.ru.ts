@@ -62,8 +62,8 @@ const EN_REGIONS: NavRegion[] = [
       { href: '/pnp/new-brunswick', label: 'Нью-Брансуик' },
       { href: '/pnp/pei', label: 'Остров Принца Эдуарда' },
       { href: '/c10-work-permit', label: 'Разрешение на работу C10', isNew: true },
-      { href: '/high-impact-startup-pilot', label: 'High Impact Start-up Pilot (пилотная программа)', status: 'announced' },
-      { href: '/startup-visa-canada', label: 'Start-Up Visa (стартап-виза)', status: 'paused' },
+      { href: '/high-impact-startup-pilot', label: 'High Impact Start-up Pilot (пилотная программа)', status: 'объявлена' },
+      { href: '/startup-visa-canada', label: 'Start-Up Visa (стартап-виза)', status: 'приостановлена' },
     ],
   },
   {
@@ -186,7 +186,7 @@ export const NAV: Record<NavLocale, NavCopy> = {
         href: '/which-path',
         title: 'Не знаете, с чего начать?',
         body: 'Семь вопросов о команде, деньгах и сроках. В ответ вы получите рекомендуемый маршрут.',
-        action: 'Find my route',
+        action: 'Подобрать маршрут',
       },
       links: [
         { href: '/country', label: 'Сравнить все страны' },

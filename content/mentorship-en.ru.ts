@@ -36,7 +36,7 @@ export const MENTORSHIP_TEAM_EN: MentorshipMember[] = [
   },
   {
     name: 'Erfan Nikbakht',
-    role: 'Risk & Investment',
+    role: 'Риски и инвестиции',
     bio: 'Специалист по снижению рисков и структурированию сделок в соответствии с требованиями инвесторов.',
     image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1887&auto=format&fit=crop'
   },

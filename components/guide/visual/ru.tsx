@@ -7,8 +7,14 @@
 // ============================================================================
 import React from 'react';
 import BaseDetail from './Detail';
+import BaseStepLine from './StepLine';
 
 export * from './index';
+
+/** StepLine with the screen-reader step word in Russian. */
+export function StepLine(props: Omit<React.ComponentProps<typeof BaseStepLine>, 'stepWord'>) {
+  return <BaseStepLine {...props} stepWord="Шаг" />;
+}
 
 export function Detail({ minutes, label, closeLabel, children }: Omit<React.ComponentProps<typeof BaseDetail>, 'lang'>) {
   const meta = minutes ? ` · около ${Math.max(1, Math.round(minutes))} мин` : '';

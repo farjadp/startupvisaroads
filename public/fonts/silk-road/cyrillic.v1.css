@@ -120,3 +120,16 @@ html[lang='ru'] {
 .font-sr-num[lang='ru'] {
   font-family: 'SrPlayfairCyrillic', var(--font-sr-num), Georgia, serif;
 }
+/* The pages carried over from the old English site (faq, privacy, terms) and
+   the consent banner use Tailwind's font-sans (Space Grotesk) and font-serif
+   (DM Serif Display), neither of which has Cyrillic: without these two rules
+   their Russian falls back to the system's Arial and Times New Roman.
+   Manrope takes the sans text whole; Playfair takes only the Cyrillic of the
+   serif headings, DM Serif keeps their digits and Latin. Inside the v2
+   bespoke frame (data-sr-bespoke) the frame's own font-sr wins, as on /en. */
+html[lang='ru'] .font-sans:not([data-sr-bespoke] *) {
+  font-family: 'SrManrope', var(--font-space), sans-serif;
+}
+html[lang='ru'] .font-serif:not([data-sr-bespoke] *) {
+  font-family: 'SrPlayfairCyrillic', var(--font-serif), serif;
+}

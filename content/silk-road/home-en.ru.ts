@@ -219,7 +219,7 @@ export const quizBandEn = {
     body: 'Семь вопросов о команде, деньгах и сроках. В ответ вы получите рекомендуемый маршрут.',
     href: '/which-path',
   },
-  action: 'Find my route',
+  action: 'Подобрать маршрут',
 };
 
 /** The team band (content/fa/team.ts → hero, content/fa/silk-road-home.ts → founderNote). */
@@ -234,7 +234,7 @@ export const teamEn = {
       'Когда я создавал свою первую компанию, обратиться за такой помощью было некуда. Поэтому я и создал VisaRoads.',
     ],
     name: 'Farjad',
-    role: 'Founder · VisaRoads',
+    role: 'Основатель · VisaRoads',
     /** The Persian note links his Telegram; English readers get LinkedIn (content/contact.ts → FOUNDER) and the main WhatsApp line. */
     linkedin: { label: 'Farjad в LinkedIn', href: FOUNDER.linkedin } as EnCta,
   },

@@ -137,7 +137,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
           <Shield className="w-4 h-4 text-[#1a1a1a]" />
           <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/60">Управление данными</span>
         </div>
-        <h1 className="font-serif text-[8vw] leading-[0.85] tracking-tighter mb-12">
+        <h1 className="font-serif text-[length:min(6vw,5.75rem)] leading-[0.85] tracking-tighter mb-12">
           ПОЛИТИКА <br />
           <span className="pl-[5vw] italic text-[#1a1a1a]/40">КОНФИДЕНЦИАЛЬНОСТИ.</span>
         </h1>

@@ -102,7 +102,7 @@ export default function SrContactFormEn() {
       </div>
     );
 
-  const req = 'required';
+  const req = 'обязательно';
   return (
     <form method="post" noValidate onSubmit={onSubmit} aria-busy={pending || undefined} className="grid gap-4">
       <input type="hidden" name="locale" value="en" />

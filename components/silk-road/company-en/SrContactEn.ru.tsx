@@ -123,7 +123,7 @@ export default function SrContactEn() {
                     <a href={`mailto:${email}`} className={`${ON_NAVY} break-all text-xl font-black`}>
                       {email}
                     </a>
-                    <SrCopyEmail email={email} />
+                    <SrCopyEmail email={email} ru />
                   </li>
                 ))}
               </ul>

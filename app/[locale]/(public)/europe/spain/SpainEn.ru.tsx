@@ -1199,7 +1199,7 @@ export default function SpainEn({ v2 = false }: { v2?: boolean } = {}) {
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className="break-words font-bold underline decoration-[#FFC400] decoration-2 underline-offset-2 hover:text-[#A30F1F]">
                     {s.name}
                   </a>{' '}
-                  <span className="text-[#1a1a1a]/60">{s.what} Проверено {s.checked ?? '29 Oct 2026'}.</span>
+                  <span className="text-[#1a1a1a]/60">{s.what} Проверено {s.checked ?? '29 октября 2026 г.'}.</span>
                 </li>
               ))}
             </ol>

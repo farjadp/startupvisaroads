@@ -253,7 +253,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
               {ownership(ui.footerOwnership)}
             </p>
             <SrLanguageSwitcher locale={locale} variant="footer" />
-            <nav aria-label={ui.footerLegalLabel} className="flex items-center gap-6">
+            <nav aria-label={ui.footerLegalLabel} className={`flex items-center ${locale === 'ru' ? 'flex-wrap gap-x-6 gap-y-0' : 'gap-6'}`}>
               <Link href="/privacy" className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}>
                 {t('privacy')}
               </Link>

@@ -54,7 +54,7 @@ function Clause({ n, id, title, critical = false, children }: { n: number; id: s
   return (
     <div id={id} className="group scroll-mt-28">
       <div className="flex items-center gap-4 mb-6 border-b border-[#1a1a1a]/10 pb-4">
-        <span className={`font-sans text-xs font-bold ${critical ? 'text-[#b91c1c]' : 'text-[#1a1a1a]/60'}`}>CLAUSE {String(n).padStart(2, '0')}</span>
+        <span className={`font-sans text-xs font-bold ${critical ? 'text-[#b91c1c]' : 'text-[#1a1a1a]/60'}`}>ПУНКТ {String(n).padStart(2, '0')}</span>
         <h2 className={`font-serif text-3xl ${critical ? 'text-[#b91c1c]' : ''}`}>{title}</h2>
       </div>
       <div className="font-sans text-[#1a1a1a]/80 leading-relaxed space-y-4">{children}</div>
@@ -74,7 +74,7 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
           <Scale className="w-4 h-4 text-[#1a1a1a]" />
           <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#1a1a1a]/60">Правовая основа</span>
         </div>
-        <h1 className="font-serif text-[8vw] leading-[0.85] tracking-tighter mb-12">
+        <h1 className="font-serif text-[length:min(8vw,7.5rem)] leading-[0.85] tracking-tighter mb-12">
           УСЛОВИЯ <br />
           <span className="pl-[5vw] italic text-[#1a1a1a]/40">СОТРУДНИЧЕСТВА.</span>
         </h1>
