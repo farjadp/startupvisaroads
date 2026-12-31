@@ -86,6 +86,20 @@ export type SrTemplate =
  */
 export const EN_V2_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>(['guide', 'home', 'about', 'team', 'partners', 'app', 'contact', 'mentorship', 'services', 'pricing', 'whichPath', 'tools', 'pnpHub', 'blog', 'cases', 'country', 'bookMeeting']);
 
+const NO_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>();
+
+/**
+ * The v2 templates built in each new locale (ar, ru, fr), added one by one
+ * after both gates, like EN_V2_TEMPLATES. A locale's shell also needs it in
+ * NEXT_PUBLIC_SITE_V2_LOCALES, so each language switches on and rolls back
+ * alone. Empty today: none has launched.
+ */
+export const V2_TEMPLATES_BY_LOCALE: Readonly<Record<string, ReadonlySet<SrTemplate>>> = {
+  ar: NO_TEMPLATES,
+  ru: NO_TEMPLATES,
+  fr: NO_TEMPLATES,
+};
+
 /**
  * Does this page render its v2 template in this locale? Persian: the Persian
  * switch. Another locale: its shell is on and the template is in its list.
@@ -97,8 +111,8 @@ export function siteV2TemplateFor(
   enTemplates: ReadonlySet<SrTemplate> = EN_V2_TEMPLATES,
 ): boolean {
   if (locale === 'fa') return isSiteV2(env);
-  if (locale === 'en') return siteV2ShellFor('en', env) && enTemplates.has(template);
-  return false;
+  const templates = locale === 'en' ? enTemplates : (V2_TEMPLATES_BY_LOCALE[locale] ?? NO_TEMPLATES);
+  return siteV2ShellFor(locale, env) && templates.has(template);
 }
 
 /**

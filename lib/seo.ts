@@ -9,7 +9,8 @@ import { FA_PAIRED, faTwinOf, isFaPath, type FaPath } from '@/lib/fa/paths';
 import { FOUNDER, MAIN_CONTACT, REVIEWER, REVIEW_LAG_DAYS } from '@/content/contact';
 import { REVIEWER_SLUG, authorPath } from '@/content/fa/authors';
 import { isSiteV2 } from '@/lib/silk-road/site-v2';
-import { DEFAULT_SITE_LOCALE, SITE_LOCALES, localeMeta } from '@/lib/i18n/locales';
+import { DEFAULT_SITE_LOCALE, SITE_LOCALES, SITE_LOCALE_PATTERN, localeMeta } from '@/lib/i18n/locales';
+import { newLocalesIndexedFor } from '@/lib/i18n/paths';
 
 // Resolution order:
 //  1. SITE_URL              — server runtime env (override dynamic routes on
@@ -121,11 +122,13 @@ export function normalizeSeoImageUrl(value: string | null | undefined): string |
   }
 }
 
+const LOCALE_PREFIX = new RegExp(`^/(${SITE_LOCALE_PATTERN})(?=/|$)`);
+
 /** Strip the leading locale segment and return a clean path beginning with `/`. */
 function normalizePath(path: string): string {
   if (!path || path === '/') return '';
   let p = path.startsWith('/') ? path : `/${path}`;
-  p = p.replace(/^\/(en|fa)(?=\/|$)/, '');
+  p = p.replace(LOCALE_PREFIX, '');
   return p === '/' ? '' : p;
 }
 
@@ -165,6 +168,12 @@ export function buildAlternates(path: string, locale: string): Metadata['alterna
   const languages: Record<string, string> = {};
   if (enPath !== null) languages.en = `${SITE_URL}/en${enPath}`;
   if (faPath !== null) languages.fa = `${SITE_URL}/fa${faPath}`;
+  // A launched new locale (ar, ru, fr) joins only where its page is reviewed
+  // and indexable, at the English path (English slugs everywhere). None has
+  // launched, so this adds nothing today.
+  if (enPath !== null) {
+    for (const l of newLocalesIndexedFor(enPath)) languages[localeMeta(l).hreflang] = `${SITE_URL}/${l}${enPath}`;
+  }
   if (!languages.en && !languages.fa) languages[locale] = canonical;
   languages['x-default'] = languages.en ?? languages.fa ?? canonical;
 

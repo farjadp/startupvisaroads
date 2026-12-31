@@ -2,10 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
 import { routing } from './routing';
 import { verifyJWT, getJwtSecret } from './lib/auth';
-import { faRedirectTarget } from './lib/fa/redirects';
+import { localeRedirectTarget } from './lib/i18n/paths';
+import { SITE_LOCALE_PATTERN } from './lib/i18n/locales';
 import { enToFaTarget, isGoneArticle, retiredArticleTarget, unprefixedTarget } from './lib/legacy-redirects';
 
 const intlMiddleware = createMiddleware(routing);
+
+// Built from the served locales (lib/i18n/locales.ts): today exactly (en|fa).
+const ADMIN_PATH = new RegExp(`^/(${SITE_LOCALE_PATTERN})/admin(/|$)`);
+const LOGIN_PATH = new RegExp(`^/(${SITE_LOCALE_PATTERN})/admin/login(/|$)`);
+const LOCALE_PREFIX = new RegExp(`^/(${SITE_LOCALE_PATTERN})`);
 
 const CANONICAL_HOST = 'visaroads.com';
 const ALIAS_HOSTS = new Set(['www.visaroads.com', 'startupvisaroads.com', 'www.startupvisaroads.com']);
@@ -35,13 +41,13 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.redirect(`https://${CANONICAL_HOST}${pathname}${request.nextUrl.search}`, 301);
   }
 
-  const isAdminPath = /^\/(en|fa)\/admin(\/|$)/.test(pathname) || pathname === '/admin';
-  const isLoginPage = /^\/(en|fa)\/admin\/login(\/|$)/.test(pathname) || pathname === '/admin/login';
+  const isAdminPath = ADMIN_PATH.test(pathname) || pathname === '/admin';
+  const isLoginPage = LOGIN_PATH.test(pathname) || pathname === '/admin/login';
 
   if (isAdminPath && !isLoginPage) {
     const payload = await getAdminPayload(request);
     if (!payload) {
-      const localeMatch = pathname.match(/^\/(en|fa)/);
+      const localeMatch = pathname.match(LOCALE_PREFIX);
       const locale = localeMatch ? localeMatch[1] : 'en';
 
       const loginUrl = new URL(`/${locale}/admin/login`, request.url);
@@ -53,7 +59,7 @@ export default async function middleware(request: NextRequest) {
   if (isLoginPage) {
     const payload = await getAdminPayload(request);
     if (payload) {
-      const localeMatch = pathname.match(/^\/(en|fa)/);
+      const localeMatch = pathname.match(LOCALE_PREFIX);
       const locale = localeMatch ? localeMatch[1] : 'en';
       return NextResponse.redirect(new URL(`/${locale}/admin`, request.url));
     }
@@ -62,8 +68,9 @@ export default async function middleware(request: NextRequest) {
   // A /fa path whose page exists only in English goes there with a 301, so
   // the signal is permanent for crawlers and the reader never sees English
   // rendered inside the Persian shell. Unknown /fa paths fall through to the
-  // Persian 404.
-  const faTarget = faRedirectTarget(pathname);
+  // Persian 404. A launched new locale follows the same rule
+  // (lib/i18n/paths.ts); one that has not launched is not a route yet.
+  const faTarget = localeRedirectTarget(pathname);
   if (faTarget) {
     return NextResponse.redirect(new URL(faTarget, request.url), 301);
   }

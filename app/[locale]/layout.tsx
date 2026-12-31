@@ -12,6 +12,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/routing';
+import { localeMeta, scriptOf } from '@/lib/i18n/locales';
 import JsonLd from '@/components/JsonLd';
 import OpenAIPixel from '@/components/OpenAIPixel';
 import { SITE_URL, SITE_NAME, defaultOgImage, buildAlternates, ogLocale, organizationJsonLd, founderJsonLd, websiteJsonLd } from '@/lib/seo';
@@ -107,7 +108,8 @@ export default async function RootLayout({
   }
 
   const messages = await getMessages();
-  const isRtl = locale === 'fa';
+  // Direction and script come from the locale registry (lib/i18n/locales.ts):
+  // Persian and Arabic are RTL in the Arabic-script face, the rest LTR.
 
   // Choose fonts based on locale
   // For 'fa', we primarily want Vazir. For 'en', the serif and sans.
@@ -115,8 +117,8 @@ export default async function RootLayout({
   const fontVariables = `${dmSerif.variable} ${space.variable} ${vazir.variable} ${estedad.variable}`;
 
   return (
-    <html lang={locale} dir={isRtl ? 'rtl' : 'ltr'} className={fontVariables}>
-      <body className={`bg-[#F2F0E9] text-[#1a1a1a] min-h-screen flex flex-col antialiased selection:bg-[#CCFF00] selection:text-black ${isRtl ? 'font-vazir' : 'font-sans'}`}>
+    <html lang={locale} dir={localeMeta(locale).dir} className={fontVariables}>
+      <body className={`bg-[#F2F0E9] text-[#1a1a1a] min-h-screen flex flex-col antialiased selection:bg-[#CCFF00] selection:text-black ${scriptOf(locale) === 'arabic' ? 'font-vazir' : 'font-sans'}`}>
         <JsonLd data={[organizationJsonLd(), founderJsonLd(), websiteJsonLd()]} />
         <NextIntlClientProvider messages={messages}>
           {/* Fixed Grain Overlay */}

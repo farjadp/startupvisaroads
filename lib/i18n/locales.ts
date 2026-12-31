@@ -8,12 +8,12 @@
 // means adding it to SITE_LOCALES and to its path allowlist, nothing else.
 // ============================================================================
 
-export type Script = 'latin' | 'arabic' | 'han';
+export type Script = 'latin' | 'arabic' | 'cyrillic' | 'han';
 
 export type LocaleMeta = {
   /** The URL segment, e.g. /ar/... */
   code: string;
-  /** The hreflang value. Chinese is Simplified only (Farjad, 15 Dec 2026). */
+  /** The hreflang value. */
   hreflang: string;
   /** Open Graph og:locale. */
   ogLocale: string;
@@ -32,12 +32,22 @@ export const LOCALE_META = {
   fa: { code: 'fa', hreflang: 'fa', ogLocale: 'fa_IR', schemaLanguage: 'fa-IR', englishName: 'Persian', endonym: 'فارسی', dir: 'rtl', script: 'arabic' },
   ar: { code: 'ar', hreflang: 'ar', ogLocale: 'ar_AR', schemaLanguage: 'ar', englishName: 'Arabic', endonym: 'العربية', dir: 'rtl', script: 'arabic' },
   fr: { code: 'fr', hreflang: 'fr', ogLocale: 'fr_FR', schemaLanguage: 'fr', englishName: 'French', endonym: 'Français', dir: 'ltr', script: 'latin' },
-  zh: { code: 'zh', hreflang: 'zh-Hans', ogLocale: 'zh_CN', schemaLanguage: 'zh-Hans', englishName: 'Chinese', endonym: '简体中文', dir: 'ltr', script: 'han' },
+  ru: { code: 'ru', hreflang: 'ru', ogLocale: 'ru_RU', schemaLanguage: 'ru', englishName: 'Russian', endonym: 'Русский', dir: 'ltr', script: 'cyrillic' },
+  // Chinese was dropped on 31 Dec 2026 (mainland readers search Baidu, Bing,
+  // Doubao, DeepSeek and Xiaohongshu, where our Google and ChatGPT visibility
+  // does not reach). It is re-added here if that decision changes.
   // Turkish is parked (not in Farjad's order of 15 Dec 2026).
   tr: { code: 'tr', hreflang: 'tr', ogLocale: 'tr_TR', schemaLanguage: 'tr', englishName: 'Turkish', endonym: 'Türkçe', dir: 'ltr', script: 'latin' },
 } as const satisfies Record<string, LocaleMeta>;
 
 export type KnownLocale = keyof typeof LOCALE_META;
+
+/**
+ * Registered, not launched (Farjad, 31 Dec 2026: Arabic, Russian, French).
+ * They have no routes yet: next-intl does not know them, so /ar, /ru and /fr
+ * resolve to nothing new. A locale moves into SITE_LOCALES on launch day.
+ */
+export const PLANNED_LOCALES = ['ar', 'ru', 'fr'] as const satisfies readonly KnownLocale[];
 
 /** The locales the site serves today, in menu order. */
 export const SITE_LOCALES = ['en', 'fa'] as const;
@@ -61,3 +71,10 @@ export function localeMeta(locale: string): LocaleMeta {
 export function isRtl(locale: string): boolean {
   return localeMeta(locale).dir === 'rtl';
 }
+
+export function scriptOf(locale: string): Script {
+  return localeMeta(locale).script;
+}
+
+/** `(en|fa)`, for path regexes: only the served locales. */
+export const SITE_LOCALE_PATTERN = SITE_LOCALES.join('|');
