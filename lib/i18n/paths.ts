@@ -1,0 +1,105 @@
+// ============================================================================
+// lib/i18n/paths.ts
+// "Does this page exist in this language, and may Google index it?" for every
+// locale, in one place (docs/i18n/multilingual-plan.md, Step 0).
+//
+// Each path is in one of three states per locale:
+//   absent   — no page: a launched locale 301s it to /en (never English text
+//              inside another language's shell)
+//   noindex  — built but not reviewed: served with noindex, out of the
+//              sitemap, no hreflang to it
+//   indexed  — reviewed: indexable, in the sitemap, paired by hreflang
+//
+// English is the source site. Persian keeps its own allowlist
+// (lib/fa/paths.ts), read through here unchanged. A new locale lists its
+// wave-1 pages in NEW_LOCALE_PAGES; everything it does not list is absent.
+// ============================================================================
+import { EN_TO_FA, FA_NOINDEX, isFaListed, isFaPath } from '@/lib/fa/paths';
+import { faRedirectTarget } from '@/lib/fa/redirects';
+import { EN_ONLY_PATHS } from '@/lib/fa/en-only-paths';
+import { PLANNED_LOCALES, isSiteLocale } from './locales';
+
+export type PageState = 'absent' | 'noindex' | 'indexed';
+export type PlannedLocale = (typeof PLANNED_LOCALES)[number];
+
+/**
+ * Wave-1 pages per planned locale, by English path (English slugs in every
+ * language, plan 7.2). Empty until a translation exists. A page enters as
+ * 'noindex' and becomes 'indexed' only after review (a paid native reviewer,
+ * or Farjad's recorded acceptance of model-only review for that language).
+ */
+export const NEW_LOCALE_PAGES: Record<PlannedLocale, ReadonlyMap<string, Exclude<PageState, 'absent'>>> = {
+  ar: new Map(),
+  ru: new Map(),
+  fr: new Map(),
+};
+
+/** Never translated into a new locale (plan 3.3). A test keeps them out of NEW_LOCALE_PAGES. */
+export const NEVER_TRANSLATED_PREFIXES = [
+  '/canada-startup-visa',
+  '/startup-visa-canada',
+  '/startupworkpermit',
+  '/webinar',
+  '/landing/pnp-landing/pnp-farsi',
+  '/admin',
+  '/unsubscribe',
+] as const;
+
+export function isNeverTranslated(path: string): boolean {
+  const clean = normalise(path);
+  return NEVER_TRANSLATED_PREFIXES.some((p) => clean === p || clean.startsWith(`${p}/`));
+}
+
+function normalise(path: string): string {
+  if (!path || path === '/') return '';
+  return path.endsWith('/') ? path.slice(0, -1) : path;
+}
+
+function isPlanned(locale: string): locale is PlannedLocale {
+  return (PLANNED_LOCALES as readonly string[]).includes(locale);
+}
+
+/** The state of a locale-agnostic static path in a locale. */
+export function pageState(locale: string, path: string, v2: boolean = process.env.NEXT_PUBLIC_SITE_V2 === '1'): PageState {
+  const clean = normalise(path);
+  if (locale === 'en') return 'indexed';
+  if (locale === 'fa') {
+    if (!isFaPath(clean) || !isFaListed(clean, v2)) return 'absent';
+    return FA_NOINDEX.has(clean) ? 'noindex' : 'indexed';
+  }
+  if (isPlanned(locale)) return NEW_LOCALE_PAGES[locale].get(clean) ?? 'absent';
+  return 'absent';
+}
+
+/**
+ * The served new locales (not en, not fa) where this page is indexable, for
+ * hreflang. Empty until one of them launches, so en and fa output is unchanged.
+ */
+export function newLocalesIndexedFor(path: string, isServed: (locale: string) => boolean = isSiteLocale): PlannedLocale[] {
+  return PLANNED_LOCALES.filter((l) => isServed(l) && pageState(l, path) === 'indexed');
+}
+
+/**
+ * Middleware: where a request for a missing localized page goes, or null to
+ * let it through. /fa keeps its own rules (faRedirectTarget) exactly. A
+ * launched new locale sends an absent page to its English original when that
+ * exists. A planned locale that has not launched is left alone: it is not a
+ * route yet.
+ */
+export function localeRedirectTarget(pathname: string, isServed: (locale: string) => boolean = isSiteLocale): string | null {
+  if (pathname === '/fa' || pathname.startsWith('/fa/')) return faRedirectTarget(pathname);
+  const match = pathname.match(/^\/([a-z]{2})(\/.*)?$/);
+  if (!match) return null;
+  const [, locale, rawRest = ''] = match;
+  if (!isPlanned(locale) || !isServed(locale)) return null;
+  const rest = normalise(rawRest);
+  if (rest === '' || rest.startsWith('/blog') || rest.startsWith('/admin') || rest === '/opengraph-image') return null;
+  if (pageState(locale, rest) !== 'absent') return null;
+  return englishPageExists(rest) ? `/en${rest}` : null;
+}
+
+/** Does this path have an English page? (English-only pages, or the English side of an en/fa pair.) */
+export function englishPageExists(path: string): boolean {
+  const clean = normalise(path);
+  return EN_ONLY_PATHS.has(clean) || EN_TO_FA.has(clean);
+}

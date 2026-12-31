@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOCALE_META, SITE_LOCALES, isRtl, isSiteLocale, localeMeta } from '../locales';
+import { LOCALE_META, PLANNED_LOCALES, SITE_LOCALES, SITE_LOCALE_PATTERN, isKnownLocale, isRtl, isSiteLocale, localeMeta, scriptOf } from '../locales';
 import { LOCALES, ogLocale, schemaLanguage } from '../../seo';
 
 describe('locale registry', () => {
@@ -21,8 +21,18 @@ describe('locale registry', () => {
     expect(isRtl('fa')).toBe(true);
     expect(isRtl('ar')).toBe(true);
     expect(isRtl('fr')).toBe(false);
-    expect(localeMeta('zh').hreflang).toBe('zh-Hans');
-    expect(localeMeta('zh').script).toBe('han');
+    expect(isRtl('ru')).toBe(false);
+    expect(scriptOf('ru')).toBe('cyrillic');
+    expect(scriptOf('ar')).toBe('arabic');
+    expect(scriptOf('fa')).toBe('arabic');
+    expect(scriptOf('en')).toBe('latin');
+  });
+
+  it('registers ar, ru and fr without serving them; Chinese is dropped (31 Dec 2026)', () => {
+    expect([...PLANNED_LOCALES]).toEqual(['ar', 'ru', 'fr']);
+    for (const l of PLANNED_LOCALES) expect(isSiteLocale(l)).toBe(false);
+    expect(isKnownLocale('zh')).toBe(false);
+    expect(SITE_LOCALE_PATTERN).toBe('en|fa');
   });
 
   it('uses the URL segment as its key', () => {

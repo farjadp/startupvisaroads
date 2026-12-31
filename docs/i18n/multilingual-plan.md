@@ -1,6 +1,6 @@
 # visaroads.com in more languages — plan
 
-Status: **approved 15 Dec 2026**. Farjad's answers and the decisions he left to me are in section 7. Step 0 has started.
+Status: **approved 15 Dec 2026; scope changed 31 Dec 2026 (section 8: Arabic, Russian, French; Chinese dropped, Step 0 done)**. Farjad's answers and the decisions he left to me are in section 7. Step 0 has started.
 Written 15 Dec 2026, from branch `myca/next-languages-7f53fc` (base `8624530`).
 
 Order (Farjad, 15 Dec): **English on v2 → Arabic (ar) → French (fr) → Chinese (zh)**, one language at a time. Turkish (tr) was left out of his order, so it is parked.
@@ -86,6 +86,7 @@ Proposed wave-1 guides (to be confirmed with data, not final):
 | zh | LTR | **System CJK stack**: `PingFang SC`, `Hiragino Sans GB`, `Microsoft YaHei`, `Noto Sans SC`. No web-font download, because a CJK font is several MB and would kill LCP | Line height ~1.8, no italics, no letter-spacing, full-width punctuation, `word-break` rules. Simplified script (decision 2) |
 | tr | LTR | The same Latin faces, **with the latin-ext subset** | Check that ğ ş ı İ render in every weight. `toUpperCase` must use `tr` rules (i → İ) |
 | fr | LTR | The same, with latin-ext | Non-breaking space before `: ; ? !`, « guillemets » |
+| ru | LTR | Fraunces and Vazirmatn as shipped carry **no Cyrillic** (their subsets are latin / arabic): pick a self-hosted Cyrillic-capable face before wave 1 (not Inter or Arial) and test every weight | Neutral, respectful register (вы). « ёлочки » quotes, non-breaking space before em dash |
 | ar | RTL | Reuse the Persian RTL layout. Font to test: Vazirmatn (it covers Arabic), or IBM Plex Sans Arabic / Noto Naskh Arabic | Arabic glyphs ي ك (not Persian ی ک), Western digits (as in the app's `proseDigits: 'latin'`), Arabic punctuation. **No Islamic, mosque or religious motifs anywhere**: imagery and patterns stay the Silk Road geometry already approved |
 
 ### 3.5 Slugs
@@ -202,3 +203,53 @@ Each step is pushed only when Farjad says so (pushing `main` deploys production)
   - **Indexed** without a person: only wave 1 (the ~10 core pages + 5–8 route guides per language), and only after the **automated gate**: Opus translation, a separate Opus review of meaning and terminology, a back-translation spot check, a code check that every number, date, fee and link matches the English source, and a fact gate on stale figures. That is about 15–20 pages per language: small, high-value, and clearly not bulk content.
   - **`noindex` until a person reviews**: articles and case studies. They can still be published for readers who switch language, and they come out of `noindex` once a native reviewer exists (e.g. the country advisers) or when Search Console shows the language's wave 1 is healthy after 4–6 weeks. Then they go in small batches.
   - **The stop rule**: if Search Console shows a manual action, a drop in `/en` or `/fa`, or "crawled, not indexed" on most of a locale's pages, that locale goes back to `noindex` at once.
+
+---
+
+## 8. 31 Dec 2026: the hold is lifted; Arabic, Russian, French
+
+Farjad lifted the 17 Dec hold ("به نظرم الان به تثبیت رسیدیم"). His languages: Arabic, Russian, French. **Chinese is dropped for now**: mainland readers search Baidu, Bing, Doubao, DeepSeek and Xiaohongshu, where our Google and ChatGPT visibility does not reach. Turkish and Hindi stay out. zh is removed from the registry; it is re-added if that changes.
+
+### 8.1 Step 0 is built (branch `myca/i18n-foundation-ru-ar-fr`)
+
+- `lib/i18n/locales.ts`: `ru` added (script `cyrillic`), `zh` removed, `PLANNED_LOCALES = ['ar','ru','fr']` (registered, not served), `scriptOf()`, `SITE_LOCALE_PATTERN` for path regexes.
+- `lib/i18n/paths.ts`: one allowlist per locale with three states (absent / noindex / indexed). Persian reads `lib/fa/paths.ts` unchanged. `NEW_LOCALE_PAGES` is empty for ar, ru, fr. `localeRedirectTarget()` replaces `faRedirectTarget()` in the middleware: /fa behaves exactly as before; a launched new locale 301s an absent page to its English original; an unlaunched one is untouched. `NEVER_TRANSLATED_PREFIXES` (Canada SUV, webinar, admin, unsubscribe…) is enforced by a test.
+- `buildAlternates` adds a new locale only where its page is `indexed` and the locale is served; `normalizePath` and the admin regexes are built from the served locales.
+- `siteV2TemplateFor` reads a per-locale template set (`V2_TEMPLATES_BY_LOCALE`, empty for ar, ru, fr); the shell still needs the locale in `NEXT_PUBLIC_SITE_V2_LOCALES`. One switch per language, one rollback per language.
+- Root layout: `dir` and the Arabic-script font come from the registry, so Arabic gets RTL without a Persian check.
+- **Not converted on purpose**: the ~260 `locale === 'fa'` checks in pages. Most choose Persian *copy*, not direction; turning them into `isRtl()` would put Persian text on Arabic pages. Each wave-1 page gets its own locale branch when it is translated.
+- No public URL changes: `/ar`, `/ru`, `/fr` still 301 to `/en/ar` … and 404, as before.
+
+**Gates (31 Dec 2026)**: tsc clean; vitest 233 files / 2,609 tests pass. Parity: origin/main (`bd282e4`) and the branch built with production flags (`NEXT_PUBLIC_SITE_V2=1`, `NEXT_PUBLIC_SITE_V2_LOCALES=en`) and served side by side; 170 URLs fetched (every sitemap URL, missing-page and redirect probes, /ar /ru /fr /zh, admin, robots, llms.txt). `scripts/seo-parity-extract.mjs` output (status, redirect chain, canonical, robots, lang/dir, title, description, hreflang, headings, body text, links, JSON-LD, sitemap membership) is identical on all 168 HTML routes; `sitemap.xml` is byte-identical; response headers are identical except the build time in `llms.txt`'s Last-Modified.
+
+### 8.2 Demand (31 Dec 2026)
+
+Search Console could not be read (the ADC token has expired; Farjad must run the `gcloud auth application-default login --scopes=…` command in memory `search-console-access`). The evidence is Google autocomplete per language and country, plus competitor searches (`market-intel`): it shows that queries exist, not how many.
+
+| Lang | Evidence | Verdict |
+|---|---|---|
+| ru | Strongest: country-branched founder queries (стартап виза испания / нидерланды / сша; провинциальная программа for almost every province; o-1 виза; внж … для россиян / казахстанцев / белорусов) | **Go first** |
+| fr | Medium-strong: Canada entrepreneur/Québec from Morocco, Algeria, France; carte professionnelle Belgique; Spain from Morocco; visa E2 | **Go second** |
+| ar | Weak for our product: founder queries return nothing (تأشيرة رواد الأعمال only echoes itself); demand is general migration and *inbound* Gulf golden visas; Maghreb founders search in French | **Farjad's call** (data says later) |
+
+Wave-1 guides (only English guides that exist; fact-check age noted, anything older than 90 days is re-checked by `fact-checker` before translation):
+
+- **ru**: Spain (`/europe/spain`, sources pinned 8 Nov), USA O-1A / EB-1A / NIW (`/usa/o-1a-eb-1a-niw`, edited 24 Dec; E-2 left out: Russia is not a treaty country), Alberta PNP (21 Dec), Manitoba PNP (15 Dec), BC PNP (5 Nov), Netherlands (verified 8 Sep: re-check first). Wave 2: Estonia, Finland, UAE.
+- **fr**: Alberta, Manitoba, BC PNP; Belgium (`/europe/belgium`: Flemish permit only, Wallonia unverified, and readers ask for Wallonia); Spain; USA E-2 (24 Dec; France and Morocco are treaty countries, Algeria and Tunisia to be checked). No French Tech Visa guide exists; writing one is new work, not translation.
+- **ar** (if Farjad says go): Alberta and Manitoba PNP, USA E-2 (Egypt and Jordan treaty status to check), UK Innovator Founder (13 Oct), Netherlands (re-check), plus the UAE page only as an explainer.
+
+Competitors: ru — passportivity.com/ru, mirsatori.com/ru, iworld.com/ru, roundfunded.com/ru, secrets.tbank.ru (agencies, thin official citations, undated figures; none pairs Canada PNP with EU startup visas). fr — immigration.ca/fr, justforcanada.com/fr, immigcanada.com, pvtistes.net, roundfunded.com/fr (Canada pages contradict each other on investment figures). ar — immigrantinvest.com/ar, henryclub.ae/ar, corpenza.com/ar; Arabic startup-visa articles date from 2015–2018.
+
+### 8.3 Review rule (supersedes 7.2 "indexed without a person")
+
+A translated page ships `noindex`, out of the sitemap, with no hreflang to it, until it is reviewed: either a native speaker Farjad pays for a few hours (wave 1 only), or Farjad's explicit acceptance of model-only review **for that language**, recorded here. Never index a whole language on the day it appears.
+
+| Lang | Review | Recorded |
+|---|---|---|
+| ru | not decided | — |
+| fr | not decided | — |
+| ar | not decided | — |
+
+### 8.4 Wave-1 estimate (no run yet; needs an approved cap)
+
+Per language: ~10 core pages + 6 guides ≈ 25–30k English words ≈ 40k source tokens. Opus 5.5 ($4 / $20 per M) for translate + review + fixing about half: ≈ 200k input and 90k output tokens ≈ **$3 per language**, ×2 for retries and cached-prompt writes ≈ **$6**. Three languages ≈ **$10–20**. Proposed cap: **$25** for all three wave 1s. Glossary: built from `mobile/src/i18n/messages/{ar,fr}.ts`; Russian has no app catalogue yet, so the app catalogue (≈4,600 words, ≈ $1) comes first and becomes the ru glossary.
