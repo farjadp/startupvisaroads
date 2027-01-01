@@ -33,12 +33,13 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 const rowLink = `inline-flex min-h-11 items-center gap-2 rounded-sm font-bold underline-offset-4 transition-colors duration-150 hover:underline ${focusRing}`;
 
+// A page that closes with its own block (data-sr-no-band, e.g. SrArticleNextStep) hides this band.
 export default function SrCtaBand({ locale = 'fa' }: { locale?: ShellLocale }) {
   const { ctaBand, ui, dir } = shellCopy(locale);
   const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const nudge = dir === 'rtl' ? 'motion-safe:group-hover:-translate-x-1' : 'motion-safe:group-hover:translate-x-1';
   const band = (
-    <section aria-labelledby="sr-cta-band-title" className="bg-sr-saffron px-[5.5%] pb-[52px] pt-20 font-sr text-[15px] leading-[1.85] text-sr-mulberry-deep">
+    <section aria-labelledby="sr-cta-band-title" className="[body:has([data-sr-no-band])_&]:hidden bg-sr-saffron px-[5.5%] pb-[52px] pt-20 font-sr text-[15px] leading-[1.85] text-sr-mulberry-deep">
       {/* Stitch .sr-closing-cta */}
       <div className="mx-auto flex max-w-[1180px] flex-col items-start gap-8 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div className="min-w-0">

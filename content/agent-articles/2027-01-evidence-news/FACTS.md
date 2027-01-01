@@ -48,7 +48,6 @@ All from `public/`, nothing downloaded.
 | `/fa/idea/demo.webp` (cover) | screen of the tool's form, invented team (P `hero.clip`) |
 | `/fa/idea/report/score.webp` | tool's sample report, invented team (P `tour`) |
 | `/fa/idea/report/rivals.webp` | tool's sample report, invented rivals (P `tour`) |
-| `/fa/img/mentorship.webp` | site image already used on /partners |
 | `/fa/img/denmark-2.webp` | Ezequiel Filiberto, Pexels (`public/fa/img/credits.json`) |
 | `/fa/img/finland-3.webp` | M Tetri, Pexels (`public/fa/img/credits.json`) |
 
