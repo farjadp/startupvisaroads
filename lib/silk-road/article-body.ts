@@ -166,6 +166,12 @@ export function normaliseBody(safeHtml: string, opts: NormaliseOptions = {}): No
       spans.eq(1).attr('data-sr', 'link-sub');
     });
   });
+  // Drawn blocks in hand-written articles: class="vr-<name>" → data-sr="<name>", styled by the article prose (price cards, payment stages).
+  $('[class^="vr-"]').each((_, el) => {
+    const d = $(el);
+    const name = (d.attr('class') ?? '').split(/\s+/)[0].slice(3);
+    if (/^[a-z0-9-]+$/.test(name)) d.attr('data-sr', name);
+  });
   $('table').each((_, el) => {
     const t = $(el);
     if (t.parent().attr('data-sr') === 'table') return;
