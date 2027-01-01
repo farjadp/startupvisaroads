@@ -134,3 +134,15 @@ export function englishPageExists(path: string): boolean {
   const clean = normalise(path);
   return EN_ONLY_PATHS.has(clean) || EN_TO_FA.has(clean);
 }
+
+/**
+ * Should a menu link to this internal href go to the English page from this
+ * locale? True in a new locale (ru, later ar/fr) when the page has no
+ * translation there: the shell links straight to /en instead of through the
+ * 301 (components/silk-road/SrLink.tsx). Always false for en and fa.
+ */
+export function goesToEnglish(locale: string, href: string): boolean {
+  if (!isPlanned(locale)) return false;
+  if (!href.startsWith('/') || href.startsWith('//')) return false;
+  return pageState(locale, href.split(/[?#]/)[0]) === 'absent';
+}

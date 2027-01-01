@@ -3,7 +3,7 @@
 // A footer link that reports nav_click. The footer itself stays a server
 // component; only this leaf needs the browser.
 import React from 'react';
-import { Link } from '@/navigation';
+import Link from '@/components/silk-road/SrLink';
 import { trackNav } from '@/lib/analytics';
 
 export default function FooterLink({

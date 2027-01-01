@@ -22,8 +22,27 @@ export function shellCopy(locale: string): ShellCopy {
   return shellCopyEnFa(locale);
 }
 
-/** The English menus with Russian words; links to pages with no Russian version 301 to English. */
-export const NAV_RU: NavCopy = NAV_RU_FILE.en;
+/**
+ * The English menus with Russian words. Links to pages with no Russian version
+ * go straight to English with an "EN" tag (components/silk-road/SrLink.tsx).
+ * Two Russian-only changes on top of lib/nav.ru.ts, made here so that file
+ * keeps the slot positions of lib/nav.ts:
+ * - the main button opens the Russian destinations comparison, not the
+ *   English seven-question quiz;
+ * - the Russian USA guide (/usa/o-1a-eb-1a-niw), which has no entry in the
+ *   English menu, leads the USA group.
+ */
+const RU_USA_GUIDE = { href: '/usa/o-1a-eb-1a-niw', label: 'O-1A, EB-1A или EB-2 NIW: что подавать первым' };
+
+export const NAV_RU: NavCopy = {
+  ...NAV_RU_FILE.en,
+  cta: { ...NAV_RU_FILE.en.cta, href: '/destinations' },
+  regions: NAV_RU_FILE.en.regions.map((r) =>
+    r.key === 'usa' && !r.links.some((l) => l.href === RU_USA_GUIDE.href)
+      ? { ...r, links: [r.links[0], RU_USA_GUIDE, ...r.links.slice(1)] }
+      : r,
+  ),
+};
 
 export function navFor(locale: string): NavCopy {
   return locale === 'ru' ? NAV_RU : locale === 'fa' ? NAV.fa : NAV.en;
