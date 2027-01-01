@@ -16,6 +16,11 @@ export type PrivateParties = {
   styleOfCause: string | null;
   /** Applicant-side names from the BETWEEN block and the style of cause. Never output. */
   partyNames: string[];
+  /**
+   * Businesses the reasons introduce as a defined term, e.g. "Acme Facilities
+   * Management (AFM)": the full name and its short form. Never output.
+   */
+  businessNames: string[];
 };
 
 export type ParsedDecision = {
@@ -199,7 +204,7 @@ export function parseDecisionText(rawText: string): ParsedDecision {
     warnings,
   } as Omit<ParsedDecision, 'private'>;
   Object.defineProperty(parsed, 'private', {
-    value: Object.freeze({ styleOfCause, partyNames: Array.from(new Set(partyNames)) }),
+    value: Object.freeze({ styleOfCause, partyNames: Array.from(new Set(partyNames)), businessNames: definedBusinessNames(paragraphs) }),
     enumerable: false,
     writable: false,
   });
@@ -208,6 +213,44 @@ export function parseDecisionText(rawText: string): ParsedDecision {
 
 const NO_QUESTION = /\bno\s+(?:serious\s+)?question(?:\s+of\s+general\s+importance)?\s+(?:is|was|will\s+be|shall\s+be|to\s+be|for|of|arises|has\s+been)?\s*(?:certified|certification|proposed)|\bno\s+question\s+(?:is\s+)?certified|\bthere\s+is\s+no\s+question\s+(?:to\s+(?:be\s+)?certify|to\s+certify|for\s+certification)|\bneither\s+party\s+(?:has\s+)?(?:proposed|raised|submitted)\s+a\s+question|\bdoes\s+not\s+raise\s+a\s+(?:serious\s+)?question\s+of\s+general\s+importance|\bno\s+questions?\s+(?:are|were)\s+(?:certified|proposed)/i;
 const CERTIFIED = /\b(?:the\s+following\s+(?:serious\s+)?question(?:\s+of\s+general\s+importance)?\s+is\s+(?:hereby\s+)?certified|(?:I|the\s+Court)\s+(?:certif(?:y|ies))\s+the\s+following\s+question)\s*:?\s*([\s\S]+)/i;
+
+// A business the reasons name as a defined term: "Blossom Widgets Inc (BWI)" or
+// "... [BWI]". Its full name and short form identify the applicant as surely as
+// a person's name, and the style of cause never carries them (2026 FC 1477, 1533).
+// Public bodies, laws, programmes, documents and case-law tags are not businesses.
+const DEFINED_TERM = /((?:[A-Z][A-Za-z0-9&'’.\-]*\s+){0,6}[A-Z][A-Za-z0-9&'’.\-]*)\s*[([]\s*(?:the\s+)?["“]?([A-Z][A-Za-z0-9&]{1,9})["”]?\s*[)\]]/g;
+const PUBLIC_WORD = /\b(?:Canada|Canadian|Government|Minister|Ministry|Ministerial|Department|Court|Tribunal|Board|Agency|Commission|Act|Regulations?|Rules?|Program|Programme|Class|Stream|Category|Guidelines?|Instructions?|Manual|System|Notes|Office|Embassy|High|Consulate|Province|Provincial|Federal|University|College|Institute|School|Assessment|Permit|Visa|Certificate|Letter|Form|Decision|Officer|Applicants?|Respondents?|Principal|Member|Division|Section|Appeal|Review|Council|Bank|Police|Service|Services\s+Canada|Emirates|Kingdom|States|Republic|Union|Nations|Ontario|Quebec|Québec|Alberta|Manitoba|Saskatchewan|Nova|Scotia|Brunswick|Newfoundland|Labrador|Prince|Edward|Island|Yukon|Nunavut|Northwest|Territories|British|Columbia)\b/;
+const PUBLIC_SHORT = new Set(['IRCC', 'CIC', 'IRPA', 'IRPR', 'GCMS', 'CBSA', 'IRB', 'RAD', 'RPD', 'ID', 'IAD', 'LMIA', 'ESDC', 'PNP', 'SUV', 'OINP', 'BCPNP', 'CEC', 'FSW', 'FST', 'NOC', 'TEER', 'PGWP', 'IEC', 'CAQ', 'DLI', 'PAL', 'SCC', 'FCA', 'FC', 'SDS', 'ETA', 'TRV', 'PR', 'PRRA', 'HC', 'ATIP', 'MCI', 'MPSEP', 'CRS', 'ITA', 'GST', 'HST', 'CRA', 'NOA', 'IELTS', 'CELPIP', 'TEF', 'CLB', 'ECA', 'WES', 'TFWP', 'IMP', 'ICT', 'CUSMA', 'NAFTA', 'CETA', 'MI', 'PA', 'PFL', 'GCKey',
+  // Generic terms and places, not businesses.
+  'AI', 'ML', 'IT', 'VR', 'AR', 'IOT', 'SAAS', 'NGO', 'MBA', 'CEO', 'CTO', 'CFO', 'COO', 'GPA', 'MOU', 'LOI', 'LOA', 'UAE', 'UK', 'US', 'USA', 'EU', 'UN']);
+
+export function definedBusinessNames(paragraphs: Record<number, string>): string[] {
+  const out = new Set<string>();
+  for (const text of Object.values(paragraphs)) {
+    DEFINED_TERM.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = DEFINED_TERM.exec(text))) {
+      // Trim leading sentence words ("The Applicant founded Acme Ltd (AL)").
+      // A case-law tag, "... v Vavilov [Vavilov]", is not a business.
+      if (/\bv\.?\s*$/.test(text.slice(Math.max(0, m.index - 4), m.index))) continue;
+      const words = m[1].trim().split(/\s+/);
+      while (words.length && /^(?:The|A|An|On|In|At|Her|His|Their|Its|This|That|Applicant|Applicants|And|Of|For|By|With|From)$/.test(words[0])) words.shift();
+      const name = words.join(' ').replace(/[.,]+$/, '');
+      const short = m[2];
+      if (!name || PUBLIC_SHORT.has(short.toUpperCase()) || PUBLIC_WORD.test(name)) continue;
+      // The short form must abbreviate the name (initials in order), or be a word of it.
+      const initials = name.split(/\s+/).map((w) => w[0]).join('').toUpperCase();
+      const s = short.toUpperCase();
+      let k = 0;
+      for (const ch of initials) if (ch === s[k]) k += 1;
+      const isWordOfName = name.split(/\s+/).some((w) => w.toUpperCase() === s);
+      if (k < s.length && !isWordOfName) continue;
+      out.add(name);
+      out.add(short);
+    }
+  }
+  return [...out];
+}
 
 const SILENT_GUARD = /question|certif/i;
 

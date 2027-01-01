@@ -104,6 +104,12 @@ function partyNames(citation: string): string[] {
   return p.partyNames ?? [];
 }
 
+// Older case folders predate businessNames: re-run parse.ts to fill it.
+function businessNames(citation: string): string[] {
+  const p = readJson<PrivateParties>(citation, 'parties.private.json');
+  return p.businessNames ?? [];
+}
+
 function stop(citation: string, reasons: string[]): never {
   writeJson(citation, 'STOPPED.json', { at: new Date().toISOString(), reasons });
   throw new Error(`${citation}: case STOPPED (no repair, no publish):\n - ${reasons.join('\n - ')}`);
@@ -178,11 +184,12 @@ async function anonymise(citation: string): Promise<void> {
   const c = readJson<CaseA>(citation, 'grounded.json');
   const parsed = readJson<PublicParsed>(citation, 'parsed.json');
   const names = partyNames(citation);
+  const terms = businessNames(citation);
   const allow = parsed.judge ? [`Justice ${parsed.judge}`, parsed.judge] : [];
   const drop = new Set<string>();
   const notes: string[] = [];
   for (const x of allClaims(c)) {
-    const hits = findPii(`${x.text}\n${x.quote}`, { mode: 'A', names, allow }).filter((f) => f.severity === 'block');
+    const hits = findPii(`${x.text}\n${x.quote}`, { mode: 'A', names, terms, allow }).filter((f) => f.severity === 'block');
     if (hits.length) {
       drop.add(x.id);
       notes.push(`${x.id}: ${[...new Set(hits.map((h) => h.kind))].join(', ')}`);
@@ -239,7 +246,7 @@ async function trace(citation: string): Promise<void> {
   const parsed = readJson<PublicParsed>(citation, 'parsed.json');
   const en = readJson<Draft>(citation, 'draft.en.json');
   const fa = readJson<Draft>(citation, 'draft.fa.json');
-  const r = traceCheck({ en, fa, claims: storedClaims(c), partyNames: partyNames(citation), judge: parsed.judge });
+  const r = traceCheck({ en, fa, claims: storedClaims(c), partyNames: partyNames(citation), businessNames: businessNames(citation), judge: parsed.judge });
   writeJson(citation, 'trace.json', r);
   if (!r.ok) stop(citation, r.problems.map((p) => JSON.stringify(p)));
   console.log(`${citation}: trace and rules passed (parity, inventedNumbers=[], red lines 0, fa lint 0, no party names)`);
