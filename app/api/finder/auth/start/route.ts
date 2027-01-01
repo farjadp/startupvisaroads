@@ -5,7 +5,7 @@ import type { NextRequest } from 'next/server';
 import prisma from '@/lib/prisma';
 import { normaliseEmail, signLoginToken } from '@/lib/rcip-finder/session';
 import { sendLoginEmail } from '@/lib/rcip-finder/email';
-import { json, limited, readJson } from '@/lib/rcip-finder/http';
+import { json, limited, limitedKey, readJson } from '@/lib/rcip-finder/http';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const email = normaliseEmail(body?.email);
   if (!email) return json({ error: 'email' }, 400);
   if (body?.consent !== true) return json({ error: 'consent' }, 400);
-  const perEmail = limited(req, 'auth-email', 3, 15 * 60_000, email);
+  const perEmail = limitedKey('auth-email', email, 3, 15 * 60_000);
   if (perEmail) return perEmail;
   const locale = body?.locale === 'fa' ? 'fa' : 'en';
   try {

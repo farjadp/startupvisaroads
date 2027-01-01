@@ -6,6 +6,7 @@
 // the contact form, as plain text so input cannot inject markup.
 // ============================================================================
 import { reportLead } from '@/lib/openaiAds';
+import { formRateLimited } from '@/lib/forms/guard';
 import { assess, O1_CRITERIA, PASSPORTS, type Degree, type O1Criterion, type Passport } from '@/lib/usa/assessment';
 
 const DEGREES: readonly Degree[] = ['masters', 'bachelor5', 'none'];
@@ -13,6 +14,7 @@ const DEGREES: readonly Degree[] = ['masters', 'bachelor5', 'none'];
 const field = (fd: FormData, key: string, max: number) => ((fd.get(key) as string) || '').trim().slice(0, max);
 
 export async function sendUsaAssessment(fd: FormData): Promise<{ success: boolean; eventId?: string }> {
+  if (await formRateLimited('usa-assessment')) return { success: false };
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) {

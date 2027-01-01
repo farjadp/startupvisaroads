@@ -51,7 +51,7 @@ export default function SourceDetail({ source: initial }: { source: SourceDetail
       const res = await fetch(`/api/admin/sources/${source.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'Failed');
-      if (body.refetch) void fetch(`/api/cron/sources?limit=3&source=${encodeURIComponent(source.id)}`, { cache: 'no-store' }).catch(() => {});
+      if (body.refetch) void fetch(`/api/cron/sources?limit=3&source=${encodeURIComponent(source.id)}`, { cache: 'no-store', headers: { 'x-vr-admin-run': '1' } }).catch(() => {});
       await reload();
       setMessage('Saved.');
     } catch (e) {

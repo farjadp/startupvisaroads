@@ -1,8 +1,12 @@
 'use server'
 
 import { reportLead } from '@/lib/openaiAds';
+import { checkUpload, formRateLimited } from '@/lib/forms/guard';
 
 export async function submitStartupRecoveryForm(formData: FormData) {
+    if (await formRateLimited('startup-recovery', 3)) {
+        return { success: false, message: "Too many requests. Please try again in a few minutes." };
+    }
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
 
@@ -83,10 +87,16 @@ export async function submitStartupRecoveryForm(formData: FormData) {
         // 2. Send File (if exists)
         // Check if file is actually a file and has size
         if (rawData.file && rawData.file instanceof File && rawData.file.size > 0) {
+            // Only a real PDF/JPEG/PNG of at most 5 MB is forwarded to the
+            // team's chat; anything else could be malware aimed at our devices.
+            const upload = await checkUpload(rawData.file);
+            if (!upload.ok) {
+                return { success: false, message: upload.reason === 'size' ? "File is larger than 5 MB." : "Only PDF, JPG or PNG files are accepted." };
+            }
             const fileFormData = new FormData();
             fileFormData.append('chat_id', chatId!);
             fileFormData.append('document', rawData.file);
-            fileFormData.append('caption', `📂 Attached Officer Notes for ${rawData.teamName}`);
+            fileFormData.append('caption', `📂 Officer notes from the public form (${upload.kind}, unverified) for ${String(rawData.teamName ?? '').slice(0, 100)}`);
 
             const fileUrl = `https://api.telegram.org/bot${botToken}/sendDocument`;
             const fileRes = await fetch(fileUrl, {

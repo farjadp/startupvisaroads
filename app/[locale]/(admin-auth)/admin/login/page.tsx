@@ -1,6 +1,7 @@
 import React from 'react';
 import LoginForm from './LoginForm';
 import Link from 'next/link';
+import { safeAdminRedirect } from '@/lib/admin/safe-redirect';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -10,7 +11,7 @@ interface PageProps {
 export default async function AdminLoginPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
   const resolvedSearchParams = await searchParams;
-  const redirectUrl = (resolvedSearchParams.redirect as string) || `/${locale}/admin`;
+  const redirectUrl = safeAdminRedirect(resolvedSearchParams.redirect, locale);
 
   const isRtl = locale === 'fa';
 

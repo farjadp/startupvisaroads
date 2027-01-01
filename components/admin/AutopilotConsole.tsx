@@ -89,7 +89,7 @@ export default function AutopilotConsole({ initialRuns, stats, recentSkips }: Pr
     const path = mode === 'planned' ? '/api/cron/autopilot' : '/api/cron/autopilot-source';
     const qs = new URLSearchParams({ n: String(n), locale, ...(publish ? { publish: '1' } : {}), ...(dry ? { dry: '1' } : {}) });
     // Fire and forget: the response may never arrive through Cloudflare.
-    fetch(`${path}?${qs}`, { cache: 'no-store' }).catch(() => {});
+    fetch(`${path}?${qs}`, { cache: 'no-store', headers: { 'x-vr-admin-run': '1' } }).catch(() => {});
   };
 
   const card = (label: string, value: number, Icon: React.ComponentType<{ className?: string }>, tone: string) => (

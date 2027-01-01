@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/lib/openaiAds', () => ({ reportLead: vi.fn(async () => 'evt-1') }));
+vi.mock('@/lib/forms/guard', () => ({ formRateLimited: vi.fn(async () => false) }));
 
 describe('which-path lead action, v2 finder payload', () => {
   const env = { ...process.env };
