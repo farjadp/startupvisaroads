@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RULES, readRules, ideaRules } from '../config';
 import { generateSlots, offerableSlots, workingWindows, picksForDay } from '../slots';
 import { whoAttends, type Attendee } from '../attendance';
@@ -18,6 +18,8 @@ const byDay = (slots: { start: string }[]) => {
 };
 
 describe('curated days', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('is on by default and off with BOOKING_CURATED=0', () => {
     expect(readRules({}).curated?.zone).toBe('Asia/Tehran');
     expect(readRules({}).days).toEqual([0, 1, 2, 3, 4, 5, 6]);
@@ -26,6 +28,8 @@ describe('curated days', () => {
   });
 
   it('stays open on Canadian holidays; only BOOKING_HOLIDAYS closes a day', () => {
+    // readRules() lists holidays from the real clock onward; pin it to NOW so 25 Dec stays in range.
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
     expect(readRules({}).closed).toEqual(['2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10']);
     expect(readRules({ BOOKING_HOLIDAYS: '2027-01-05' }).closed?.[0]).toBe('2027-01-05');
     expect(readRules({ BOOKING_CURATED: '0' }).closed).toContain('2026-12-25');
