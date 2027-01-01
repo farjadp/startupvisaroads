@@ -13,6 +13,8 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  // Don't advertise the framework (x-powered-by: Next.js) to scanners.
+  poweredByHeader: false,
 
   // Image optimization configuration.
   // Restricted to known hosts to avoid acting as an open image proxy.
@@ -67,8 +69,22 @@ const nextConfig: NextConfig = {
             value: "nosniff",
           },
           {
+            // Outside sites see only our origin, never a page path, and
+            // nothing at all from HTTPS to HTTP.
             key: "Referrer-Policy",
-            value: "origin-when-cross-origin",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            // Browsers always use HTTPS for visaroads.com for a year. No
+            // includeSubDomains or preload: every subdomain would have to be
+            // HTTPS-only first, and preload is hard to undo.
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000",
+          },
+          {
+            // The site uses none of these; an injected script cannot either.
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
           },
         ],
       },

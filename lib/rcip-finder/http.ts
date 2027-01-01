@@ -11,6 +11,15 @@ export function limited(req: NextRequest, name: string, limit: number, windowMs:
   return r.ok ? null : json({ error: 'rate_limited', retryAfter: r.retryAfter }, 429, { 'Retry-After': String(r.retryAfter) });
 }
 
+/**
+ * Fixed-window limit on a key alone, with no IP in it: a per-email cap must
+ * hold however many addresses the sender rotates through. null = allowed.
+ */
+export function limitedKey(name: string, key: string, limit: number, windowMs: number) {
+  const r = rateLimit(`finder:${name}:${key}`, limit, windowMs);
+  return r.ok ? null : json({ error: 'rate_limited', retryAfter: r.retryAfter }, 429, { 'Retry-After': String(r.retryAfter) });
+}
+
 export async function readJson(req: NextRequest, max = 20_000): Promise<Record<string, unknown> | null> {
   const raw = await req.text();
   if (raw.length > max) return null;

@@ -10,6 +10,7 @@
 import { headers } from 'next/headers';
 import { reportLead } from '@/lib/openaiAds';
 import { rateLimit } from '@/lib/rateLimit';
+import { clientIpBucket } from '@/lib/client-ip';
 import { addMeetupGuest, type CalendarAddResult } from '@/lib/meetup-calendar';
 import { WEBINAR_EVENT_ID } from '@/content/fa/webinar';
 
@@ -53,7 +54,7 @@ export async function registerWebinar(formData: FormData): Promise<Result> {
     // Honeypot: a hidden field people never see. Bots fill it; pretend success.
     if (field(formData, 'website', 200)) return { success: true, message: 'ok' };
 
-    const ip = ((await headers()).get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
+    const ip = clientIpBucket(await headers());
     if (!rateLimit(`webinar:${ip}`, 5, 10 * 60 * 1000).ok) {
         return { success: false, message: 'تعداد درخواست‌ها زیاد است. چند دقیقه‌ی دیگر دوباره امتحان کنید.' };
     }
@@ -71,6 +72,10 @@ export async function registerWebinar(formData: FormData): Promise<Result> {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return { success: false, message: 'نشانی ایمیل وارد شده معتبر نیست.' };
+    }
+    // One address gets at most 2 invitations an hour, whoever asks for it.
+    if (!rateLimit(`webinar-email:${email}`, 2, 60 * 60 * 1000).ok) {
+        return { success: false, message: 'تعداد درخواست‌ها زیاد است. چند دقیقه‌ی دیگر دوباره امتحان کنید.' };
     }
 
     // Only the Persian meetup form sends `event`; the English page has no

@@ -11,6 +11,7 @@
 // was sent to. Without that field the message is the Persian one, unchanged.
 // ============================================================================
 import { reportLead } from '@/lib/openaiAds';
+import { formRateLimited } from '@/lib/forms/guard';
 import { recommendPath, type QuizAnswers } from '@/lib/fa/path-quiz';
 import { EN_RESULT } from './en-copy';
 import { leadSourceLine } from '@/lib/lead-source';
@@ -21,6 +22,7 @@ import { parseMapFilters } from '@/lib/fa/route-map';
 const KEYS: (keyof QuizAnswers)[] = ['goal', 'team', 'business', 'language', 'capital', 'background', 'horizon'];
 
 export async function sendWhichPathLead(formData: FormData): Promise<{ success: boolean; message: string; eventId?: string }> {
+  if (await formRateLimited('which-path')) return { success: false, message: 'rate' };
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {

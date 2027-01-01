@@ -1,8 +1,31 @@
 'use server'
 
 import { reportLead } from '@/lib/openaiAds';
+import { formRateLimited } from '@/lib/forms/guard';
 
-export async function sendTelegramNotification(formData: any, analysisResults: any) {
+/** One line of user text: a string, trimmed, single-line, capped. */
+const line = (v: unknown, max = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+/** A percentage from the browser: a whole number 0–100, or 0. */
+const pct = (v: unknown) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
+};
+
+export async function sendTelegramNotification(rawForm: unknown, rawResults: unknown) {
+  if (await formRateLimited('svr-assessment')) return { success: false };
+  const f = (rawForm && typeof rawForm === 'object' ? rawForm : {}) as Record<string, unknown>;
+  const r = (rawResults && typeof rawResults === 'object' ? rawResults : {}) as Record<string, unknown>;
+  const formData = {
+    fullName: line(f.fullName),
+    email: line(f.email),
+    phone: line(f.phone, 50),
+    netWorth: line(f.netWorth, 50),
+    investment: line(f.investment, 50),
+    education: line(f.education, 100),
+    english: line(f.english, 50),
+  };
+  if (!formData.fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) return { success: false };
+  const analysisResults = { ontario: pct(r.ontario), bc: pct(r.bc), alberta: pct(r.alberta), sask: pct(r.sask) };
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 

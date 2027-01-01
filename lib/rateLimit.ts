@@ -6,6 +6,7 @@
 // ============================================================================
 
 import type { NextRequest } from 'next/server';
+import { clientIpBucket } from '@/lib/client-ip';
 
 interface Bucket {
   count: number;
@@ -45,8 +46,12 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   return { ok: true, remaining: limit - bucket.count, retryAfter: 0 };
 }
 
+/**
+ * The key to rate-limit this request's visitor by. Not the first
+ * X-Forwarded-For value: the visitor writes that one, so a new fake value per
+ * request escaped every limit (admin login, finder email, track). This walks
+ * the list from the right past trusted proxies (lib/client-ip.ts).
+ */
 export function getClientIp(req: NextRequest): string {
-  const fwd = req.headers.get('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0].trim();
-  return req.headers.get('x-real-ip') || 'unknown';
+  return clientIpBucket(req.headers);
 }

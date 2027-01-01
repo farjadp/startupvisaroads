@@ -90,7 +90,7 @@ export default function SourcesConsole({ initialSources, keywordPool, retainsFil
 
   const kick = (sourceId: string) => {
     // Fire-and-forget: the cron route does the reading; we watch the rows.
-    void fetch(`/api/cron/sources?limit=3&source=${encodeURIComponent(sourceId)}`, { cache: 'no-store' }).catch(() => {});
+    void fetch(`/api/cron/sources?limit=3&source=${encodeURIComponent(sourceId)}`, { cache: 'no-store', headers: { 'x-vr-admin-run': '1' } }).catch(() => {});
   };
 
   const submit = async (e: React.FormEvent) => {

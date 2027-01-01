@@ -104,7 +104,7 @@ export default function SourceQueue({ initialDocuments }: Props) {
     setMessage('Writing… this takes one to several minutes. The row clears itself when the run finishes.');
     const qs = new URLSearchParams({ document: id, locale: 'en', mode: 'any', ...(publish ? { publish: '1' } : {}) });
     // Fire and forget: the response may never arrive through Cloudflare.
-    void fetch(`/api/cron/autopilot-source?${qs}`, { cache: 'no-store' }).catch(() => {});
+    void fetch(`/api/cron/autopilot-source?${qs}`, { cache: 'no-store', headers: { 'x-vr-admin-run': '1' } }).catch(() => {});
     timer.current = setInterval(() => void poll(), 4000);
   };
 

@@ -12,7 +12,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/routing';
-import { localeMeta, scriptOf } from '@/lib/i18n/locales';
+import { isSiteLocale, localeMeta, scriptOf } from '@/lib/i18n/locales';
 import JsonLd from '@/components/JsonLd';
 import OpenAIPixel from '@/components/OpenAIPixel';
 import { SITE_URL, SITE_NAME, defaultOgImage, buildAlternates, ogLocale, organizationJsonLd, founderJsonLd, websiteJsonLd } from '@/lib/seo';
@@ -60,6 +60,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
+  if (!isSiteLocale(locale)) notFound();
   const isRtl = locale === 'fa';
   // Russian (31 Dec 2026): the fallback for a page without its own; every wave-1 page sets its own.
   const ru = locale === 'ru';
@@ -105,13 +106,12 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }>) {
   const { locale } = await params;
+  // The middleware skips paths with a dot in them (/index.html, /wp-login.php),
+  // so they reach this layout with the whole segment as the "locale". Without
+  // this check they rendered the home page with 200, index,follow and
+  // lang="index.html", and Google indexed /index.html as a duplicate home.
+  if (!isSiteLocale(locale)) notFound();
   setRequestLocale(locale);
-
-  // Validate locale (optional if handled by middleware, but good as fallback)
-  if (!['en', 'fa'].includes(locale)) {
-    // In a real scenario, middleware catches this, but for types/safety:
-    // This file acts as the [locale] layout, so it should receive a valid locale.
-  }
 
   const messages = await getMessages();
   // Direction and script come from the locale registry (lib/i18n/locales.ts):
