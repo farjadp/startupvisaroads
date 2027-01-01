@@ -5,7 +5,9 @@
 // Body: AgentArticlePayload (lib/agent-articles.ts). With a future publishAt
 // the article is held as SCHEDULED and released by the 15-minute ingest cron;
 // without one it is published now, given a cover and shared to the socials.
-// Posting the same slug again replaces the article (corrections).
+// Posting the same slug again replaces the article (corrections). With
+// ?reshare=1 an already-published article is shared to the socials again;
+// each channel skips what it has already posted, so only failed sends go out.
 //
 // Auth: Bearer AGENT_REPORTS_TOKEN — the token the local agents already hold —
 // or anything authorisedCron accepts.
@@ -15,6 +17,7 @@ import prisma from '@/lib/prisma';
 import { safeCompare } from '@/lib/auth';
 import { authorisedCron } from '@/lib/cron-auth';
 import { SITE_URL } from '@/lib/seo';
+import { shareToSocials } from '@/lib/socials';
 import { parseAgentArticle, upsertAgentArticle, SCHEDULED } from '@/lib/agent-articles';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +47,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const { row, status, firstPublish } = await upsertAgentArticle(parsed.article, parsed.publishAt);
+    const reshare = !firstPublish && status === 'PUBLISHED' && req.nextUrl.searchParams.get('reshare') === '1';
+    if (reshare) await shareToSocials(row.id).catch((e) => console.error('[agent-articles] reshare', row.slug, e));
     return NextResponse.json({
       ok: true,
       id: row.id,
@@ -51,6 +56,7 @@ export async function POST(req: NextRequest) {
       status,
       publishAt: row.createdAt.toISOString(),
       firstPublish,
+      reshared: reshare,
       url: `${SITE_URL}/${row.locale}/blog/${row.slug}`,
     });
   } catch (e) {

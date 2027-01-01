@@ -42,7 +42,7 @@ if (args.includes('--held')) {
 
 const files = args.filter((a) => !a.startsWith('--'));
 if (!files.length) {
-  console.error('usage: node scripts/post-agent-article.mjs <article.json>... | --held');
+  console.error('usage: node scripts/post-agent-article.mjs [--reshare] <article.json>... | --held');
   process.exit(2);
 }
 let failed = 0;
@@ -56,7 +56,7 @@ for (const file of files) {
     failed++;
     continue;
   }
-  const res = await fetch(`${base}/api/agent-articles`, { method: 'POST', headers, body });
+  const res = await fetch(`${base}/api/agent-articles${args.includes('--reshare') ? '?reshare=1' : ''}`, { method: 'POST', headers, body });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error(`${file}: failed ${res.status} ${json.error ?? ''}`);

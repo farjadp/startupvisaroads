@@ -109,3 +109,16 @@ describe('insightMessage', () => {
     expect(insightMessage('ب'.repeat(2000), 'fa').length).toBeLessThanOrEqual(1024);
   });
 });
+
+import { telegramPhotoUrl } from '../telegram-message';
+describe('telegramPhotoUrl', () => {
+  it('gives site-relative covers the origin', () => {
+    expect(telegramPhotoUrl('/fa/idea/demo.webp', 'https://visaroads.com/')).toBe('https://visaroads.com/fa/idea/demo.webp');
+  });
+  it('keeps absolute URLs and drops what Telegram cannot fetch', () => {
+    expect(telegramPhotoUrl('https://x.test/a.jpg', 'https://visaroads.com')).toBe('https://x.test/a.jpg');
+    expect(telegramPhotoUrl('data:image/png;base64,AAA', 'https://visaroads.com')).toBeNull();
+    expect(telegramPhotoUrl('//evil.test/a.jpg', 'https://visaroads.com')).toBeNull();
+    expect(telegramPhotoUrl(null, 'https://visaroads.com')).toBeNull();
+  });
+});
