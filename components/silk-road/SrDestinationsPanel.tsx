@@ -9,7 +9,7 @@
 import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { Link } from '@/navigation';
+import Link from './SrLink';
 import Flag from '@/components/fa/Flag';
 import { flagForLocale, sharedFlagForLocale } from '@/lib/fa/flags';
 import { trackNav } from '@/lib/analytics';

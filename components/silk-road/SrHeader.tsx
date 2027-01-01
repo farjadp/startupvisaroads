@@ -16,7 +16,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Link, usePathname } from '@/navigation';
+import { usePathname } from '@/navigation';
+import Link from './SrLink';
 import { NAV } from '@/lib/nav';
 import { NAV_RU } from '@/lib/i18n/ru/shell';
 import { trackNav } from '@/lib/analytics';
@@ -171,6 +172,7 @@ export default function SrHeader({
                   return (
                     <li key={item.href}>
                       <Link
+                        noTag
                         href={item.href}
                         aria-current={pathname === item.href ? 'page' : undefined}
                         onClick={() => click(item.label, item.href)}

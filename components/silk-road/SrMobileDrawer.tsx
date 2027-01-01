@@ -11,7 +11,7 @@
 import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
-import { Link } from '@/navigation';
+import Link from './SrLink';
 import Flag from '@/components/fa/Flag';
 import { flagForLocale, sharedFlagForLocale } from '@/lib/fa/flags';
 import { trackNav } from '@/lib/analytics';
@@ -295,6 +295,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, local
             <SrLanguageSwitcher locale={locale} variant="drawer" onNavigate={go} />
             {nav.login && (
               <Link
+                noTag
                 href={nav.login.href}
                 onClick={() => go(nav.login!.label, nav.login!.href)}
                 className="py-2 text-white/80 hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold"
