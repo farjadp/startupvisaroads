@@ -11,6 +11,7 @@
 // Auth as the other cron routes: Bearer CRON_SECRET or an admin session.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import { authorisedCron } from '@/lib/cron-auth';
 import prisma from '@/lib/prisma';
 import { maintenanceDeps } from '@/lib/booking/server';
@@ -20,7 +21,7 @@ import { prismaStore } from '@/lib/booking/store';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('booking-purge', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const now = new Date();
   const dayAgo = new Date(now.getTime() - 86_400_000);
@@ -37,4 +38,4 @@ export async function GET(req: NextRequest) {
     console.error('[booking] maintenance failed:', errorCode(e));
     return NextResponse.json({ ok: false }, { status: 500 });
   }
-}
+});

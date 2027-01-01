@@ -15,6 +15,7 @@
 // admin session; call the Cloud Run URL directly, not through Cloudflare.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import { authorisedCron } from '@/lib/cron-auth';
 import { ensureDefaultWatchSources, runWatch } from '@/lib/knowledge/watch';
 import { runPendingJobs } from '@/lib/knowledge/ingest';
@@ -23,7 +24,7 @@ import { ensurePinnedOfficialSources } from '@/lib/knowledge/pinned';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('sources-watch', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const q = req.nextUrl.searchParams;
@@ -42,4 +43,4 @@ export async function GET(req: NextRequest) {
     ...watch,
     ingest,
   });
-}
+});

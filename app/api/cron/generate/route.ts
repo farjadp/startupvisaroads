@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import prisma from '@/lib/prisma';
 import { generateArticlePayload } from '@/lib/ai';
 import { createArticleFromPayload } from '@/lib/articles';
@@ -11,7 +12,7 @@ function detectLocale(text: string): 'en' | 'fa' {
   return /[؀-ۿ]/.test(text) ? 'fa' : 'en';
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withCronAlert('generate', async (request: NextRequest) => {
   // Verify cron secret token (constant-time)
   const authHeader = request.headers.get('Authorization');
   const querySecret = request.nextUrl.searchParams.get('secret');
@@ -88,4 +89,4 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-}
+});

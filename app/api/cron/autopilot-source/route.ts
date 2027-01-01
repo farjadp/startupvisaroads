@@ -17,6 +17,7 @@
 // session; call the Cloud Run URL directly, not through Cloudflare.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import { runFromSources } from '@/lib/autopilot/source-writer';
 import { authorisedCron } from '@/lib/cron-auth';
 
@@ -25,7 +26,7 @@ export const maxDuration = 300;
 
 const MAX_PER_RUN = 4;
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('autopilot-source', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const q = req.nextUrl.searchParams;
@@ -39,4 +40,4 @@ export async function GET(req: NextRequest) {
   const started = Date.now();
   const result = await runFromSources(documentId ? 1 : n, locale, { publish, dryRun, mode, documentId });
   return NextResponse.json({ ok: true, requested: documentId ? 1 : n, locale, publish, dryRun, mode, documentId: documentId ?? null, seconds: Math.round((Date.now() - started) / 1000), ...result });
-}
+});

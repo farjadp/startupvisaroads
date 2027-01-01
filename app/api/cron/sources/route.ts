@@ -10,6 +10,7 @@
 // Auth as for the other cron routes: Bearer CRON_SECRET or an admin session.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import { runPendingJobs } from '@/lib/knowledge/ingest';
 import { authorisedCron } from '@/lib/cron-auth';
 import { releaseScheduled } from '@/lib/agent-articles';
@@ -20,7 +21,7 @@ import { runLinkedinQueue } from '@/lib/linkedin/queue';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('sources', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const q = req.nextUrl.searchParams;
   const limit = Math.min(20, Math.max(1, Number(q.get('limit') ?? 5) || 5));
@@ -62,4 +63,4 @@ export async function GET(req: NextRequest) {
   const budgetMs = Math.max(60_000, Math.min(200_000, 250_000 - (Date.now() - started)));
   const result = await runPendingJobs({ limit, sourceId, budgetMs });
   return NextResponse.json({ ok: true, seconds: Math.round((Date.now() - started) / 1000), released, caseStudies, campaignQueue, linkedin, ...result });
-}
+});

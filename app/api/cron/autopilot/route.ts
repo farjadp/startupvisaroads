@@ -11,6 +11,7 @@
 // domain: a batch takes minutes and Cloudflare cuts at 100 s (524).
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import { runPlanned } from '@/lib/autopilot/writer';
 import { authorisedCron } from '@/lib/cron-auth';
 
@@ -19,7 +20,7 @@ export const maxDuration = 300;
 
 const MAX_PER_RUN = 5;
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('autopilot', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const q = req.nextUrl.searchParams;
@@ -31,4 +32,4 @@ export async function GET(req: NextRequest) {
   const started = Date.now();
   const result = await runPlanned(n, locale, { publish, dryRun });
   return NextResponse.json({ ok: true, requested: n, locale, publish, dryRun, seconds: Math.round((Date.now() - started) / 1000), ...result });
-}
+});

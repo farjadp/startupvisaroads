@@ -10,6 +10,7 @@
 // accounts want a steady few.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import prisma from '@/lib/prisma';
 import { authorisedCron } from '@/lib/cron-auth';
 import { pickForShortPost, explainNoPick } from '@/lib/social/pick-article';
@@ -28,7 +29,7 @@ export const maxDuration = 120;
 /** Locales any X destination carries, so we only fetch articles that can go out. */
 const X_LOCALES = [...new Set(DESTINATIONS.filter((d) => d.platform === 'x').flatMap((d) => d.locales))];
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('social-insights', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const q = req.nextUrl.searchParams;
@@ -138,4 +139,4 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({ ok: true, action: 'insight', requested: count, sent, quiet });
-}
+});

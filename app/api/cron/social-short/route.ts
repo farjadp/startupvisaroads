@@ -14,6 +14,7 @@
 // only supplies the rows and the clock.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import prisma from '@/lib/prisma';
 import { authorisedCron } from '@/lib/cron-auth';
 import { shouldPostShort, pickForShortPost, explainNoPick } from '@/lib/social/pick-article';
@@ -24,7 +25,7 @@ import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('social-short', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const q = req.nextUrl.searchParams;
   const dryRun = q.get('dry') === '1';
@@ -81,4 +82,4 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({ ok: true, action: 'short', requested: count, sent });
-}
+});
