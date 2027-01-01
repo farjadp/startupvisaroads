@@ -7,9 +7,10 @@ describe('instalment board data (spec 06 §6.2)', () => {
   for (const r of ROUTES) {
     describe(r.key, () => {
       const route = parseRoute(r.key, r.group, r.page);
-      it('has four phases, instalments on 1, 2 and 4, each rebuilding its bullet', () => {
+      it('has four phases, each with its instalment (50/20/25/5), each rebuilding its bullet', () => {
         expect(route.phases).toHaveLength(4);
-        expect(route.phases.map((p) => Boolean(p.instalment))).toEqual([true, true, false, true]);
+        expect(route.phases.map((p) => Boolean(p.instalment))).toEqual([true, true, true, true]);
+        expect(route.phases.map((p) => p.instalment?.match(/\(([۰-۹]+)٪\)/)?.[1])).toEqual(['۵۰', '۲۰', '۲۵', '۵']);
         const bullets = (r.page.sections.find((s) => s.heading.startsWith('هزینه، اقساط'))?.bullets ?? []).filter((b) => b.startsWith('فاز '));
         expect(route.phases.map(joinPhase)).toEqual(bullets);
         expect(r.page.sections[Number(route.anchor.slice(2)) - 1].heading.startsWith('هزینه، اقساط')).toBe(true);

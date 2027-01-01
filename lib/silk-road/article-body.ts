@@ -156,6 +156,16 @@ export function normaliseBody(safeHtml: string, opts: NormaliseOptions = {}): No
     }
     if (/border-[lrs]-4/.test(cls) && !d.parents('figure').length) d.attr('data-sr', 'note');
   });
+  // Link cards: a <ul class="link-cards"> whose items are one link each (title span + sub span).
+  $('ul.link-cards').each((_, el) => {
+    const u = $(el);
+    u.attr('data-sr', 'links');
+    u.find('li > a').each((__, link) => {
+      const spans = $(link).children('span').not('[data-sr-added]');
+      spans.eq(0).attr('data-sr', 'link-title');
+      spans.eq(1).attr('data-sr', 'link-sub');
+    });
+  });
   $('table').each((_, el) => {
     const t = $(el);
     if (t.parent().attr('data-sr') === 'table') return;

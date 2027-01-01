@@ -18,6 +18,7 @@ import SrLatin from '../guide/SrLatin';
 import SrTrackedLink from '../SrTrackedLink';
 import { IDEA_BOOK_PATH } from '@/content/fa/idea-booking';
 import { OFFER, type OfferLeft } from '@/lib/idea/offer';
+import { evidenceNewsActive } from '@/lib/blog-pins';
 import { toPersianDigits as fa } from '@/lib/fa/format';
 import { goldPill, outlinePill, textLink } from '../buttons';
 import SrIdeaFeatures from './SrIdeaFeatures';
@@ -74,6 +75,18 @@ export default function SrIdeaPage({ left }: { left: OfferLeft | null }) {
                 </a>
               </div>
               <p className="mt-5 text-[15px] font-bold leading-[1.9] text-sr-saffron-soft">{c.hero.note}</p>
+              {evidenceNewsActive() && (
+                <SrTrackedLink
+                  href={c.news.href}
+                  area="page"
+                  label={c.news.text}
+                  className={`group mt-5 inline-flex min-h-11 max-w-full items-center gap-3 rounded-full border border-white/25 py-1.5 pe-4 ps-1.5 text-[14px] font-bold leading-[1.7] text-white transition-colors duration-150 hover:border-sr-saffron hover:text-sr-saffron focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] ${onNavy}`}
+                >
+                  <span className="shrink-0 rounded-full bg-sr-saffron px-3 py-0.5 text-[12px] font-extrabold text-sr-mulberry-deep">{c.news.badge}</span>
+                  <span>{c.news.text}</span>
+                  <ArrowLeft aria-hidden="true" className="size-4 shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+                </SrTrackedLink>
+              )}
             </div>
             <SrIdeaClip />
           </div>

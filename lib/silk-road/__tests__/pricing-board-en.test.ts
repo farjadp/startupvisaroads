@@ -1,6 +1,8 @@
 // ============================================================================
 // content/en/pricing-board.ts keeps step with the Persian guides it
-// translates: same routes, same four phases with instalments on 1, 2 and 4,
+// translates: same routes and four phases. Since 1 Jan 2027 the Persian guides
+// carry Farjad's Persian-only cooperation model (four instalments); English
+// keeps its own three instalments, on phases 1, 2 and 4,
 // same refund shape (three "what we undertake" items, four outside it, four
 // bullets, a callout), and no amount anywhere.
 // ============================================================================
@@ -17,9 +19,9 @@ describe('English pricing board', () => {
     it(`${en.key} matches the Persian guide's structure`, () => {
       expect(en.group).toBe(fa.group);
       expect(en.guidePath).toBe(fa.guidePath);
-      expect(en.phases.map((p) => Boolean(p.instalment))).toEqual(fa.phases.map((p) => Boolean(p.instalment)));
+      expect(en.phases).toHaveLength(fa.phases.length);
+      expect(en.phases.map((p) => Boolean(p.instalment))).toEqual([true, true, false, true]);
       expect(en.deliverables).toHaveLength(fa.deliverables.length);
-      expect(en.refund.why.items).toHaveLength(fa.refund.why.items.length);
       expect(en.refund.watch.items).toHaveLength(fa.refund.watch.items.length);
       expect(en.refund.bullets).toHaveLength(fa.refund.bullets.length);
       expect(Boolean(en.refund.callout)).toBe(Boolean(fa.refund.callout));

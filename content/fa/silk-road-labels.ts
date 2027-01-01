@@ -267,7 +267,7 @@ export const pricingLabels = {
   guideOf: (route: string) => `راهنمای مسیر ${route}`,
   fullText: (route: string) => `متن کامل در راهنمای ${route}`,
   sameStructure: (route: string) => `همین ساختار در راهنمای ${route}`,
-  sameStructureLead: 'همین چهار فاز و سه قسط در راهنمای مسیرهای دیگر:',
+  sameStructureLead: 'همین چهار فاز و چهار قسط در راهنمای مسیرهای دیگر:',
   deliverables: (route: string) => `خروجی‌های فاز اول در مسیر ${route}`,
   /** Board foot (Stitch) and its link to the contact page. */
   otherDestinations: 'برای مقصدهای دیگر، شرایط پرداخت را از تیم بپرسید.',

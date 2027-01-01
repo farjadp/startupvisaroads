@@ -26,6 +26,9 @@ import { isDataImageUrl } from '@/lib/seo';
 import type { AtlasEntry } from '@/lib/silk-road/atlas';
 import type { JournalArticle } from '@/lib/silk-road/journal';
 import type { NormalisedBody } from '@/lib/silk-road/article-body';
+import VideoCard from '@/components/fa/VideoCard';
+import { splitVideos } from '@/lib/silk-road/article-videos';
+import SrArticleNextStep from './SrArticleNextStep';
 import SrArticleCard from './SrArticleCard';
 import SrArticleToc from './SrArticleToc';
 import SrReadingProgress from './SrReadingProgress';
@@ -84,6 +87,11 @@ const proseParts = (en: boolean) => [
   '[&_[data-sr=related]]:rounded-sr-strip [&_[data-sr=related]]:border-s-4 [&_[data-sr=related]]:border-sr-saffron [&_[data-sr=related]]:bg-sr-blush-tint [&_[data-sr=related]]:p-5',
   '[&_[data-sr=related-label]]:mb-1.5 [&_[data-sr=related-label]]:block [&_[data-sr=related-label]]:text-[12px] [&_[data-sr=related-label]]:font-extrabold [&_[data-sr=related-label]]:text-sr-gold-ink',
   '[&_[data-sr=related]_a]:block [&_[data-sr=related]_a]:text-[1.0em] [&_[data-sr=related]_a]:font-black [&_[data-sr=related]_a]:text-sr-navy [&_[data-sr=related]_a]:no-underline hover:[&_[data-sr=related]_a]:text-sr-gold-ink',
+  // Link cards (<ul class="link-cards">, marked data-sr=links by lib/silk-road/article-body).
+  '[&_[data-sr=links]]:my-[1.6em] [&_[data-sr=links]]:grid [&_[data-sr=links]]:list-none [&_[data-sr=links]]:gap-3 [&_[data-sr=links]]:p-0 sm:[&_[data-sr=links]]:grid-cols-2 [&_[data-sr=links]>li]:m-0 [&_[data-sr=links]>li]:p-0 [&_[data-sr=links]>li]:before:hidden',
+  '[&_[data-sr=links]_a]:relative [&_[data-sr=links]_a]:flex [&_[data-sr=links]_a]:h-full [&_[data-sr=links]_a]:flex-col [&_[data-sr=links]_a]:gap-1 [&_[data-sr=links]_a]:rounded-sr-panel [&_[data-sr=links]_a]:border [&_[data-sr=links]_a]:border-sr-line-light [&_[data-sr=links]_a]:bg-white [&_[data-sr=links]_a]:p-5 [&_[data-sr=links]_a]:pe-10 [&_[data-sr=links]_a]:no-underline [&_[data-sr=links]_a]:shadow-sm [&_[data-sr=links]_a]:transition-colors hover:[&_[data-sr=links]_a]:border-sr-saffron hover:[&_[data-sr=links]_a]:bg-sr-blush-tint',
+  '[&_[data-sr=link-title]]:text-[1.02em] [&_[data-sr=link-title]]:font-black [&_[data-sr=link-title]]:text-sr-navy [&_[data-sr=link-sub]]:text-[0.85em] [&_[data-sr=link-sub]]:font-bold [&_[data-sr=link-sub]]:text-sr-gold-ink',
+  '[&_[data-sr=links]_a>[aria-hidden]]:absolute [&_[data-sr=links]_a>[aria-hidden]]:end-4 [&_[data-sr=links]_a>[aria-hidden]]:top-5 [&_[data-sr=links]_a>[aria-hidden]]:text-sr-gold-ink',
   // The inline tool card (spec tools.md §6; HTML from lib/silk-road/tool-map toolCardHtml).
   '[&_[data-sr=tool]]:my-[1.8em] [&_[data-sr=tool]]:block [&_[data-sr=tool]]:rounded-sr-panel [&_[data-sr=tool]]:border-[1.5px] [&_[data-sr=tool]]:border-sr-saffron/60 [&_[data-sr=tool]]:bg-sr-blush-tint [&_[data-sr=tool]]:p-5',
   '[&_[data-sr=tool-label]]:block [&_[data-sr=tool-label]]:text-[12px] [&_[data-sr=tool-label]]:font-extrabold [&_[data-sr=tool-label]]:text-sr-gold-ink',
@@ -347,7 +355,18 @@ export default function SrArticle({
           )}
 
           <div id={READING_ID} className={`mx-auto max-w-sr-measure ${TEXT_STEP}`}>
-            <div id={ARTICLE_BODY_ID} className={`mt-6 lg:mt-0 ${en ? PROSE_EN : PROSE}`} dangerouslySetInnerHTML={{ __html: body.html }} />
+            {/* A paragraph that is only a YouTube link renders as a click-to-play card (lib/silk-road/article-videos). */}
+            <div id={ARTICLE_BODY_ID} className={`mt-6 lg:mt-0 ${en ? PROSE_EN : PROSE}`}>
+              {splitVideos(body.html).map((seg, i) =>
+                seg.kind === 'html' ? (
+                  <div key={i} className="contents" dangerouslySetInnerHTML={{ __html: seg.html }} />
+                ) : (
+                  <div key={i} className="not-prose my-8">
+                    <VideoCard video={{ id: seg.id, title: seg.title, tags: [] }} variant="silk" />
+                  </div>
+                ),
+              )}
+            </div>
 
             <SrToolClicks bodyId={ARTICLE_BODY_ID} />
 
@@ -434,33 +453,7 @@ export default function SrArticle({
               </div>
             </div>
           ) : (
-          <div className="flex flex-col gap-5 rounded-sr-panel bg-sr-navy p-6 text-white md:p-8">
-            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-              <div className="min-w-0">
-                <h3 className="text-[22px] font-black leading-[1.5]">{w.contactTitle}</h3>
-                <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.9] text-white/85">{w.contactBody}</p>
-              </div>
-              <Link href="/contact" className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-sr-saffron px-7 text-sm font-black text-sr-deep hover:bg-sr-saffron-soft ${focusGold}`}>
-                {w.contactButton} <span aria-hidden="true">←</span>
-              </Link>
-            </div>
-            <div className="flex flex-col gap-3 border-t border-white/15 pt-4 text-sm md:flex-row md:items-start md:justify-between">
-              <div className="min-w-0">
-                <p className="text-[12.5px] font-extrabold text-sr-saffron-soft">{w.serviceBadge}</p>
-                <h3 className="mt-0.5 text-base font-black">
-                  <Link href={service.path} className={`inline-flex min-h-11 items-center gap-2 rounded-sm underline decoration-sr-saffron underline-offset-4 hover:text-sr-saffron-soft ${focusGold}`}>
-                    {service.title} <span aria-hidden="true">←</span>
-                  </Link>
-                </h3>
-                <p className="max-w-[60ch] leading-[1.9] text-white/75">{service.desc}</p>
-              </div>
-              {guide && (
-                <Link href={guide.href} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm font-extrabold text-sr-saffron-soft underline underline-offset-4 hover:text-white ${focusGold}`}>
-                  {w.guideCta(guide.name)} <span aria-hidden="true">←</span>
-                </Link>
-              )}
-            </div>
-          </div>
+            <SrArticleNextStep service={service} serviceBadge={w.serviceBadge} guide={guide ? { href: guide.href, label: w.guideCta(guide.name) } : null} />
           )}
 
           {related.length > 0 && a.category && (
