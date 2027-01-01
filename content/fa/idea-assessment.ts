@@ -9,6 +9,7 @@
 // the screens and the sample answers show an invented team and say so.
 // ============================================================================
 import type { FaFaq } from '@/lib/fa/content';
+import { EVIDENCE_NEWS } from '@/lib/blog-pins';
 
 export const IDEA_PATH = '/idea-assessment';
 export const IDEA_APP_URL = 'https://idea.visaroads.com/start';
@@ -22,6 +23,12 @@ export const ideaPage = {
       'ایده‌ی استارتاپ شما پیش از ارزیاب رسمی بررسی می‌شود: رقیب‌ها، بازار، ثبت اختراع و تیم. در پایان می‌دانید چه چیزی کم است و قدم بعد چیست. برای دانمارک، فنلاند، اسپانیا، هلند و ترکیه.',
   },
   crumb: 'ارزیابی ایده',
+  /** The 1 Jan 2027 announcement, linked from the hero while it is pinned on the blog (lib/blog-pins evidenceNewsActive). */
+  news: {
+    badge: 'خبر',
+    text: 'دسترسی رایگان به Evidence و مدل جدید همکاری',
+    href: `/blog/${EVIDENCE_NEWS.slug}`,
+  },
   hero: {
     title: 'ضعف ایده را قبل از ارزیاب پیدا کنید',
     sub: 'به چند سؤال فارسی جواب می‌دهید. ما ایده را با رقیب‌ها، بازار و اختراع‌های ثبت‌شده می‌سنجیم و می‌گوییم برای ویزای استارتاپ دانمارک، فنلاند، اسپانیا، هلند یا ترکیه چه چیزی کم دارد.',

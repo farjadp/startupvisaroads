@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { toPersianDigits } from '@/lib/fa/format';
 import { NOT_WITHDRAWN } from '@/lib/legacy-redirects';
+import { activePin } from '@/lib/blog-pins';
 
 type CategoryRecord = {
   id: string;
@@ -299,12 +300,15 @@ export async function getBlogIndexData({
   searchQuery,
   page,
   pageSize,
+  now = new Date(),
 }: {
   locale: string;
   activeCategorySlug?: string;
   searchQuery?: string;
   page: number;
   pageSize: number;
+  /** For tests: the moment a pin (lib/blog-pins) is judged against. */
+  now?: Date;
 }) {
   try {
     const categories = await prisma.category.findMany({
@@ -341,9 +345,26 @@ export async function getBlogIndexData({
     let featuredArticle: ArticleRecord | null = null;
     let gridArticles: ArticleRecord[] = [];
 
+    // A pinned article (lib/blog-pins) takes the featured slot of the unfiltered
+    // index while it is live; the rest follow newest first without it.
+    const pin = activeCategorySlug ? null : activePin(locale, now);
+    const pinned = pin
+      ? await prisma.article.findFirst({ where: { ...whereClause, slug: pin.slug }, include: { category: true, tags: true } })
+      : null;
+
     if (activeCategorySlug) {
       gridArticles = await prisma.article.findMany({
         where: whereClause,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: { category: true, tags: true },
+      });
+    } else if (pinned) {
+      // Page 1 shows the pin and pageSize others, so page n skips (n - 1) × pageSize of the others.
+      featuredArticle = page === 1 ? pinned : null;
+      gridArticles = await prisma.article.findMany({
+        where: { ...whereClause, slug: { not: pinned.slug } },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * pageSize,
         take: pageSize,

@@ -43,6 +43,8 @@ vi.mock('@/lib/prisma', () => ({
         return orderBy?.createdAt === 'asc' ? [...list].reverse() : list;
       }),
       count: vi.fn(async () => rows.length),
+      // The blog pin lookup (lib/blog-pins): no pinned article among these rows.
+      findFirst: vi.fn(async () => null),
     },
   },
 }));
