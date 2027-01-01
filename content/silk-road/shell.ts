@@ -104,7 +104,7 @@ const EN: ShellCopy = {
     footerTelegramChannelShort: 'Channel',
     footerOfficeLabel: 'Office',
     // messages/en.json Footer.address_1 / address_2.
-    footerOffice: 'Financial District, Toronto, ON, Canada',
+    footerOffice: 'Newmarket, ON, Canada',
     footerAppsLabel: 'The VisaRoads app',
     footerLegalLabel: 'Legal',
     footerDisclaimer:

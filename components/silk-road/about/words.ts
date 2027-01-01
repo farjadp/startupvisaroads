@@ -5,7 +5,7 @@
 // ============================================================================
 export const aboutWords = {
   /** live: the about eyebrow's middle part. */
-  boundaryKicker: 'محصولی از Ashavid · تورنتو',
+  boundaryKicker: 'محصولی از Ashavid · نیومارکت',
   /** live: FaPageLayout's gallery overlay line. */
   boundaryTitle: 'ما وکیل مهاجرتی نیستیم — شما را برای پذیرش آماده می‌کنیم.',
   /** foundation §4 label for the booking action. */

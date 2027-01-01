@@ -53,7 +53,7 @@ export const ABOUT_EN = {
   closingCta: 'Submit Application',
 
   // v2 only (template 19 bands).
-  boundaryKicker: 'A product of Ashavid · Toronto',
+  boundaryKicker: 'A product of Ashavid · Newmarket',
   boundaryTitle: 'We are not immigration lawyers. We prepare you for the evaluation.',
   boundaryLink: 'Why we are not lawyers ↓',
   whyTitle: 'Why we are not lawyers',

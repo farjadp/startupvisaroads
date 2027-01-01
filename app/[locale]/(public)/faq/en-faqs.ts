@@ -246,7 +246,7 @@ const usa: EnFaq[] = [
 const us: EnFaq[] = [
   {
     q: 'What does VisaRoads do?',
-    a: 'VisaRoads prepares founders and their businesses for assessment by designated organizations and startup immigration routes: an honest assessment, business plan, financial model, pitch deck and interview practice. VisaRoads Inc., an Ashavid company, is based in Toronto and is not an immigration law firm.',
+    a: 'VisaRoads prepares founders and their businesses for assessment by designated organizations and startup immigration routes: an honest assessment, business plan, financial model, pitch deck and interview practice. VisaRoads Inc., an Ashavid company, is based in Newmarket, Ontario, and is not an immigration law firm.',
   },
   {
     q: 'Is VisaRoads an immigration lawyer?',
