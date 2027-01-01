@@ -262,3 +262,46 @@ describe('what the Persian lane publishes next', () => {
     expect(new Set(simulate(7).map((t) => t.family)).size).toBeGreaterThanOrEqual(5);
   });
 });
+
+// 15 Dec 2026: the backlog ran dry and the planner spent a week proposing
+// near-repeats. The 36 topics added that day were checked one against
+// another with the same subject test the repeat gate uses; this keeps a
+// later edit from adding a topic the gate would refuse once written.
+import { sameSubject } from '@/lib/autopilot/text';
+
+// Two older pairs already share most subject words (move-to-denmark ~
+// real-cost-estonia, dutch-language ~ finnish-language); they predate this
+// check and are left alone. Everything added from here on is held to it.
+const BEFORE_15_DEC = 57;
+
+describe('no topic repeats another', () => {
+  it('adds no topic on the same subject as one already in the backlog', () => {
+    const clashes: string[] = [];
+    for (let i = BEFORE_15_DEC; i < FA_TOPICS.length; i++) {
+      for (let j = 0; j < FA_TOPICS.length; j++) {
+        if (i === j) continue;
+        if (sameSubject(FA_TOPICS[i].workingTitle, FA_TOPICS[j].workingTitle)) clashes.push(`${FA_TOPICS[i].slug} ~ ${FA_TOPICS[j].slug}`);
+      }
+    }
+    expect(clashes).toEqual([]);
+  });
+
+  it('holds the 36 topics approved on 15 Dec 2026, nine per pillar', () => {
+    const added = FA_TOPICS.slice(BEFORE_15_DEC, BEFORE_15_DEC + 36);
+    expect(added).toHaveLength(36);
+    for (const p of ['work', 'business', 'study', 'life'] as const) {
+      expect(added.filter((t) => topicPillar(t) === p).length, p).toBe(9);
+    }
+  });
+});
+
+// Farjad, 15 Dec 2026: keep the E-2 topic, but it must say plainly that Iran
+// is not an E-2 treaty country. An E-2 piece that leaves that out is how the
+// route gets sold to readers who cannot use it.
+describe('the E-2 topic', () => {
+  it('tells the writer that Iran is not a treaty country', () => {
+    const e2 = FA_TOPICS.find((t) => t.slug === 'usa-e2-treaty');
+    expect(e2).toBeDefined();
+    expect(e2!.angle).toMatch(/Iran is not an E-2 treaty country/);
+  });
+});
