@@ -4,7 +4,8 @@
 // (every visible text, link, image alt and the JSON-LD), English only, no
 // Persian text, the English instalment board (content/en/pricing-board), and the Persian v2
 // pricing page byte-identical to the branch point (golden rendered from
-// ae39eef; regenerate only on purpose with WRITE_GOLDEN=1).
+// ae39eef, regenerated 1 Jan 2027 for the Persian four-instalment guides;
+// regenerate only on purpose with WRITE_GOLDEN=1).
 // ============================================================================
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
