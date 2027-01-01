@@ -5,9 +5,10 @@ import { localeSwitchTarget } from '@/lib/fa/paths';
 const served = (...l: string[]) => (x: string) => ['en', 'fa', ...l].includes(x);
 
 describe('languageOptions', () => {
-  it('today (ru not served): only فارسی and English, in that order, current marked', () => {
+  it('today (ru served): فارسی, English, Русский on every page, current marked; ru without a twin goes home', () => {
     const o = languageOptions('/pricing', 'en');
-    expect(o.map((x) => x.label)).toEqual(['فارسی', 'English']);
+    expect(o.map((x) => x.label)).toEqual(['فارسی', 'English', 'Русский']);
+    expect(o.find((x) => x.locale === 'ru')?.href).toBe('/');
     expect(o.find((x) => x.current)?.locale).toBe('en');
   });
 
@@ -22,9 +23,9 @@ describe('languageOptions', () => {
     expect(languageOptions('/', 'en', served()).some((x) => x.locale === 'ru')).toBe(false);
   });
 
-  it('lists ru on the home once ru is served, and not on a page ru does not have', () => {
+  it('lists ru on the home once ru is served, and on a page ru does not have it links the ru home', () => {
     expect(languageOptions('/', 'en', served('ru')).map((x) => x.label)).toEqual(['فارسی', 'English', 'Русский']);
-    expect(languageOptions('/canada/start-up-visa', 'en', served('ru')).some((x) => x.locale === 'ru')).toBe(false);
+    expect(languageOptions('/canada/start-up-visa', 'en', served('ru')).find((x) => x.locale === 'ru')?.href).toBe('/');
   });
 
   it('from a ru page, English is the same slug', () => {

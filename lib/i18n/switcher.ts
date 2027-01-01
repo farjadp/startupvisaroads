@@ -7,8 +7,9 @@
 // en and fa keep the rule the header always had (localeSwitchTarget, and the
 // other site's home when a page has no twin), so /en and /fa still link where
 // they did. A new locale (ru, later ar, fr) appears only once it is served
-// (SITE_LOCALES) and this page is listed for it (NEW_LOCALE_PAGES): no link
-// ever points at a page that would 301 or 404.
+// (SITE_LOCALES), on every page: the page's twin when it is listed for it
+// (NEW_LOCALE_PAGES), otherwise that locale's home, so no link ever points at
+// a page that would 301 or 404.
 // ============================================================================
 import { localeSwitchTarget } from '@/lib/fa/paths';
 import { LOCALE_META, PLANNED_LOCALES, isSiteLocale, type KnownLocale } from './locales';
@@ -48,7 +49,9 @@ export function languageOptions(
       // From a new locale: the English original always exists (same slug); the Persian twin may not.
       else href = locale === 'en' ? (englishPageExists(path) || path === '/' ? path : '/') : localeSwitchTarget(path, 'fa') || '/';
     } else {
-      href = isServed(locale) && (path === '/' || pageState(locale, path) !== 'absent') ? path : null;
+      // Served locales show on every page (Farjad, 1 Jan 2027): the twin when it exists, else that locale's home.
+      if (!isServed(locale)) href = null;
+      else href = path === '/' || pageState(locale, path) !== 'absent' ? path : '/';
     }
     if (href === null) continue;
     out.push({ locale, href, label: meta.endonym, dir: meta.dir, current: locale === current });
