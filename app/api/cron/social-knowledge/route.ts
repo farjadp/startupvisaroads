@@ -10,6 +10,7 @@
 // that is @ashavidgroup; adding another is an entry in destinations.ts.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import prisma from '@/lib/prisma';
 import { authorisedCron } from '@/lib/cron-auth';
 import { DESTINATIONS } from '@/lib/social/destinations';
@@ -22,7 +23,7 @@ export const maxDuration = 300;
 /** How far back a topic still counts as "just said that". */
 const AVOID_DAYS = 21;
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('social-knowledge', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const q = req.nextUrl.searchParams;
@@ -93,4 +94,4 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({ ok: true, action: 'knowledge', requested: count, sent });
-}
+});

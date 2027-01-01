@@ -15,6 +15,7 @@
 // checked without spending a Telegram send.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import prisma from '@/lib/prisma';
 import { authorisedCron } from '@/lib/cron-auth';
 import { summarise, buildDigest, summariseSocial, DEFAULT_WINDOW_HOURS } from '@/lib/autopilot/digest';
@@ -47,7 +48,7 @@ async function sendTelegram(text: string): Promise<{ sent: boolean; error?: stri
   }
 }
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('autopilot-digest', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const q = req.nextUrl.searchParams;
@@ -106,4 +107,4 @@ export async function GET(req: NextRequest) {
   const delivery = await sendTelegram(message);
   if (!delivery.sent) console.error(`autopilot/digest: not delivered — ${delivery.error}`);
   return NextResponse.json({ ok: true, hours, lanes, social, delivered: delivery.sent, error: delivery.error });
-}
+});

@@ -14,11 +14,14 @@
 // with ?dryRun=1, so a look is always free.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import { authorisedCron } from '@/lib/cron-auth';
 import { backfillCovers, backfillInlinePhotos, type BackfillOptions } from '@/lib/covers';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
+
+const MAX_LIMIT = 50;
 
 /** covers (default) fills article covers; inline fills in-article photos. */
 function mode(req: NextRequest): 'covers' | 'inline' {
@@ -33,7 +36,9 @@ function options(req: NextRequest): BackfillOptions {
   const q = req.nextUrl.searchParams;
   const locale = q.get('locale');
   return {
-    limit: Number(q.get('limit') ?? 5),
+    // Each article costs an image call: anything above 50, below 1 or not a
+    // number is pulled back into range (default 5).
+    limit: Math.min(MAX_LIMIT, Math.max(1, Number(q.get('limit') ?? 5) || 5)),
     locale: locale === 'en' || locale === 'fa' ? locale : undefined,
     slug: q.get('slug') ?? undefined,
     force: q.get('force') === '1',
@@ -41,15 +46,15 @@ function options(req: NextRequest): BackfillOptions {
   };
 }
 
-export async function POST(req: NextRequest) {
+export const POST = withCronAlert('backfill-covers', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const result = await run(req, options(req));
   return NextResponse.json(result);
-}
+});
 
 /** Read-only: which articles would be done, and with what scene. */
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('backfill-covers', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const result = await run(req, { ...options(req), dryRun: true });
   return NextResponse.json(result);
-}
+});

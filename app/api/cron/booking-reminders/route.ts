@@ -7,6 +7,7 @@
 // Auth as the other cron routes: Bearer CRON_SECRET or an admin session.
 // ============================================================================
 import { NextRequest, NextResponse } from 'next/server';
+import { withCronAlert } from '@/lib/cron-guard';
 import { authorisedCron } from '@/lib/cron-auth';
 import prisma from '@/lib/prisma';
 import { SITE_URL } from '@/lib/seo';
@@ -17,7 +18,7 @@ import { sendDueReminders } from '@/lib/booking/reminders';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert('booking-reminders', async (req: NextRequest) => {
   if (!(await authorisedCron(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const result = await sendDueReminders({ store: prismaStore(prisma), send: guestSender(), env: process.env, siteUrl: SITE_URL });
@@ -26,4 +27,4 @@ export async function GET(req: NextRequest) {
     console.error('[booking] reminders failed:', errorCode(e));
     return NextResponse.json({ ok: false }, { status: 500 });
   }
-}
+});
