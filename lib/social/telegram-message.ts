@@ -108,3 +108,15 @@ export function shortMessage(a: PostableArticle): string {
   const idea = localiseDigits(plain(a.keyTakeaway || a.excerpt || a.title), a.locale);
   return `${clip(idea, SHORT_LIMIT)}\n\n${url}`;
 }
+
+/**
+ * A photo URL Telegram can fetch: site-relative paths (cover images such as
+ * "/fa/idea/demo.webp") get the site's origin; data: URLs and anything that is
+ * not http(s) are dropped, so the post goes out as text instead of failing.
+ */
+export function telegramPhotoUrl(src: string | null | undefined, origin: string): string | null {
+  const v = (src ?? '').trim();
+  if (!v) return null;
+  if (v.startsWith('/') && !v.startsWith('//')) return `${origin.replace(/\/$/, '')}${v}`;
+  return /^https?:\/\//i.test(v) ? v : null;
+}

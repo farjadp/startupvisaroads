@@ -13,7 +13,8 @@
 // ============================================================================
 import prisma from '@/lib/prisma';
 import { DESTINATIONS, configured, type Destination } from './destinations';
-import { articleMessage, shortMessage, insightMessage, type PostableArticle } from './telegram-message';
+import { articleMessage, shortMessage, insightMessage, telegramPhotoUrl, type PostableArticle } from './telegram-message';
+import { SITE_URL } from '@/lib/seo';
 
 export type SendKind = 'article' | 'short' | 'insight';
 export type SendResult = { status: 'posted' | 'failed' | 'skipped'; error?: string; remoteUrl?: string };
@@ -114,12 +115,13 @@ export async function sendToChannel(
         : shortMessage(article);
   if (!text.trim()) return record({ status: 'skipped', error: 'nothing to say' });
 
-  const result = await post(
-    creds.TELEGRAM_CHANNEL_BOT_TOKEN!,
-    creds.TELEGRAM_CHANNEL_ID!,
-    text,
-    kind === 'article' ? article.coverImage : (photoUrl ?? null),
-  );
+  const photo = telegramPhotoUrl(kind === 'article' ? article.coverImage : photoUrl, SITE_URL);
+  let result = await post(creds.TELEGRAM_CHANNEL_BOT_TOKEN!, creds.TELEGRAM_CHANNEL_ID!, text, photo);
+  // A picture Telegram cannot fetch must not cost the post: send the text alone.
+  if (result.status === 'failed' && photo) {
+    console.error(`social/telegram: ${d.id} ${kind} photo failed (${result.error}), sending text only`);
+    result = await post(creds.TELEGRAM_CHANNEL_BOT_TOKEN!, creds.TELEGRAM_CHANNEL_ID!, text, null);
+  }
   if (result.status === 'failed') console.error(`social/telegram: ${d.id} ${kind} failed — ${result.error}`);
   return record(result);
 }
