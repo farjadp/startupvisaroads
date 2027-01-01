@@ -3,8 +3,9 @@
 // The /fa/pricing instalment board and refund slips (website v2, spec 06
 // §5.1, §5.2, §6.2). Pure: reads the route guides' own sections and returns
 // them split for the board. No amount anywhere: the guides describe four
-// phases and three instalments tied to events, and that is all the board
-// shows. Prices stay on the admin-edited cards.
+// phases and four instalments tied to events (50/20/25/5 %, Farjad's new
+// cooperation model for the Persian site, 1 Jan 2027), and that is all the
+// board shows. Prices stay on the pricing cards.
 //
 // Parsing (throws on any mismatch, so a guide rewrite fails CI instead of
 // breaking the board quietly):
@@ -53,12 +54,12 @@ export type InstalmentRoute = {
   /** «#s‹n›» of the guide's «هزینه، اقساط …» section. */
   anchor: string;
   phases: Phase[];
-  /** Phase 2's gatekeeper: «تأییدیه‌ی پنل», «تأییدیه‌ی فسیلیتیتور». */
+  /** Phase 3's gatekeeper: «تأییدیه‌ی پنل», «تأییدیه‌ی فسیلیتیتور». */
   approvalLabel: string;
   term: string;
   /** Phase 1 deliverables, for the single-route strip. */
   deliverables: string[];
-  /** The guides' own caption: «چهار فاز، سه قسط، قرارداد دوازده‌ماهه». */
+  /** The guides' own caption: «چهار فاز، چهار قسط، قرارداد دوازده‌ماهه». */
   caption?: string;
   /** The section intro's second sentence, verbatim minus its colon: «هر قسط به یک اتفاق واقعی …». */
   rule?: string;
@@ -102,13 +103,13 @@ export function joinPhase(p: Phase): string {
   return `${p.name}${SPLIT}${p.text}${p.instalment ? ` ${p.instalment}` : ''}`;
 }
 
-/** Phase 2's approval: the steps lead's second label, or the tiles' «…، ‹approval›، …» sub. */
+/** Phase 3's approval: the steps lead's third label, or the tiles' «…، …، ‹approval›، …» sub. */
 function approvalOf(s: FaSection): string {
   const lead = s.lead;
-  if (lead?.type === 'steps' && lead.steps[1]) return lead.steps[1].label;
+  if (lead?.type === 'steps' && lead.steps[2]) return lead.steps[2].label;
   if (lead?.type === 'tiles') {
-    const sub = lead.tiles.find((t) => t.sub && t.sub.split('، ').length === 3)?.sub;
-    if (sub) return sub.split('، ')[1];
+    const sub = lead.tiles.find((t) => t.sub && t.sub.split('، ').length === 4)?.sub;
+    if (sub) return sub.split('، ')[2];
   }
   throw new Error('instalments: no approval label in the instalment section lead');
 }
@@ -145,7 +146,7 @@ export function parseRoute(key: RouteKey, group: string, page: FaPage): Instalme
     if (joinPhase(p) !== bullets.filter((b) => b.startsWith('فاز '))[i]) throw new Error(`instalments: ${page.path} phase ${i + 1} does not rebuild`);
   });
   const paid = phases.map((p) => Boolean(p.instalment));
-  if (paid.join() !== 'true,true,false,true') throw new Error(`instalments: ${page.path} instalments are not on phases 1, 2 and 4`);
+  if (paid.join() !== 'true,true,true,true') throw new Error(`instalments: ${page.path} has a phase without its instalment (expected four)`);
   const term = bullets.find((b) => b.startsWith('مدت قرارداد'));
   if (!term) throw new Error(`instalments: ${page.path} has no term bullet`);
 

@@ -16,6 +16,7 @@ import PricingPage from '@/components/pricing/PricingPage';
 import SrPricingPage from '@/components/silk-road/SrPricingPage';
 import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import { loadPricing } from '@/lib/pricing/store';
+import { withFaModels } from '@/lib/pricing/fa-models';
 import { resolveCopy, resolveGroups, showDraftsByDefault } from '@/lib/pricing/resolve';
 import { pricingJsonLd } from '@/lib/pricing/json-ld';
 import { PRICING_LOCALES, type PricingLocale } from '@/lib/pricing/types';
@@ -39,7 +40,8 @@ export default async function Pricing({ params }: Props) {
   if (!locale) notFound();
   setRequestLocale(locale);
 
-  const { doc } = await loadPricing();
+  // /fa carries the Persian-only cooperation model (lib/pricing/fa-models.ts); /en is the stored document as is.
+  const doc = withFaModels((await loadPricing()).doc, locale);
   const opts = { showDrafts: showDraftsByDefault() };
   const meta = metaFor('/pricing', locale);
   const title = typeof meta.title === 'object' && meta.title && 'absolute' in meta.title ? String(meta.title.absolute) : String(meta.title ?? '');
