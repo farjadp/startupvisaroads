@@ -21,6 +21,10 @@ describe('unprefixedTarget', () => {
     expect(unprefixedTarget('/en/blog/x')).toBeNull();
     expect(unprefixedTarget('/fa')).toBeNull();
     expect(unprefixedTarget('/fa/pnp/nova-scotia')).toBeNull();
+    // Russian is served since 31 Dec 2026: /ru was sent to /en/ru before.
+    expect(unprefixedTarget('/ru')).toBeNull();
+    expect(unprefixedTarget('/ru/europe/spain')).toBeNull();
+    expect(unprefixedTarget('/rules')).toBe('/en/rules');
   });
 
   it('does not mistake a path that merely starts with en or fa for a locale', () => {

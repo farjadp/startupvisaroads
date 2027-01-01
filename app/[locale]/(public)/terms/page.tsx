@@ -14,6 +14,7 @@ import { Scale, AlertOctagon, Gavel } from 'lucide-react';
 import type { Metadata } from 'next';
 
 import { metaFor } from '@/lib/pageMeta';
+import TermsPageRu, { generateMetadata as generateMetadataRu } from './page.ru';
 import { buildMetadata } from '@/lib/seo';
 import { siteV2For } from '@/lib/silk-road/site-v2';
 import { isPublishable } from '@/lib/silk-road/legal';
@@ -28,6 +29,7 @@ const LAST_UPDATED = 'December 17, 2026';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
+  if (locale === 'ru') return generateMetadataRu({ params });
   if (faLegal(locale)) return buildMetadata({ locale, path: termsFa.path, title: termsFa.title, description: termsFa.description });
   return metaFor('/terms', locale);
 }
@@ -64,6 +66,7 @@ function Clause({ n, id, title, critical = false, children }: { n: number; id: s
 
 export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (locale === 'ru') return TermsPageRu({ params });
   if (faLegal(locale)) return <SrLegalPage doc={termsFa} />;
 
   return (

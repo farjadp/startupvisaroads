@@ -8,7 +8,7 @@
 // ============================================================================
 'use client';
 
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { Link } from '@/navigation';
@@ -17,6 +17,7 @@ import { flagForLocale, sharedFlagForLocale } from '@/lib/fa/flags';
 import { trackNav } from '@/lib/analytics';
 import type { NavCopy } from '@/lib/nav';
 import { SrStatusTag } from './SrDestinationsPanel';
+import SrLanguageSwitcher from './SrLanguageSwitcher';
 
 type Props = {
   id: string;
@@ -24,14 +25,12 @@ type Props = {
   onClose: () => void;
   nav: NavCopy;
   pathname: string;
-  langHref: string;
   locale?: ShellLocale;
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langHref, locale = 'fa' }: Props) {
-  const otherLocale: ShellLocale = locale === 'fa' ? 'en' : 'fa';
+export default function SrMobileDrawer({ id, open, onClose, nav, pathname, locale = 'fa' }: Props) {
   const copy = shellCopy(locale);
   const all = copy.allDestinations;
   // Flag names are Persian («پرچم کانادا»); beside an English label the flag is decoration only.
@@ -183,7 +182,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
                       {nav.regions.map((r) => {
                         const rOpen = region === r.key;
                         const rId = `${subId}-${r.key}`;
-                        const flag = sharedFlagForLocale(r.links, locale);
+                        const flag = sharedFlagForLocale(r.links, locale === 'fa' ? 'fa' : 'en');
                         return (
                           <li key={r.key}>
                             <button
@@ -204,7 +203,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
                             </button>
                             <ul id={rId} hidden={!rOpen} className={`mb-2 ms-3 flex-col border-s border-white/15 ps-4 ${rOpen ? 'flex' : 'hidden'}`}>
                               {r.links.map((l) => {
-                                const own = !flag ? flagForLocale(l.href, locale) : null;
+                                const own = !flag ? flagForLocale(l.href, locale === 'fa' ? 'fa' : 'en') : null;
                                 return (
                                   <li key={l.href}>
                                     <Link
@@ -293,16 +292,7 @@ export default function SrMobileDrawer({ id, open, onClose, nav, pathname, langH
             </Link>
           )}
           <span className="flex items-center gap-4">
-            <Link
-              href={langHref}
-              locale={otherLocale}
-              hrefLang={otherLocale}
-              lang={otherLocale}
-              onClick={() => go(nav.ui.otherLanguage, langHref)}
-              className={`py-2 ${otherLocale === 'en' ? 'font-sans' : 'font-sr'} text-white/80 hover:text-sr-gold focus-visible:text-sr-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-gold`}
-            >
-              {nav.ui.otherLanguage}
-            </Link>
+            <SrLanguageSwitcher locale={locale} variant="drawer" onNavigate={go} />
             {nav.login && (
               <Link
                 href={nav.login.href}

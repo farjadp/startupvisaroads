@@ -24,7 +24,7 @@ const PILL = `inline-flex min-h-11 items-center rounded-full border border-white
 export default function SrGuideClosing({ closing, locale = 'fa' }: { closing: FaCta[]; locale?: GuideLocale }) {
   const c = guideCopy(locale).closing;
   const { newWindow } = guideCopy(locale);
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   return (
     <section aria-labelledby="closing-h" className="bg-sr-mulberry-deep px-5 py-16 text-sr-parchment md:px-8 md:py-[72px] lg:px-[5.5%]">
       <div className="mx-auto grid max-w-sr-programme grid-cols-1 items-start gap-10 lg:grid-cols-2">

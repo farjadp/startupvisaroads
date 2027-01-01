@@ -13,6 +13,7 @@ import { buildMetadata } from '@/lib/seo';
 import { faMeta, type FaPage } from '@/lib/fa/content';
 import FaPageLayout from '@/components/fa/FaPageLayout';
 import EnGuide from '@/components/guide/EnGuide';
+import SrGuideLayout from '@/components/silk-road/guide/SrGuideLayout';
 import ProvinceRail from '@/components/fa/pnp/ProvinceRail';
 import ProvinceCards from '@/components/fa/pnp/ProvinceCards';
 
@@ -26,10 +27,12 @@ const HUB = {
 export function pnpRoute(opts: {
   fa?: FaPage;
   en?: FaPage;
+  /** Russian (31 Dec 2026, wave 1): the English module translated (content/en/pnp-*.ru.ts). */
+  ru?: FaPage;
   /** Breadcrumb label for this province, per locale. */
-  name: { fa: string; en: string };
+  name: { fa: string; en: string; ru?: string };
 }) {
-  const pick = (locale: string) => (locale === 'fa' ? opts.fa : locale === 'en' ? opts.en : undefined);
+  const pick = (locale: string) => (locale === 'fa' ? opts.fa : locale === 'en' ? opts.en : locale === 'ru' ? opts.ru : undefined);
 
   async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
@@ -49,6 +52,8 @@ export function pnpRoute(opts: {
     const page = pick(locale);
     if (!page) notFound();
     setRequestLocale(locale);
+    // Russian: the English v2 guide template with Russian words; the /pnp hub has no Russian page, so the trail is the province alone.
+    if (locale === 'ru') return <SrGuideLayout page={page} trail={[{ name: opts.name.ru ?? page.title, path: page.path }]} locale="ru" />;
     const lang = locale as 'fa' | 'en';
     const trail = [HUB[lang], { name: opts.name[lang], path: page.path }];
     return lang === 'fa'

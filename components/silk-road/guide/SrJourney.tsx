@@ -55,7 +55,7 @@ export default function SrJourney({
   /** English (LTR): Latin digits, the rule drawn from the left, «Step n». */
   locale?: GuideLocale;
 }) {
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   const fa = (v: number | string) => guideNum(v, locale);
   const n = steps.length;
   const cards = n <= 4;

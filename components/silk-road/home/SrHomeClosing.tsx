@@ -23,6 +23,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, CalendarCheck, MessageCircle, Send } from 'lucide-react';
 import { homeClosing } from '@/content/fa/silk-road-home';
 import { closingEn } from '@/content/silk-road/home-en';
+import { closingEn as closingRu } from '@/content/silk-road/home-en.ru';
 import { trackNav } from '@/lib/analytics';
 import SrTrackedLink from '../SrTrackedLink';
 
@@ -34,10 +35,11 @@ const STOPS = [
   { cx: 190, cy: 62 },
 ];
 
-export default function SrHomeClosing({ locale = 'fa' }: { locale?: 'fa' | 'en' }) {
+export default function SrHomeClosing({ locale = 'fa' }: { locale?: 'fa' | 'en' | 'ru' }) {
   const reduced = useReducedMotion() === true;
-  const en = locale === 'en';
-  const c = en ? closingEn : homeClosing;
+  // ru: the English layout with Russian words (content/silk-road/home-en.ru.ts).
+  const en = locale !== 'fa';
+  const c = locale === 'ru' ? closingRu : en ? closingEn : homeClosing;
   const Arrow = en ? ArrowRight : ArrowLeft;
   const SecondaryIcon = en ? MessageCircle : Send;
   const t = (d = 0) => (reduced ? { duration: 0 } : { duration: 1.8, delay: d, ease: [0.22, 1, 0.36, 1] as const });
@@ -96,7 +98,7 @@ export default function SrHomeClosing({ locale = 'fa' }: { locale?: 'fa' | 'en' 
             href={c.primary.href}
             area="cta"
             label={c.primary.label}
-            {...(en ? { locale: 'en' as const } : {})}
+            {...(locale === 'en' ? { locale: 'en' as const } : {})}
             className={`group inline-flex min-h-[52px] items-center justify-center gap-3 rounded-full bg-sr-saffron px-7 py-3 text-[15px] font-black text-sr-mulberry-deep transition-colors duration-200 hover:bg-sr-saffron-soft ${focusRing}`}
           >
             <CalendarCheck aria-hidden="true" className="h-5 w-5" />

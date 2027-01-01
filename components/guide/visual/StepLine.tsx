@@ -21,7 +21,8 @@ const COLS: Record<number, string> = {
   6: 'md:grid-cols-6',
 };
 
-export default function StepLine({ steps, lang = 'en', caption }: { steps: LineStep[]; lang?: Lang; caption?: string }) {
+/** `stepWord`: the screen-reader word before each number for a language other than en/fa (ru: 'Шаг'). */
+export default function StepLine({ steps, lang = 'en', caption, stepWord }: { steps: LineStep[]; lang?: Lang; caption?: string; stepWord?: string }) {
   return (
     <figure className={text(lang)}>
       {caption && <figcaption className={`mb-4 text-[var(--ra-text)] ${eyebrow(lang)}`}>{caption}</figcaption>}
@@ -43,7 +44,7 @@ export default function StepLine({ steps, lang = 'en', caption }: { steps: LineS
                 {num(i + 1, lang)}
               </span>
               <div className="min-w-0 md:pe-2">
-                <span className="sr-only">{lang === 'fa' ? `مرحله‌ی ${num(i + 1, lang)}: ` : `Step ${i + 1}: `}</span>
+                <span className="sr-only">{lang === 'fa' ? `مرحله‌ی ${num(i + 1, lang)}: ` : `${stepWord ?? 'Step'} ${i + 1}: `}</span>
                 <p className={`text-lg leading-snug md:text-xl ${display(lang)}`}>{s.label}</p>
                 {(s.who || s.chip) && (
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 md:flex-col md:items-start">

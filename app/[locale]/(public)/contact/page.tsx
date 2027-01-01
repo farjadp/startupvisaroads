@@ -14,6 +14,7 @@ import { contact } from '@/content/fa/contact';
 import SrContactPage from '@/components/silk-road/contact/SrContactPage';
 import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrContactEn from '@/components/silk-road/company-en/SrContactEn';
+import SrContactEnRu from '@/components/silk-road/company-en/SrContactEn.ru';
 import { getMoments, getTeamWithPhotos } from '@/lib/team-photos';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -29,6 +30,7 @@ export default async function ContactPage({ params }: Props) {
   setRequestLocale(locale);
   if (locale !== 'fa') {
     // English v2 (template 22 in English): behind its own switch; off = the live ContactEn.
+    if (locale === 'ru') return <SrContactEnRu />;
     if (siteV2TemplateFor(locale, 'contact')) return <SrContactEn />;
     return <ContactEn />;
   }

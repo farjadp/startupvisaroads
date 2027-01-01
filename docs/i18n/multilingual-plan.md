@@ -246,10 +246,53 @@ A translated page ships `noindex`, out of the sitemap, with no hreflang to it, u
 
 | Lang | Review | Recorded |
 |---|---|---|
-| ru | not decided | — |
+| ru | **Model-only accepted** (fact lock + model review pass). Pages that pass both go live indexable: in the sitemap, hreflang to their real en/fa twins, state `indexed` in `lib/i18n/paths.ts`. Replaces the noindex-until-reviewed default for ru only. | Farjad, 31 Dec 2026: «شروع کن. همه ایندکس بشن» |
 | fr | not decided | — |
 | ar | not decided | — |
 
 ### 8.4 Wave-1 estimate (no run yet; needs an approved cap)
 
 Per language: ~10 core pages + 6 guides ≈ 25–30k English words ≈ 40k source tokens. Opus 5.5 ($4 / $20 per M) for translate + review + fixing about half: ≈ 200k input and 90k output tokens ≈ **$3 per language**, ×2 for retries and cached-prompt writes ≈ **$6**. Three languages ≈ **$10–20**. Proposed cap: **$25** for all three wave 1s. Glossary: built from `mobile/src/i18n/messages/{ar,fr}.ts`; Russian has no app catalogue yet, so the app catalogue (≈4,600 words, ≈ $1) comes first and becomes the ru glossary.
+
+### 8.5 Russian wave 1 (31 Dec 2026, branch `myca/ru-wave1`)
+
+Farjad's go, 31 Dec 2026: «شروع کن. همه ایندکس بشن». Cap $25 for all paid runs. Arabic later; Chinese and Hindi dropped; French after Russian.
+
+**App dropped.** Farjad (31 Dec): «چیکار به اپلیکیشن داری؟؟؟». No Russian app catalogue, no mobile change. The ru glossary (`content/i18n/glossary/ru.json`) is built from the site's own English text, with the app's ar/fr/zh catalogues read for meaning only.
+
+**Built (no paid run yet):**
+- `scripts/i18n/translate.ts` on `@anthropic-ai/sdk`, model `claude-opus-5-5`: one cached system prompt (style + glossary), live or Batch mode (`--batch submit|collect`), one repair call per failing file, a review pass that returns exact quote → fix pairs and applies only those, spend priced from real usage into `content/i18n/ledger/ru.json`; a call whose worst case would cross the cap is not sent. `--estimate` is offline and free.
+- `lib/i18n/translate/factlock.ts`: the translated file must have the same syntax tree as the source (only string literals and JSX text may differ); code strings (className, href, src, ids, paths) must not change; every number must survive both ways; acronyms, currency codes, URLs, e-mails and the glossary's locked names must survive. Unit-tested.
+- `scripts/i18n/manifest-ru.ts`: 50 source files (shell 6, core 23, guides 10, destinations data 11). Each becomes a `.ru.ts(x)` copy beside its source, so /en and /fa never change.
+- Fonts: Manrope (body) and Playfair Display (Cyrillic in the numeral stack), self-hosted, OFL, in `public/fonts/silk-road/`; `app/silk-road-cyrillic.css` scoped to `[lang=ru]`, not imported until launch.
+- Language switcher (Farjad, 31 Dec: header and footer, «بدون پرچم خوبه», no flags): `components/silk-road/SrLanguageSwitcher.tsx`. Only languages where the page exists, each in its own script (فارسی · English · Русский). Russian appears only once ru is served and the page is listed for it.
+
+**Guides in wave 1:** Spain; USA O-1A / EB-1A / NIW (no E-2); Alberta, Manitoba, BC PNP. **Netherlands held:** the fact-check of 31 Dec 2026 found two wrong rules (where the funds may sit; the main applicant may work as an employee with a TWV), stale figures from 1 Jan 2027 (means of support, the €423 fee, facilitator may file) and a clash with /pricing (the page calls "€20,000+" an agency lie while /pricing lists our NL fee at €20k per family). It is translated only after Farjad approves the English corrections. Canada Start-up Visa pages are never translated.
+
+**Estimate** (offline, `--estimate`): about $17 live or **about $9.4 with Batch** for all 50 files, translate + review + 15% repairs. By group (Batch): shell $0.7, core $2.7, guides $2.6, destinations data $3.4. Inside the $25 cap.
+
+**Blocker:** no Anthropic credentials on this Mac (no `ANTHROPIC_API_KEY`; an `ant` profile exists but holds no sign-in). Farjad runs `ant auth login` (install: `curl -fsSL https://platform.claude.com/install/ant.sh | sh`) or sets `ANTHROPIC_API_KEY` in his shell; the key never goes in a file.
+
+**Still to do after the run:** ru pages (each page's ru branch importing the `.ru` copies), `messages/ru.json`, ru in `SITE_LOCALES` and routing, `NEW_LOCALE_PAGES.ru` set to `indexed` for pages that pass, `V2_TEMPLATES_BY_LOCALE.ru`, ru in `NEXT_PUBLIC_SITE_V2_LOCALES`, the Cyrillic stylesheet imported, then seo-parity-guard and web-design-qa on the ru pages.
+
+**Gates on this branch so far:** seo-parity-guard PASS (no loss on /en or /fa; footer gains a language nav, header/drawer links gain `dir`). web-design-qa BLOCK at 768 (footer row crowded) fixed in `a3c26b1e`; header at 1024 with three languages fixed in `e49f353f`. Tests 2,627 pass, tsc clean, lockfile verified with npm 10.
+
+**Cost so far:** $0.
+
+### 8.6 Russian wave 1 done without the API (31 Dec 2026, PR #174)
+
+Farjad, 31 Dec 2026: "Agents here, no API". The blocker in 8.5 is gone: no key, no paid run. **Spend: $0.** The API script stays for later languages.
+
+**How it was translated.** Agents in this session wrote the Russian slot by slot (`.i18n-out/slots/ru/*.tr*.json`, not committed); `scripts/i18n/slots.ts apply` writes each `.ru` copy by code, so only string literals and JSX text change. A second agent read every file as reviewer; its list was applied. `npx tsx scripts/i18n/translate.ts --locale ru --verify-only` runs the fact lock with no key: **37 files, 0 failing.** Manifest fields: `renames` (import paths), `replace` (source edits before slotting; never add string literals there, it shifts slots), `post` (edits on the output for strings the slots do not reach; the lock still checks them). Four manifest entries were dropped: two files hold class strings only, `SrDestinationsPageEn` was replaced by a hand-written `SrDestinationsPageRu`, and `PriceCard` belongs to the held /pricing.
+
+**Live on merge (indexed, model-only review per 8.3):** `/ru`, `/ru/destinations`, `/ru/contact`, `/ru/book-meeting`, `/ru/about`, `/ru/faq`, `/ru/mentorship`, `/ru/services`, `/ru/privacy`, `/ru/terms`, `/ru/europe/spain`, `/ru/usa/o-1a-eb-1a-niw`, `/ru/pnp/alberta`, `/ru/pnp/manitoba`, `/ru/pnp/bc` (15). Each is self-canonical, `lang=ru`, in the sitemap with hreflang to its real en/fa twins and x-default. Everything else under `/ru` (and `/ru/admin`) 301s to its `/en` page. Cyrillic faces load on `/ru` only (`public/fonts/silk-road/cyrillic.v1.css`). Production needs `NEXT_PUBLIC_SITE_V2_LOCALES=en,ru` (set in the Dockerfile ARG).
+
+**Held:**
+- `/ru/pricing`: the admin-edited pricing document has English and Persian fields only. Options: add `ru` fields to the admin editor, or keep /ru linking to /en/pricing.
+- Netherlands: as in 8.5, waits for Farjad's word on the English corrections.
+
+**Gates:** tsc clean; vitest 236 files / 2,630 tests pass. seo-parity-guard (localhost, origin/main vs branch, 40 en/fa pages): **no loss**; additions only (ru hreflang on twin pages, ru in WebSite JSON-LD `inLanguage`, the language links). web-design-qa on the 15 pages at 375/768/1280/1536: first verdict BLOCK (system-font fallback for Cyrillic in the banner, faq, privacy and terms; those three pages missing the v2 frame; privacy headline overflow; leftover English labels); all fixed in `a64aa01c` and re-checked on a fresh build.
+
+**For the lawyer:** privacy and terms (ru) say the English version governs; the Persian pages say the more protective version applies. One rule for all languages is needed.
+
+**Owner review (copy carried over from English, not changed):** contact says a 45-minute session, booking says 60; booking rules contain a line on legal action and the parent-company line. Consultations are in English, said on /ru/contact and /ru/book-meeting.

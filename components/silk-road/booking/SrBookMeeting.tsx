@@ -19,7 +19,9 @@ import { breadcrumbJsonLd } from '@/lib/fa/content';
 import { MAIN_CONTACT } from '@/content/contact';
 import { bookingLabels as FA_LABELS } from '@/content/fa/silk-road-labels';
 import { ctaBand } from '@/content/fa/silk-road';
-import { shellCopy } from '@/content/silk-road/shell';
+import { shellCopy } from '@/lib/i18n/ru/shell';
+import * as RU_BOOKING_WORDS from '@/content/en/booking.ru';
+import * as RU_OPTIONS from '@/content/en/booking-options.ru';
 import { bookingLabels as EN_LABELS, flow as enFlow, meetApps as enMeetApps, momentsForEn } from '@/content/en/booking';
 import * as EN_OPTIONS from '@/content/en/booking-options';
 import { SR_LTR_LEADING } from '../ltr-leading';
@@ -57,16 +59,18 @@ export default function SrBookMeeting({
   description: string;
   image: string;
   photos?: Moment[];
-  locale?: 'fa' | 'en';
+  locale?: 'fa' | 'en' | 'ru';
   /** Team for «who attends» under the chosen time. */
   crew?: Attendee[];
 }) {
-  const en = locale === 'en';
-  const photos = en ? momentsForEn(allPhotos) : allPhotos;
-  const L = en ? EN_LABELS : FA_LABELS;
-  const flow = en ? enFlow : faFlow;
-  const { B2B_STAGE_OPTIONS, B2B_TOPIC_OPTIONS, HORIZON_OPTIONS, QUIZ_TITLES, ROUTE_OPTIONS, STAGE_OPTIONS } = en ? EN_OPTIONS : FA_OPTIONS;
-  const foot = en ? shellCopy('en').ctaBand.primary : ctaBand.primary;
+  // ru (31 Dec 2026): the English flow and layout with the words of content/en/booking.ru.ts.
+  const ru = locale === 'ru';
+  const en = locale !== 'fa';
+  const photos = ru ? RU_BOOKING_WORDS.momentsForEn(allPhotos) : en ? momentsForEn(allPhotos) : allPhotos;
+  const L = ru ? RU_BOOKING_WORDS.bookingLabels : en ? EN_LABELS : FA_LABELS;
+  const flow = ru ? RU_BOOKING_WORDS.flow : en ? enFlow : faFlow;
+  const { B2B_STAGE_OPTIONS, B2B_TOPIC_OPTIONS, HORIZON_OPTIONS, QUIZ_TITLES, ROUTE_OPTIONS, STAGE_OPTIONS } = ru ? RU_OPTIONS : en ? EN_OPTIONS : FA_OPTIONS;
+  const foot = en ? shellCopy(locale).ctaBand.primary : ctaBand.primary;
   // The aside always shows the booking photo Farjad chose; the moments go to the strip below.
   const asidePhoto = BOOKING_PHOTO;
   const strip = photos.filter((p) => p.url !== BOOKING_PHOTO.url);
@@ -79,7 +83,7 @@ export default function SrBookMeeting({
       url,
       name: title,
       description,
-      inLanguage: en ? 'en' : 'fa-IR',
+      inLanguage: ru ? 'ru' : en ? 'en' : 'fa-IR',
       primaryImageOfPage: { '@type': 'ImageObject', url: image },
     },
     en
@@ -87,7 +91,7 @@ export default function SrBookMeeting({
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: L.crumbHome, item: `${SITE_URL}/en` },
+            { '@type': 'ListItem', position: 1, name: L.crumbHome, item: `${SITE_URL}/${locale}` },
             { '@type': 'ListItem', position: 2, name: L.crumb, item: url },
           ],
         }
@@ -103,7 +107,7 @@ export default function SrBookMeeting({
       options={{ route: ROUTE_OPTIONS, stage: STAGE_OPTIONS, horizon: HORIZON_OPTIONS, horizonTitle: QUIZ_TITLES.horizon, b2bStage: B2B_STAGE_OPTIONS, b2bTopic: B2B_TOPIC_OPTIONS }}
       businessZone={readRules().zone}
       retentionMonths={retentionMonths()}
-      privacyHref={en ? '/en/privacy' : '/fa/privacy'}
+      privacyHref={ru ? '/ru/privacy' : en ? '/en/privacy' : '/fa/privacy'}
       telegramUrl={MAIN_CONTACT.telegram}
       fallback={unavailable}
       create={createBookingAction}
@@ -127,7 +131,7 @@ export default function SrBookMeeting({
           </a>
         </p>
       </noscript>
-      {en ? <BookingCopyProvider locale="en">{ownBooking}</BookingCopyProvider> : ownBooking}
+      {en ? <BookingCopyProvider locale="en" ru={ru}>{ownBooking}</BookingCopyProvider> : ownBooking}
     </>
   ) : (
     unavailable
@@ -167,7 +171,7 @@ export default function SrBookMeeting({
       {/* The sample «after booking» pass; once the real one is on screen (own booking done or managed) it hides. */}
       <div className="[html[data-own-booking=done]_&]:hidden">
         {en ? (
-          <SrAfterBookingTicket sub={L.ticketSub} title={L.ticketTitle} meta={L.ticketMeta} notice={L.ticketNotice} stub={L.ticketStub} newWindow={L.newWindow} meetApps={enMeetApps} latinRuns={false} />
+          <SrAfterBookingTicket sub={L.ticketSub} title={L.ticketTitle} meta={L.ticketMeta} notice={L.ticketNotice} stub={L.ticketStub} newWindow={L.newWindow} meetApps={ru ? RU_BOOKING_WORDS.meetApps : enMeetApps} latinRuns={false} />
         ) : (
           <SrAfterBookingTicket sub={L.ticketSub} title={L.ticketTitle} meta={L.ticketMeta} notice={L.ticketNotice} stub={L.ticketStub} />
         )}
@@ -186,7 +190,7 @@ export default function SrBookMeeting({
         reminders={L.reminders}
         checklistTitle={L.checklistTitle}
         checklist={L.checklist}
-        {...(en ? { lang: 'en' as const } : {})}
+        {...(en ? { lang: ru ? ('ru' as const) : ('en' as const) } : {})}
       />
 
       <SrMomentsStrip heading={L.momentsTitle} lead={L.momentsLead} photos={strip} />

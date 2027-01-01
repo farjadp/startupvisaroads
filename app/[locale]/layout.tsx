@@ -61,12 +61,18 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const isRtl = locale === 'fa';
+  // Russian (31 Dec 2026): the fallback for a page without its own; every wave-1 page sets its own.
+  const ru = locale === 'ru';
   const title = isRtl
     ? 'راه‌های ویزای استارتاپ | مهاجرت کارآفرینی و استارتاپ ویزا'
-    : 'VisaRoads | Startup Visa & Global Mobility Mentorship';
+    : ru
+      ? 'VisaRoads | Менторство по стартап-визам и международной мобильности'
+      : 'VisaRoads | Startup Visa & Global Mobility Mentorship';
   const description = isRtl
     ? 'مشاوره و آماده‌سازی برای ویزای استارتاپ کانادا، PNP، EB-1/EB-2 NIW/EB-5 آمریکا و برنامه‌های کارآفرینی اروپا و استرالیا.'
-    : 'Mentorship and startup readiness for the Canada Startup Visa, Provincial Nominee Programs, US EB-1/EB-2 NIW/EB-5, and European & Australian entrepreneur pathways.';
+    : ru
+      ? 'Менторство и подготовка основателей к стартап-визам и предпринимательским маршрутам: провинциальные программы Канады, США, Европа.'
+      : 'Mentorship and startup readiness for the Canada Startup Visa, Provincial Nominee Programs, US EB-1/EB-2 NIW/EB-5, and European & Australian entrepreneur pathways.';
 
   return {
     metadataBase: new URL(SITE_URL),

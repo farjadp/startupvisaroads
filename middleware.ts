@@ -8,9 +8,12 @@ import { enToFaTarget, isGoneArticle, retiredArticleTarget, unprefixedTarget } f
 
 const intlMiddleware = createMiddleware(routing);
 
-// Built from the served locales (lib/i18n/locales.ts): today exactly (en|fa).
-const ADMIN_PATH = new RegExp(`^/(${SITE_LOCALE_PATTERN})/admin(/|$)`);
-const LOGIN_PATH = new RegExp(`^/(${SITE_LOCALE_PATTERN})/admin/login(/|$)`);
+// Admin lives under /en and /fa only. A new locale's /xx/admin is not an
+// admin route: localeRedirectTarget sends it to /en/admin (31 Dec 2026).
+const ADMIN_LOCALE_PATTERN = 'en|fa';
+const ADMIN_PATH = new RegExp(`^/(${ADMIN_LOCALE_PATTERN})/admin(/|$)`);
+const LOGIN_PATH = new RegExp(`^/(${ADMIN_LOCALE_PATTERN})/admin/login(/|$)`);
+// Built from the served locales (lib/i18n/locales.ts): (en|fa|ru) since 31 Dec 2026.
 const LOCALE_PREFIX = new RegExp(`^/(${SITE_LOCALE_PATTERN})`);
 
 const CANONICAL_HOST = 'visaroads.com';

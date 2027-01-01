@@ -49,8 +49,12 @@ export type KnownLocale = keyof typeof LOCALE_META;
  */
 export const PLANNED_LOCALES = ['ar', 'ru', 'fr'] as const satisfies readonly KnownLocale[];
 
-/** The locales the site serves today, in menu order. */
-export const SITE_LOCALES = ['en', 'fa'] as const;
+/**
+ * The locales the site serves today, in menu order. Russian since 31 Dec 2026
+ * (wave 1 only: lib/i18n/paths.ts NEW_LOCALE_PAGES.ru; every other /ru path
+ * 301s to its English original).
+ */
+export const SITE_LOCALES = ['en', 'fa', 'ru'] as const;
 export type SiteLocale = (typeof SITE_LOCALES)[number];
 
 export const DEFAULT_SITE_LOCALE: SiteLocale = 'en';
@@ -76,5 +80,5 @@ export function scriptOf(locale: string): Script {
   return localeMeta(locale).script;
 }
 
-/** `(en|fa)`, for path regexes: only the served locales. */
+/** `(en|fa|ru)`, for path regexes: only the served locales. */
 export const SITE_LOCALE_PATTERN = SITE_LOCALES.join('|');

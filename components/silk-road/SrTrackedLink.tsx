@@ -25,7 +25,7 @@ export default function SrTrackedLink({
   className?: string;
   children: React.ReactNode;
   /** Analytics locale; the Persian site by default. */
-  locale?: 'en' | 'fa';
+  locale?: 'en' | 'fa' | 'ru';
 }) {
   // next-intl's Link adds the locale; never let a caller's /fa or /en double it.
   const path = localeless(href);

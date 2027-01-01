@@ -1,0 +1,356 @@
+{
+  "locale": "ru",
+  "updated": "2026-12-31",
+  "source": "Terms taken from the site's English pages (wave-1 sources) and checked against the app's fr/ar/zh catalogues for meaning. The app has no Russian catalogue; this file is the reference for any later one.",
+  "style": [
+    "Address the reader formally with «вы» (lower case in running text). Neutral standard Russian for readers in Russia, Kazakhstan, Belarus, Ukraine, Uzbekistan, Kyrgyzstan, Georgia, Armenia and the Russian-speaking diaspora. No Russia-specific idioms, no assumption that the reader lives in Russia.",
+    "Plain, calm, precise. Short sentences. No sales tone, no exclamation marks, no promises of an outcome.",
+    "Quotation marks «ёлочки»; nested „лапки“. Em dash with spaces ( — ). Use «ё» where it is standard (ещё, всё, её).",
+    "Numbers, amounts, dates and years exactly as in the source digits; do not convert currencies, do not round. Thousands may be written with a space (21 200) but every digit group must stay. Currency codes stay Latin (EUR, CAD, USD).",
+    "Programme names, authorities, forms and official titles stay in the original Latin script, optionally followed by a short Russian gloss the first time: «Innovator Founder visa (виза для основателей-инноваторов)».",
+    "Brand: VisaRoads, one word, never translated or transliterated. Legal line: «VisaRoads Inc. is an Ashavid company» keeps its Latin names (Ashavid, VisaRoads Inc.).",
+    "Consultation and booking text must say plainly that sessions are in English («Консультации проводятся на английском языке»).",
+    "Refund wording keeps its legal scope exactly: money back only if the evaluating body's approval is not obtained within the stated period; never on a residence refusal or the client's own documents. Do not widen or narrow it.",
+    "Legal pages (privacy, terms) carry the line that the English version governs; mark it for the lawyer.",
+    "Never add facts, examples, figures, sources or links that are not in the source. Never drop a caveat or a source line.",
+    "Acronyms and codes stay in Latin script (IRCC, CAD, EB-1A). Only the forms in `equivalents` may replace one: EU → ЕС, UK → Великобритания, US/USA → США, PR → ПМЖ, UAE → ОАЭ, AI → ИИ.",
+    "Numbers in Russian form: thousands separated by a non-breaking space (21 200), decimal comma (2 408,79); every digit group of the source must stay, and no new digits may appear. Dates: «30 июня 2026 г.».",
+    "Place names in Russian (Испания, Альберта, Британская Колумбия, Манитоба, Нидерланды); people's names stay in Latin script.",
+    "All-caps English words in headings (CONTACT., NOT, MERIT) are ordinary words, not acronyms: translate them, in capitals if the design uses capitals. The checker knows them as `notAcronyms`."
+  ],
+  "keep": [
+    "VisaRoads",
+    "VisaRoads Inc.",
+    "Ashavid",
+    "Ashavid Inc.",
+    "Silk Road",
+    "Start-up Visa",
+    "Startup Visa",
+    "Express Entry",
+    "Provincial Nominee Program",
+    "PNP",
+    "Entrepreneur Stream",
+    "Entrepreneur Immigration",
+    "AAIP",
+    "Alberta Advantage Immigration Program",
+    "Foreign Graduate Entrepreneur Stream",
+    "Rural Entrepreneur Stream",
+    "Farm Stream",
+    "MPNP",
+    "Manitoba Provincial Nominee Program",
+    "Business Investor Stream",
+    "Entrepreneur Pathway",
+    "Farm Investor Pathway",
+    "BC PNP",
+    "BC Provincial Nominee Program",
+    "Entrepreneur Immigration – Base Category",
+    "Entrepreneur Immigration – Regional Pilot",
+    "IRCC",
+    "CBSA",
+    "USCIS",
+    "O-1A",
+    "EB-1A",
+    "EB-2",
+    "NIW",
+    "National Interest Waiver",
+    "I-129",
+    "I-140",
+    "I-485",
+    "I-907",
+    "UGE",
+    "Unidad de Grandes Empresas",
+    "ENISA",
+    "Ley de Startups",
+    "Ley 14/2013",
+    "Ley 28/2022",
+    "NIE",
+    "TIE",
+    "IND",
+    "RVO",
+    "KvK",
+    "Google Meet",
+    "Telegram",
+    "WhatsApp",
+    "App Store",
+    "Google Play",
+    "CAD",
+    "USD",
+    "EUR",
+    "GBP",
+    "CLB",
+    "IELTS",
+    "CELPIP",
+    "TEF",
+    "TCF",
+    "RCIC",
+    "CICC"
+  ],
+  "terms": [
+    {
+      "en": "startup visa",
+      "ru": "стартап-виза"
+    },
+    {
+      "en": "entrepreneur stream",
+      "ru": "предпринимательский поток"
+    },
+    {
+      "en": "provincial nominee program",
+      "ru": "провинциальная программа (PNP)"
+    },
+    {
+      "en": "route",
+      "ru": "маршрут"
+    },
+    {
+      "en": "road",
+      "ru": "путь"
+    },
+    {
+      "en": "guide",
+      "ru": "путеводитель"
+    },
+    {
+      "en": "founder",
+      "ru": "основатель"
+    },
+    {
+      "en": "co-founder",
+      "ru": "сооснователь"
+    },
+    {
+      "en": "mentor / mentorship",
+      "ru": "ментор / менторство"
+    },
+    {
+      "en": "consultation",
+      "ru": "консультация"
+    },
+    {
+      "en": "book a meeting / book a call",
+      "ru": "записаться на встречу / на звонок"
+    },
+    {
+      "en": "business plan",
+      "ru": "бизнес-план"
+    },
+    {
+      "en": "financial model",
+      "ru": "финансовая модель"
+    },
+    {
+      "en": "pitch deck",
+      "ru": "питч-дек"
+    },
+    {
+      "en": "facilitator (NL)",
+      "ru": "фасилитатор"
+    },
+    {
+      "en": "endorsement / endorsing body",
+      "ru": "поддержка / организация, выдающая поддержку"
+    },
+    {
+      "en": "designated organization",
+      "ru": "уполномоченная организация"
+    },
+    {
+      "en": "work permit",
+      "ru": "разрешение на работу"
+    },
+    {
+      "en": "residence permit",
+      "ru": "вид на жительство (ВНЖ)"
+    },
+    {
+      "en": "permanent residence (PR)",
+      "ru": "постоянное проживание (ПМЖ)"
+    },
+    {
+      "en": "citizenship",
+      "ru": "гражданство"
+    },
+    {
+      "en": "nomination",
+      "ru": "номинация"
+    },
+    {
+      "en": "expression of interest (EOI)",
+      "ru": "заявление о заинтересованности (EOI)"
+    },
+    {
+      "en": "invitation to apply (ITA)",
+      "ru": "приглашение подать заявку (ITA)"
+    },
+    {
+      "en": "draw",
+      "ru": "отбор"
+    },
+    {
+      "en": "net worth",
+      "ru": "чистые активы"
+    },
+    {
+      "en": "settlement funds / proof of funds",
+      "ru": "подтверждение средств"
+    },
+    {
+      "en": "investment",
+      "ru": "инвестиции"
+    },
+    {
+      "en": "performance agreement",
+      "ru": "соглашение о результатах (performance agreement)"
+    },
+    {
+      "en": "exploratory visit",
+      "ru": "ознакомительная поездка"
+    },
+    {
+      "en": "fee",
+      "ru": "сбор"
+    },
+    {
+      "en": "processing time",
+      "ru": "срок рассмотрения"
+    },
+    {
+      "en": "official source",
+      "ru": "официальный источник"
+    },
+    {
+      "en": "checked / verified on",
+      "ru": "проверено"
+    },
+    {
+      "en": "readiness",
+      "ru": "готовность"
+    },
+    {
+      "en": "refund",
+      "ru": "возврат средств"
+    },
+    {
+      "en": "pricing",
+      "ru": "цены"
+    },
+    {
+      "en": "paused (programme)",
+      "ru": "приостановлен(а)"
+    },
+    {
+      "en": "we are not immigration lawyers",
+      "ru": "мы не иммиграционные юристы"
+    },
+    {
+      "en": "licensed immigration consultant (RCIC)",
+      "ru": "лицензированный иммиграционный консультант (RCIC)"
+    },
+    {
+      "en": "extraordinary ability",
+      "ru": "выдающиеся способности"
+    },
+    {
+      "en": "self-petition",
+      "ru": "самопетиция"
+    },
+    {
+      "en": "highly qualified professional",
+      "ru": "высококвалифицированный специалист"
+    },
+    {
+      "en": "innovative entrepreneur (Spain)",
+      "ru": "инновационный предприниматель"
+    }
+  ],
+  "equivalents": {
+    "EU": [
+      "ЕС",
+      "Евросоюз"
+    ],
+    "UK": [
+      "Великобритани",
+      "Соединённого Королевства"
+    ],
+    "US": [
+      "США"
+    ],
+    "USA": [
+      "США"
+    ],
+    "PR": [
+      "ПМЖ"
+    ],
+    "FAQ": [
+      "вопрос",
+      "Вопрос"
+    ],
+    "AI": [
+      "ИИ"
+    ],
+    "ID": [
+      "удостоверени"
+    ],
+    "UAE": [
+      "ОАЭ"
+    ],
+    "OK": [
+      "ОК"
+    ],
+    "EN": [
+      "англ"
+    ],
+    "FA": [
+      "перс"
+    ]
+  },
+  "notAcronyms": [
+    "A",
+    "AND",
+    "ARCHITECTURE",
+    "ARE",
+    "BORDERS",
+    "BUILDING",
+    "BUSINESS",
+    "BY",
+    "CONTACT",
+    "ENGAGEMENT",
+    "FOR",
+    "FREE",
+    "GUESSING",
+    "HOW",
+    "IN",
+    "MAKE",
+    "MASTHEAD",
+    "MERIT",
+    "MORE",
+    "NEW",
+    "NOT",
+    "NOW",
+    "OF",
+    "ON",
+    "OVER",
+    "PEOPLE",
+    "POLICY",
+    "PRIVACY",
+    "READ",
+    "READING",
+    "RECOMMENDED",
+    "ROAD",
+    "ROADS",
+    "ROUTE",
+    "ROUTES",
+    "SERVICE",
+    "START",
+    "STOP",
+    "TERMS",
+    "THE",
+    "TO",
+    "WE",
+    "WHAT",
+    "WHO",
+    "WHY",
+    "WITH",
+    "YOUR"
+  ]
+}

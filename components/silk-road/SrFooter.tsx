@@ -26,15 +26,17 @@ import { getTranslations } from 'next-intl/server';
 import { ConsentSettingsButton } from '@/components/consent/SrConsentBanner';
 import { ArrowUpLeft, ArrowUpRight, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Play, Send, Twitter, Youtube } from 'lucide-react';
 import { CONTACT } from '@/content/fa/home';
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import { MAIN_CONTACT } from '@/content/contact';
 import { APP_STORE_LINKS } from '@/lib/app-links';
 import { footerColumns } from '@/lib/nav';
+import { footerColumnsRu } from '@/lib/i18n/ru/shell';
 import { IDEA_LINK, SERVICES_LINK, TOOLS_LINK, withIdeaLink, withServicesLink, withToolsLink, withoutFooterHidden } from '@/lib/silk-road/nav';
 import { toPersianDigits } from '@/lib/fa/format';
 import { Link } from '@/navigation';
 import FooterLink from '@/components/nav/FooterLink';
 import AppleMark from '@/components/AppleMark';
+import SrLanguageSwitcher from './SrLanguageSwitcher';
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sr-gold';
 const quietLink = `transition-colors duration-150 hover:text-sr-gold ${focusRing}`;
@@ -60,7 +62,9 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
           .map((g) => ({ ...g, links: withoutFooterHidden(withIdeaLink(withToolsLink(withServicesLink(g.links, SERVICES_LINK), TOOLS_LINK), IDEA_LINK)) }))
           .filter((g) => g.links.length > 0),
       }))
-    : footerColumns('en');
+    : locale === 'ru'
+      ? footerColumnsRu()
+      : footerColumns('en');
   const year = fa ? toPersianDigits(new Date().getFullYear()) : String(new Date().getFullYear());
   const OutArrow = fa ? ArrowUpLeft : ArrowUpRight;
 
@@ -240,7 +244,7 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
           </div>
           <p className="max-w-4xl text-xs leading-6 text-white/65">{ui.footerDisclaimer}</p>
 
-          <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/65 md:flex-row md:items-center md:justify-between">
+          <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/65 lg:flex-row lg:items-center lg:justify-between">
             <p className="leading-6">
               <span className="text-white/85">
                 © {year} <bdi dir="ltr">VisaRoads Inc.</bdi>
@@ -248,7 +252,8 @@ export default async function SrFooter({ locale = 'fa' }: { locale?: ShellLocale
               <span aria-hidden="true" className="mx-2 text-white/35">·</span>
               {ownership(ui.footerOwnership)}
             </p>
-            <nav aria-label={ui.footerLegalLabel} className="flex items-center gap-6">
+            <SrLanguageSwitcher locale={locale} variant="footer" />
+            <nav aria-label={ui.footerLegalLabel} className={`flex items-center ${locale === 'ru' ? 'flex-wrap gap-x-6 gap-y-0' : 'gap-6'}`}>
               <Link href="/privacy" className={`inline-flex min-h-11 items-center whitespace-nowrap hover:text-white ${quietLink}`}>
                 {t('privacy')}
               </Link>

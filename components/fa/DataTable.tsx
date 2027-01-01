@@ -12,7 +12,7 @@ import React from 'react';
 import type { FaTable } from '@/lib/fa/content';
 
 /** `lang="en"`: the uncaptioned table's region is labelled in English (the English v2 guide). */
-export default function DataTable({ table, lang = 'fa' }: { table: FaTable; lang?: 'fa' | 'en' }) {
+export default function DataTable({ table, lang = 'fa' }: { table: FaTable; lang?: 'fa' | 'en' | 'ru' }) {
   const cols = table.head.length;
   return (
     <figure className="my-2 max-w-none">
@@ -26,7 +26,7 @@ export default function DataTable({ table, lang = 'fa' }: { table: FaTable; lang
       <div
         tabIndex={0}
         role="region"
-        aria-label={table.caption ?? (lang === 'en' ? 'Table' : 'جدول')}
+        aria-label={table.caption ?? (lang === 'ru' ? 'Таблица' : lang === 'en' ? 'Table' : 'جدول')}
         className="overflow-x-auto rounded-2xl border border-[#1a1a1a]/15 bg-white [scrollbar-width:thin] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rp,#1a1a1a)]"
       >
         <table className="w-full min-w-[32rem] border-collapse text-base leading-[1.7]">

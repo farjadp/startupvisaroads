@@ -3,9 +3,10 @@ import { LOCALE_META, PLANNED_LOCALES, SITE_LOCALES, SITE_LOCALE_PATTERN, isKnow
 import { LOCALES, ogLocale, schemaLanguage } from '../../seo';
 
 describe('locale registry', () => {
-  it('serves only English and Persian until a language launches', () => {
-    expect([...SITE_LOCALES]).toEqual(['en', 'fa']);
-    expect([...LOCALES]).toEqual(['en', 'fa']);
+  it('serves English, Persian and, since 31 Dec 2026, Russian', () => {
+    expect([...SITE_LOCALES]).toEqual(['en', 'fa', 'ru']);
+    expect([...LOCALES]).toEqual(['en', 'fa', 'ru']);
+    expect(isSiteLocale('ru')).toBe(true);
     expect(isSiteLocale('ar')).toBe(false);
   });
 
@@ -28,11 +29,12 @@ describe('locale registry', () => {
     expect(scriptOf('en')).toBe('latin');
   });
 
-  it('registers ar, ru and fr without serving them; Chinese is dropped (31 Dec 2026)', () => {
+  it('registers ar, ru and fr; only ru is served; Chinese is dropped (31 Dec 2026)', () => {
     expect([...PLANNED_LOCALES]).toEqual(['ar', 'ru', 'fr']);
-    for (const l of PLANNED_LOCALES) expect(isSiteLocale(l)).toBe(false);
+    expect(isSiteLocale('ar')).toBe(false);
+    expect(isSiteLocale('fr')).toBe(false);
     expect(isKnownLocale('zh')).toBe(false);
-    expect(SITE_LOCALE_PATTERN).toBe('en|fa');
+    expect(SITE_LOCALE_PATTERN).toBe('en|fa|ru');
   });
 
   it('uses the URL segment as its key', () => {

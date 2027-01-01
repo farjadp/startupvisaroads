@@ -17,12 +17,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, usePathname } from '@/navigation';
-import { localeSwitchTarget } from '@/lib/fa/paths';
 import { NAV } from '@/lib/nav';
+import { NAV_RU } from '@/lib/i18n/ru/shell';
 import { trackNav } from '@/lib/analytics';
-import { shellCopy, type ShellLocale } from '@/content/silk-road/shell';
+import { shellCopy, type ShellLocale } from '@/lib/i18n/ru/shell';
 import SrDestinationsPanel from './SrDestinationsPanel';
 import SrMobileDrawer from './SrMobileDrawer';
+import SrLanguageSwitcher from './SrLanguageSwitcher';
 import { v2Nav } from '@/lib/silk-road/nav';
 
 const HOVER_CLOSE_MS = 160;
@@ -38,9 +39,8 @@ export default function SrHeader({
 }) {
   // Persian: v2 adds /services and «ابزارها» (lib/silk-road/nav.ts); NAV.fa stays as the old header reads it.
   // English: NAV.en exactly as the live English header has it, so no link is lost or added.
-  const nav = useMemo(() => (locale === 'fa' ? v2Nav(NAV.fa) : NAV.en), [locale]);
+  const nav = useMemo(() => (locale === 'fa' ? v2Nav(NAV.fa) : locale === 'ru' ? NAV_RU : NAV.en), [locale]);
   const copy = shellCopy(locale);
-  const otherLocale: ShellLocale = locale === 'fa' ? 'en' : 'fa';
   const rtl = copy.dir === 'rtl';
   const Arrow = rtl ? ArrowLeft : ArrowRight;
   const nudge = rtl ? 'motion-safe:group-hover:-translate-x-0.5' : 'motion-safe:group-hover:translate-x-0.5';
@@ -55,9 +55,6 @@ export default function SrHeader({
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openedByHover = useRef<string | null>(null);
   const barRef = useRef<HTMLElement>(null);
-
-  // /fa and /en are different sites: the paired page, or the other home.
-  const langHref = localeSwitchTarget(pathname, otherLocale) || '/';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -138,7 +135,7 @@ export default function SrHeader({
   // Only a home with the v2 hero has that photograph: Persian, and English once its
   // v2 home is on; otherwise the home is its light v1 page, where a transparent
   // bar would leave white links on parchment.
-  const homeHero = pathname === '/' && (locale === 'fa' || (locale === 'en' && enHomeHero));
+  const homeHero = pathname === '/' && (locale === 'fa' || ((locale === 'en' || locale === 'ru') && enHomeHero));
   const overHero = (homeHero || heroPage) && !scrolled && !drawerOpen && openMenu === null;
 
   return (
@@ -258,16 +255,7 @@ export default function SrHeader({
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              href={langHref}
-              locale={otherLocale}
-              hrefLang={otherLocale}
-              lang={otherLocale}
-              onClick={() => click(nav.ui.otherLanguage, langHref)}
-              className={`hidden min-h-11 items-center rounded-full border border-sr-saffron/45 px-[14px] ${otherLocale === 'en' ? 'font-sr-num tracking-[0.06em]' : 'font-sr'} text-xs font-semibold text-sr-saffron transition-colors duration-200 hover:border-sr-saffron lg:inline-flex ${focusRing}`}
-            >
-              {nav.ui.otherLanguage}
-            </Link>
+            <SrLanguageSwitcher locale={locale} variant="header" onNavigate={(label, href) => click(label, href)} />
             {nav.secondary && (
               <Link
                 href={nav.secondary.href}
@@ -300,7 +288,7 @@ export default function SrHeader({
         </div>
       </header>
 
-      <SrMobileDrawer id="sr-mobile-drawer" open={drawerOpen} onClose={closeDrawer} nav={nav} pathname={pathname} langHref={langHref} locale={locale} />
+      <SrMobileDrawer id="sr-mobile-drawer" open={drawerOpen} onClose={closeDrawer} nav={nav} pathname={pathname} locale={locale} />
     </>
   );
 }

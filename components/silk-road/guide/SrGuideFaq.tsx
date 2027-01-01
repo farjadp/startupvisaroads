@@ -30,7 +30,7 @@ export default function SrGuideFaq({
   locale?: GuideLocale;
 }) {
   const c = guideCopy(locale).faq;
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   const fa = (n: number | string) => guideNum(n, locale);
   const groups = page.faqGroups ?? [{ heading: '', faqs: page.faqs }];
   const faqGroup = (g: (typeof groups)[number], gi: number) => (
@@ -60,7 +60,7 @@ export default function SrGuideFaq({
         <div className="grid min-w-0 gap-10">
           {groups.slice(0, visual ? 1 : groups.length).map(faqGroup)}
           {visual && groups.length > 1 && (
-            <Detail lang={locale} label={`${c.more[0]}${fa(groups.slice(1).reduce((n, g) => n + g.faqs.length, 0))}${c.more[1]}`} closeLabel={c.moreClose}>
+            <Detail lang={locale === 'fa' ? 'fa' : 'en'} label={`${c.more[0]}${fa(groups.slice(1).reduce((n, g) => n + g.faqs.length, 0))}${c.more[1]}`} closeLabel={c.moreClose}>
               <div className="grid gap-10">{groups.slice(1).map((g, gi) => faqGroup(g, gi + 1))}</div>
             </Detail>
           )}

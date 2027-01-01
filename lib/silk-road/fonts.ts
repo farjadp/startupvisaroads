@@ -53,3 +53,24 @@ export const srShellFontClass = `${srNum.variable} font-sr`;
  * has not redesigned yet keep their own sizes.
  */
 export const srBodyClass = 'text-[15px] leading-[1.85]';
+
+/**
+ * Cyrillic faces for ru (app/silk-road-cyrillic.css): Manrope for the body,
+ * Playfair Display for Cyrillic in the numeral stack. Only the regular and
+ * semibold body weights are preloaded; the rest load on use.
+ */
+export const SR_CYRILLIC_FONT_FILES = [
+  '/fonts/silk-road/manrope-cyrillic-400.v1.woff2',
+  '/fonts/silk-road/manrope-cyrillic-600.v1.woff2',
+  '/fonts/silk-road/manrope-latin-400.v1.woff2',
+] as const;
+
+/** The Cyrillic stylesheet (public/), linked from the ru branch of the public layout only. */
+export const SR_CYRILLIC_CSS = '/fonts/silk-road/cyrillic.v1.css';
+
+/** Preload the Cyrillic faces. Call it from the ru branch of a v2 layout only. */
+export function preloadSrCyrillicFonts(): void {
+  for (const href of SR_CYRILLIC_FONT_FILES) {
+    preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  }
+}

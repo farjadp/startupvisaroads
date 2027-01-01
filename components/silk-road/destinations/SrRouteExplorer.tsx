@@ -40,7 +40,7 @@ import {
 } from '@/lib/silk-road/route-compare';
 import { normaliseFa } from '@/lib/silk-road/destinations';
 import type { V2Family } from '@/lib/routes-v2';
-import { passportName, routeCompareCopy } from '@/content/silk-road/route-compare';
+import { passportName, routeCompareCopy } from '@/lib/i18n/ru/compare';
 
 const MAX_PICKS = 3;
 const FAMILIES: V2Family[] = ['startup', 'entrepreneur', 'talent', 'express', 'study'];
@@ -104,11 +104,11 @@ function useTicker(value: number, reduced: boolean): number {
   return shown;
 }
 
-export default function SrRouteExplorer({ rows, locale }: { rows: RouteRow[]; locale: 'en' | 'fa' }) {
+export default function SrRouteExplorer({ rows, locale }: { rows: RouteRow[]; locale: 'en' | 'fa' | 'ru' }) {
   const C = routeCompareCopy(locale);
   const reduced = useReducedMotion();
   const nf = useMemo(() => new Intl.NumberFormat(C.numberLocale, { maximumFractionDigits: 2 }), [C.numberLocale]);
-  const df = useMemo(() => new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }), [locale]);
+  const df = useMemo(() => new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : locale === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }), [locale]);
   const collator = useMemo(() => new Intl.Collator(locale), [locale]);
   const n = (v: number) => nf.format(v);
   const date = (iso: string) => (iso ? df.format(new Date(`${iso}T00:00:00Z`)) : '');

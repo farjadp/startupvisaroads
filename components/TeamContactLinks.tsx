@@ -10,6 +10,7 @@ import { toE164, type TeamMember } from '@/content/team';
 const LABELS = {
   en: { call: 'Call', sms: 'Text', whatsapp: 'WhatsApp', whatsappOnly: 'WhatsApp only' },
   fa: { call: 'تماس', sms: 'پیامک', whatsapp: 'واتساپ', whatsappOnly: 'فقط واتساپ' },
+  ru: { call: 'Позвонить', sms: 'SMS', whatsapp: 'WhatsApp', whatsappOnly: 'Только WhatsApp' },
 };
 
 /** Website v2 (spec 19 §4): Silk colours and 44px targets; same channels and order. */
@@ -23,7 +24,7 @@ const SILK = {
     'inline-flex min-h-11 items-center gap-2 rounded-sm text-[13px] font-bold text-sr-ink-muted hover:text-sr-mulberry focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sr-mulberry',
 };
 
-export default function TeamContactLinks({ member, locale, tone = 'ink' }: { member: TeamMember; locale: 'en' | 'fa'; tone?: 'ink' | 'silk' }) {
+export default function TeamContactLinks({ member, locale, tone = 'ink' }: { member: TeamMember; locale: 'en' | 'fa' | 'ru'; tone?: 'ink' | 'silk' }) {
   const t = LABELS[locale];
   if (tone === 'silk') return <SilkLinks member={member} t={t} locale={locale} />;
   const strong = `inline-flex items-center gap-2 font-bold text-xs border-b border-[#1a1a1a] pb-0.5 hover:text-[#CCFF00] hover:border-[#CCFF00] transition-colors ${locale === 'en' ? 'font-sans uppercase tracking-widest' : ''}`;
@@ -68,9 +69,9 @@ export default function TeamContactLinks({ member, locale, tone = 'ink' }: { mem
   );
 }
 
-function SilkLinks({ member, t, locale }: { member: TeamMember; t: (typeof LABELS)['fa']; locale: 'en' | 'fa' }) {
+function SilkLinks({ member, t, locale }: { member: TeamMember; t: (typeof LABELS)['fa']; locale: 'en' | 'fa' | 'ru' }) {
   const shownNumber = member.phone ?? member.whatsappNumber;
-  const newTab = <span className="sr-only">{locale === 'en' ? ' (opens in a new tab)' : ' (در پنجره‌ی تازه)'}</span>;
+  const newTab = <span className="sr-only">{locale === 'en' ? ' (opens in a new tab)' : locale === 'ru' ? ' (откроется в новой вкладке)' : ' (در پنجره‌ی تازه)'}</span>;
   return (
     <div className={SILK.wrap}>
       {shownNumber && (

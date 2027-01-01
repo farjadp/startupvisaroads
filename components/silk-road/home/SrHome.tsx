@@ -51,21 +51,12 @@ import SrVideoFeature from './SrVideoFeature';
 import type { FeedVideo } from '@/lib/silk-road/youtube-feed';
 import SrQuizBand from '../SrQuizBand';
 import { destinationsLabels } from '@/content/fa/silk-road-labels';
-import {
-  HOME_FAQ_EN,
-  atlasHeadEn,
-  canadaProvincesEn,
-  channelsEn,
-  faqHeadEn,
-  journalEn,
-  journeyEn,
-  proofEn,
-  quizBandEn,
-  teamEn,
-  tickerEn,
-} from '@/content/silk-road/home-en';
+import * as HOME_EN from '@/content/silk-road/home-en';
+import * as HOME_RU from '@/content/silk-road/home-en.ru';
 import { homeAtlasEn } from '@/lib/silk-road/atlas-en';
+import { homeAtlasRu } from '@/lib/silk-road/atlas-ru';
 import { SR_LTR_LEADING, srBodyClassLtr } from '../ltr-leading';
+import { TEAM_RU } from '@/content/team.ru';
 
 export type SrHomeArticle = {
   id: string;
@@ -87,7 +78,7 @@ const textLinkLight = `group inline-flex min-h-11 items-center gap-2 border-b-2 
 const arrowNudge = 'h-4 w-4 transition-transform duration-150 motion-safe:group-hover:-translate-x-1';
 const arrowNudgeLtr = 'h-4 w-4 transition-transform duration-150 motion-safe:group-hover:translate-x-1';
 /** English dates on the journal cards: «Sep 5, 2026». */
-const enDate = (d: Date) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const enDate = (d: Date, dateLocale = 'en-US') => new Date(d).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 /** Stitch .sr-text-cta on a light ground (as in .sr-timeline-head): 14px / 700, mulberry rule. */
 const textCtaLight = `group inline-flex min-h-11 items-center gap-2 border-b border-sr-mulberry px-[14px] py-2 text-sm font-bold text-sr-mulberry transition-colors duration-200 hover:border-sr-saffron ${focusNavy}`;
 
@@ -97,13 +88,13 @@ const textCtaLight = `group inline-flex min-h-11 items-center gap-2 border-b bor
  * rounded square with a thin gold hairline (no arches: Farjad, 14 Dec 2026).
  * Never a stock, generated or borrowed face.
  */
-function TeamMark({ m, en }: { m: TeamMember; en?: boolean }) {
+function TeamMark({ m, en, H = HOME_EN }: { m: TeamMember; en?: boolean; H?: typeof HOME_EN | typeof HOME_RU }) {
   const tile = 'relative size-[72px] shrink-0 overflow-hidden rounded-2xl border border-sr-saffron/60';
   const name = en ? m.name : m.nameFa;
   if (m.photo)
     return (
       <span className={`${tile} bg-sr-mulberry-deep`}>
-        <Image src={m.photo} alt={en ? teamEn.photoAlt(m.name) : teamPhotoAlt(m.nameFa)} fill sizes="72px" className="object-cover object-top" />
+        <Image src={m.photo} alt={en ? H.teamEn.photoAlt(m.name) : teamPhotoAlt(m.nameFa)} fill sizes="72px" className="object-cover object-top" />
       </span>
     );
   return (
@@ -121,32 +112,35 @@ export default function SrHome({
   articles: SrHomeArticle[];
   videos?: FeedVideo[] | null;
   /** 'en': the English v2 home (content/silk-road/home-en.ts). */
-  locale?: 'fa' | 'en';
+  locale?: 'fa' | 'en' | 'ru';
 }) {
-  const en = locale === 'en';
+  // ru (31 Dec 2026): the English layout with Russian words (content/silk-road/home-en.ru.ts).
+  const en = locale !== 'fa';
+  const ru = locale === 'ru';
+  const H = ru ? HOME_RU : HOME_EN;
   const h = home;
-  const atlas = en ? homeAtlasEn() : homeAtlas();
-  const quiz = en ? quizBandEn.card : { ...assessmentCard(), ...mapBand };
+  const atlas = ru ? homeAtlasRu() : en ? homeAtlasEn() : homeAtlas();
+  const quiz = en ? H.quizBandEn.card : { ...assessmentCard(), ...mapBand };
   const Arrow = en ? ArrowRight : ArrowLeft;
   const nudgeArrow = en ? arrowNudgeLtr : arrowNudge;
   const t = {
-    ticker: en ? tickerEn : h.ticker,
-    journey: en ? journeyEn : journey,
-    atlasHead: en ? atlasHeadEn : atlasHead,
-    quizAction: en ? quizBandEn.action : h.hero.primary.label,
+    ticker: en ? H.tickerEn : h.ticker,
+    journey: en ? H.journeyEn : journey,
+    atlasHead: en ? H.atlasHeadEn : atlasHead,
+    quizAction: en ? H.quizBandEn.action : h.hero.primary.label,
     team: en
-      ? { eyebrow: teamEn.eyebrow, headline: teamEn.headline, sub: teamEn.sub, listLabel: teamEn.listLabel, talk: teamEn.talk, all: teamEn.all }
+      ? { eyebrow: H.teamEn.eyebrow, headline: H.teamEn.headline, sub: H.teamEn.sub, listLabel: H.teamEn.listLabel, talk: H.teamEn.talk, all: H.teamEn.all }
       : { eyebrow: teamPage.hero.eyebrow, headline: teamPage.hero.headline, sub: teamPage.hero.sub, listLabel: ui.teamListLabel, talk: teamActions.talk, all: teamActions.all },
-    founder: en ? teamEn.founder : { ...founderNote, name: h.founder.name, role: h.founder.role },
-    journal: en ? journalEn : { ...h.journal, cover: ui.journalCover },
-    faq: en ? { heading: faqHeadEn.heading, all: faqHeadEn.all, items: HOME_FAQ_EN } : { heading: liveHome.faqHeading, all: liveHome.faqAll, items: homeFaqs },
-    channels: en ? channelsEn : channels,
+    founder: en ? H.teamEn.founder : { ...founderNote, name: h.founder.name, role: h.founder.role },
+    journal: en ? H.journalEn : { ...h.journal, cover: ui.journalCover },
+    faq: en ? { heading: H.faqHeadEn.heading, all: H.faqHeadEn.all, items: H.HOME_FAQ_EN } : { heading: liveHome.faqHeading, all: liveHome.faqAll, items: homeFaqs },
+    channels: en ? H.channelsEn : channels,
   };
 
   return (
     // English: Latin line spacing (components/silk-road/ltr-leading.ts); the Persian root is unchanged.
     <div className={en ? `w-full bg-sr-parchment text-sr-mulberry ${srBodyClassLtr} ${SR_LTR_LEADING}` : `w-full bg-sr-parchment text-sr-mulberry ${srBodyClass}`}>
-      {/* English: the page emits the /en home's own WebPage + FAQPage (HOME_FAQ_EN). */}
+      {/* English: the page emits the /en home's own WebPage + FAQPage (H.HOME_FAQ_EN). */}
       {!en && (
         <JsonLd
           data={[
@@ -159,7 +153,7 @@ export default function SrHome({
       )}
 
       {/* 1. HERO */}
-      {en ? <SrHero locale="en" /> : <SrHero />}
+      {en ? <SrHero locale={ru ? 'ru' : 'en'} /> : <SrHero />}
 
       {/* 2. TICKER — the skills, a thin band under the hero (decorative, as live) */}
       <div className="overflow-hidden border-y border-sr-navy/10 bg-sr-mist py-4" dir="ltr" aria-hidden="true">
@@ -174,7 +168,7 @@ export default function SrHome({
 
       {/* 2b. WHO WE ARE — Farjad's positioning and figures (15 Dec 2026) */}
       {en ? (
-        <SrProofBand eyebrow={proofEn.eyebrow} heading={proofEn.heading} lead={proofEn.lead} stats={proofEn.stats} declined={proofEn.declined} numberLocale="en-US" />
+        <SrProofBand eyebrow={H.proofEn.eyebrow} heading={H.proofEn.heading} lead={H.proofEn.lead} stats={H.proofEn.stats} declined={H.proofEn.declined} numberLocale={ru ? 'ru-RU' : 'en-US'} />
       ) : (
         <SrProofBand eyebrow={proof.eyebrow} heading={proof.heading} lead={proof.lead} stats={proof.stats} declined={proof.declined} />
       )}
@@ -190,9 +184,9 @@ export default function SrHome({
           </Reveal>
           {en ? (
             <SrJourney
-              steps={journeyEn.steps}
-              labels={{ bring: journeyEn.bringLabel, get: journeyEn.getLabel, list: journeyEn.listLabel, stepOf: journeyEn.stepOf }}
-              cta={journeyEn.cta}
+              steps={H.journeyEn.steps}
+              labels={{ bring: H.journeyEn.bringLabel, get: H.journeyEn.getLabel, list: H.journeyEn.listLabel, stepOf: H.journeyEn.stepOf }}
+              cta={H.journeyEn.cta}
               locale="en"
             />
           ) : (
@@ -228,11 +222,11 @@ export default function SrHome({
           {/* One slot for both languages, so the Persian tree (and its useId values) stays as it was. */}
           {en ? (
             <>
-              <SrAtlas entries={atlas} label={atlasHeadEn.label} scrollLabels={{ back: atlasHeadEn.scrollBack, more: atlasHeadEn.scrollMore }} locale="en" />
+              <SrAtlas entries={atlas} label={H.atlasHeadEn.label} scrollLabels={{ back: H.atlasHeadEn.scrollBack, more: H.atlasHeadEn.scrollMore }} locale="en" />
               {/* The live English home's Canada row, its five provincial guides. */}
-              <nav aria-label={canadaProvincesEn.ariaLabel} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-              <span className="text-xs font-extrabold text-sr-saffron">{canadaProvincesEn.label}</span>
-              {canadaProvincesEn.links.map((p) => (
+              <nav aria-label={H.canadaProvincesEn.ariaLabel} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+              <span className="text-xs font-extrabold text-sr-saffron">{H.canadaProvincesEn.label}</span>
+              {H.canadaProvincesEn.links.map((p) => (
                 <Link
                   key={p.href}
                   href={p.href}
@@ -284,9 +278,9 @@ export default function SrHome({
                 </figcaption>
                 <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                   {en ? (
-                    <a href={teamEn.founder.linkedin.href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center gap-2 font-bold text-white transition-colors duration-150 hover:text-sr-gold ${focusGold}`}>
+                    <a href={H.teamEn.founder.linkedin.href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center gap-2 font-bold text-white transition-colors duration-150 hover:text-sr-gold ${focusGold}`}>
                       <Linkedin aria-hidden="true" className="h-4 w-4" />
-                      {teamEn.founder.linkedin.label}
+                      {H.teamEn.founder.linkedin.label}
                     </a>
                   ) : (
                   <a href={h.founder.telegram} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center gap-2 font-bold text-white transition-colors duration-150 hover:text-sr-gold ${focusGold}`}>
@@ -308,11 +302,13 @@ export default function SrHome({
             <ul aria-label={t.team.listLabel} className="mt-14 grid grid-cols-1 gap-x-8 gap-y-7 border-t border-white/20 pt-10 sm:grid-cols-2 lg:grid-cols-4">
               {TEAM_MEMBERS.map((m) => (
                 <li key={m.id} className="flex items-center gap-4">
-                  {en ? <TeamMark m={m} en /> : <TeamMark m={m} />}
+                  {en ? <TeamMark m={m} en H={H} /> : <TeamMark m={m} />}
                   <div className="min-w-0">
                     <p className="mb-0.5 text-base font-black leading-[1.6] text-sr-saffron">{en ? m.name : m.nameFa}</p>
-                    <p className="text-[13px] leading-[1.7] text-white/80">{en ? m.role : m.roleFa}</p>
-                    {(en ? m.location : m.locationFa) && <p className="mt-0.5 text-xs text-white/60">{en ? m.location : m.locationFa}</p>}
+                    <p className="text-[13px] leading-[1.7] text-white/80">{ru ? (TEAM_RU[m.id]?.role ?? m.role) : en ? m.role : m.roleFa}</p>
+                    {(ru ? (TEAM_RU[m.id]?.location ?? m.location) : en ? m.location : m.locationFa) && (
+                      <p className="mt-0.5 text-xs text-white/60">{ru ? (TEAM_RU[m.id]?.location ?? m.location) : en ? m.location : m.locationFa}</p>
+                    )}
                   </div>
                 </li>
               ))}
@@ -392,7 +388,7 @@ export default function SrHome({
                           </span>
                         )}
                         <time dateTime={isoDate(post.createdAt)} className="text-sr-ink-muted">
-                          {en ? enDate(post.createdAt) : faDate(post.createdAt)}
+                          {en ? enDate(post.createdAt, ru ? 'ru-RU' : 'en-US') : faDate(post.createdAt)}
                         </time>
                       </div>
                       <h3 className="line-clamp-3 font-sr text-lg font-bold leading-[1.7] text-sr-navy underline decoration-transparent decoration-2 underline-offset-[7px] transition-colors duration-200 group-hover:decoration-sr-gold lg:text-xl">
@@ -436,7 +432,7 @@ export default function SrHome({
               {t.channels.heading}
             </h2>
           </Reveal>
-          {en ? <SrChannels items={channelsEn.items} locale="en" /> : <SrChannels items={channels.items} />}
+          {en ? <SrChannels items={H.channelsEn.items} locale={ru ? 'ru' : 'en'} /> : <SrChannels items={channels.items} />}
         </div>
       </section>
     </div>

@@ -28,9 +28,36 @@ export type PlannedLocale = (typeof PLANNED_LOCALES)[number];
  * 'noindex' and becomes 'indexed' only after review (a paid native reviewer,
  * or Farjad's recorded acceptance of model-only review for that language).
  */
+/**
+ * Russian wave 1 (31 Dec 2026). Model-only review accepted by Farjad for ru
+ * («شروع کن. همه ایندکس بشن», docs/i18n/multilingual-plan.md 8.3): every page
+ * passed the fact lock and a second-reader model review, so all are indexed.
+ * The Netherlands guide is held until its English corrections are approved.
+ */
+export const RU_WAVE1_PATHS = [
+  '',
+  '/destinations',
+  // '/pricing' held: its words are the admin-edited pricing document, which has
+  // English and Persian fields only (lib/pricing/types.ts). Russian needs a
+  // decision on who keeps Russian text in step when the admin edits it.
+  '/contact',
+  '/book-meeting',
+  '/about',
+  '/faq',
+  '/mentorship',
+  '/services',
+  '/privacy',
+  '/terms',
+  '/europe/spain',
+  '/usa/o-1a-eb-1a-niw',
+  '/pnp/alberta',
+  '/pnp/manitoba',
+  '/pnp/bc',
+] as const;
+
 export const NEW_LOCALE_PAGES: Record<PlannedLocale, ReadonlyMap<string, Exclude<PageState, 'absent'>>> = {
   ar: new Map(),
-  ru: new Map(),
+  ru: new Map(RU_WAVE1_PATHS.map((p) => [p, 'indexed' as const])),
   fr: new Map(),
 };
 
@@ -93,9 +120,13 @@ export function localeRedirectTarget(pathname: string, isServed: (locale: string
   const [, locale, rawRest = ''] = match;
   if (!isPlanned(locale) || !isServed(locale)) return null;
   const rest = normalise(rawRest);
-  if (rest === '' || rest.startsWith('/blog') || rest.startsWith('/admin') || rest === '/opengraph-image') return null;
+  // Admin has no Russian side: /ru/admin goes to /en/admin with the rest below.
+  if (rest === '/opengraph-image') return null;
   if (pageState(locale, rest) !== 'absent') return null;
-  return englishPageExists(rest) ? `/en${rest}` : null;
+  // Everything a new locale has not translated (articles, the blog, tools,
+  // unknown paths) goes to the English original: never English text inside
+  // the Russian shell, never a Russian 404 for a page English has.
+  return `/en${rest}`;
 }
 
 /** Does this path have an English page? (English-only pages, or the English side of an en/fa pair.) */

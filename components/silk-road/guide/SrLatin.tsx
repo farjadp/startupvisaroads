@@ -8,9 +8,9 @@
 import React from 'react';
 import { latinRuns } from '@/lib/silk-road/guide';
 
-export default function SrLatin({ text, locale = 'fa' }: { text: string; locale?: 'fa' | 'en' }) {
+export default function SrLatin({ text, locale = 'fa' }: { text: string; locale?: 'fa' | 'en' | 'ru' }) {
   // English is Latin throughout: the text as it is, no isolation needed.
-  if (locale === 'en') return <>{text}</>;
+  if (locale !== 'fa') return <>{text}</>;
   return (
     <>
       {latinRuns(text).map((r, i) =>

@@ -19,7 +19,7 @@ import CountUp from '@/components/fa/motion/CountUp';
 import SrLatin from './SrLatin';
 
 function FactBox({ f, className = '', locale = 'fa' }: { f: FaFact; className?: string; locale?: GuideLocale }) {
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   return (
     <div
       className={`group relative flex flex-col gap-2 overflow-hidden rounded-sr-strip border border-sr-line-light bg-white px-4 py-5 transition-transform duration-150 motion-safe:hover:-translate-y-1 md:gap-3.5 md:px-[26px] md:py-6 ${className}`}

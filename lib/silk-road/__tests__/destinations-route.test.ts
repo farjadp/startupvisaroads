@@ -40,6 +40,7 @@ describe('/fa/destinations behind the v2 switch', () => {
     vi.doMock('next-intl/server', () => ({ setRequestLocale: vi.fn() }));
     vi.doMock('@/components/silk-road/destinations/SrDestinationsPage', () => ({ default: () => null, DESTINATIONS_PATH: '/destinations' }));
     vi.doMock('@/components/silk-road/destinations/SrDestinationsPageEn', () => ({ default: () => null }));
+    vi.doMock('@/components/silk-road/destinations/SrDestinationsPageRu', () => ({ default: () => null }));
     const prev = process.env.NEXT_PUBLIC_SITE_V2;
     process.env.NEXT_PUBLIC_SITE_V2 = '';
     try {

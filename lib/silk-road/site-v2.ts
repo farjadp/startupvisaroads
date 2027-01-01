@@ -96,7 +96,8 @@ const NO_TEMPLATES: ReadonlySet<SrTemplate> = new Set<SrTemplate>();
  */
 export const V2_TEMPLATES_BY_LOCALE: Readonly<Record<string, ReadonlySet<SrTemplate>>> = {
   ar: NO_TEMPLATES,
-  ru: NO_TEMPLATES,
+  // Russian wave 1 (31 Dec 2026): the English v2 templates with Russian copy.
+  ru: new Set<SrTemplate>(['guide', 'home', 'about', 'contact', 'mentorship', 'services', 'pricing', 'bookMeeting', 'destinations']),
   fr: NO_TEMPLATES,
 };
 
@@ -122,6 +123,7 @@ export function siteV2TemplateFor(
  */
 export function destinationsAvailable(locale: string, env: Env = process.env): boolean {
   if (locale === 'en') return true;
+  if (locale === 'ru') return siteV2TemplateFor('ru', 'destinations', env);
   return locale === 'fa' && isSiteV2(env);
 }
 

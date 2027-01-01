@@ -16,13 +16,14 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 
-import { metaFor } from '@/lib/pageMeta';
+import { metaFor } from '@/lib/i18n/ru/meta';
 import { buildMetadata } from '@/lib/seo';
 import { setRequestLocale } from 'next-intl/server';
 import FaPageLayout from '@/components/fa/FaPageLayout';
 import SrPageLayout from '@/components/silk-road/SrPageLayout';
 import { siteV2For, siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 import SrMentorshipEn from '@/components/silk-road/company-en/SrMentorshipEn';
+import SrMentorshipEnRu from '@/components/silk-road/company-en/SrMentorshipEn.ru';
 import { mentorshipStops } from '@/lib/silk-road/itinerary';
 import { suvPillarStatus } from '@/content/fa/suv-status';
 import { page as faPage } from '@/content/fa/mentorship';
@@ -63,6 +64,7 @@ export default async function MentorshipPage({ params }: { params: Promise<{ loc
   }
 
   // English v2 (template 05 in English): behind its own switch; off = the live page below.
+  if (locale === 'ru') return <SrMentorshipEnRu />;
   if (siteV2TemplateFor(locale, 'mentorship')) return <SrMentorshipEn />;
 
   

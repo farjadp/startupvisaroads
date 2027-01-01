@@ -13,6 +13,7 @@ import { buildMetadata } from '@/lib/seo';
 import { faMeta, type FaPage } from '@/lib/fa/content';
 import FaPageLayout from '@/components/fa/FaPageLayout';
 import EnGuide from '@/components/guide/EnGuide';
+import SrGuideLayout from '@/components/silk-road/guide/SrGuideLayout';
 import UsaCluster from './UsaCluster';
 import UsaAssessment from './UsaAssessment';
 import SrUsaDesk from '@/components/silk-road/assessment/SrUsaDesk';
@@ -31,13 +32,15 @@ const HUB = {
 export function usaRoute(opts: {
   fa?: FaPage;
   en?: FaPage;
+  /** Russian (31 Dec 2026, wave 1): the English module translated (content/en/*.ru.ts). */
+  ru?: FaPage;
   /** Breadcrumb label for this page, per locale. */
-  name: { fa: string; en: string };
+  name: { fa: string; en: string; ru?: string };
   withAssessment?: boolean;
 }) {
   async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
-    const page = locale === 'fa' ? opts.fa : locale === 'en' ? opts.en : undefined;
+    const page = locale === 'fa' ? opts.fa : locale === 'en' ? opts.en : locale === 'ru' ? opts.ru : undefined;
     if (!page) return {};
     return buildMetadata(locale === 'fa' ? faMeta(page, locale) : {
       locale,
@@ -50,9 +53,12 @@ export function usaRoute(opts: {
 
   async function Page({ params }: Props) {
     const { locale } = await params;
-    const page = locale === 'fa' ? opts.fa : locale === 'en' ? opts.en : undefined;
+    const page = locale === 'fa' ? opts.fa : locale === 'en' ? opts.en : locale === 'ru' ? opts.ru : undefined;
     if (!page) notFound();
     setRequestLocale(locale);
+    // Russian: the English v2 guide template with Russian words. The US hub and the
+    // cluster's other pages have no Russian version, so no hub crumb and no cluster grid.
+    if (locale === 'ru') return <SrGuideLayout page={page} trail={[{ name: opts.name.ru ?? page.title, path: page.path }]} locale="ru" />;
 
     const lang = locale as 'fa' | 'en';
     const hub = HUB[lang];

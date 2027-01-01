@@ -85,10 +85,12 @@ export default function SrStop({
    */
   locale?: GuideLocale;
 }) {
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   const c = guideCopy(locale).stop;
   const fa = (n: number | string) => guideNum(n, locale);
   const lang = en ? ({ lang: 'en' } as const) : {};
+  // Russian: the blocks with their own labels (key figures, choice, table, checklist) take Russian ones.
+  const blockLang = locale === 'ru' ? ({ lang: 'ru' } as const) : lang;
   const id = `s${i + 1}`;
   const steps = en ? null : stepsOf(s);
   const [lead, ...rest] = s.body;
@@ -156,12 +158,12 @@ export default function SrStop({
       )}
       {s.choice && (
         <div className="mt-6">
-          <Choice choice={s.choice} {...lang} />
+          <Choice choice={s.choice} {...blockLang} />
         </div>
       )}
       {s.checklist && (
         <div className="mt-6 max-w-[68ch]">
-          <Checklist list={s.checklist} storageKey={`${en ? 'en' : 'fa'}-checklist:${pagePath}:${s.checklist.title}`} {...lang} />
+          <Checklist list={s.checklist} storageKey={`${en ? locale : 'fa'}-checklist:${pagePath}:${s.checklist.title}`} {...blockLang} />
         </div>
       )}
     </>
@@ -182,17 +184,17 @@ export default function SrStop({
       <div className="mb-8">{leadVisual}</div>
       {leadP}
       {(rest.length > 0 || bullets.length > 0 || steps || inlineCheck || s.keyFacts || s.figure || s.visual || s.table || s.terms || s.timeline || s.choice || s.checklist || s.callout) && (
-        <Detail lang={locale} minutes={(restWords + words(s.callout ?? '')) / 200}>
+        <Detail lang={locale === 'fa' ? 'fa' : 'en'} minutes={(restWords + words(s.callout ?? '')) / 200}>
           {s.keyFacts && (
             <div className="max-w-[68ch]">
-              <KeyFacts facts={s.keyFacts} {...lang} />
+              <KeyFacts facts={s.keyFacts} {...blockLang} />
             </div>
           )}
           {s.figure && <FigureBlock figure={s.figure} />}
           {s.visual && <Visual visual={s.visual} {...lang} />}
           {s.table && (
             <div className="mb-8 max-w-[68ch]">
-              <DataTable table={s.table} {...lang} />
+              <DataTable table={s.table} {...blockLang} />
             </div>
           )}
           {s.terms && (
@@ -210,7 +212,7 @@ export default function SrStop({
     <>
       {s.keyFacts && (
         <div className="max-w-[68ch]">
-          <KeyFacts facts={s.keyFacts} {...lang} />
+          <KeyFacts facts={s.keyFacts} {...blockLang} />
         </div>
       )}
       {leadP}
@@ -218,7 +220,7 @@ export default function SrStop({
       {s.visual && <Visual visual={s.visual} {...lang} />}
       {s.table && (
         <div className="mb-8 max-w-[68ch]">
-          <DataTable table={s.table} {...lang} />
+          <DataTable table={s.table} {...blockLang} />
         </div>
       )}
       {s.terms && (

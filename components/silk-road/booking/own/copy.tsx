@@ -11,7 +11,8 @@
 import React, { createContext, useContext } from 'react';
 import { flow as faFlow, ZONE_NAMES as faZones, COMMON_ZONES as faCommon, meetApps as faMeet } from '@/content/fa/booking';
 import { flow as enFlow, ZONE_NAMES as enZones, COMMON_ZONES as enCommon, meetApps as enMeet, type FlowCopy, type MeetAppsCopy } from '@/content/en/booking';
-import { enDate, enParts, enTime, faDigits, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, parseDateKey } from '@/lib/booking/time';
+import { flow as ruFlow, ZONE_NAMES as ruZones, COMMON_ZONES as ruCommon, meetApps as ruMeet } from '@/content/en/booking.ru';
+import { enDate, enParts, enTime, faDigits, faGregorianDate, faJalaliDate, faTime, jalaliParts, noonOf, parseDateKey, wallIn } from '@/lib/booking/time';
 import { ideaBooking } from '@/content/fa/idea-booking';
 import type { BookingLocale } from '@/lib/booking/schema';
 
@@ -157,6 +158,71 @@ export const EN_BOOKING: BookingCopy = {
   },
 };
 
+/** Russian date parts in a zone, from Intl (ru-RU): «понедельник», «пн», «14», «декабря», «дек.», «2026». */
+function ruParts(at: Date | number, tz: string) {
+  const d = typeof at === 'number' ? new Date(at) : at;
+  const get = (o: Intl.DateTimeFormatOptions, t: Intl.DateTimeFormatPartTypes) =>
+    new Intl.DateTimeFormat('ru-RU', { timeZone: tz, ...o }).formatToParts(d).find((x) => x.type === t)?.value ?? '';
+  return {
+    weekday: get({ weekday: 'long' }, 'weekday'),
+    day: get({ day: 'numeric' }, 'day'),
+    /** Genitive, as in a date: «14 декабря». */
+    monthOf: get({ day: 'numeric', month: 'long' }, 'month'),
+    /** Nominative, as in a caption: «декабрь». */
+    month: new Intl.DateTimeFormat('ru-RU', { timeZone: tz, month: 'long' }).format(d),
+    monthShort: get({ day: 'numeric', month: 'short' }, 'month'),
+    year: get({ year: 'numeric' }, 'year'),
+  };
+}
+const ruTime = (at: Date | number, tz: string) => {
+  const w = wallIn(at, tz);
+  return `${String(w.hh).padStart(2, '0')}:${String(w.mm).padStart(2, '0')}`;
+};
+const ruDate = (at: Date | number, tz: string, withYear = true) => {
+  const p = ruParts(at, tz);
+  return `${p.weekday}, ${p.day} ${p.monthOf}${withYear ? ` ${p.year} г.` : ''}`;
+};
+
+/**
+ * Russian (31 Dec 2026): the English flow's behaviour (LTR, Monday-first
+ * weeks, Latin digits, no second calendar) with the words of
+ * content/en/booking.ru.ts and Russian dates. The booking itself is sent as
+ * an English booking (`locale: 'en'`): the session is held in English and
+ * its emails are the English ones.
+ */
+export const RU_BOOKING: BookingCopy = {
+  ...EN_BOOKING,
+  flow: ruFlow,
+  zoneNames: ruZones,
+  commonZones: ruCommon,
+  meetApps: ruMeet,
+  newWindow: '(откроется в новом окне)',
+  telegram: 'Telegram',
+  week: [
+    { s: 'Пн', l: 'понедельник' },
+    { s: 'Вт', l: 'вторник' },
+    { s: 'Ср', l: 'среда' },
+    { s: 'Чт', l: 'четверг' },
+    { s: 'Пт', l: 'пятница' },
+    { s: 'Сб', l: 'суббота' },
+    { s: 'Вс', l: 'воскресенье' },
+  ],
+  fmt: {
+    time: ruTime,
+    date: (at, tz) => ruDate(at, tz),
+    date2: () => null,
+    dayLabel: (key) => ruDate(noonOf(key), 'UTC'),
+    dayShort: (key) => ruDate(noonOf(key), 'UTC', false),
+    weekEdge: (key) => {
+      const p = ruParts(noonOf(key), 'UTC');
+      return `${p.day} ${p.monthShort}`;
+    },
+    cell: (key) => ({ big: parseDateKey(key).d, small: ruParts(noonOf(key), 'UTC').monthShort }),
+    caption: (first, last) => ({ main: range(ruParts(noonOf(first), 'UTC'), ruParts(noonOf(last), 'UTC')), second: null }),
+    when: (at, tz) => `${ruDate(at, tz)}, ${ruTime(at, tz)}`,
+  },
+};
+
 /** Persian digits for numbers in Persian copy; identity in English. */
 export const digitsFor = (locale: BookingLocale) => (locale === 'fa' ? faDigits : (s: string | number) => String(s));
 
@@ -164,8 +230,9 @@ export const bookingCopyFor = (locale: BookingLocale): BookingCopy => (locale ==
 
 const Ctx = createContext<BookingCopy>(FA_BOOKING);
 
-export function BookingCopyProvider({ locale, children }: { locale: BookingLocale; children: React.ReactNode }) {
-  return <Ctx.Provider value={bookingCopyFor(locale)}>{children}</Ctx.Provider>;
+/** `ru`: the Russian words over the English flow (RU_BOOKING); the booking is still an English one. */
+export function BookingCopyProvider({ locale, ru = false, children }: { locale: BookingLocale; ru?: boolean; children: React.ReactNode }) {
+  return <Ctx.Provider value={ru ? RU_BOOKING : bookingCopyFor(locale)}>{children}</Ctx.Provider>;
 }
 
 /** The idea-assessment session: the Persian flow with its own few sentences (content/fa/idea-booking.ts). */

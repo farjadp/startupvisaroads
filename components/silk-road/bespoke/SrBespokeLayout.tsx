@@ -13,6 +13,7 @@ import SrBespokeFrame from './SrBespokeFrame';
 import { siteV2TemplateFor } from '@/lib/silk-road/site-v2';
 
 export default function SrBespokeLayout({ locale, children }: { locale: string; children: ReactNode }) {
-  if (locale === 'en' && siteV2TemplateFor('en', 'country')) return <SrBespokeFrame>{children}</SrBespokeFrame>;
+  // ru (31 Dec 2026) is laid out like en: its faq, privacy and terms take the same frame.
+  if ((locale === 'en' || locale === 'ru') && siteV2TemplateFor('en', 'country')) return <SrBespokeFrame>{children}</SrBespokeFrame>;
   return <>{children}</>;
 }

@@ -22,7 +22,7 @@ import { resourcesLabels } from '@/content/fa/resources';
  */
 export function guideDownloads(page: FaPage, locale: GuideLocale = 'fa'): React.ReactNode {
   const c = guideCopy(locale);
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   if (!page.downloads || page.downloads.length === 0) return null;
   return (
     <div className="bg-sr-blush px-5 py-14 md:px-8 lg:px-[5.5%]">
@@ -49,7 +49,7 @@ export default function SrGuideTail({
   withDownloads?: boolean;
 }) {
   const c = guideCopy(locale);
-  const en = locale === 'en';
+  const en = locale !== 'fa'; // ru: the English layout
   return (
     <>
       {page.sources && page.sources.length > 0 && <SrSources sources={page.sources} updated={page.updated} locale={locale} />}
